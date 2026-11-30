@@ -3,6 +3,16 @@
   var soundEnabled = true;
   var baklaeVoiceEnabled = true;
   var preferredThaiVoiceURI = "";
+  var speechSpeedMode = "normal";
+  var SPEECH_SPEED_MAP = {
+    slow: 0.85,
+    normal: 1.1,
+    fast: 1.35
+  };
+
+  function getSpeechRate() {
+    return SPEECH_SPEED_MAP[speechSpeedMode] || 1.1;
+  }
   var cachedVoices = [];
   var speakTimer = null;
   var activeUtterance = null;
@@ -254,7 +264,8 @@
       if (window.speechSynthesis.paused) window.speechSynthesis.resume();
       var utter = new SpeechSynthesisUtterance(text);
       utter.lang = "en-US";
-      utter.rate = slow ? 0.62 : 0.94;
+      var baseRate = getSpeechRate();
+      utter.rate = slow ? Math.max(0.5, baseRate * 0.65) : baseRate;
       utter.pitch = 1;
       utter.volume = 1;
       var voice = pickBestEnglishVoice();
@@ -284,7 +295,8 @@
 
     var cleanText = String(text).trim();
     var lowerKey = cleanText.toLowerCase();
-    var rate = slow ? 0.72 : 1.0;
+    var baseRate = getSpeechRate();
+    var rate = slow ? Math.max(0.55, baseRate * 0.68) : baseRate;
 
     // 1) Local Voice Pack MP3 (if installed in assets/audio/pack.json)
     var packSrc = voicePackMap["en:" + lowerKey] || voicePackMap[lowerKey];
@@ -379,7 +391,7 @@
         notifySpeaking(true);
         playAudioFile(
           thPackSrc,
-          1.0,
+          getSpeechRate(),
           function () { notifySpeaking(false); },
           function () { notifySpeaking(false); }
         );
@@ -394,7 +406,7 @@
         utter.lang = "th-TH";
         utter.volume = 1;
         if (voice) utter.voice = voice;
-        utter.rate = natural ? 1.0 : 1.04;
+        utter.rate = getSpeechRate();
         utter.pitch = natural ? 1.0 : 0.98;
         utter.onstart = function () {
           notifySpeaking(true);
@@ -457,6 +469,14 @@
 
   function setPreferredThaiVoice(uri) {
     preferredThaiVoiceURI = uri || "";
+  }
+
+  function setSpeechSpeed(mode) {
+    speechSpeedMode = SPEECH_SPEED_MAP[mode] ? mode : "normal";
+  }
+
+  function getSpeechSpeed() {
+    return speechSpeedMode;
   }
 
   function getActiveThaiVoiceInfo() {
@@ -530,6 +550,8 @@
     setBaklaeVoiceEnabled: setBaklaeVoiceEnabled,
     isBaklaeVoiceEnabled: isBaklaeVoiceEnabled,
     setPreferredThaiVoice: setPreferredThaiVoice,
+    setSpeechSpeed: setSpeechSpeed,
+    getSpeechSpeed: getSpeechSpeed,
     getActiveThaiVoiceInfo: getActiveThaiVoiceInfo,
     isSpeechRecognitionSupported: isSpeechRecognitionSupported,
     listenEnglishSpeech: listenEnglishSpeech

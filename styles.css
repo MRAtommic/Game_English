@@ -4618,3 +4618,14 @@ html[data-theme="dark"] .admin-event-item {
     grid-template-columns: 1fr;
   }
 }
+
+.voice-speed-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 0.86rem;
+  font-weight: 700;
+}

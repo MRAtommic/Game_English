@@ -224,6 +224,14 @@
                 </div>
                 <details class="voice-drawer">
                   <summary>ตั้งค่าเสียงพูดของบักแหล่</summary>
+                  <div class="voice-speed-row">
+                    <span>ความเร็วเสียง:</span>
+                    <div class="segmented-control" id="voiceSpeedControl" role="group" aria-label="ปรับความเร็วเสียงพูด">
+                      <button class="seg-btn" data-speech-speed="slow" type="button">ช้า</button>
+                      <button class="seg-btn is-active" data-speech-speed="normal" type="button">กลาง</button>
+                      <button class="seg-btn" data-speech-speed="fast" type="button">เร็ว</button>
+                    </div>
+                  </div>
                   <div class="voice-settings-row" id="voiceSettingsRow">
                     <label for="thaiVoiceSelect">เสียงที่ใช้:</label>
                     <select id="thaiVoiceSelect" class="voice-select" aria-label="เลือกเสียงพูดของบักแหล่"></select>

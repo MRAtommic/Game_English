@@ -88,6 +88,7 @@
       soundEnabled: true,
       baklaeVoiceEnabled: true,
       preferredThaiVoiceURI: "",
+      speechSpeed: "normal",
       lastDate: todayKey()
     };
 
@@ -279,6 +280,10 @@
     AUDIO.setSoundEnabled(state.soundEnabled);
     AUDIO.setBaklaeVoiceEnabled(state.baklaeVoiceEnabled);
     AUDIO.setPreferredThaiVoice(state.preferredThaiVoiceURI);
+    AUDIO.setSpeechSpeed(state.speechSpeed || "normal");
+    document.querySelectorAll("[data-speech-speed]").forEach(function (btn) {
+      btn.classList.toggle("is-active", btn.getAttribute("data-speech-speed") === (state.speechSpeed || "normal"));
+    });
 
     var voiceBtn = $("btnToggleBaklaeVoice");
     if (voiceBtn) {
@@ -3536,6 +3541,23 @@
         30,
         true
       );
+    });
+
+    document.querySelectorAll("[data-speech-speed]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var spd = btn.getAttribute("data-speech-speed") || "normal";
+        state.speechSpeed = spd;
+        saveState();
+        AUDIO.setSpeechSpeed(spd);
+        document.querySelectorAll("[data-speech-speed]").forEach(function (b) {
+          b.classList.toggle("is-active", b === btn);
+        });
+        AUDIO.speakThai(
+          spd === "fast" ? "ปรับเป็นเสียงเร็วแล้วครับ" : spd === "slow" ? "ปรับเป็นเสียงช้าแล้วครับ" : "ปรับเป็นเสียงความเร็วกลางแล้วครับ",
+          30,
+          true
+        );
+      });
     });
 
     $("btnRefillHearts").addEventListener("click", function () {
