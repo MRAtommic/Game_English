@@ -3738,24 +3738,44 @@ button {
 
 /* Dark Mode Theme */
 [data-theme="dark"] {
-  --bg-page: #0F171A;
-  --bg-surface: #182226;
-  --bg-soft: #223036;
-  --bg-green-soft: #1B3312;
-  --bg-amber-soft: #332611;
-  --bg-red-soft: #38181A;
-  --bg-blue-soft: #132C3D;
+  --bg-page: #111619;
+  --bg-surface: #1A2126;
+  --bg-soft: #232C32;
+  --bg-green-soft: #18291B;
+  --bg-amber-soft: #2B2214;
+  --bg-red-soft: #2E191B;
+  --bg-blue-soft: #172733;
 
-  --text-main: #F1F5F2;
-  --text-muted: #9AA8A0;
-  --border-light: #2A383E;
-  --border-strong: #3B4D54;
+  --green: #3A8329;
+  --green-dark: #2B651D;
+  --blue: #2A749C;
+  --blue-dark: #1E5777;
 
-  --green-text: #7AE624;
-  --indigo-text: #5CE1FF;
-  --terracotta-dark: #FF8A80;
+  --text-main: #DCE3DF;
+  --text-muted: #8D9B93;
+  --border-light: #2A343B;
+  --border-strong: #39464E;
+
+  --green-text: #6CC05A;
+  --indigo-text: #6CBEE4;
+  --terracotta-dark: #E07D75;
   --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.34);
   --shadow-float: 0 14px 34px rgba(0, 0, 0, 0.52);
+}
+
+[data-theme="dark"] .top-pattern-strip {
+  opacity: 0.65;
+}
+
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .btn-secondary {
+  color: #EEF4F0;
+}
+
+[data-theme="dark"] .fab-assistant {
+  background: var(--bg-surface);
+  border-color: var(--green);
+  color: var(--text-main);
 }
 
 [data-theme="dark"] .lang-menu-btn {
