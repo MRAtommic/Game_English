@@ -155,17 +155,30 @@
         </button>
         <button class="sound-pill-btn" id="btnThemeToggle" type="button" title="สลับโหมดสว่าง / มืด"
           aria-label="สลับโหมดสว่าง / มืด">
-          <span id="themeIcon">🌙</span>
+          <span class="theme-icon-wrap" id="themeIcon" aria-hidden="true">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </span>
           <span id="themeLabel">โหมดมืด</span>
         </button>
         <button class="sound-pill-btn guest-pill-btn" id="btnGuestRename" type="button"
           title="คลิกเพื่อตั้งชื่อเล่นของคุณ (ไม่ต้องสมัครสมาชิก)">
-          <span>👤</span>
-          <span id="guestProfileLabel">ผู้เรียน</span>
-          <small class="guest-id-tag" id="guestProfileId"></small>
+          <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <span class="guest-pill-name" id="guestProfileLabel">ผู้เรียน</span>
+          <span class="guest-id-tag" id="guestProfileId" hidden></span>
         </button>
         <button class="sound-pill-btn admin-pill-btn" id="btnOpenAdmin" type="button" title="เข้าสู่ระบบผู้ดูแล (Admin)">
-          <span>🔐</span>
+          <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
           <span>Admin</span>
         </button>
       </div>
