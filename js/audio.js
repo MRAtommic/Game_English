@@ -21,7 +21,31 @@
   var speakingResetTimer = null;
   var voicePackMap = {};
   var enAudioUrlCache = {};
+  var audioElCache = {};
   var voicePackLoaded = false;
+
+  function cancelSynthIfBusy() {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+      }
+    } catch (e) {}
+  }
+
+  function getCachedAudio(src) {
+    var audio = audioElCache[src];
+    if (!audio) {
+      audio = new Audio(src);
+      audio.preload = "auto";
+      var keys = Object.keys(audioElCache);
+      if (keys.length > 80) {
+        delete audioElCache[keys[0]];
+      }
+      audioElCache[src] = audio;
+    }
+    return audio;
+  }
 
   function loadVoicePackManifest() {
     if (voicePackLoaded || typeof fetch !== "function") return;
@@ -56,15 +80,16 @@
   function playAudioFile(src, rate, onEnd, onFail) {
     try {
       stopAudioElement();
-      var audio = new Audio(src);
+      var audio = getCachedAudio(src);
+      try {
+        audio.currentTime = 0;
+      } catch (e) {}
       audio.playbackRate = rate || 1.0;
       activeAudioEl = audio;
-      if (onEnd) {
-        audio.onended = function () {
-          if (activeAudioEl === audio) activeAudioEl = null;
-          onEnd();
-        };
-      }
+      audio.onended = function () {
+        if (activeAudioEl === audio) activeAudioEl = null;
+        if (onEnd) onEnd();
+      };
       audio.onerror = function () {
         if (activeAudioEl === audio) activeAudioEl = null;
         if (onFail) onFail();
@@ -311,7 +336,7 @@
   function speakEnglishWithSynth(text, slow) {
     if (!("speechSynthesis" in window) || !text) return;
     try {
-      window.speechSynthesis.cancel();
+      cancelSynthIfBusy();
       if (window.speechSynthesis.paused) window.speechSynthesis.resume();
       var utter = new SpeechSynthesisUtterance(text);
       utter.lang = "en-US";
@@ -328,6 +353,33 @@
     }
   }
 
+  function prefetchDictionaryAudio(lowerKey) {
+    if (!lowerKey || enAudioUrlCache[lowerKey] || typeof fetch !== "function") return;
+    enAudioUrlCache[lowerKey] = "pending";
+    fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(lowerKey))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (entries) {
+        var audioUrl = "";
+        if (Array.isArray(entries)) {
+          for (var i = 0; i < entries.length && !audioUrl; i++) {
+            var phs = entries[i] && entries[i].phonetics;
+            if (Array.isArray(phs)) {
+              for (var j = 0; j < phs.length; j++) {
+                var u = phs[j] && phs[j].audio;
+                if (u && u.indexOf("-us") !== -1) { audioUrl = u; break; }
+                if (u && !audioUrl) audioUrl = u;
+              }
+            }
+          }
+        }
+        enAudioUrlCache[lowerKey] = audioUrl || "none";
+        if (audioUrl) getCachedAudio(audioUrl);
+      })
+      .catch(function () {
+        enAudioUrlCache[lowerKey] = "none";
+      });
+  }
+
   function speakEnglish(text, slow) {
     if (typeof window.onLingoEnglishSpoken === "function") {
       window.onLingoEnglishSpoken(text);
@@ -338,11 +390,7 @@
       speakTimer = null;
     }
     stopAudioElement();
-    if ("speechSynthesis" in window) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch (e) {}
-    }
+    cancelSynthIfBusy();
 
     var cleanText = String(text).trim();
     var lowerKey = cleanText.toLowerCase();
@@ -360,69 +408,21 @@
       return;
     }
 
-    // 2) Free human pronunciation MP3 for single English words (dictionaryapi.dev)
-    if (/^[a-zA-Z][a-zA-Z'-]{0,30}$/.test(cleanText) && typeof fetch === "function") {
+    // 2) Instant play if human MP3 already cached; otherwise play synth immediately & prefetch in background
+    if (/^[a-zA-Z][a-zA-Z'-]{0,30}$/.test(cleanText)) {
       var cached = enAudioUrlCache[lowerKey];
-      if (cached && cached !== "none") {
+      if (cached && cached !== "none" && cached !== "pending") {
         playAudioFile(cached, rate, null, function () {
           speakEnglishWithSynth(cleanText, slow);
         });
         return;
       }
-      if (cached !== "none") {
-        var settled = false;
-        var fallbackTimer = setTimeout(function () {
-          if (!settled) {
-            settled = true;
-            speakEnglishWithSynth(cleanText, slow);
-          }
-        }, 1200);
-
-        fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(lowerKey))
-          .then(function (r) {
-            return r.ok ? r.json() : null;
-          })
-          .then(function (entries) {
-            var audioUrl = "";
-            if (Array.isArray(entries)) {
-              for (var i = 0; i < entries.length && !audioUrl; i++) {
-                var phs = entries[i] && entries[i].phonetics;
-                if (Array.isArray(phs)) {
-                  for (var j = 0; j < phs.length; j++) {
-                    var u = phs[j] && phs[j].audio;
-                    if (u && u.indexOf("-us") !== -1) {
-                      audioUrl = u;
-                      break;
-                    }
-                    if (u && !audioUrl) audioUrl = u;
-                  }
-                }
-              }
-            }
-            enAudioUrlCache[lowerKey] = audioUrl || "none";
-            if (settled) return;
-            settled = true;
-            clearTimeout(fallbackTimer);
-            if (audioUrl) {
-              playAudioFile(audioUrl, rate, null, function () {
-                speakEnglishWithSynth(cleanText, slow);
-              });
-            } else {
-              speakEnglishWithSynth(cleanText, slow);
-            }
-          })
-          .catch(function () {
-            if (!settled) {
-              settled = true;
-              clearTimeout(fallbackTimer);
-              speakEnglishWithSynth(cleanText, slow);
-            }
-          });
-        return;
+      if (!cached) {
+        prefetchDictionaryAudio(lowerKey);
       }
     }
 
-    // 3) Fallback to Web Speech Synthesis
+    // 3) Instant Web Speech Synthesis (0ms network wait)
     speakEnglishWithSynth(cleanText, slow);
   }
 
