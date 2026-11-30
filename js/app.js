@@ -26,6 +26,7 @@
   var storyQuizScore = 0;
   var storyAnswered = false;
   var storyQuizAnswered = false;
+  var currentSceneChoices = [];
 
   // DOM shortcuts
   function $(id) {
@@ -2962,10 +2963,11 @@
       vocabRow.appendChild(chip);
     });
 
-    // Choices
+    // Choices (shuffled so correct answer position varies)
+    currentSceneChoices = shuffle(scene.choices || []);
     var choicesEl = $("storyChoices");
     choicesEl.innerHTML = "";
-    scene.choices.forEach(function (ch, idx) {
+    currentSceneChoices.forEach(function (ch, idx) {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "story-choice-btn";
@@ -3009,11 +3011,12 @@
     storyAnswered = true;
     var story = getCurrentStory();
     var scene = story.scenes[currentSceneIdx];
-    var ch = scene.choices[idx];
+    var ch = currentSceneChoices[idx] || scene.choices[idx];
     var btns = $("storyChoices").querySelectorAll(".story-choice-btn");
     btns.forEach(function (b, i) {
       b.disabled = true;
-      if (scene.choices[i].isCorrect) b.classList.add("is-correct");
+      var item = currentSceneChoices[i] || scene.choices[i];
+      if (item && item.isCorrect) b.classList.add("is-correct");
       else if (i === idx && !ch.isCorrect) b.classList.add("is-wrong");
     });
     if (ch.isCorrect) storySceneScore += 1;
