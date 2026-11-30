@@ -28,7 +28,7 @@
         <button class="brand" id="btnHomeLogo" type="button" aria-label="กลับหน้าหลัก">
           <span class="brand-badge" id="brandAvatar"></span>
           <span class="brand-text">
-            <strong>บักแหล่</strong>
+            <strong id="brandCharName">บักแหล่</strong>
             <small>ฝึกอังกฤษพื้นฐาน</small>
           </span>
         </button>
@@ -67,7 +67,7 @@
               <path
                 d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" />
             </svg>
-            <span>แต่งตัวบักแหล่</span>
+            <span id="navShopLabel">แต่งตัวบักแหล่</span>
           </button>
         </nav>
       </div>
@@ -144,7 +144,7 @@
             <div class="assistant-hero-card">
               <div class="hero-avatar-col">
                 <div class="baklae-avatar-box" id="heroAvatarBox"></div>
-                <span class="baklae-nametag">บักแหล่</span>
+                <span class="baklae-nametag" id="heroCharName">บักแหล่</span>
                 <span class="baklae-title-tag" id="heroTitleTag">มือใหม่ใจสู้</span>
               </div>
               <div class="hero-speech-col">
@@ -352,6 +352,9 @@
             <span class="story-step-label" id="storyStepLabel">ฉาก 1 / 3</span>
           </div>
 
+          <!-- Animated story scene illustration -->
+          <div class="story-visual-stage" id="storyVisualStage" aria-hidden="true"></div>
+
           <!-- Story context card -->
           <div class="story-context-card" id="storyContextCard">
             <div class="story-context-setting" id="storyContextSetting"></div>
@@ -447,13 +450,24 @@
               <span class="shop-xp-pill">XP ใช้แลกได้: <strong id="shopXpBalance">0 XP</strong></span>
               <span class="shop-total-pill">สะสมทั้งหมด: <strong id="shopTotalXp">0 XP</strong></span>
             </div>
-            <h1>ตู้เสื้อผ้าแต่งตัวบักแหล่</h1>
+            <h1 id="shopHeroTitle">ตู้เสื้อผ้าแต่งตัวบักแหล่</h1>
             <p class="shop-message" id="shopMessage">เก็บคะแนน XP จากการผ่านด่านให้แม่นยำ แล้วมาแลกชุดหล่อๆ
               ให้บักแหล่กันครับ</p>
           </div>
         </div>
 
         <div class="shop-custom-card">
+          <div class="shop-custom-group">
+            <span class="shop-custom-label">ชื่อตัวละคร:</span>
+            <div class="char-name-row">
+              <input type="text" id="charNameInput" class="char-name-input" maxlength="20" placeholder="บักแหล่" aria-label="ชื่อตัวละคร" />
+              <button class="btn btn-primary btn-sm" id="btnSaveCharName" type="button">บันทึกชื่อ</button>
+            </div>
+          </div>
+          <div class="shop-custom-group">
+            <span class="shop-custom-label">เพศตัวละคร:</span>
+            <div class="hair-style-row" id="genderToggleRow"></div>
+          </div>
           <div class="shop-custom-group">
             <span class="shop-custom-label">สีผิว (เลือกฟรี):</span>
             <div class="swatch-row" id="skinToneRow"></div>
@@ -526,7 +540,7 @@
             <div class="lesson-assistant-avatar" id="lessonAvatarBox"></div>
             <div class="lesson-assistant-bubble">
               <div class="lesson-assistant-meta">
-                <strong>บักแหล่</strong>
+                <strong id="lessonCharName">บักแหล่</strong>
                 <span class="tiny-tag" id="lessonDialectTag">ไทยกลาง</span>
                 <span class="combo-pill" id="comboBadge" hidden>คอมโบ x0</span>
               </div>

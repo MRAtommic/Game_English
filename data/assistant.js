@@ -26,9 +26,58 @@
     {
       id: "shirt-raj",
       slot: "shirt",
-      name: "เสื้อราชปะแตนสีครีมทอง",
-      desc: "ชุดไทยสุดเนี้ยบ กระดุมทองหรูหรา ใส่แล้วหล่อขึ้นทันตา",
+      name: "ชุดไทยราชปะแตน (ภาคกลาง)",
+      desc: "ชุดไทยชายสุดเนี้ยบ กระดุมทองหรูหรา ใส่แล้วสง่าทันตา",
       price: 95
+    },
+    {
+      id: "shirt-sabai",
+      slot: "shirt",
+      name: "ชุดไทยห่มสไบสีทอง",
+      desc: "สไบเฉียงสีทองอร่ามคู่ผ้าไหมไทย สวยสง่าแบบไทยแท้",
+      price: 90
+    },
+    {
+      id: "shirt-chutthai",
+      slot: "shirt",
+      name: "ชุดไทยจักรีสีชมพูกลีบบัว",
+      desc: "สไบลูกไม้ปักดิ้นทองสีชมพูอ่อน งดงามอ่อนช้อย",
+      price: 110
+    },
+    {
+      id: "shirt-lanna",
+      slot: "shirt",
+      name: "ชุดล้านนาเสื้อปั๊ด (ภาคเหนือ)",
+      desc: "เสื้อปั๊ดป้ายข้างแต่งแถบผ้าทอล้านนา สไตล์เจ้านายฝ่ายเหนือ",
+      price: 45
+    },
+    {
+      id: "shirt-phaekhama",
+      slot: "shirt",
+      name: "ชุดไหมมัดหมี่ (ภาคอีสาน)",
+      desc: "เสื้อผ้าไหมมัดหมี่สีม่วงครามทอมือ ลายขิดขอบทอง",
+      price: 60
+    },
+    {
+      id: "shirt-batik",
+      slot: "shirt",
+      name: "เสื้อบาติกอันดามัน (ภาคใต้)",
+      desc: "เสื้อผ้าปาเต๊ะลายคลื่นทะเลสีฟ้าคราม สดใสสไตล์ปักษ์ใต้",
+      price: 50
+    },
+    {
+      id: "shirt-yaya",
+      slot: "shirt",
+      name: "ชุดบาบ๋า-ย่าหยา (ภาคใต้)",
+      desc: "เสื้อลูกไม้ย่าหยาสีขาวมุกปักลายดอกไม้ สวยหวานแบบภูเก็ต",
+      price: 75
+    },
+    {
+      id: "shirt-chong",
+      slot: "shirt",
+      name: "ชุดไทยประยุกต์ (ภาคกลาง)",
+      desc: "เสื้อไทยแขนกระบอกสีเขียวใบตองขลิบทอง เรียบหรูดูดี",
+      price: 70
     },
     {
       id: "head-default",
@@ -57,6 +106,13 @@
       name: "มงกุฎทองยอดแหลม",
       desc: "ไอเทมระดับตำนาน สำหรับคนขยันเก็บ XP ตัวจริง",
       price: 120
+    },
+    {
+      id: "head-flower",
+      slot: "head",
+      name: "ดอกเอื้องทัดหู (ล้านนา)",
+      desc: "ดอกเอื้องสีเหลืองทองทัดหูสุดละมุน กลิ่นอายภาคเหนือ",
+      price: 35
     },
     {
       id: "acc-none",
@@ -196,6 +252,63 @@
         '<circle cx="50" cy="87" r="1.7" fill="#D97706"/>'
       );
     }
+    if (shirtId === "shirt-sabai") {
+      return (
+        '<path d="M24 92 C26 75 37 71 50 71 C63 71 74 75 76 92 Z" fill="#7B2CBF"/>' +
+        '<path d="M30 72 L66 92 L76 92 L40 70 Z" fill="#F4B400" stroke="#B7791F" stroke-width="1.1"/>' +
+        '<path d="M34 73 L69 92" stroke="#FFF3C4" stroke-width="1.4" opacity="0.85"/>' +
+        '<circle cx="38" cy="76" r="2" fill="#D97706"/>'
+      );
+    }
+    if (shirtId === "shirt-chutthai") {
+      return (
+        '<path d="M24 92 C26 75 37 71 50 71 C63 71 74 75 76 92 Z" fill="#F9A8D4"/>' +
+        '<path d="M29 72 L65 92 L76 92 L41 70 Z" fill="#F472B6" stroke="#DB2777" stroke-width="1.1"/>' +
+        '<path d="M33 72 L68 92" stroke="#FDE68A" stroke-width="2" stroke-dasharray="2.5 2"/>' +
+        '<circle cx="39" cy="76" r="2.2" fill="#F59E0B"/>'
+      );
+    }
+    if (shirtId === "shirt-lanna") {
+      return (
+        '<path d="M22 92 C24 74 36 70 50 70 C64 70 76 74 78 92 Z" fill="#FAF6EE" stroke="#D1C7B7" stroke-width="1.2"/>' +
+        '<path d="M38 70 L58 92" stroke="#B91C1C" stroke-width="3.6"/>' +
+        '<path d="M38 70 L58 92" stroke="#F59E0B" stroke-width="1.1"/>' +
+        '<circle cx="52" cy="83" r="1.5" fill="#B91C1C"/>' +
+        '<circle cx="56" cy="88" r="1.5" fill="#B91C1C"/>'
+      );
+    }
+    if (shirtId === "shirt-phaekhama") {
+      return (
+        '<path d="M22 92 C24 74 36 70 50 70 C64 70 76 74 78 92 Z" fill="#4C1D95"/>' +
+        '<path d="M33 72 L50 86 L67 72" fill="none" stroke="#F59E0B" stroke-width="2.4"/>' +
+        '<path d="M27 83 Q50 88 73 83" stroke="#DDD6FE" stroke-width="1.5" stroke-dasharray="3 2" fill="none"/>'
+      );
+    }
+    if (shirtId === "shirt-batik") {
+      return (
+        '<path d="M22 92 C24 74 36 70 50 70 C64 70 76 74 78 92 Z" fill="#0284C7"/>' +
+        '<path d="M40 70 L50 80 L60 70" fill="#E0F2FE" stroke="#0369A1" stroke-width="1.2"/>' +
+        '<circle cx="34" cy="83" r="3" fill="#38BDF8" opacity="0.8"/>' +
+        '<circle cx="65" cy="82" r="2.8" fill="#FDE047" opacity="0.85"/>' +
+        '<path d="M26 89 Q38 83 50 89 Q62 95 74 89" stroke="#BAE6FD" stroke-width="1.6" fill="none"/>'
+      );
+    }
+    if (shirtId === "shirt-yaya") {
+      return (
+        '<path d="M22 92 C24 74 36 70 50 70 C64 70 76 74 78 92 Z" fill="#FFFDF9" stroke="#E2E8F0" stroke-width="1.3"/>' +
+        '<path d="M41 70 L50 89 L59 70" fill="none" stroke="#EC4899" stroke-width="1.6" stroke-dasharray="2 2"/>' +
+        '<circle cx="36" cy="82" r="2.1" fill="#F472B6" opacity="0.75"/>' +
+        '<circle cx="64" cy="82" r="2.1" fill="#F472B6" opacity="0.75"/>' +
+        '<circle cx="50" cy="79" r="1.7" fill="#F59E0B"/>'
+      );
+    }
+    if (shirtId === "shirt-chong") {
+      return (
+        '<path d="M22 92 C24 74 36 70 50 70 C64 70 76 74 78 92 Z" fill="#2E8B57"/>' +
+        '<path d="M41 70 Q50 78 59 70" fill="none" stroke="#FBBF24" stroke-width="2.4"/>' +
+        '<path d="M25 87 L75 87" stroke="#FBBF24" stroke-width="1.6" opacity="0.85"/>'
+      );
+    }
     return (
       '<path d="M22 92 C24 74 36 70 50 70 C64 70 76 74 78 92 Z" fill="#2B6CB0"/>' +
       '<path d="M32 72 Q50 82 68 72 L65 82 Q50 89 35 82 Z" fill="#C84B31"/>' +
@@ -223,6 +336,17 @@
         '<path d="M31 25 L36 12 L43 18 L50 3 L57 18 L64 12 L69 25 Z" fill="#F2B705" stroke="#9A6B00" stroke-width="1.7" stroke-linejoin="round"/>' +
         '<rect x="31" y="23" width="38" height="5" rx="2" fill="#D97706" stroke="#9A6B00" stroke-width="1.3"/>' +
         '<circle cx="50" cy="18" r="2.2" fill="#C84B31"/>'
+      );
+    }
+    if (headId === "head-flower") {
+      return (
+        '<g transform="translate(69 34)">' +
+        '<circle cx="0" cy="-3" r="3.2" fill="#FDE047" stroke="#CA8A04" stroke-width="0.8"/>' +
+        '<circle cx="3" cy="0" r="3.2" fill="#FEF08A" stroke="#CA8A04" stroke-width="0.8"/>' +
+        '<circle cx="0" cy="3" r="3.2" fill="#FDE047" stroke="#CA8A04" stroke-width="0.8"/>' +
+        '<circle cx="-3" cy="0" r="3.2" fill="#FEF08A" stroke="#CA8A04" stroke-width="0.8"/>' +
+        '<circle cx="0" cy="0" r="1.7" fill="#EA580C"/>' +
+        "</g>"
       );
     }
     return "";
@@ -266,10 +390,13 @@
   ];
 
   var HAIR_STYLES = [
-    { id: "comma", name: "แสกคอมม่า (ไอดอล)" },
+    { id: "comma", name: "แสกคอมม่า (ชาย)" },
     { id: "twoblock", name: "ทูบล็อกหน้าม้า" },
     { id: "slick", name: "ปาดเสยเปิดหน้า" },
-    { id: "mullet", name: "มัลเล็ตวัยรุ่น" }
+    { id: "mullet", name: "มัลเล็ตวัยรุ่น" },
+    { id: "longwave", name: "ผมยาวลอนสวย" },
+    { id: "bob", name: "ผมบ๊อบประบ่า" },
+    { id: "ponytail", name: "รวบหางม้าน่ารัก" }
   ];
 
   var HAIR_COLORS = [
@@ -293,10 +420,34 @@
         '<path d="M73 42 C76 54 75 65 71 70 L65 66 L67 44 Z" fill="' + hc.main + '"/>'
       );
     }
+    if (hairStyleId === "longwave") {
+      return (
+        '<path d="M26 36 C21 52 21 72 25 84 L38 78 L34 40 Z" fill="' + hc.main + '"/>' +
+        '<path d="M74 36 C79 52 79 72 75 84 L62 78 L66 40 Z" fill="' + hc.main + '"/>'
+      );
+    }
+    if (hairStyleId === "bob") {
+      return (
+        '<path d="M27 36 C23 50 24 62 30 67 L37 62 L34 40 Z" fill="' + hc.main + '"/>' +
+        '<path d="M73 36 C77 50 76 62 70 67 L63 62 L66 40 Z" fill="' + hc.main + '"/>'
+      );
+    }
+    if (hairStyleId === "ponytail") {
+      return (
+        '<path d="M50 18 C64 14 78 24 76 46 C75 56 71 64 67 68 C66 56 68 42 58 29 Z" fill="' + hc.main + '"/>' +
+        '<circle cx="64" cy="24" r="3" fill="#EC4899"/>'
+      );
+    }
     return "";
   }
 
   function renderHairSvg(hairStyleId, hc) {
+    if (hairStyleId === "longwave" || hairStyleId === "bob" || hairStyleId === "ponytail") {
+      return (
+        '<path d="M29 41 C28 22 37 12.5 50 12.5 C63 12.5 72 22 71 41 C69 32 64 26 57 25 C52 24.5 50 28 49 32 C47 26.5 41 25 36 27.5 C32 30 30 35 29 41 Z" fill="' + hc.main + '"/>' +
+        '<path d="M38 18 Q50 14 62 18" stroke="' + hc.shine + '" stroke-width="1.7" fill="none" stroke-linecap="round" opacity="0.8"/>'
+      );
+    }
     if (hairStyleId === "twoblock") {
       return (
         '<path d="M29.5 41 C28 23 37 13 50 13 C63 13 72 23 70.5 41 C69 34 65 30 61 29 L57 36 L53 29 L48 37 L44 29 L39 36 L35 30 C32 32 30.5 36 29.5 41 Z" fill="' + hc.main + '"/>' +
@@ -330,6 +481,13 @@
     if (shirtId === "shirt-morhom") return "#1D3557";
     if (shirtId === "shirt-khit") return "#8C2D19";
     if (shirtId === "shirt-raj") return "#F4EAD5";
+    if (shirtId === "shirt-sabai") return "#7B2CBF";
+    if (shirtId === "shirt-chutthai") return "#F9A8D4";
+    if (shirtId === "shirt-lanna") return "#FAF6EE";
+    if (shirtId === "shirt-phaekhama") return "#4C1D95";
+    if (shirtId === "shirt-batik") return "#0284C7";
+    if (shirtId === "shirt-yaya") return "#FFFDF9";
+    if (shirtId === "shirt-chong") return "#2E8B57";
     return "#2B6CB0";
   }
 
@@ -428,16 +586,20 @@
 
   function getBakLaeSvg(mood, equipped) {
     var eq = equipped || {};
+    var isFemale = eq.gender === "female";
     var skin = findById(SKIN_TONES, eq.skin || "fair");
     var hairColor = findById(HAIR_COLORS, eq.hairColor || "black");
-    var hairStyleId = eq.hairStyle || "comma";
+    var hairStyleId = eq.hairStyle || (isFemale ? "longwave" : "comma");
     var shirtId = eq.shirt || "shirt-default";
 
-    // คิ้วคมสไตล์พระเอกซีรีส์
     var brows =
       mood === "oops"
-        ? '<path d="M35 38 Q40 37 45 39.5" stroke="' + hairColor.main + '" stroke-width="2.1" fill="none" stroke-linecap="round"/><path d="M55 39.5 Q60 37 65 38" stroke="' + hairColor.main + '" stroke-width="2.1" fill="none" stroke-linecap="round"/>'
-        : '<path d="M35 38.5 Q40 36.2 45.5 38.2" stroke="' + hairColor.main + '" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M54.5 38.2 Q60 36.2 65 38.5" stroke="' + hairColor.main + '" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+        ? '<path d="M35 38 Q40 37 45 39.5" stroke="' + hairColor.main + '" stroke-width="' + (isFemale ? "1.7" : "2.1") + '" fill="none" stroke-linecap="round"/><path d="M55 39.5 Q60 37 65 38" stroke="' + hairColor.main + '" stroke-width="' + (isFemale ? "1.7" : "2.1") + '" fill="none" stroke-linecap="round"/>'
+        : '<path d="M35 38.5 Q40 36.2 45.5 38.2" stroke="' + hairColor.main + '" stroke-width="' + (isFemale ? "1.7" : "2.2") + '" fill="none" stroke-linecap="round"/><path d="M54.5 38.2 Q60 36.2 65 38.5" stroke="' + hairColor.main + '" stroke-width="' + (isFemale ? "1.7" : "2.2") + '" fill="none" stroke-linecap="round"/>';
+
+    var lashes = isFemale
+      ? '<path d="M36 42.6 L33.8 40.6 M64 42.6 L66.2 40.6" stroke="#1E1815" stroke-width="1.5" stroke-linecap="round"/>'
+      : "";
 
     // ดวงตาเรียวคม + ตาดำขยับมองซ้ายขวาได้เป็นธรรมชาติ
     var eyes =
@@ -445,8 +607,9 @@
         ? '<path d="M36 44.5 Q41 40 46 44.5" stroke="#1E1815" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M54 44.5 Q59 40 64 44.5" stroke="#1E1815" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
         : '<path d="M36.5 43.2 Q41 40.5 45.5 43.2" stroke="#1E1815" stroke-width="1.9" fill="none" stroke-linecap="round"/>' +
           '<path d="M54.5 43.2 Q59 40.5 63.5 43.2" stroke="#1E1815" stroke-width="1.9" fill="none" stroke-linecap="round"/>' +
-          '<ellipse cx="41" cy="44.3" rx="4.1" ry="3.2" fill="#FFFDFB"/>' +
-          '<ellipse cx="59" cy="44.3" rx="4.1" ry="3.2" fill="#FFFDFB"/>' +
+          lashes +
+          '<ellipse cx="41" cy="44.3" rx="4.1" ry="' + (isFemale ? "3.5" : "3.2") + '" fill="#FFFDFB"/>' +
+          '<ellipse cx="59" cy="44.3" rx="4.1" ry="' + (isFemale ? "3.5" : "3.2") + '" fill="#FFFDFB"/>' +
           '<g class="baklae-pupils">' +
           '<circle cx="41" cy="44.2" r="2.7" fill="#231915"/>' +
           '<circle cx="59" cy="44.2" r="2.7" fill="#231915"/>' +

@@ -69,6 +69,7 @@
       },
       ownedItems: ["shirt-default", "head-default", "acc-none", "bg-default"],
       equippedOutfit: {
+        gender: "male",
         shirt: "shirt-default",
         head: "head-default",
         accessory: "acc-none",
@@ -77,6 +78,7 @@
         hairStyle: "comma",
         hairColor: "black"
       },
+      characterName: "บักแหล่",
       assistantLang: "th",
       soundEnabled: true,
       baklaeVoiceEnabled: true,
@@ -408,6 +410,32 @@
     }
   }
 
+  function getCharName() {
+    return (state.characterName || "บักแหล่").trim() || "บักแหล่";
+  }
+
+  function withCharName(text) {
+    var name = getCharName();
+    return name === "บักแหล่" ? text : String(text || "").replace(/บักแหล่/g, name);
+  }
+
+  function syncCharacterNameUI() {
+    var name = getCharName();
+    var dlg = ASSISTANT.dialogue[state.assistantLang] || ASSISTANT.dialogue.th;
+    if ($("brandCharName")) $("brandCharName").textContent = name;
+    if ($("heroCharName")) $("heroCharName").textContent = name;
+    if ($("lessonCharName")) $("lessonCharName").textContent = name;
+    if ($("navShopLabel")) $("navShopLabel").textContent = "แต่งตัว" + name;
+    if ($("shopHeroTitle")) $("shopHeroTitle").textContent = "ตู้เสื้อผ้าแต่งตัว" + name;
+    if ($("btnHeroListen")) $("btnHeroListen").textContent = "ฟังเสียง" + name;
+    if ($("btnOpenChatFromHero")) $("btnOpenChatFromHero").textContent = "ถาม" + name;
+    if ($("currentLangLabel")) $("currentLangLabel").textContent = name + ": " + dlg.langName;
+    if ($("fabLabel")) $("fabLabel").textContent = withCharName(dlg.fabLabel);
+    if ($("charNameInput") && document.activeElement !== $("charNameInput")) {
+      $("charNameInput").value = name;
+    }
+  }
+
   function tDialect(map) {
     return map[state.assistantLang] || map.th;
   }
@@ -416,7 +444,7 @@
     var lang = state.assistantLang;
     var dlg = ASSISTANT.dialogue[lang] || ASSISTANT.dialogue.th;
 
-    $("currentLangLabel").textContent = "บักแหล่: " + dlg.langName;
+    syncCharacterNameUI();
     $("currentLangDot").setAttribute("data-lang", lang);
     $("currentLangDot").classList.toggle("is-isan", lang !== "th");
 
@@ -433,15 +461,15 @@
     $("heroDialectBadge").textContent = dlg.badge;
     $("heroDialectBadge").setAttribute("data-lang", lang);
     $("heroDialectBadge").classList.toggle("is-isan", lang === "isan");
-    $("heroSpeechText").textContent = announceInChat
-      ? dlg.switchedToast
-      : ASSISTANT.pickRandom(dlg.heroGreetings);
+    $("heroSpeechText").textContent = withCharName(
+      announceInChat ? dlg.switchedToast : ASSISTANT.pickRandom(dlg.heroGreetings)
+    );
 
     $("lessonDialectTag").textContent = dlg.tinyTag;
     $("lessonDialectTag").setAttribute("data-lang", lang);
     $("lessonDialectTag").classList.toggle("is-isan", lang === "isan");
 
-    $("fabLabel").textContent = dlg.fabLabel;
+    $("fabLabel").textContent = withCharName(dlg.fabLabel);
     $("drawerSubtitle").textContent = dlg.drawerSub;
 
     if (currentView === "study") {
@@ -449,8 +477,9 @@
     }
 
     if (announceInChat) {
-      appendChatMessage("bot", dlg.switchedToast);
-      AUDIO.speakThai(dlg.switchedToast, 60);
+      var msg = withCharName(dlg.switchedToast);
+      appendChatMessage("bot", msg);
+      AUDIO.speakThai(msg, 60);
     }
   }
 
@@ -1118,10 +1147,37 @@
   };
 
   function renderPersonalizeControls() {
+    var genderRow = $("genderToggleRow");
     var skinRow = $("skinToneRow");
     var hairColorRow = $("hairColorRow");
     var hairStyleRow = $("hairStyleRow");
     if (!skinRow || !hairColorRow || !hairStyleRow) return;
+
+    if (genderRow) {
+      genderRow.innerHTML = "";
+      [
+        { id: "male", label: "ชาย (หนุ่ม)" },
+        { id: "female", label: "หญิง (สาว)" }
+      ].forEach(function (g) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hair-pill-btn" + ((state.equippedOutfit.gender || "male") === g.id ? " is-active" : "");
+        btn.textContent = g.label;
+        btn.addEventListener("click", function () {
+          state.equippedOutfit.gender = g.id;
+          if (g.id === "female" && state.equippedOutfit.hairStyle === "comma") {
+            state.equippedOutfit.hairStyle = "longwave";
+          } else if (g.id === "male" && state.equippedOutfit.hairStyle === "longwave") {
+            state.equippedOutfit.hairStyle = "comma";
+          }
+          AUDIO.playPop();
+          saveState();
+          renderAvatars("cheer");
+          renderWardrobeShop();
+        });
+        genderRow.appendChild(btn);
+      });
+    }
 
     skinRow.innerHTML = "";
     (ASSISTANT.skinTones || []).forEach(function (tone) {
@@ -2712,12 +2768,45 @@
     switchView("storyscene");
   }
 
+  function renderStoryVisualStage(story, sceneIdx, mood) {
+    var stage = $("storyVisualStage");
+    if (!stage || !story) return;
+    var bgSvg = typeof DATA.getStorySceneSvg === "function"
+      ? DATA.getStorySceneSvg(story.id, sceneIdx)
+      : "";
+    var scene = story.scenes[sceneIdx];
+    var npcLabel = scene ? scene.npcName.split("(")[0].trim() : "NPC";
+    var baklaeSvg = ASSISTANT.getAvatarSvg(mood || "happy", state.equippedOutfit);
+    stage.innerHTML =
+      bgSvg +
+      '<div class="story-stage-actors">' +
+        '<div class="story-actor story-actor-player">' +
+          '<div class="story-actor-avatar">' + baklaeSvg + "</div>" +
+          '<span class="story-actor-tag">' + getCharName() + "</span>" +
+        "</div>" +
+        '<div class="story-actor story-actor-npc">' +
+          '<div class="story-actor-npc-card">' +
+            '<svg viewBox="0 0 60 60" width="54" height="54" aria-hidden="true">' +
+              '<circle cx="30" cy="30" r="28" fill="#FFF8EB" stroke="' + (story.bgColor || "#1E88E5") + '" stroke-width="2.5"/>' +
+              '<circle cx="30" cy="23" r="10.5" fill="#F2C6A0"/>' +
+              '<path d="M19 20 C20 11 40 11 41 20 C37 15 23 15 19 20 Z" fill="#4A3222"/>' +
+              '<circle cx="26.5" cy="23" r="1.4" fill="#1E1815"/><circle cx="33.5" cy="23" r="1.4" fill="#1E1815"/>' +
+              '<path d="M26 27.5 Q30 30.5 34 27.5" stroke="#8E3535" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
+              '<path d="M14 52 C16 39 44 39 46 52 Z" fill="' + (story.bgColor || "#1E88E5") + '"/>' +
+            "</svg>" +
+          "</div>" +
+          '<span class="story-actor-tag is-npc">' + npcLabel + "</span>" +
+        "</div>" +
+      "</div>";
+  }
+
   function renderStoryScene() {
     var story = getCurrentStory();
     if (!story) return;
     var scene = story.scenes[currentSceneIdx];
     if (!scene) { startStoryQuiz(); return; }
     storyAnswered = false;
+    renderStoryVisualStage(story, currentSceneIdx, "happy");
 
     var total = story.scenes.length;
     var pct = Math.round((currentSceneIdx / total) * 100);
@@ -2801,6 +2890,7 @@
       else if (i === idx && !ch.isCorrect) b.classList.add("is-wrong");
     });
     if (ch.isCorrect) storySceneScore += 1;
+    renderStoryVisualStage(story, currentSceneIdx, ch.isCorrect ? "cheer" : "oops");
 
     var fb = $("storyFeedbackInner");
     fb.className = "story-feedback-inner " + (ch.isCorrect ? "is-correct" : "is-wrong");
@@ -3016,6 +3106,28 @@
       renderStoryHub();
       switchView("story");
     });
+
+    if ($("btnSaveCharName") && $("charNameInput")) {
+      var saveCharName = function () {
+        var val = ($("charNameInput").value || "").trim().slice(0, 20) || "บักแหล่";
+        state.characterName = val;
+        saveState();
+        AUDIO.playPop();
+        syncCharacterNameUI();
+        syncCharacterNameUI();
+    syncLanguageUI(false);
+        if ($("shopMessage")) {
+          $("shopMessage").textContent = "เปลี่ยนชื่อตัวละครเป็น \"" + val + "\" เรียบร้อยแล้ว!";
+        }
+      };
+      $("btnSaveCharName").addEventListener("click", saveCharName);
+      $("charNameInput").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          saveCharName();
+        }
+      });
+    }
 
     document.querySelectorAll(".shop-filter-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -3266,7 +3378,8 @@
       updateHud();
       renderLearningPath();
       renderWardrobeShop();
-      syncLanguageUI(false);
+      syncCharacterNameUI();
+    syncLanguageUI(false);
     });
 
     // Chat drawer
@@ -3351,6 +3464,7 @@
         if (el) el.classList.toggle("is-speaking", isBaklaeSpeaking);
       });
     };
+    syncCharacterNameUI();
     syncLanguageUI(false);
     renderLearningPath();
     renderVocabBook();

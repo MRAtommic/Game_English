@@ -500,4 +500,203 @@
       ]
     }
   ];
+
+  window.LINGO_DATA.getStorySceneSvg = function (storyId, sceneIdx) {
+    var uid = "sc_" + (storyId || "default").replace(/[^a-z0-9]/gi, "") + "_" + (sceneIdx || 0);
+    var clouds =
+      '<g class="story-anim-cloud" opacity="0.85">' +
+      '<path d="M55 48 Q65 34 84 37 Q96 24 114 35 Q128 36 128 48 Z" fill="#FFFFFF"/>' +
+      '<path d="M360 36 Q370 22 388 26 Q400 14 416 25 Q430 27 428 36 Z" fill="#FFFFFF" opacity="0.8"/>' +
+      "</g>";
+
+    if (storyId === "story-airport") {
+      return (
+        '<svg class="story-bg-svg" viewBox="0 0 640 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+        "<defs>" +
+        '<linearGradient id="' + uid + '_sky" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="#60A5FA"/>' +
+        '<stop offset="65%" stop-color="#BAE6FD"/>' +
+        '<stop offset="100%" stop-color="#E0F2FE"/>' +
+        "</linearGradient>" +
+        "</defs>" +
+        '<rect width="640" height="220" fill="url(#' + uid + '_sky)"/>' +
+        clouds +
+        '<g class="story-anim-plane">' +
+        '<path d="M-40 62 L-8 62 L6 48 L14 48 L6 62 L24 62 L30 56 L35 56 L31 64 L35 70 L30 70 L24 65 L6 65 L14 78 L6 78 L-8 65 L-40 65 Z" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.2"/>' +
+        "</g>" +
+        '<path d="M0 150 L640 150 L640 220 L0 220 Z" fill="#E2E8F0"/>' +
+        '<path d="M0 150 L640 150 L640 162 L0 162 Z" fill="#94A3B8"/>' +
+        '<g stroke="#64748B" stroke-width="2" opacity="0.35">' +
+        '<line x1="90" y1="0" x2="90" y2="150"/><line x1="210" y1="0" x2="210" y2="150"/>' +
+        '<line x1="330" y1="0" x2="330" y2="150"/><line x1="450" y1="0" x2="450" y2="150"/><line x1="570" y1="0" x2="570" y2="150"/>' +
+        "</g>" +
+        '<rect x="245" y="18" width="150" height="32" rx="6" fill="#0F172A"/>' +
+        '<text x="320" y="38" text-anchor="middle" fill="#38BDF8" font-size="12" font-weight="700" font-family="sans-serif">GATE A4 • TAXI ↗</text>' +
+        '<g transform="translate(475 118)">' +
+        '<rect x="0" y="14" width="66" height="20" rx="5" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/>' +
+        '<path d="M12 14 L20 3 L46 3 L54 14 Z" fill="#FEF08A" stroke="#CA8A04" stroke-width="1.5"/>' +
+        '<rect x="25" y="-2" width="16" height="5" rx="2" fill="#EF4444"/>' +
+        '<circle cx="15" cy="34" r="6" fill="#1E293B"/><circle cx="51" cy="34" r="6" fill="#1E293B"/>' +
+        "</g>" +
+        "</svg>"
+      );
+    }
+
+    if (storyId === "story-restaurant") {
+      return (
+        '<svg class="story-bg-svg" viewBox="0 0 640 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+        "<defs>" +
+        '<linearGradient id="' + uid + '_wall" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="#451A03"/>' +
+        '<stop offset="100%" stop-color="#78350F"/>' +
+        "</linearGradient>" +
+        "</defs>" +
+        '<rect width="640" height="220" fill="url(#' + uid + '_wall)"/>' +
+        '<rect x="220" y="28" width="200" height="106" rx="10" fill="#1E1B4B" stroke="#D97706" stroke-width="4"/>' +
+        '<circle cx="265" cy="52" r="2" fill="#FEF08A" class="story-anim-twinkle"/>' +
+        '<circle cx="355" cy="46" r="1.8" fill="#FEF08A" class="story-anim-twinkle"/>' +
+        '<circle cx="388" cy="64" r="2.2" fill="#FEF08A" class="story-anim-twinkle"/>' +
+        '<rect x="240" y="88" width="28" height="46" fill="#312E81"/>' +
+        '<rect x="278" y="74" width="36" height="60" fill="#3730A3"/>' +
+        '<rect x="325" y="82" width="32" height="52" fill="#312E81"/>' +
+        '<rect x="366" y="92" width="34" height="42" fill="#3730A3"/>' +
+        '<g class="story-anim-sway" style="transform-origin: 120px 0px;">' +
+        '<line x1="120" y1="0" x2="120" y2="34" stroke="#FDE68A" stroke-width="2"/>' +
+        '<ellipse cx="120" cy="48" rx="18" ry="15" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>' +
+        '<ellipse cx="120" cy="48" rx="9" ry="15" fill="#FDE68A" opacity="0.5"/>' +
+        "</g>" +
+        '<g class="story-anim-sway" style="transform-origin: 520px 0px; animation-delay: -1.4s;">' +
+        '<line x1="520" y1="0" x2="520" y2="34" stroke="#FDE68A" stroke-width="2"/>' +
+        '<ellipse cx="520" cy="48" rx="18" ry="15" fill="#EF4444" stroke="#991B1B" stroke-width="2"/>' +
+        '<ellipse cx="520" cy="48" rx="9" ry="15" fill="#FCA5A5" opacity="0.45"/>' +
+        "</g>" +
+        '<rect x="0" y="156" width="640" height="64" fill="#B45309"/>' +
+        '<rect x="0" y="152" width="640" height="8" fill="#D97706"/>' +
+        '<g transform="translate(292 132)">' +
+        '<path d="M0 10 Q28 32 56 10 Z" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>' +
+        '<ellipse cx="28" cy="10" rx="28" ry="6" fill="#EA580C"/>' +
+        '<path d="M16 0 Q12 -10 18 -18 M28 2 Q24 -10 30 -20 M40 0 Q36 -10 42 -18" stroke="#FFFBEB" stroke-width="2" fill="none" stroke-linecap="round" class="story-anim-steam"/>' +
+        "</g>" +
+        "</svg>"
+      );
+    }
+
+    if (storyId === "story-hospital") {
+      return (
+        '<svg class="story-bg-svg" viewBox="0 0 640 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+        '<rect width="640" height="220" fill="#ECFEFF"/>' +
+        '<rect x="0" y="155" width="640" height="65" fill="#CCFBF1"/>' +
+        '<rect x="0" y="151" width="640" height="5" fill="#5EEAD4"/>' +
+        '<rect x="260" y="24" width="120" height="54" rx="10" fill="#0F172A" stroke="#0D9488" stroke-width="3"/>' +
+        '<path d="M272 52 L292 52 L299 36 L308 66 L316 44 L323 52 L368 52" fill="none" stroke="#2DD4BF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="story-anim-pulse"/>' +
+        '<g transform="translate(105 38)">' +
+        '<circle cx="24" cy="24" r="22" fill="#FFFFFF" stroke="#14B8A6" stroke-width="2.5"/>' +
+        '<rect x="20" y="12" width="8" height="24" rx="2" fill="#EF4444"/>' +
+        '<rect x="12" y="20" width="24" height="8" rx="2" fill="#EF4444"/>' +
+        "</g>" +
+        '<g transform="translate(500 102)" class="story-anim-sway" style="transform-origin: 515px 152px;">' +
+        '<rect x="6" y="34" width="18" height="18" rx="3" fill="#D97706"/>' +
+        '<ellipse cx="15" cy="20" rx="12" ry="18" fill="#10B981"/>' +
+        '<ellipse cx="5" cy="24" rx="7" ry="12" fill="#34D399" transform="rotate(-20 5 24)"/>' +
+        '<ellipse cx="25" cy="24" rx="7" ry="12" fill="#34D399" transform="rotate(20 25 24)"/>' +
+        "</g>" +
+        "</svg>"
+      );
+    }
+
+    if (storyId === "story-hotel") {
+      return (
+        '<svg class="story-bg-svg" viewBox="0 0 640 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+        "<defs>" +
+        '<linearGradient id="' + uid + '_lobby" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="#3B0764"/>' +
+        '<stop offset="100%" stop-color="#6B21A8"/>' +
+        "</linearGradient>" +
+        "</defs>" +
+        '<rect width="640" height="220" fill="url(#' + uid + '_lobby)"/>' +
+        '<path d="M235 150 L235 64 A85 52 0 0 1 405 64 L405 150 Z" fill="#1E1B4B" stroke="#F59E0B" stroke-width="3"/>' +
+        '<circle cx="275" cy="52" r="2" fill="#FDE68A" class="story-anim-twinkle"/>' +
+        '<circle cx="360" cy="46" r="2.2" fill="#FDE68A" class="story-anim-twinkle"/>' +
+        '<rect x="255" y="96" width="26" height="54" fill="#312E81"/>' +
+        '<rect x="292" y="80" width="34" height="70" fill="#4338CA"/>' +
+        '<rect x="336" y="92" width="38" height="58" fill="#312E81"/>' +
+        '<g class="story-anim-sway" style="transform-origin: 320px 0px;">' +
+        '<line x1="320" y1="0" x2="320" y2="20" stroke="#FBBF24" stroke-width="2"/>' +
+        '<path d="M295 26 Q320 14 345 26" fill="none" stroke="#FBBF24" stroke-width="2"/>' +
+        '<circle cx="300" cy="28" r="4" fill="#FEF08A"/><circle cx="320" cy="24" r="5" fill="#FEF08A"/><circle cx="340" cy="28" r="4" fill="#FEF08A"/>' +
+        "</g>" +
+        '<rect x="0" y="150" width="640" height="70" fill="#4C1D95"/>' +
+        '<rect x="190" y="144" width="260" height="12" rx="4" fill="#F59E0B"/>' +
+        '<path d="M308 144 A12 10 0 0 1 332 144 Z" fill="#FDE047"/>' +
+        '<circle cx="320" cy="133" r="2.5" fill="#FEF08A"/>' +
+        "</svg>"
+      );
+    }
+
+    if (storyId === "story-job-interview") {
+      return (
+        '<svg class="story-bg-svg" viewBox="0 0 640 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+        "<defs>" +
+        '<linearGradient id="' + uid + '_off" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="#7DD3FC"/>' +
+        '<stop offset="100%" stop-color="#FFEDD5"/>' +
+        "</linearGradient>" +
+        "</defs>" +
+        '<rect width="640" height="220" fill="url(#' + uid + '_off)"/>' +
+        clouds +
+        '<rect x="200" y="88" width="46" height="70" fill="#CBD5E1"/>' +
+        '<rect x="260" y="64" width="54" height="94" fill="#94A3B8"/>' +
+        '<rect x="328" y="76" width="50" height="82" fill="#CBD5E1"/>' +
+        '<rect x="392" y="96" width="44" height="62" fill="#94A3B8"/>' +
+        '<rect x="0" y="152" width="640" height="68" fill="#F8FAFC"/>' +
+        '<rect x="160" y="146" width="320" height="14" rx="4" fill="#D97706"/>' +
+        '<path d="M286 146 L294 114 L344 114 L336 146 Z" fill="#1E293B"/>' +
+        '<rect x="280" y="143" width="60" height="4" rx="2" fill="#475569"/>' +
+        '<g transform="translate(364 128)">' +
+        '<rect x="0" y="6" width="16" height="14" rx="3" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.4"/>' +
+        '<path d="M5 2 Q3 -6 7 -12 M11 2 Q9 -6 13 -12" stroke="#94A3B8" stroke-width="1.6" fill="none" stroke-linecap="round" class="story-anim-steam"/>' +
+        "</g>" +
+        "</svg>"
+      );
+    }
+
+    // story-market (Chiang Mai Night Market)
+    return (
+      '<svg class="story-bg-svg" viewBox="0 0 640 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      "<defs>" +
+      '<linearGradient id="' + uid + '_night" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="#0F172A"/>' +
+      '<stop offset="65%" stop-color="#1E293B"/>' +
+      '<stop offset="100%" stop-color="#334155"/>' +
+      "</linearGradient>" +
+      "</defs>" +
+      '<rect width="640" height="220" fill="url(#' + uid + '_night)"/>' +
+      '<circle cx="95" cy="30" r="2" fill="#FEF08A" class="story-anim-twinkle"/>' +
+      '<circle cx="220" cy="22" r="1.8" fill="#FFFFFF" class="story-anim-twinkle"/>' +
+      '<circle cx="420" cy="26" r="2.2" fill="#FEF08A" class="story-anim-twinkle"/>' +
+      '<circle cx="545" cy="34" r="1.8" fill="#FFFFFF" class="story-anim-twinkle"/>' +
+      '<path d="M0 154 Q130 96 270 144 Q420 90 640 150 L640 220 L0 220 Z" fill="#1E3A2F"/>' +
+      '<path d="M0 24 Q160 58 320 28 Q480 58 640 24" fill="none" stroke="#94A3B8" stroke-width="1.6"/>' +
+      '<g class="story-anim-sway" style="transform-origin: 120px 38px;">' +
+      '<ellipse cx="120" cy="54" rx="14" ry="12" fill="#EF4444"/>' +
+      '<rect x="114" y="40" width="12" height="3" fill="#FACC15"/>' +
+      "</g>" +
+      '<g class="story-anim-sway" style="transform-origin: 250px 34px; animation-delay: -0.9s;">' +
+      '<ellipse cx="250" cy="50" rx="14" ry="12" fill="#F59E0B"/>' +
+      '<rect x="244" y="36" width="12" height="3" fill="#78350F"/>' +
+      "</g>" +
+      '<g class="story-anim-sway" style="transform-origin: 390px 34px; animation-delay: -1.7s;">' +
+      '<ellipse cx="390" cy="50" rx="14" ry="12" fill="#10B981"/>' +
+      '<rect x="384" y="36" width="12" height="3" fill="#FACC15"/>' +
+      "</g>" +
+      '<g class="story-anim-sway" style="transform-origin: 520px 38px; animation-delay: -0.4s;">' +
+      '<ellipse cx="520" cy="54" rx="14" ry="12" fill="#EC4899"/>' +
+      '<rect x="514" y="40" width="12" height="3" fill="#FACC15"/>' +
+      "</g>" +
+      '<rect x="0" y="156" width="640" height="64" fill="#27272A"/>' +
+      '<path d="M210 108 L430 108 L448 134 L192 134 Z" fill="#EA580C"/>' +
+      '<path d="M210 108 L250 134 L290 108 L330 134 L370 108 L410 134 L430 108" fill="none" stroke="#FEF08A" stroke-width="2" opacity="0.7"/>' +
+      "</svg>"
+    );
+  };
 })();
