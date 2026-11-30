@@ -17,6 +17,7 @@ const PRECACHE_ASSETS = [
   "./data/chapters-cat9-10.js",
   "./data/chapters-cat11-12.js",
   "./data/chapters-cat13-14.js",
+  "./data/chapters-cat15.js",
   "./data/stories.js",
   "./data/assistant.js",
   "./assets/stories/airport.jpg",
