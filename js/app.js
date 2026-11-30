@@ -492,15 +492,27 @@
     syncLanguageUI(true);
   }
 
+  var VIEW_IDS = {
+    learn: "viewLearn",
+    unit: "viewUnit",
+    vocab: "viewVocab",
+    shop: "viewShop",
+    lesson: "viewLesson",
+    study: "viewStudy",
+    speed: "viewSpeed",
+    story: "viewStory",
+    storyscene: "viewStoryScene",
+    storyquiz: "viewStoryQuiz",
+    storycomplete: "viewStoryComplete"
+  };
+
   function switchView(viewName) {
     if (currentView === "speed" && viewName !== "speed") {
       stopSpeedTimer();
     }
     currentView = viewName;
-    var views = ["learn", "unit", "vocab", "shop", "lesson", "study", "speed", "story", "storyscene", "storyquiz", "storycomplete"];
-    views.forEach(function (v) {
-      var id = "view" + v.charAt(0).toUpperCase() + v.slice(1);
-      var el = $(id);
+    Object.keys(VIEW_IDS).forEach(function (v) {
+      var el = $(VIEW_IDS[v]);
       if (el) el.classList.toggle("is-active", v === viewName);
     });
 
