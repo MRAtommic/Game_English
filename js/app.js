@@ -678,6 +678,14 @@
   }
 
   function getNextLessonTarget(currentLessonId) {
+    if (currentLessonId && currentLessonId.indexOf("grammar-S") === 0) {
+      for (var g = 0; g < GRAMMAR_STAGES.length; g++) {
+        if (GRAMMAR_STAGES[g].id === currentLessonId && g + 1 < GRAMMAR_STAGES.length) {
+          return buildGrammarStageTarget(GRAMMAR_STAGES[g + 1]);
+        }
+      }
+      return null;
+    }
     var sequence = [];
     (DATA.categories || []).forEach(function (cat) {
       getLevels().forEach(function (lvl) {
@@ -1604,6 +1612,9 @@
 
   // Exercise Generator (mixed modes: intro, MC, listening, match, sentence, spell, speaking)
   function buildExercises(unit, meta) {
+    if (meta && meta.isGrammarStage && Array.isArray(meta.customExercises)) {
+      return meta.customExercises.slice();
+    }
     var pool = getAllWords();
     var targetWords = meta.words || [];
     var exercises = [];
@@ -1798,15 +1809,26 @@
     currentLesson.selection = null;
     $("feedbackBanner").hidden = true;
     $("lessonFooter").className = "lesson-footer";
-    $("lessonFooter").hidden = ex.type !== "intro";
+    $("lessonFooter").hidden = ex.type !== "intro" && ex.type !== "grammar-teach";
     setLessonMood("happy");
-    $("lessonAssistantMsg").textContent = ASSISTANT.pickRandom(dlg.lessonStart);
+    $("lessonAssistantMsg").textContent = ex.type === "grammar-teach"
+      ? "อ่านหลักการใช้และกดฟังเสียงตัวอย่างก่อนนะ แล้วค่อยไปลองเล่นเกมกัน!"
+      : ASSISTANT.pickRandom(dlg.lessonStart);
 
     var stage = $("exerciseStage");
     stage.innerHTML = "";
     var actionBtn = $("btnLessonAction");
 
-    if (ex.type === "intro") {
+    if (ex.type === "grammar-teach") {
+      renderGrammarTeachExercise(stage, ex);
+      actionBtn.textContent = "เข้าใจแล้ว เริ่มเล่นเลย!";
+      actionBtn.disabled = false;
+      actionBtn.hidden = false;
+      currentLesson.checked = true;
+    } else if (ex.type === "grammar-mc") {
+      renderGrammarMcExercise(stage, ex);
+      actionBtn.hidden = true;
+    } else if (ex.type === "intro") {
       renderIntroExercise(stage, ex);
       actionBtn.textContent = "เข้าใจแล้ว ไปต่อ";
       actionBtn.disabled = false;
@@ -2433,7 +2455,15 @@
     var isCorrect = false;
     var correctLabel = "";
 
-    if (ex.type === "mc-en-to-th" || ex.type === "listen") {
+    if (ex.type === "grammar-mc") {
+      isCorrect = currentLesson.selection === ex.answer;
+      correctLabel = ex.options[ex.answer] + " — " + ex.explain;
+      document.querySelectorAll("#mcOptionsGrid .option-card").forEach(function (card) {
+        var idx = parseInt(card.getAttribute("data-opt-idx"), 10);
+        if (idx === ex.answer) card.classList.add("is-correct");
+        else if (idx === currentLesson.selection && !isCorrect) card.classList.add("is-wrong");
+      });
+    } else if (ex.type === "mc-en-to-th" || ex.type === "listen") {
       isCorrect = currentLesson.selection === ex.word.id;
       correctLabel = ex.word.word + " = " + ex.word.meaningTh + " (อ่านว่า " + ex.word.phoneticTh + ")";
       document.querySelectorAll("#mcOptionsGrid .option-card").forEach(function (card) {
@@ -3479,7 +3509,10 @@
 
     // Lesson arena
     $("btnExitLesson").addEventListener("click", function () {
-      if (currentLesson && !currentLesson.meta.isMistakeReview) {
+      if (currentLesson && currentLesson.meta && currentLesson.meta.isGrammarStage) {
+        renderGrammarView();
+        switchView("grammar");
+      } else if (currentLesson && !currentLesson.meta.isMistakeReview) {
         openUnitDetail(currentUnitIndex);
       } else {
         switchView("learn");
@@ -3511,7 +3544,10 @@
 
     $("btnCompleteDone").addEventListener("click", function () {
       $("completeModal").hidden = true;
-      if (currentLesson && !currentLesson.meta.isMistakeReview) {
+      if (currentLesson && currentLesson.meta && currentLesson.meta.isGrammarStage) {
+        renderGrammarView();
+        switchView("grammar");
+      } else if (currentLesson && !currentLesson.meta.isMistakeReview) {
         openUnitDetail(currentUnitIndex);
       } else {
         switchView("learn");
@@ -3681,247 +3717,412 @@
     }, 6800);
   }
 
-  var GRAMMAR_LESSONS = [
+  var GRAMMAR_STAGES = [
     {
-      num: "บทที่ 1",
-      title: "โครงสร้างประโยค + I / Me / He / Him ใช้ต่างกันยังไง?",
-      rule: "ประโยคภาษาอังกฤษเรียงเหมือนภาษาไทย: <strong>[คนทำ (ประธาน)] + [การกระทำ (กริยา)] + [คนถูกทำ (กรรม)]</strong><br>• ถ้าอยู่ <strong>หน้ากริยา</strong> (คนทำ) ใช้: <code>I, You, We, They, He, She, It</code><br>• ถ้าอยู่ <strong>หลังกริยา หรือหลัง to/with/for</strong> (คนถูกทำ) ใช้: <code>Me, You, Us, Them, Him, Her, It</code>",
-      table: [
-        ["คนทำ (หน้ากริยา)", "คนถูกทำ (หลังกริยา)", "ตัวอย่าง (กดฟังเสียงได้)"],
-        ["I (ฉัน)", "Me (ฉัน)", "He helps me. (เขาช่วยฉัน)"],
-        ["He (เขาชาย)", "Him (เขาชาย)", "I see him. (ฉันเห็นเขา)"],
-        ["She (เธอหญิง)", "Her (เธอหญิง)", "Look at her. (มองเธอสิ)"],
-        ["We (พวกเรา)", "Us (พวกเรา)", "Come with us. (มากับพวกเรานะ)"],
-        ["They (พวกเขา)", "Them (พวกเขา)", "I know them. (ฉันรู้จักพวกเขา)"]
-      ],
-      examples: [
-        { en: "I love you.", th: "ฉันรักคุณ (I อยู่หน้า, you อยู่หลัง)", sit: "บอกความรู้สึกกับคนรัก/ครอบครัว" },
-        { en: "He called me yesterday.", th: "เขาโทรหาฉันเมื่อวาน (He ทำ, me ถูกโทร)", sit: "เล่าเรื่องคนอื่นติดต่อมาหาเรา" },
-        { en: "Did you see him?", th: "คุณเห็นเขาไหม? (you ทำ, him ถูกเห็น)", sit: "ถามเพื่อนว่าเห็นผู้ชายคนนั้นไหม" }
-      ]
-    },
-    {
-      num: "บทที่ 2",
-      title: "เมื่อไหร่ต้องใส่ is / am / are และ was / were?",
-      rule: "คนไทยพูดว่า <em>\"ฉันหิว\"</em> หรือ <em>\"เขาอยู่บ้าน\"</em> ได้เลย แต่ภาษาอังกฤษ <strong>ถ้าประโยคไม่มีคำกริยา (เช่น หิว, สวย, เหนื่อย, เป็นหมอ, อยู่ที่บ้าน) ต้องใส่ <code>is / am / are</code> เสมอ!</strong><br>• ปัจจุบัน: <code>I → am</code> | <code>You / We / They → are</code> | <code>He / She / It → is</code><br>• อดีต (เมื่อวาน/ที่ผ่านมา): <code>I / He / She / It → was</code> | <code>You / We / They → were</code>",
-      examples: [
-        { en: "I am hungry.", th: "ฉันหิว (ห้ามพูดว่า I hungry)", sit: "บอกความรู้สึก/อาการของตัวเองตอนนี้" },
-        { en: "You are very kind.", th: "คุณใจดีมาก (You คู่กับ are)", sit: "พูดชมคนอื่นเวลาเขาช่วยเหลือเรา" },
-        { en: "She was at home yesterday.", th: "เมื่อวานเธออยู่ที่บ้าน (อดีตใช้ was)", sit: "เล่าว่าเมื่อวานใครอยู่ที่ไหน" }
-      ]
-    },
-    {
-      num: "บทที่ 3",
-      title: "วิธีพูด 'ไม่' และ 'ตั้งคำถาม' ด้วย Do / Does / Did",
-      rule: "• ถ้าประโยคมี <code>is / am / are</code> ให้เติม <code>not</code> หลังตัวนั้นได้เลย เช่น <code>I am not tired.</code><br>• ถ้าประโยคมี <strong>คำกริยาทั่วไป</strong> (เช่น <code>like, eat, see, know, go</code>) <strong>ห้ามพูดว่า I not know</strong>! ต้องเอา <code>do / does / did</code> มาช่วย:<br>  - ปัจจุบัน: <code>I / You / We / They → don't / Do...?</code> | <code>He / She / It → doesn't / Does...?</code><br>  - <strong>อดีต (เรื่องที่ผ่านมาแล้ว): ใช้ <code>didn't / Did...?</code> ได้กับทุกตัว!</strong> (และกริยาหลัง did กลับเป็นช่อง 1 เสมอ เช่น <code>Did you see...?</code>)",
-      examples: [
-        { en: "I don't know.", th: "ฉันไม่รู้ (ห้ามพูดว่า I not know)", sit: "ตอบเวลาคนถามแล้วเราไม่ทราบคำตอบ" },
-        { en: "He doesn't like coffee.", th: "เขาไม่ชอบกาแฟ (He ใช้ doesn't)", sit: "บอกรสนิยม/สิ่งที่ไม่ชอบของคนอื่น" },
-        { en: "Did you see him?", th: "คุณเห็นเขาไหม? (อดีต ใช้ Did + กริยาปกติ)", sit: "ถามถึงเหตุการณ์ที่เพิ่งผ่านมา" },
-        { en: "I didn't go yesterday.", th: "เมื่อวานฉันไม่ได้ไป", sit: "ปฏิเสธว่าเมื่อวานไม่ได้ทำสิ่งนั้น" }
-      ]
-    },
-    {
-      num: "บทที่ 4",
-      title: "เชื่อมประโยคด้วย and, or, but, because, if, so",
-      rule: "อยากพูดประโยคยาวๆ ให้เอา <strong>[ประโยคที่ 1] + [คำเชื่อม] + [ประโยคที่ 2]</strong> มาต่อกันตรงๆ เลย:<br>• <code>and</code> (และ - ไปทางเดียวกัน) • <code>or</code> (หรือ - เลือกอย่างหนึ่ง) • <code>but</code> (แต่ - ขัดแย้งกัน)<br>• <code>because</code> (เพราะว่า - บอกเหตุผล) • <code>so</code> (ดังนั้น - บอกผลลัพธ์) • <code>if</code> (ถ้า - บอกเงื่อนไข)",
-      examples: [
-        { en: "I like tea and coffee.", th: "ฉันชอบชาและกาแฟ", sit: "สั่งเครื่องดื่ม / บอกสิ่งที่ชอบ 2 อย่าง" },
-        { en: "It is cheap, but good.", th: "มันถูก แต่มันดีนะ", sit: "รีวิวของ/อาหารที่ราคาถูกแต่คุณภาพดี" },
-        { en: "I stay home because it rains.", th: "ฉันอยู่บ้านเพราะว่าฝนตก", sit: "อธิบายเหตุผลว่าทำไมไม่ออกไปข้างนอก" },
-        { en: "Call me if you are free.", th: "โทรหาฉันนะ ถ้าคุณว่าง", sit: "นัดเพื่อนแบบมีเงื่อนไข" }
-      ]
-    },
-    {
-      num: "บทที่ 5",
-      title: "ใช้ a / an / the และ in / on / at / to ยังไงไม่ให้งง?",
-      rule: "• <code>a / an</code> = 1 อันแบบไหนก็ได้ (<code>an</code> ใช้หน้าเสียงสระ เช่น <code>an apple</code>)<br>• <code>the</code> = อันนั้นแหละที่ผู้พูดและผู้ฟังรู้ตรงกัน เช่น <code>the sun, the door</code><br>• <code>in</code> = ข้างใน (ห้อง/เมือง) • <code>on</code> = ข้างบน (โต๊ะ/วัน) • <code>at</code> = จุดเฉพาะ/เวลาเป๊ะๆ • <code>to</code> = ไปยัง/ถึง",
-      examples: [
-        { en: "I have a pen and an egg.", th: "ฉันมีปากกา 1 ด้ามและไข่ 1 ฟอง", sit: "พูดถึงของทั่วไปที่มีอย่างละ 1 ชิ้น" },
-        { en: "Close the door, please.", th: "กรุณาปิดประตูด้วย (ประตูบานนั้น)", sit: "ขอให้คนช่วยปิดประตูห้องที่อยู่ด้วยกัน" },
-        { en: "Look at me.", th: "มองมาที่ฉันสิ (look คู่กับ at)", sit: "เรียกความสนใจให้คนหันมามอง" },
-        { en: "Let's go to the market.", th: "ไปตลาดกันเถอะ (go คู่กับ to)", sit: "ชวนเพื่อนเดินทางไปสถานที่ต่างๆ" }
-      ]
-    },
-    {
-      num: "บทที่ 6",
-      title: "สูตรใช้จริง: How much / How to / I didn't / No ต่างกันยังไง?",
-      rule: "• <code>How much...?</code> = <strong>ราคาเท่าไร / มากแค่ไหน</strong> (ใช้ถามราคาของ หรือปริมาณของนับไม่ได้ เช่น น้ำ เงิน เวลา)<br>• <code>How to ...</code> = <strong>วิธีทำ...ยังไง</strong> (ตามด้วยกริยาช่อง 1 เช่น <code>How to go</code> = ไปยังไง, <code>How to say</code> = พูดยังไง)<br>• <code>I didn't ...</code> = <strong>ฉันไม่ได้ทำ... (ในอดีต)</strong> ใช้เล่าเรื่องที่ผ่านไปแล้ว เช่น <code>I didn't see</code> (ฉันไม่ได้เห็น), <code>I didn't know</code> (ฉันไม่รู้ตอนนั้น)<br>• <code>No</code> vs <code>Not</code> = <code>No</code> ใช้ตอบสั้นๆ ว่า \"ไม่\" หรือวางหน้าคำนามแปลว่า \"ไม่มี\" (<code>No money</code>) ส่วน <code>Not</code> ใช้คู่กับกริยาช่วย (<code>I am not / I did not</code>)",
-      examples: [
-        { en: "How much is this?", th: "อันนี้ราคาเท่าไร?", sit: "ซื้อของที่ร้านค้า / ตลาดนัด" },
-        { en: "How to get to Asok?", th: "ไปอโศกยังไง?", sit: "ถามทางไปสถานีหรือสถานที่" },
-        { en: "I didn't see you yesterday.", th: "เมื่อวานฉันไม่เห็นคุณ", sit: "ทักเพื่อนที่ไม่ได้เจอกันเมื่อวาน" },
-        { en: "No problem! I have no cash.", th: "ไม่มีปัญหา! ฉันไม่มีเงินสดเลย", sit: "ตอบรับสบายๆ / บอกว่าไม่มีเงินสด" }
-      ]
-    }
-  ];
-
-  var GRAMMAR_QUIZ = [
-    {
-      q: "____ saw ____ at the station yesterday.",
-      hint: "คำใบ้: คนทำอยู่หน้ากริยา ส่วนคนถูกเห็นอยู่หลังกริยา",
-      options: ["I / him", "Me / he", "Me / him", "I / he"],
-      answer: 0,
-      explain: "ใช้ 'I' หน้ากริยา (คนทำ) และใช้ 'him' หลังกริยา saw (คนถูกเห็น)"
-    },
-    {
-      q: "____ you see my friend this morning?",
-      hint: "คำใบ้: ถามเรื่องที่ผ่านไปแล้ว (อดีต) โดยมีกริยา see",
-      options: ["Are", "Did", "Does", "Was"],
-      answer: 1,
-      explain: "ถามอดีตที่มีคำกริยาทั่วไป (see) ต้องใช้ 'Did' นำหน้าครับ"
-    },
-    {
-      q: "She ____ very tired today.",
-      hint: "คำใบ้: tired (เหนื่อย) ไม่ใช่คำกริยา ต้องใส่ Verb to be ให้ตรงกับ She",
-      options: ["are", "am", "is", "did"],
-      answer: 2,
-      explain: "She (เธอ 1 คน) ใช้คู่กับ 'is' เสมอในปัจจุบัน"
-    },
-    {
-      q: "Please come with ____ to the cafe.",
-      hint: "คำใบ้: อยู่หลังคำบุพบท with (กับ...)",
-      options: ["I", "we", "me", "he"],
-      answer: 2,
-      explain: "หลังคำบุพบท (with, to, for, at) ต้องใช้รูปกรรมคือ 'me' ครับ"
-    },
-    {
-      q: "I ____ like spicy food.",
-      hint: "คำใบ้: ประโยคปฏิเสธปัจจุบันของ I ที่มีกริยา like",
-      options: ["not", "am not", "don't", "doesn't"],
-      answer: 2,
-      explain: "ประโยคปฏิเสธที่มีกริยาทั่วไป (like) กับประธาน I ต้องใช้ 'don't' ครับ (ห้ามใช้ I not)"
-    },
-    {
-      q: "I stayed home ____ it rained heavily.",
-      hint: "คำใบ้: เชื่อมเหตุผล (อยู่บ้าน...ฝนตกหนัก)",
-      options: ["but", "or", "because", "if"],
-      answer: 2,
-      explain: "'because' แปลว่า 'เพราะว่า' ใช้บอกเหตุผลครับ"
-    },
-    {
-      q: "Look ____ this picture! Isn't it beautiful?",
-      hint: "คำใบ้: คำกริยา Look (มองดู...) มักใช้คู่กับคำบุพบทตัวไหน?",
-      options: ["to", "at", "in", "on"],
-      answer: 1,
-      explain: "จำง่ายๆ เลยครับ: Look at = มองดูที่..."
-    },
-    {
-      q: "You can order hot coffee ____ iced tea.",
-      hint: "คำใบ้: เชื่อมตัวเลือก 2 อย่าง (อย่างใดอย่างหนึ่ง)",
-      options: ["or", "because", "did", "but"],
-      answer: 0,
-      explain: "'or' แปลว่า 'หรือ' ใช้เชื่อมตัวเลือกครับ"
-    }
-  ];
-
-  var grammarQuizIdx = 0;
-  var grammarQuizScore = 0;
-  var grammarQuizAnswered = false;
-
-  function renderGrammarView() {
-    var list = $("grammarLessonsList");
-    if (list && list.childElementCount === 0) {
-      GRAMMAR_LESSONS.forEach(function (lesson) {
-        var card = document.createElement("article");
-        card.className = "grammar-lesson-card";
-
-        var html =
-          '<div class="grammar-lesson-head">' +
-            '<span class="unit-num-pill" style="background:#6366F1">' + lesson.num + "</span>" +
-            "<h3>" + lesson.title + "</h3>" +
-          "</div>" +
-          '<p class="grammar-lesson-rule">' + lesson.rule + "</p>";
-
-        if (lesson.table) {
-          html += '<div class="grammar-table-wrap"><table class="grammar-table"><thead><tr>';
-          lesson.table[0].forEach(function (h) { html += "<th>" + h + "</th>"; });
-          html += "</tr></thead><tbody>";
-          for (var r = 1; r < lesson.table.length; r++) {
-            html += "<tr>";
-            lesson.table[r].forEach(function (cell) { html += "<td>" + cell + "</td>"; });
-            html += "</tr>";
-          }
-          html += "</tbody></table></div>";
+      id: "grammar-S1",
+      order: 1,
+      title: "ด่านที่ 1: ประธาน vs กรรม (I / Me / He / Him)",
+      subtitle: "รู้ว่าเมื่อไหร่ใช้ I / He / She และเมื่อไหร่ใช้ Me / Him / Her",
+      color: "#6366F1",
+      teach: {
+        title: "วางตำแหน่ง I / Me / He / Him ให้ถูกที่",
+        rule: "ประโยคภาษาอังกฤษเรียง: <strong>[คนทำ (ประธาน)] + [กริยา] + [คนถูกทำ (กรรม)]</strong><br>• อยู่ <strong>หน้ากริยา</strong> (คนทำ): ใช้ <code>I, You, We, They, He, She, It</code><br>• อยู่ <strong>หลังกริยา หรือหลัง to / with / for / at</strong>: ใช้ <code>Me, You, Us, Them, Him, Her, It</code>",
+        table: [
+          ["คนทำ (หน้ากริยา)", "คนถูกทำ (หลังกริยา)", "ตัวอย่าง (กดฟังเสียง)"],
+          ["I (ฉัน)", "Me (ฉัน)", "He helps me."],
+          ["He (เขาชาย)", "Him (เขาชาย)", "I see him."],
+          ["She (เธอหญิง)", "Her (เธอหญิง)", "Look at her."],
+          ["We (พวกเรา)", "Us (พวกเรา)", "Come with us."],
+          ["They (พวกเขา)", "Them (พวกเขา)", "I know them."]
+        ],
+        examples: [
+          { en: "I love you.", th: "ฉันรักคุณ", sit: "บอกความรู้สึกกับคนรัก/ครอบครัว" },
+          { en: "He called me yesterday.", th: "เขาโทรหาฉันเมื่อวาน", sit: "เล่าเรื่องคนอื่นติดต่อมาหาเรา" },
+          { en: "Did you see him?", th: "คุณเห็นเขาไหม?", sit: "ถามเพื่อนว่าเห็นผู้ชายคนนั้นไหม" }
+        ]
+      },
+      exercises: [
+        {
+          type: "grammar-mc",
+          sit: "เล่าเหตุการณ์ที่สถานีรถไฟ",
+          q: "____ saw ____ at the station yesterday.",
+          options: ["I / him", "Me / he", "Me / him", "I / he"],
+          answer: 0,
+          explain: "'I' อยู่หน้ากริยา (คนทำ) ส่วน 'him' อยู่หลังกริยา saw (คนถูกเห็น)"
+        },
+        {
+          type: "grammar-mc",
+          sit: "ชวนเพื่อนไปคาเฟ่ด้วยกัน",
+          q: "Please come with ____ to the cafe.",
+          options: ["I", "we", "me", "he"],
+          answer: 2,
+          explain: "หลังคำบุพบท (with, to, for, at) ต้องใช้รูปกรรมคือ 'me'"
+        },
+        {
+          type: "grammar-mc",
+          sit: "บอกเพื่อนว่ามีคนช่วยเราอยู่",
+          q: "____ always helps ____ with English.",
+          options: ["Him / I", "He / me", "He / I", "Him / me"],
+          answer: 1,
+          explain: "He เป็นคนช่วย (อยู่หน้ากริยา) และ me เป็นคนถูกช่วย (อยู่หลังกริยา)"
+        },
+        {
+          type: "sentence",
+          sentence: { words: ["He", "called", "me", "yesterday"], distractors: ["I", "him"], th: "เขาโทรหาฉันเมื่อวาน" }
         }
-
-        html += '<div class="grammar-examples-grid"></div>';
-        card.innerHTML = html;
-
-        var exGrid = card.querySelector(".grammar-examples-grid");
-        lesson.examples.forEach(function (ex) {
-          var btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "grammar-example-btn";
-          btn.innerHTML =
-            (ex.sit ? '<span class="grammar-sit-tag">กรณีใช้: ' + ex.sit + "</span>" : "") +
-            "<strong>🔊 " + ex.en + "</strong><small>" + ex.th + "</small>";
-          btn.addEventListener("click", function () {
-            AUDIO.speakEnglish(ex.en, false);
-          });
-          exGrid.appendChild(btn);
-        });
-
-        list.appendChild(card);
-      });
+      ]
+    },
+    {
+      id: "grammar-S2",
+      order: 2,
+      title: "ด่านที่ 2: การใช้ is / am / are และ was / were",
+      subtitle: "เมื่อประโยคไม่มีการกระทำ (หิว, เหนื่อย, อยู่บ้าน) ต้องเชื่อมด้วยคำไหน?",
+      color: "#0EA5E9",
+      teach: {
+        title: "กฎเหล็ก: ไม่มีกริยา ต้องใส่ is / am / are!",
+        rule: "ภาษาไทยพูด <em>\"ฉันหิว\"</em> ได้เลย แต่ภาษาอังกฤษ <strong>ถ้าไม่มีการกระทำ ต้องใส่ <code>is / am / are</code> เสมอ</strong>:<br>• ปัจจุบัน: <code>I → am</code> | <code>You / We / They → are</code> | <code>He / She / It → is</code><br>• อดีต (เมื่อวาน): <code>I / He / She / It → was</code> | <code>You / We / They → were</code>",
+        examples: [
+          { en: "I am hungry.", th: "ฉันหิว (ห้ามพูด I hungry)", sit: "บอกอาการ/ความรู้สึกตอนนี้" },
+          { en: "You are very kind.", th: "คุณใจดีมาก", sit: "พูดชมคนอื่นเวลาเขาช่วยเรา" },
+          { en: "She was at home yesterday.", th: "เมื่อวานเธออยู่ที่บ้าน", sit: "เล่าว่าเมื่อวานใครอยู่ที่ไหน" }
+        ]
+      },
+      exercises: [
+        {
+          type: "grammar-mc",
+          sit: "บอกเพื่อนว่าวันนี้เหนื่อยมาก",
+          q: "She ____ very tired today.",
+          options: ["are", "am", "is", "did"],
+          answer: 2,
+          explain: "She (เธอ 1 คน) ใช้คู่กับ 'is' เสมอในปัจจุบัน"
+        },
+        {
+          type: "grammar-mc",
+          sit: "บอกพนักงานร้านอาหารว่าหิว",
+          q: "____ hungry! Let's order food.",
+          options: ["I", "I am", "I are", "Me is"],
+          answer: 1,
+          explain: "I ต้องคู่กับ am (I am hungry) ห้ามละทิ้ง am"
+        },
+        {
+          type: "grammar-mc",
+          sit: "เล่าเรื่องเมื่อวานตอนเย็น",
+          q: "We ____ at the night market yesterday.",
+          options: ["are", "was", "were", "is"],
+          answer: 2,
+          explain: "yesterday เป็นอดีต และ We (หลายคน) ใช้คู่กับ 'were'"
+        },
+        {
+          type: "sentence",
+          sentence: { words: ["You", "are", "very", "kind"], distractors: ["is", "am"], th: "คุณใจดีมาก" }
+        }
+      ]
+    },
+    {
+      id: "grammar-S3",
+      order: 3,
+      title: "ด่านที่ 3: ปฏิเสธและตั้งคำถาม (Do / Does / Did / Not)",
+      subtitle: "วิธีพูดว่า 'ไม่' และตั้งคำถามเรื่องปัจจุบัน/อดีตอย่างถูกต้อง",
+      color: "#EC4899",
+      teach: {
+        title: "ห้ามพูด I not know! ต้องใช้ do / does / did ช่วย",
+        rule: "• ถ้ามี <code>is/am/are</code> เติม <code>not</code> หลังได้เลย (<code>I am not tired.</code>)<br>• ถ้าเป็นกริยาทั่วไป (<code>like, eat, see, know</code>) ใช้ <code>do/does/did</code> มาช่วย:<br>  - ปัจจุบัน: <code>I/You/We/They → don't / Do...?</code> | <code>He/She/It → doesn't / Does...?</code><br>  - <strong>อดีต: ใช้ <code>didn't / Did...?</code> ได้กับทุกประธาน!</strong> (กริยาหลัง did เป็นช่อง 1)",
+        examples: [
+          { en: "I don't know.", th: "ฉันไม่รู้", sit: "ตอบเวลาคนถามแล้วเราไม่ทราบ" },
+          { en: "He doesn't like coffee.", th: "เขาไม่ชอบกาแฟ", sit: "บอกรสนิยมของคนอื่น" },
+          { en: "Did you see him?", th: "คุณเห็นเขาไหม?", sit: "ถามถึงเหตุการณ์ที่เพิ่งผ่านมา" }
+        ]
+      },
+      exercises: [
+        {
+          type: "grammar-mc",
+          sit: "ถามเพื่อนถึงเหตุการณ์เมื่อเช้า",
+          q: "____ you see my friend this morning?",
+          options: ["Are", "Did", "Does", "Was"],
+          answer: 1,
+          explain: "ถามอดีตที่มีคำกริยาทั่วไป (see) ต้องใช้ 'Did' นำหน้า"
+        },
+        {
+          type: "grammar-mc",
+          sit: "บอกเพื่อนว่าไม่กินเผ็ด",
+          q: "I ____ like spicy food.",
+          options: ["not", "am not", "don't", "doesn't"],
+          answer: 2,
+          explain: "ปฏิเสธปัจจุบันของกริยาทั่วไป (like) กับประธาน I ใช้ 'don't'"
+        },
+        {
+          type: "grammar-mc",
+          sit: "บอกว่าเมื่อวานไม่ได้ไปทำงาน",
+          q: "She ____ go to the office yesterday.",
+          options: ["doesn't", "didn't", "isn't", "not"],
+          answer: 1,
+          explain: "yesterday เป็นอดีต จึงใช้ 'didn't' (+ กริยาช่อง 1 go)"
+        },
+        {
+          type: "sentence",
+          sentence: { words: ["Did", "you", "see", "him?"], distractors: ["Are", "he"], th: "คุณเห็นเขาไหม?" }
+        }
+      ]
+    },
+    {
+      id: "grammar-S4",
+      order: 4,
+      title: "ด่านที่ 4: คำเชื่อมประโยค (and, or, but, because, if, so)",
+      subtitle: "ต่อประโยคสั้นๆ ให้ยาวขึ้นและมีเหตุผลเหมือนเจ้าของภาษา",
+      color: "#10B981",
+      teach: {
+        title: "สูตรต่อประโยค: [ประโยค 1] + [คำเชื่อม] + [ประโยค 2]",
+        rule: "• <code>and</code> = และ (ไปทางเดียวกัน) • <code>or</code> = หรือ (เลือกอย่างใดอย่างหนึ่ง)<br>• <code>but</code> = แต่ (ขัดแย้งกัน) • <code>because</code> = เพราะว่า (บอกเหตุผล)<br>• <code>so</code> = ดังนั้น (บอกผลลัพธ์) • <code>if</code> = ถ้า (บอกเงื่อนไข)",
+        examples: [
+          { en: "I like tea and coffee.", th: "ฉันชอบชาและกาแฟ", sit: "บอกสิ่งที่ชอบ 2 อย่าง" },
+          { en: "It is cheap, but good.", th: "มันถูก แต่มันดีนะ", sit: "รีวิวของที่คุ้มราคา" },
+          { en: "Call me if you are free.", th: "โทรหาฉันนะ ถ้าคุณว่าง", sit: "นัดเพื่อนแบบมีเงื่อนไข" }
+        ]
+      },
+      exercises: [
+        {
+          type: "grammar-mc",
+          sit: "อธิบายเหตุผลที่อยู่บ้าน",
+          q: "I stayed home ____ it rained heavily.",
+          options: ["but", "or", "because", "if"],
+          answer: 2,
+          explain: "'because' แปลว่า 'เพราะว่า' ใช้บอกเหตุผล"
+        },
+        {
+          type: "grammar-mc",
+          sit: "ถามลูกค้าให้เลือกเครื่องดื่ม",
+          q: "Would you like hot coffee ____ iced tea?",
+          options: ["or", "because", "so", "if"],
+          answer: 0,
+          explain: "'or' แปลว่า 'หรือ' ใช้เชื่อมตัวเลือก 2 อย่าง"
+        },
+        {
+          type: "grammar-mc",
+          sit: "บอกเงื่อนไขให้เพื่อนติดต่อมา",
+          q: "Send me a message ____ you arrive at the airport.",
+          options: ["but", "or", "if", "so"],
+          answer: 2,
+          explain: "'if' แปลว่า 'ถ้า' ใช้บอกเงื่อนไข"
+        },
+        {
+          type: "sentence",
+          sentence: { words: ["It", "is", "cheap", "but", "good"], distractors: ["or", "if"], th: "มันถูกแต่มันดี" }
+        }
+      ]
+    },
+    {
+      id: "grammar-S5",
+      order: 5,
+      title: "ด่านที่ 5: คำนำหน้านาม (a/an/the) และคำบุพบท (in/on/at/to)",
+      subtitle: "ใช้ a/an/the และบอกตำแหน่ง/ทิศทาง in/on/at/to ไม่ให้สับสน",
+      color: "#F59E0B",
+      teach: {
+        title: "จำง่าย: a/an (ทั่วไป), the (เจาะจง) และ in/on/at/to",
+        rule: "• <code>a / an</code> = 1 อันแบบไหนก็ได้ (<code>an</code> ใช้หน้าเสียงสระ เช่น <code>an apple</code>)<br>• <code>the</code> = อันนั้นที่รู้กันทั้งคนพูดและคนฟัง (<code>Close the door</code>)<br>• <code>in</code> = ข้างใน • <code>on</code> = ข้างบน/วัน • <code>at</code> = จุดเฉพาะ/เวลาเป๊ะๆ • <code>to</code> = ไปยัง/ถึง",
+        examples: [
+          { en: "I have a pen and an egg.", th: "ฉันมีปากกา 1 ด้ามและไข่ 1 ฟอง", sit: "พูดถึงของทั่วไปอย่างละ 1 ชิ้น" },
+          { en: "Look at me.", th: "มองมาที่ฉันสิ", sit: "เรียกให้คนหันมามอง (look คู่ at)" },
+          { en: "Let's go to the market.", th: "ไปตลาดกันเถอะ", sit: "ชวนเดินทางไปสถานที่ (go คู่ to)" }
+        ]
+      },
+      exercises: [
+        {
+          type: "grammar-mc",
+          sit: "เรียกเพื่อนให้ดูรูปในมือถือ",
+          q: "Look ____ this picture! Isn't it beautiful?",
+          options: ["to", "at", "in", "on"],
+          answer: 1,
+          explain: "กริยา Look (มองดู) ใช้คู่กับ 'at' เสมอ (Look at)"
+        },
+        {
+          type: "grammar-mc",
+          sit: "สั่งอาหารเช้าเป็นไข่ 1 ฟอง",
+          q: "I would like ____ egg and a coffee, please.",
+          options: ["a", "an", "the", "to"],
+          answer: 1,
+          explain: "egg ขึ้นต้นด้วยเสียงสระ (เอ็ก) จึงใช้ 'an' นำหน้า"
+        },
+        {
+          type: "grammar-mc",
+          sit: "นัดเจอเพื่อนที่สถานี BTS",
+          q: "Let's meet ____ Siam Station at 5 p.m.",
+          options: ["on", "at", "to", "a"],
+          answer: 1,
+          explain: "ระบุจุดนัดพบเฉพาะ (Siam Station) ใช้ 'at' ครับ"
+        },
+        {
+          type: "sentence",
+          sentence: { words: ["Let's", "go", "to", "the", "market"], distractors: ["at", "an"], th: "ไปตลาดกันเถอะ" }
+        }
+      ]
+    },
+    {
+      id: "grammar-S6",
+      order: 6,
+      title: "ด่านที่ 6: สูตรใช้จริง (How much / How to / I didn't / No)",
+      subtitle: "รวมประโยคฮิตที่ถามหากันบ่อยที่สุดในชีวิตประจำวัน",
+      color: "#8B5CF6",
+      teach: {
+        title: "4 สูตรใช้จริงที่ฝรั่งใช้คุยทุกวัน",
+        rule: "• <code>How much...?</code> = <strong>ราคาเท่าไร</strong> (ใช้ตอนซื้อของ)<br>• <code>How to ...</code> = <strong>วิธีทำ...ยังไง</strong> (ตามด้วยกริยาช่อง 1 เช่น <code>How to get to...?</code>)<br>• <code>I didn't ...</code> = <strong>ฉันไม่ได้ทำ... (ในอดีต)</strong> เช่น <code>I didn't know</code><br>• <code>No</code> = ตอบสั้นๆ / ไม่มี (<code>No cash</code>) ส่วน <code>Not</code> = ใช้คู่กริยาช่วย (<code>I am not</code>)",
+        examples: [
+          { en: "How much is this?", th: "อันนี้ราคาเท่าไร?", sit: "ซื้อของที่ร้านค้า / ตลาดนัด" },
+          { en: "How to get to Asok?", th: "ไปอโศกยังไง?", sit: "ถามทางไปสถานีหรือสถานที่" },
+          { en: "I didn't see you yesterday.", th: "เมื่อวานฉันไม่เห็นคุณ", sit: "ทักเพื่อนที่ไม่ได้เจอกันเมื่อวาน" },
+          { en: "No problem! I have no cash.", th: "ไม่มีปัญหา! ฉันไม่มีเงินสดเลย", sit: "ตอบรับสบายๆ / บอกว่าไม่มีเงินสด" }
+        ]
+      },
+      exercises: [
+        {
+          type: "grammar-mc",
+          sit: "หยิบเสื้อที่ตลาดนัดขึ้นมาถามราคาแม่ค้า",
+          q: "Excuse me, ____ is this shirt?",
+          options: ["how to", "how much", "I didn't", "no"],
+          answer: 1,
+          explain: "ถามราคาสิ่งของใช้ 'How much' ครับ"
+        },
+        {
+          type: "grammar-mc",
+          sit: "บอกเพื่อนว่าเมื่อวานไม่ได้ยินเสียงโทรศัพท์",
+          q: "Sorry, ____ hear my phone yesterday.",
+          options: ["I didn't", "I am not", "no", "how to"],
+          answer: 0,
+          explain: "ปฏิเสธการกระทำในอดีต (yesterday) ใช้ 'I didn't' + กริยาช่อง 1 (hear)"
+        },
+        {
+          type: "grammar-mc",
+          sit: "บอกพนักงานว่าไม่มีเงินสดติดตัวเลย",
+          q: "Can I pay by card? I have ____ cash.",
+          options: ["not", "no", "didn't", "don't"],
+          answer: 1,
+          explain: "วางหน้าคำนาม (cash) เพื่อบอกว่า 'ไม่มี' ใช้ 'no' (I have no cash)"
+        },
+        {
+          type: "sentence",
+          sentence: { words: ["How", "much", "is", "this?"], distractors: ["to", "didn't"], th: "อันนี้ราคาเท่าไร?" }
+        }
+      ]
     }
-    renderGrammarQuiz();
+  ];
+
+  function buildGrammarStageTarget(st) {
+    return {
+      unit: { id: "grammar", title: "พื้นฐานแต่งประโยค" },
+      meta: {
+        id: st.id,
+        num: String(st.order),
+        label: st.title,
+        isGrammarStage: true,
+        customExercises: [{ type: "grammar-teach", teach: st.teach, stageTitle: st.title }].concat(st.exercises)
+      }
+    };
   }
 
-  function renderGrammarQuiz() {
-    var qEl = $("grammarQuizQ");
-    var hintEl = $("grammarQuizHint");
-    var optsEl = $("grammarQuizOpts");
-    var fbEl = $("grammarQuizFb");
-    var nextBtn = $("btnGrammarNext");
-    var progEl = $("grammarQuizProgress");
-    if (!qEl || !optsEl) return;
+  function startGrammarStage(st) {
+    var target = buildGrammarStageTarget(st);
+    startLesson(target.unit, target.meta);
+  }
 
-    if (grammarQuizIdx >= GRAMMAR_QUIZ.length) {
-      progEl.textContent = "จบแบบทดสอบพื้นฐาน!";
-      qEl.textContent = "คุณทำได้ " + grammarQuizScore + " / " + GRAMMAR_QUIZ.length + " คะแนน!";
-      hintEl.textContent = grammarQuizScore >= 6
-        ? "เก่งมากครับ! เข้าใจพื้นฐานการวางคำและเชื่อมประโยคแล้ว ลองไปลุยหมวดที่ 15 ต่อได้เลย"
-        : "ลองอ่านบทเรียนด้านบนอีกนิด แล้วกด 'เริ่มทดสอบใหม่' เพื่อทวนอีกรอบนะครับ";
-      optsEl.innerHTML = "";
-      fbEl.hidden = true;
-      nextBtn.hidden = true;
-      return;
+  function renderGrammarTeachExercise(stage, ex) {
+    var t = ex.teach;
+    var tableHtml = "";
+    if (t.table) {
+      tableHtml += '<div class="grammar-table-wrap"><table class="grammar-table"><thead><tr>';
+      t.table[0].forEach(function (h) { tableHtml += "<th>" + h + "</th>"; });
+      tableHtml += "</tr></thead><tbody>";
+      for (var r = 1; r < t.table.length; r++) {
+        tableHtml += "<tr>";
+        t.table[r].forEach(function (cell) { tableHtml += "<td>" + cell + "</td>"; });
+        tableHtml += "</tr>";
+      }
+      tableHtml += "</tbody></table></div>";
     }
 
-    var item = GRAMMAR_QUIZ[grammarQuizIdx];
-    grammarQuizAnswered = false;
-    progEl.textContent = "ข้อ " + (grammarQuizIdx + 1) + " / " + GRAMMAR_QUIZ.length;
-    qEl.textContent = item.q;
-    hintEl.textContent = item.hint;
-    fbEl.hidden = true;
-    nextBtn.hidden = true;
-    optsEl.innerHTML = "";
+    stage.innerHTML =
+      '<div class="exercise-prompt-label">บทเรียนปูพื้นฐาน • ' + ex.stageTitle + "</div>" +
+      '<h2 class="exercise-title">' + t.title + "</h2>" +
+      '<div class="grammar-teach-box">' +
+        '<p class="grammar-lesson-rule">' + t.rule + "</p>" +
+        tableHtml +
+        '<div class="grammar-examples-grid" id="grammarTeachExamples"></div>' +
+      "</div>";
 
-    item.options.forEach(function (opt, idx) {
+    var exGrid = $("grammarTeachExamples");
+    (t.examples || []).forEach(function (item) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "grammar-example-btn";
+      btn.innerHTML =
+        (item.sit ? '<span class="grammar-sit-tag">กรณีใช้: ' + item.sit + "</span>" : "") +
+        "<strong>🔊 " + item.en + "</strong><small>" + item.th + "</small>";
+      btn.addEventListener("click", function () {
+        AUDIO.speakEnglish(item.en, false);
+      });
+      exGrid.appendChild(btn);
+    });
+  }
+
+  function renderGrammarMcExercise(stage, ex) {
+    stage.innerHTML =
+      '<div class="exercise-prompt-label">เลือกคำที่ถูกต้องเพื่อแต่งประโยค</div>' +
+      (ex.sit ? '<div class="intro-situation-pill">กรณีใช้: ' + ex.sit + "</div>" : "") +
+      '<h2 class="exercise-title">' + ex.q + "</h2>" +
+      '<div class="options-grid" id="mcOptionsGrid"></div>';
+
+    var grid = $("mcOptionsGrid");
+    ex.options.forEach(function (opt, idx) {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "option-card";
+      btn.setAttribute("data-opt-idx", String(idx));
       btn.innerHTML = '<span class="option-key">' + (idx + 1) + "</span><span>" + opt + "</span>";
       btn.addEventListener("click", function () {
-        if (grammarQuizAnswered) return;
-        grammarQuizAnswered = true;
-        var isRight = idx === item.answer;
-        if (isRight) grammarQuizScore += 1;
-        optsEl.querySelectorAll(".option-card").forEach(function (b, i) {
-          b.disabled = true;
-          if (i === item.answer) b.classList.add("is-correct");
-          else if (i === idx && !isRight) b.classList.add("is-wrong");
+        if (currentLesson.checked) return;
+        currentLesson.selection = idx;
+        grid.querySelectorAll(".option-card").forEach(function (c) {
+          c.classList.toggle("is-selected", c === btn);
         });
-        fbEl.className = "grammar-quiz-fb " + (isRight ? "is-correct" : "is-wrong");
-        fbEl.textContent = (isRight ? "✓ ถูกต้อง! " : "✕ ยังไม่ถูก: ") + item.explain;
-        fbEl.hidden = false;
-        nextBtn.hidden = false;
-        nextBtn.textContent = grammarQuizIdx >= GRAMMAR_QUIZ.length - 1 ? "ดูคะแนนรวม" : "ข้อถัดไป";
-        AUDIO[isRight ? "playCorrect" : "playWrong"]();
+        checkExerciseAnswer(ex);
       });
-      optsEl.appendChild(btn);
+      grid.appendChild(btn);
     });
+  }
+
+  function renderGrammarView() {
+    var grid = $("grammarStagesGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    var doneCount = 0;
+
+    GRAMMAR_STAGES.forEach(function (st) {
+      var isDone = state.completedLessons.indexOf(st.id) !== -1;
+      if (isDone) doneCount += 1;
+
+      var card = document.createElement("article");
+      card.className = "unit-summary-card" + (isDone ? " is-done" : "");
+      card.style.setProperty("--unit-color", st.color);
+      card.innerHTML =
+        '<div class="unit-summary-top">' +
+          '<span class="unit-num-pill" style="background:' + st.color + '">ด่านที่ ' + st.order + "</span>" +
+          '<span class="unit-status-badge ' + (isDone ? "is-done" : "is-active") + '">' + (isDone ? "ผ่านแล้ว ✓" : "5 ขั้นตอน • +10 XP") + "</span>" +
+        "</div>" +
+        '<h3 class="unit-summary-title">' + st.title.replace(/^ด่านที่ \d+:\s*/, "") + "</h3>" +
+        '<p class="unit-summary-sub">' + st.subtitle + "</p>";
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn " + (isDone ? "btn-secondary" : "btn-primary") + " btn-sm btn-block";
+      btn.textContent = isDone ? "เล่นทวนด่านนี้" : "เข้าเล่นด่าน";
+      btn.addEventListener("click", function () {
+        startGrammarStage(st);
+      });
+      card.appendChild(btn);
+      grid.appendChild(card);
+    });
+
+    if ($("grammarProgressPill")) {
+      $("grammarProgressPill").textContent = "ผ่านแล้ว " + doneCount + " / " + GRAMMAR_STAGES.length + " ด่าน";
+    }
   }
 
   function renderStatsView() {
