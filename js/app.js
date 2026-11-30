@@ -1476,15 +1476,21 @@
       state.ownedItems.push(item.id);
       state.equippedOutfit[item.slot] = item.id;
       AUDIO.playComplete();
-      reaction = isIsan
-        ? "โอ๊ย หล่อคัก! ขอบคุณหลายๆ เด้อที่แลก " + item.name + " ให้บักแหล่!"
-        : "หล่อเลยครับ ขอบคุณมากนะครับที่แลก " + item.name + " ให้บักแหล่!";
+      reaction = tDialect({
+        th: "หล่อเลยครับ ขอบคุณมากนะครับที่แลก " + item.name + " ให้บักแหล่!",
+        isan: "โอ๊ย หล่อคัก! ขอบคุณหลายๆ เด้อที่แลก " + item.name + " ให้บักแหล่!",
+        north: "หล่อแต๊ๆ เน้อ! ขอบคุณจ๊าดนักตี้แลก " + item.name + " หื้อบักแหล่!",
+        south: "หล่อจังหู! ขอบคุณมากนะที่แลก " + item.name + " ให้บักแหล่!"
+      });
     } else {
       state.equippedOutfit[item.slot] = item.id;
       AUDIO.playPop();
-      reaction = isIsan
-        ? "เปลี่ยนมาใส่ " + item.name + " แล้วเด้อ เท่ปานพระเอก!"
-        : "เปลี่ยนมาใส่ " + item.name + " แล้วครับ ดูดีขึ้นเลยไหมครับ!";
+      reaction = tDialect({
+        th: "เปลี่ยนมาใส่ " + item.name + " แล้วครับ ดูดีขึ้นเลยไหมครับ!",
+        isan: "เปลี่ยนมาใส่ " + item.name + " แล้วเด้อ เท่ปานพระเอก!",
+        north: "เปลี่ยนมาใส่ " + item.name + " แล้วเน้อ หล่อปานพระเอกเลย!",
+        south: "เปลี่ยนมาใส่ " + item.name + " แล้วนะ หล่อแรงเลยหม้าย!"
+      });
     }
 
     saveState();
@@ -2078,9 +2084,12 @@
         var dlg = ASSISTANT.dialogue[state.assistantLang];
         var praise = ms.mistakes === 0
           ? ASSISTANT.pickRandom(dlg.correct)
-          : (state.assistantLang === "isan"
-            ? "จับคู่ครบแล้วเด้อ พลาดไป " + ms.mistakes + " เทื่อ บ่เป็นหยัง สู้ต่อ!"
-            : "จับคู่ครบแล้วครับ พลาดไป " + ms.mistakes + " ครั้ง สู้ต่อไปนะ!");
+          : tDialect({
+              th: "จับคู่ครบแล้วครับ พลาดไป " + ms.mistakes + " ครั้ง สู้ต่อไปนะ!",
+              isan: "จับคู่ครบแล้วเด้อ พลาดไป " + ms.mistakes + " เทื่อ บ่เป็นหยัง สู้ต่อ!",
+              north: "จับคู่ครบแล้วเน้อ พลาดไป " + ms.mistakes + " กำ บ่เป๋นหยัง สู้ต่อ!",
+              south: "จับคู่ครบแล้วนะ พลาดไป " + ms.mistakes + " ที ไม่พรือ สู้ต่อ!"
+            });
         setLessonMood(ms.mistakes === 0 ? "cheer" : "happy");
         $("lessonAssistantMsg").textContent = praise;
         $("lessonFooter").hidden = false;
@@ -2088,7 +2097,12 @@
         $("feedbackBanner").hidden = false;
         $("feedbackIcon").textContent = ms.mistakes === 0 ? "✓" : "!";
         $("feedbackTitle").textContent = ms.mistakes === 0
-          ? (state.assistantLang === "isan" ? "จับคู่ครบถืกเบิดเลย!" : "จับคู่ครบถูกต้องทั้งหมด!")
+          ? tDialect({
+              th: "จับคู่ครบถูกต้องทั้งหมด!",
+              isan: "จับคู่ครบถืกเบิดเลย!",
+              north: "จับคู่ครบถูกหมดเลยเน้อ!",
+              south: "จับคู่ครบถูกหมดเลยนะ!"
+            })
           : "จับคู่ครบแล้ว (พลาด " + ms.mistakes + " ครั้ง)";
         $("feedbackDetail").textContent = "";
         $("btnLessonAction").hidden = false;
@@ -2414,10 +2428,12 @@
     $("btnSkipSpeak").addEventListener("click", function () {
       if (currentLesson.checked) return;
       currentLesson.checked = true;
-      $("lessonAssistantMsg").textContent =
-        state.assistantLang === "isan"
-          ? "บ่เป็นหยังเด้อ ข้ามไปข้อต่อไปได้เลย!"
-          : "ไม่เป็นไรครับ ข้ามข้อฝึกพูดไปต่อได้เลย!";
+      $("lessonAssistantMsg").textContent = tDialect({
+        th: "ไม่เป็นไรครับ ข้ามข้อฝึกพูดไปต่อได้เลย!",
+        isan: "บ่เป็นหยังเด้อ ข้ามไปข้อต่อไปได้เลย!",
+        north: "บ่เป๋นหยังเน้อ ข้ามไปข้อต่อไปได้เลย!",
+        south: "ไม่พรือนะ ข้ามไปข้อต่อไปได้เลย!"
+      });
       $("lessonFooter").hidden = false;
       $("feedbackBanner").hidden = true;
       $("btnLessonAction").hidden = false;
@@ -2530,7 +2546,12 @@
       $("lessonAssistantMsg").textContent = correctLine;
       $("lessonFooter").className = "lesson-footer is-correct";
       $("feedbackIcon").textContent = "✓";
-      $("feedbackTitle").textContent = isIsan ? "แม่นแล้วเด้อ!" : "ถูกต้องครับ!";
+      $("feedbackTitle").textContent = tDialect({
+        th: "ถูกต้องครับ!",
+        isan: "แม่นแล้วเด้อ!",
+        north: "ถูกแล้วเน้อ!",
+        south: "ถูกแล้วนะ!"
+      });
       $("feedbackDetail").textContent = correctLabel;
       if (ex.type === "sentence") {
         AUDIO.speakEnglish(ex.sentence.words.join(" "), false);
@@ -2557,16 +2578,24 @@
       var wrongLine = ASSISTANT.pickRandom(dlg.wrong);
       if (!currentLesson.meta.isMistakeReview && state.hearts <= 0) {
         currentLesson.outOfHearts = true;
-        wrongLine = isIsan
-          ? "หัวใจเบิดแล้วเด้อ! ออกไปเติมหัวใจก่อนแล้วค่อยมาลุยใหม่"
-          : "หัวใจหมดแล้วครับ! ออกไปเติมหัวใจก่อนแล้วค่อยมาลุยใหม่นะ";
+        wrongLine = tDialect({
+          th: "หัวใจหมดแล้วครับ! ออกไปเติมหัวใจก่อนแล้วค่อยมาลุยใหม่นะ",
+          isan: "หัวใจเบิดแล้วเด้อ! ออกไปเติมหัวใจก่อนแล้วค่อยมาลุยใหม่",
+          north: "หัวใจ๋หมดแล้วเน้อ! ออกไปเติมหัวใจ๋ก่อนแล้วก่อยมาลุยใหม่",
+          south: "หัวใจหมดแล้วนะ! ออกไปเติมหัวใจก่อนแล้วค่อยมาลุยใหม่"
+        });
       }
       $("lessonAssistantMsg").textContent = wrongLine;
       $("lessonFooter").className = "lesson-footer is-wrong";
       $("feedbackIcon").textContent = "!";
       $("feedbackTitle").textContent = currentLesson.outOfHearts
         ? "หัวใจหมดแล้ว!"
-        : (isIsan ? "คำตอบที่ถืกคือ:" : "คำตอบที่ถูกต้องคือ:");
+        : tDialect({
+            th: "คำตอบที่ถูกต้องคือ:",
+            isan: "คำตอบที่ถืกคือ:",
+            north: "คำตอบตี้ถูกคือ:",
+            south: "คำตอบที่ถูกคือ:"
+          });
       $("feedbackDetail").textContent = correctLabel;
       if (ex.type === "sentence") {
         AUDIO.speakEnglish(ex.sentence.words.join(" "), false);
@@ -2643,9 +2672,12 @@
     if (!passed) {
       speechText = dlg.completeZeroXp;
     } else if (isMistakeReview) {
-      speechText = isIsan
-        ? "เยี่ยมคัก! แก้มือคำที่เคยผิดได้แล้วเด้อ เก่งขึ้นหลายเลย!"
-        : "เยี่ยมมากครับ แก้มือคำที่เคยผิดได้แล้ว จำแม่นขึ้นอีกเยอะเลย!";
+      speechText = tDialect({
+        th: "เยี่ยมมากครับ แก้มือคำที่เคยผิดได้แล้ว จำแม่นขึ้นอีกเยอะเลย!",
+        isan: "เยี่ยมคัก! แก้มือคำที่เคยผิดได้แล้วเด้อ เก่งขึ้นหลายเลย!",
+        north: "เยี่ยมขนาด! แก้มือคำตี้เกยผิดได้แล้วเน้อ เก่งขึ้นนักเลย!",
+        south: "เยี่ยมจังหู! แก้มือคำที่เคยผิดได้แล้วนะ เก่งขึ้นเยอะเลย!"
+      });
     } else if (isReplay) {
       speechText = accuracy === 100 ? dlg.completeReplayFull : dlg.completeReplayLow;
     } else {
@@ -2653,23 +2685,37 @@
     }
 
     if (!passed) {
-      $("completeTitle").textContent = isIsan
-        ? "ยังไม่ผ่านเกณฑ์ (60%) เด้อ!"
-        : "ยังไม่ผ่านเกณฑ์ (60%) ครับ";
+      $("completeTitle").textContent = tDialect({
+        th: "ยังไม่ผ่านเกณฑ์ (60%) ครับ",
+        isan: "ยังไม่ผ่านเกณฑ์ (60%) เด้อ!",
+        north: "ยังบ่ผ่านเกณฑ์ (60%) เน้อ!",
+        south: "ยังไม่ผ่านเกณฑ์ (60%) นะ!"
+      });
     } else {
-      $("completeTitle").textContent = isIsan
-        ? "ผ่านด่านเรียบร้อยแล้วเด้อ!"
-        : "ผ่านด่านเรียบร้อยแล้ว!";
+      $("completeTitle").textContent = tDialect({
+        th: "ผ่านด่านเรียบร้อยแล้ว!",
+        isan: "ผ่านด่านเรียบร้อยแล้วเด้อ!",
+        north: "ผ่านด่านเรียบร้อยแล้วเน้อ!",
+        south: "ผ่านด่านเรียบร้อยแล้วนะ!"
+      });
     }
-    $("completeSpeakerTag").textContent = isIsan ? "บักแหล่แซวว่า" : "บักแหล่พูดว่า";
-    $("completeSpeech").textContent = speechText;
+    $("completeSpeakerTag").textContent = getCharName() + tDialect({
+      th: " พูดว่า",
+      isan: " แซวว่า",
+      north: " อู้ว่า",
+      south: " แหลงว่า"
+    });
+    $("completeSpeech").textContent = withCharName(speechText);
 
     var nextBtn = $("btnCompleteNext");
     if (nextTarget) {
       nextBtn.hidden = false;
-      nextBtn.textContent = isIsan
-        ? "ไปด่านถัดไปโลด (" + nextTarget.meta.label + ")"
-        : "ไปด่านถัดไปเลย (" + nextTarget.meta.label + ")";
+      nextBtn.textContent = tDialect({
+        th: "ไปด่านถัดไปเลย (" + nextTarget.meta.label + ")",
+        isan: "ไปด่านถัดไปโลด (" + nextTarget.meta.label + ")",
+        north: "ไปด่านต่อไปเลยเน้อ (" + nextTarget.meta.label + ")",
+        south: "ไปด่านถัดไปเลยเหอ (" + nextTarget.meta.label + ")"
+      });
     } else {
       nextBtn.hidden = true;
     }
@@ -2793,7 +2839,12 @@
       '<div class="word-showcase">' +
       '<div class="word-showcase-en">หมดเวลา!</div>' +
       '<div class="word-showcase-phonetic">ทำได้ ' + score + " ข้อ • ได้โบนัส +" + bonusXp + " XP" + (isRecord ? " (สถิติใหม่!)" : "") + "</div>" +
-      "<p>" + (isIsan ? "มือไวคักเด้อพี่น้อง ลองกดเล่นอีกรอบเอาสถิติใหม่โลด!" : "ไวมากเลยครับ อยากลองทำลายสถิติอีกรอบไหม?") + "</p>" +
+      "<p>" + tDialect({
+        th: "ไวมากเลยครับ อยากลองทำลายสถิติอีกรอบไหม?",
+        isan: "มือไวคักเด้อพี่น้อง ลองกดเล่นอีกรอบเอาสถิติใหม่โลด!",
+        north: "มือไวแต๊ๆ เน้อ ลองกดเล่นแหมกำเอาสถิติใหม่เต๊อะ!",
+        south: "มือไวจังหู! ลองกดเล่นอีกรอบเอาสถิติใหม่เหอ!"
+      }) + "</p>" +
       '<div class="word-showcase-audio" id="speedEndActions"></div>' +
       "</div>";
 
@@ -3393,9 +3444,12 @@
       updateHud();
       if (state.baklaeVoiceEnabled) {
         AUDIO.speakThai(
-          state.assistantLang === "isan"
-            ? "เปิดเสียงบักแหล่แล้วเด้อ"
-            : "เปิดเสียงพูดของบักแหล่แล้วครับ",
+          withCharName(tDialect({
+            th: "เปิดเสียงพูดของบักแหล่แล้วครับ",
+            isan: "เปิดเสียงบักแหล่แล้วเด้อ",
+            north: "เปิดเสียงอู้ของบักแหล่แล้วเน้อ",
+            south: "เปิดเสียงแหลงของบักแหล่แล้วนะ"
+          })),
           30,
           true
         );
