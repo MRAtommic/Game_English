@@ -1045,6 +1045,101 @@
     return "";
   }
 
+  function getLowerColor(shirtId) {
+    if (shirtId === "shirt-sabai") return "#581C87";
+    if (shirtId === "shirt-chutthai") return "#BE185D";
+    if (shirtId === "shirt-raj" || shirtId === "shirt-chong") return "#78350F";
+    if (shirtId === "shirt-lanna") return "#991B1B";
+    if (shirtId === "shirt-phaekhama") return "#312E81";
+    if (shirtId === "shirt-batik" || shirtId === "shirt-yaya") return "#0369A1";
+    return "#1E293B";
+  }
+
+  function getBakLaeFullBodySvg(mood, equipped) {
+    var eq = equipped || {};
+    var isFemale = eq.gender === "female";
+    var skin = findById(SKIN_TONES, eq.skin || "fair");
+    var hairColor = findById(HAIR_COLORS, eq.hairColor || "black");
+    var hairStyleId = eq.hairStyle || (isFemale ? "longwave" : "comma");
+    var shirtId = eq.shirt || "shirt-default";
+    var sleeve = getSleeveColor(shirtId);
+    var lowerCol = getLowerColor(shirtId);
+    var isSkirt = isFemale || shirtId === "shirt-sabai" || shirtId === "shirt-chutthai" || shirtId === "shirt-yaya";
+
+    var brows =
+      mood === "oops"
+        ? '<path d="M35 38 Q40 37 45 39.5" stroke="' + hairColor.main + '" stroke-width="' + (isFemale ? "1.7" : "2.1") + '" fill="none" stroke-linecap="round"/><path d="M55 39.5 Q60 37 65 38" stroke="' + hairColor.main + '" stroke-width="' + (isFemale ? "1.7" : "2.1") + '" fill="none" stroke-linecap="round"/>'
+        : '<path d="M35 38.5 Q40 36.2 45.5 38.2" stroke="' + hairColor.main + '" stroke-width="' + (isFemale ? "1.7" : "2.2") + '" fill="none" stroke-linecap="round"/><path d="M54.5 38.2 Q60 36.2 65 38.5" stroke="' + hairColor.main + '" stroke-width="' + (isFemale ? "1.7" : "2.2") + '" fill="none" stroke-linecap="round"/>';
+    var lashes = isFemale
+      ? '<path d="M36 42.6 L33.8 40.6 M64 42.6 L66.2 40.6" stroke="#1E1815" stroke-width="1.5" stroke-linecap="round"/>'
+      : "";
+    var eyes =
+      mood === "cheer"
+        ? '<path d="M36 44.5 Q41 40 46 44.5" stroke="#1E1815" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M54 44.5 Q59 40 64 44.5" stroke="#1E1815" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+        : '<path d="M36.5 43.2 Q41 40.5 45.5 43.2" stroke="#1E1815" stroke-width="1.9" fill="none" stroke-linecap="round"/>' +
+          '<path d="M54.5 43.2 Q59 40.5 63.5 43.2" stroke="#1E1815" stroke-width="1.9" fill="none" stroke-linecap="round"/>' +
+          lashes +
+          '<ellipse cx="41" cy="44.3" rx="4.1" ry="' + (isFemale ? "3.5" : "3.2") + '" fill="#FFFDFB"/>' +
+          '<ellipse cx="59" cy="44.3" rx="4.1" ry="' + (isFemale ? "3.5" : "3.2") + '" fill="#FFFDFB"/>' +
+          '<circle cx="41.5" cy="44.2" r="2.7" fill="#231915"/><circle cx="59.5" cy="44.2" r="2.7" fill="#231915"/>' +
+          '<circle cx="42.4" cy="43.1" r="1.05" fill="#FFF"/><circle cx="60.4" cy="43.1" r="1.05" fill="#FFF"/>';
+    var mouth =
+      mood === "cheer"
+        ? '<path d="M42 55.5 Q50 63.5 58 55.5 Z" fill="#D85B5B" stroke="#8E3535" stroke-width="1.4"/><path d="M44 56.5 Q50 58 56 56.5" stroke="#FFF" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+        : mood === "oops"
+        ? '<path d="M45 57.5 Q50 55.5 55 57.5" stroke="#8E3535" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+        : '<path d="M43 55.5 Q50 60.5 57 54.8" stroke="#9C5248" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+
+    var legsSvg =
+      '<g class="walk-leg-l">' +
+        '<rect x="46" y="122" width="11" height="34" rx="5" fill="' + (isSkirt ? skin.neck : lowerCol) + '"/>' +
+        '<ellipse cx="52" cy="157" rx="8" ry="4.5" fill="#1E293B"/>' +
+      "</g>" +
+      '<g class="walk-leg-r">' +
+        '<rect x="63" y="122" width="11" height="34" rx="5" fill="' + (isSkirt ? skin.face : lowerCol) + '"/>' +
+        '<ellipse cx="69" cy="157" rx="8" ry="4.5" fill="#0F172A"/>' +
+      "</g>";
+
+    var lowerGarmentSvg = isSkirt
+      ? '<path d="M40 100 L80 100 L84 142 Q60 147 36 142 Z" fill="' + lowerCol + '"/>' +
+        '<path d="M37 136 Q60 141 83 136" stroke="#FBBF24" stroke-width="2" fill="none" opacity="0.85"/>'
+      : '<path d="M40 100 L80 100 L78 128 L62 128 L60 114 L58 128 L42 128 Z" fill="' + lowerCol + '"/>';
+
+    return (
+      '<svg class="fullbody-svg" viewBox="0 0 120 172" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<ellipse cx="60" cy="161" rx="28" ry="6" fill="rgba(0,0,0,0.34)"/>' +
+      legsSvg +
+      lowerGarmentSvg +
+      '<g class="walk-arm-l">' +
+        '<path d="M40 82 L30 112" stroke="' + sleeve + '" stroke-width="8" stroke-linecap="round"/>' +
+        '<circle cx="29" cy="114" r="4.5" fill="' + skin.face + '"/>' +
+      "</g>" +
+      '<g transform="translate(10, 8)">' +
+        renderShirtSvg(shirtId) +
+      "</g>" +
+      '<g class="walk-arm-r">' +
+        '<path d="M80 82 L90 112" stroke="' + sleeve + '" stroke-width="8" stroke-linecap="round"/>' +
+        '<circle cx="91" cy="114" r="4.5" fill="' + skin.face + '"/>' +
+      "</g>" +
+      '<g transform="translate(10, 6)">' +
+        renderHairBackSvg(hairStyleId, hairColor) +
+        '<path d="M44 61 L44 73 Q50 76 56 73 L56 61 Z" fill="' + skin.neck + '"/>' +
+        '<path d="M44 63 Q50 67 56 63 L56 66 Q50 69 44 66 Z" fill="' + skin.shadow + '" opacity="0.65"/>' +
+        '<ellipse cx="30.5" cy="46.5" rx="3.4" ry="5.5" fill="' + skin.ear + '"/>' +
+        '<ellipse cx="69.5" cy="46.5" rx="3.4" ry="5.5" fill="' + skin.ear + '"/>' +
+        '<path d="M31.5 34 C31.5 22 39.5 17 50 17 C60.5 17 68.5 22 68.5 34 L67.2 48.5 C66.2 57.2 57.5 64.2 50 65.2 C42.5 64.2 33.8 57.2 32.8 48.5 Z" fill="' + skin.face + '"/>' +
+        '<ellipse cx="37.5" cy="50.5" rx="3.8" ry="1.9" fill="#E88B84" opacity="' + (isFemale ? "0.45" : "0.3") + '"/>' +
+        '<ellipse cx="62.5" cy="50.5" rx="3.8" ry="1.9" fill="#E88B84" opacity="' + (isFemale ? "0.45" : "0.3") + '"/>' +
+        '<path d="M50 42.5 L49.3 49.5 Q50.2 51 51.6 49.5" stroke="' + skin.nose + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+        brows + eyes + mouth +
+        renderHairSvg(hairStyleId, hairColor) +
+        renderHeadSvg(eq.head || "head-default") +
+        renderAccessorySvg(eq.accessory || "acc-none") +
+      "</g>" +
+      "</svg>"
+    );
+  }
+
   window.LINGO_DATA.assistant = {
     wardrobeItems: WARDROBE_ITEMS,
     skinTones: SKIN_TONES,
@@ -1053,6 +1148,7 @@
     quests: QUESTS,
     badges: BADGES,
     getAvatarSvg: getBakLaeSvg,
+    getFullBodySvg: getBakLaeFullBodySvg,
     dialogue: DIALOGUE,
     pickRandom: pickRandom,
     replyToUser: replyToUser,

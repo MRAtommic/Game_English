@@ -3391,30 +3391,74 @@ button {
 .story-visual-stage {
   position: relative;
   width: 100%;
-  height: 204px;
-  border-radius: 18px;
+  height: 290px;
+  border-radius: 20px;
   overflow: hidden;
-  border: 1.5px solid var(--border-light);
-  box-shadow: var(--shadow-card);
+  border: 2px solid var(--border-light);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
   background: #0F172A;
 }
 
-.story-bg-svg {
+.story-bg-photo {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  display: block;
+  object-fit: cover;
+  object-position: center;
+  animation: storyBgPan 24s ease-in-out infinite;
+  will-change: transform;
 }
+
+.story-light-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.story-floor-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 48%, rgba(15, 23, 42, 0.35) 100%),
+    linear-gradient(to top, rgba(15, 23, 42, 0.62) 0%, rgba(15, 23, 42, 0.12) 34%, transparent 60%);
+}
+
+.story-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.story-mote {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 248, 220, 0.85);
+  box-shadow: 0 0 10px rgba(253, 224, 71, 0.9);
+  animation: storyMoteFloat 6s ease-in-out infinite;
+}
+
+.story-mote.m1 { left: 16%; top: 28%; animation-duration: 5.5s; }
+.story-mote.m2 { left: 38%; top: 44%; animation-duration: 7.2s; animation-delay: -2s; width: 4px; height: 4px; }
+.story-mote.m3 { left: 56%; top: 22%; animation-duration: 6.4s; animation-delay: -1s; }
+.story-mote.m4 { left: 74%; top: 36%; animation-duration: 8s; animation-delay: -3.5s; width: 5px; height: 5px; }
+.story-mote.m5 { left: 86%; top: 55%; animation-duration: 6.8s; animation-delay: -4s; width: 4px; height: 4px; }
 
 .story-stage-actors {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   height: 100%;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  padding: 12px 26px 10px;
+  padding: 16px 44px 14px;
   pointer-events: none;
 }
 
@@ -3424,25 +3468,87 @@ button {
   align-items: center;
   gap: 4px;
   animation: storyCharBob 3.2s ease-in-out infinite;
+  will-change: transform;
 }
 
 .story-actor-npc {
   animation-delay: -1.6s;
 }
 
-.story-actor-avatar {
-  width: 82px;
-  height: 82px;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.28));
+.story-actor-full {
+  width: 112px;
+  height: 162px;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.42));
 }
 
-.story-actor-npc-card {
-  width: 64px;
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+.fullbody-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.story-actor.is-walking {
+  animation: storyWalkInLeft 1.45s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+}
+
+.story-actor.is-walking-npc {
+  animation: storyWalkInRight 1.45s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+}
+
+.story-actor.is-walking .walk-leg-l,
+.story-actor.is-walking-npc .walk-leg-l {
+  transform-origin: 51px 122px;
+  animation: storyLegSwing 0.42s ease-in-out infinite alternate;
+}
+
+.story-actor.is-walking .walk-leg-r,
+.story-actor.is-walking-npc .walk-leg-r {
+  transform-origin: 68px 122px;
+  animation: storyLegSwing 0.42s ease-in-out infinite alternate-reverse;
+}
+
+.story-actor.is-walking .walk-arm-l,
+.story-actor.is-walking-npc .walk-arm-l {
+  transform-origin: 40px 82px;
+  animation: storyArmSwing 0.42s ease-in-out infinite alternate-reverse;
+}
+
+.story-actor.is-walking .walk-arm-r,
+.story-actor.is-walking-npc .walk-arm-r {
+  transform-origin: 80px 82px;
+  animation: storyArmSwing 0.42s ease-in-out infinite alternate;
+}
+
+@keyframes storyBgPan {
+  0%, 100% { transform: scale(1.03) translateX(0px); }
+  50% { transform: scale(1.09) translateX(-10px); }
+}
+
+@keyframes storyMoteFloat {
+  0%, 100% { transform: translate(0, 0) scale(0.85); opacity: 0.35; }
+  50% { transform: translate(12px, -18px) scale(1.15); opacity: 0.9; }
+}
+
+@keyframes storyWalkInLeft {
+  0% { transform: translateX(-120px) translateY(0); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateX(0) translateY(0); opacity: 1; }
+}
+
+@keyframes storyWalkInRight {
+  0% { transform: translateX(120px) translateY(0); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateX(0) translateY(0); opacity: 1; }
+}
+
+@keyframes storyLegSwing {
+  0% { transform: rotate(-16deg); }
+  100% { transform: rotate(16deg); }
+}
+
+@keyframes storyArmSwing {
+  0% { transform: rotate(-14deg); }
+  100% { transform: rotate(14deg); }
 }
 
 .story-actor-tag {
@@ -3526,13 +3632,13 @@ button {
 
 @media (max-width: 600px) {
   .story-visual-stage {
-    height: 168px;
+    height: 220px;
   }
   .story-stage-actors {
-    padding: 10px 14px 8px;
+    padding: 10px 18px 8px;
   }
-  .story-actor-avatar {
-    width: 68px;
-    height: 68px;
+  .story-actor-full {
+    width: 90px;
+    height: 130px;
   }
 }

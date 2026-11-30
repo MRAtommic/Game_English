@@ -2783,33 +2783,46 @@
   function renderStoryVisualStage(story, sceneIdx, mood) {
     var stage = $("storyVisualStage");
     if (!stage || !story) return;
-    var bgSvg = typeof DATA.getStorySceneSvg === "function"
-      ? DATA.getStorySceneSvg(story.id, sceneIdx)
-      : "";
+    var metaMap = DATA.STORY_SCENES_META || {};
+    var meta = metaMap[story.id] || { img: "assets/stories/airport.jpg", tint: "none" };
     var scene = story.scenes[sceneIdx];
     var npcLabel = scene ? scene.npcName.split("(")[0].trim() : "NPC";
-    var baklaeSvg = ASSISTANT.getAvatarSvg(mood || "happy", state.equippedOutfit);
+    var playerSvg = typeof ASSISTANT.getFullBodySvg === "function"
+      ? ASSISTANT.getFullBodySvg(mood || "happy", state.equippedOutfit)
+      : ASSISTANT.getAvatarSvg(mood || "happy", state.equippedOutfit);
+    var npcSvg = typeof DATA.getStoryNpcFullBodySvg === "function"
+      ? DATA.getStoryNpcFullBodySvg(story.id)
+      : "";
+    var isEntrance = !mood || mood === "happy";
+
     stage.innerHTML =
-      bgSvg +
+      '<img class="story-bg-photo" src="' + meta.img + '" alt="" />' +
+      '<div class="story-light-overlay" style="background:' + meta.tint + '"></div>' +
+      '<div class="story-floor-vignette"></div>' +
+      '<div class="story-particles">' +
+        '<span class="story-mote m1"></span><span class="story-mote m2"></span>' +
+        '<span class="story-mote m3"></span><span class="story-mote m4"></span>' +
+        '<span class="story-mote m5"></span>' +
+      "</div>" +
       '<div class="story-stage-actors">' +
-        '<div class="story-actor story-actor-player">' +
-          '<div class="story-actor-avatar">' + baklaeSvg + "</div>" +
+        '<div class="story-actor story-actor-player' + (isEntrance ? " is-walking" : "") + '">' +
+          '<div class="story-actor-full">' + playerSvg + "</div>" +
           '<span class="story-actor-tag">' + getCharName() + "</span>" +
         "</div>" +
-        '<div class="story-actor story-actor-npc">' +
-          '<div class="story-actor-npc-card">' +
-            '<svg viewBox="0 0 60 60" width="54" height="54" aria-hidden="true">' +
-              '<circle cx="30" cy="30" r="28" fill="#FFF8EB" stroke="' + (story.bgColor || "#1E88E5") + '" stroke-width="2.5"/>' +
-              '<circle cx="30" cy="23" r="10.5" fill="#F2C6A0"/>' +
-              '<path d="M19 20 C20 11 40 11 41 20 C37 15 23 15 19 20 Z" fill="#4A3222"/>' +
-              '<circle cx="26.5" cy="23" r="1.4" fill="#1E1815"/><circle cx="33.5" cy="23" r="1.4" fill="#1E1815"/>' +
-              '<path d="M26 27.5 Q30 30.5 34 27.5" stroke="#8E3535" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
-              '<path d="M14 52 C16 39 44 39 46 52 Z" fill="' + (story.bgColor || "#1E88E5") + '"/>' +
-            "</svg>" +
-          "</div>" +
+        '<div class="story-actor story-actor-npc' + (isEntrance ? " is-walking-npc" : "") + '">' +
+          '<div class="story-actor-full">' + npcSvg + "</div>" +
           '<span class="story-actor-tag is-npc">' + npcLabel + "</span>" +
         "</div>" +
       "</div>";
+
+    if (isEntrance) {
+      setTimeout(function () {
+        var actors = stage.querySelectorAll(".story-actor");
+        actors.forEach(function (a) {
+          a.classList.remove("is-walking", "is-walking-npc");
+        });
+      }, 1550);
+    }
   }
 
   function renderStoryScene() {
