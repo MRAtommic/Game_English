@@ -3,7 +3,7 @@
   var soundEnabled = true;
   var baklaeVoiceEnabled = true;
   var preferredThaiVoiceURI = "";
-  var voiceGender = "male";
+  var voiceGender = "female";
   var speechSpeedMode = "normal";
   var SPEECH_SPEED_MAP = {
     slow: 0.85,
@@ -234,17 +234,17 @@
   function scoreThaiVoice(voice) {
     var name = (voice.name || "").toLowerCase();
     var score = 0;
-    if (name.indexOf("natural") !== -1 || name.indexOf("neural") !== -1) score += 100;
-    if (name.indexOf("online") !== -1) score += 40;
-    if (name.indexOf("google") !== -1) score += 80;
+    if (name.indexOf("natural") !== -1 || name.indexOf("neural") !== -1) score += 220;
+    if (name.indexOf("google") !== -1) score += 180;
+    if (name.indexOf("online") !== -1) score += 80;
+    if (!voice.localService) score += 40;
     if (voiceGender === "male") {
-      if (isMaleVoiceName(name)) score += 140;
-      if (isFemaleVoiceName(name)) score -= 60;
+      if (isMaleVoiceName(name)) score += 90;
+      if (isFemaleVoiceName(name)) score -= 30;
     } else {
-      if (isFemaleVoiceName(name)) score += 140;
-      if (isMaleVoiceName(name)) score -= 60;
+      if (isFemaleVoiceName(name)) score += 90;
+      if (isMaleVoiceName(name)) score -= 30;
     }
-    if (!voice.localService) score += 20;
     return score;
   }
 
@@ -253,17 +253,17 @@
     var name = (voice.name || "").toLowerCase();
     var score = 0;
     if (lang === "en-us") score += 30;
-    if (name.indexOf("natural") !== -1 || name.indexOf("neural") !== -1) score += 100;
-    if (name.indexOf("online") !== -1) score += 40;
-    if (name.indexOf("google") !== -1) score += 70;
+    if (name.indexOf("natural") !== -1 || name.indexOf("neural") !== -1) score += 220;
+    if (name.indexOf("google") !== -1) score += 180;
+    if (name.indexOf("online") !== -1) score += 80;
+    if (!voice.localService) score += 40;
     if (voiceGender === "male") {
-      if (isMaleVoiceName(name)) score += 140;
-      if (isFemaleVoiceName(name)) score -= 60;
+      if (isMaleVoiceName(name)) score += 90;
+      if (isFemaleVoiceName(name)) score -= 30;
     } else {
-      if (isFemaleVoiceName(name)) score += 140;
-      if (isMaleVoiceName(name)) score -= 60;
+      if (isFemaleVoiceName(name)) score += 90;
+      if (isMaleVoiceName(name)) score -= 30;
     }
-    if (!voice.localService) score += 20;
     return score;
   }
 
@@ -397,10 +397,10 @@
     var baseRate = getSpeechRate();
     var rate = slow ? Math.max(0.55, baseRate * 0.68) : baseRate;
 
-    // 1) Local Voice Pack MP3 (female gTTS pack; prefer native male voice if user selected male & available)
+    // 1) Local Voice Pack MP3 (prefer natural online male voice only if user chose male & it's truly natural)
     var packSrc = voicePackMap["en:" + lowerKey] || voicePackMap[lowerKey];
     var enVoice = pickBestEnglishVoice();
-    var useMaleSynthOverPack = voiceGender === "male" && enVoice && isMaleVoiceName(enVoice.name);
+    var useMaleSynthOverPack = voiceGender === "male" && enVoice && isMaleVoiceName(enVoice.name) && isVoiceNatural(enVoice);
     if (packSrc && !useMaleSynthOverPack) {
       playAudioFile(packSrc, rate, null, function () {
         speakEnglishWithSynth(cleanText, slow);
@@ -441,7 +441,7 @@
       stopAudioElement();
       var thPackSrc = voicePackMap["th:" + cleaned];
       var thVoice = pickBestThaiVoice();
-      var useMaleThaiSynthOverPack = voiceGender === "male" && thVoice && isMaleVoiceName(thVoice.name);
+      var useMaleThaiSynthOverPack = voiceGender === "male" && thVoice && isMaleVoiceName(thVoice.name) && isVoiceNatural(thVoice);
       if (thPackSrc && !useMaleThaiSynthOverPack) {
         notifySpeaking(true);
         playAudioFile(

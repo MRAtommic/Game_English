@@ -88,7 +88,7 @@
       soundEnabled: true,
       baklaeVoiceEnabled: true,
       preferredThaiVoiceURI: "",
-      voiceGender: "male",
+      voiceGender: "female",
       speechSpeed: "normal",
       lastDate: todayKey()
     };
@@ -281,10 +281,10 @@
     AUDIO.setSoundEnabled(state.soundEnabled);
     AUDIO.setBaklaeVoiceEnabled(state.baklaeVoiceEnabled);
     AUDIO.setPreferredThaiVoice(state.preferredThaiVoiceURI);
-    AUDIO.setVoiceGender(state.voiceGender || "male");
+    AUDIO.setVoiceGender(state.voiceGender || "female");
     AUDIO.setSpeechSpeed(state.speechSpeed || "normal");
     document.querySelectorAll("[data-voice-gender]").forEach(function (btn) {
-      btn.classList.toggle("is-active", btn.getAttribute("data-voice-gender") === (state.voiceGender || "male"));
+      btn.classList.toggle("is-active", btn.getAttribute("data-voice-gender") === (state.voiceGender || "female"));
     });
 
     document.querySelectorAll("[data-speech-speed]").forEach(function (btn) {
