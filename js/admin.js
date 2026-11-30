@@ -307,6 +307,13 @@
 
   function openAdminModal() {
     if (isAdminAuthed()) {
+      var adminView = document.getElementById("viewAdmin");
+      if (adminView && adminView.classList.contains("is-active")) {
+        if (typeof window.__baklaeSwitchView === "function") {
+          window.__baklaeSwitchView("learn");
+        }
+        return;
+      }
       if (typeof window.__baklaeSwitchView === "function") {
         window.__baklaeSwitchView("admin");
       }
@@ -613,6 +620,12 @@
         if (e.target === adminLoginModal) closeAdminModal();
       });
     }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && adminLoginModal && !adminLoginModal.hidden) {
+        closeAdminModal();
+      }
+    });
 
     var adminLoginForm = document.getElementById("adminLoginForm");
     if (adminLoginForm) {
