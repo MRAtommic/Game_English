@@ -3867,3 +3867,162 @@ button {
   font-weight: 700;
   color: var(--text-muted);
 }
+
+
+/* Grammar & Sentence Basics Guide */
+.grammar-page-head {
+  margin-bottom: 18px;
+}
+
+.grammar-page-head h1 {
+  margin: 0 0 6px;
+  font-family: "Prompt", "Noto Sans Thai", sans-serif;
+  font-size: 1.45rem;
+}
+
+.grammar-lessons-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.grammar-lesson-card,
+.grammar-quiz-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-card);
+}
+
+.grammar-lesson-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.grammar-lesson-head h3 {
+  margin: 0;
+  font-family: "Prompt", "Noto Sans Thai", sans-serif;
+  font-size: 1.08rem;
+}
+
+.grammar-lesson-rule {
+  margin: 0 0 14px;
+  font-size: 0.92rem;
+  line-height: 1.75;
+}
+
+.grammar-lesson-rule code {
+  background: var(--bg-soft);
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-weight: 700;
+  color: var(--indigo-text);
+}
+
+.grammar-table-wrap {
+  overflow-x: auto;
+  margin-bottom: 14px;
+}
+
+.grammar-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.grammar-table th,
+.grammar-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.grammar-table th {
+  background: var(--bg-soft);
+  font-weight: 700;
+}
+
+.grammar-examples-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.grammar-example-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-soft);
+  color: var(--text-main);
+  text-align: left;
+  transition: transform 0.12s, border-color 0.15s;
+}
+
+.grammar-example-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--indigo);
+}
+
+.grammar-example-btn strong {
+  font-size: 0.94rem;
+  color: var(--indigo-text);
+}
+
+.grammar-example-btn small {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.grammar-quiz-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.grammar-quiz-head h2 {
+  margin: 0 0 2px;
+  font-family: "Prompt", "Noto Sans Thai", sans-serif;
+  font-size: 1.15rem;
+}
+
+.grammar-quiz-q {
+  font-size: 1.18rem;
+  font-weight: 800;
+  margin: 8px 0 4px;
+}
+
+.grammar-quiz-opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.grammar-quiz-fb {
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+
+.grammar-quiz-fb.is-correct {
+  background: var(--bg-green-soft);
+  color: var(--green-text);
+}
+
+.grammar-quiz-fb.is-wrong {
+  background: var(--bg-red-soft);
+  color: var(--terracotta-dark);
+}

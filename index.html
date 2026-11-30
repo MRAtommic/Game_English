@@ -51,6 +51,14 @@
             </svg>
             <span>สมุดคำศัพท์</span>
           </button>
+          <button class="nav-tab" data-view="grammar" id="tabGrammar" type="button">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+            </svg>
+            <span>พื้นฐานแต่งประโยค</span>
+          </button>
           <button class="nav-tab" data-view="story" id="tabStory" type="button">
             <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -353,6 +361,31 @@
       </section>
 
       <!-- VIEW 3: Story Mode (จำลองสถานการณ์) -->
+      <!-- VIEW 2.1: Grammar & Sentence Basics -->
+      <section class="view" id="viewGrammar">
+        <div class="grammar-page-head">
+          <div>
+            <h1>ปูพื้นฐานแต่งประโยคภาษาอังกฤษ</h1>
+            <p class="muted">รู้คำศัพท์แล้ว แต่ไม่รู้จะวาง <strong>I / Me / He / Him / Did / Are</strong> ตรงไหน? อ่าน 5 บทนี้พร้อมลองฝึกด้านล่างได้เลย!</p>
+          </div>
+        </div>
+        <div class="grammar-lessons-list" id="grammarLessonsList"></div>
+        <div class="grammar-quiz-card" id="grammarQuizCard">
+          <div class="grammar-quiz-head">
+            <div>
+              <h2>ทดสอบความเข้าใจ: ลองเลือกคำเชื่อมและเรียงประโยค!</h2>
+              <p class="muted" id="grammarQuizProgress">ข้อ 1 / 8</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="btnGrammarReset" type="button">เริ่มทดสอบใหม่</button>
+          </div>
+          <p class="grammar-quiz-q" id="grammarQuizQ"></p>
+          <p class="muted" id="grammarQuizHint"></p>
+          <div class="grammar-quiz-opts" id="grammarQuizOpts"></div>
+          <div class="grammar-quiz-fb" id="grammarQuizFb" hidden></div>
+          <button class="btn btn-primary btn-sm" id="btnGrammarNext" type="button" hidden>ข้อถัดไป</button>
+        </div>
+      </section>
+
       <section class="view" id="viewStory">
         <div class="story-hub">
           <div class="story-hub-header">
