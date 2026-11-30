@@ -69,6 +69,15 @@
             </svg>
             <span id="navShopLabel">แต่งตัวบักแหล่</span>
           </button>
+          <button class="nav-tab" data-view="stats" id="tabStats" type="button">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg>
+            <span>สถิติการเรียน</span>
+          </button>
         </nav>
       </div>
 
@@ -130,6 +139,11 @@
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
           </svg>
           <span>เสียงระบบ</span>
+        </button>
+        <button class="sound-pill-btn" id="btnThemeToggle" type="button" title="สลับโหมดสว่าง / มืด"
+          aria-label="สลับโหมดสว่าง / มืด">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">โหมดมืด</span>
         </button>
       </div>
     </aside>
@@ -518,6 +532,25 @@
         </div>
       </section>
 
+      <!-- VIEW 2.6: Learning Stats -->
+      <section class="view" id="viewStats">
+        <div class="stats-page-header">
+          <div>
+            <h1>สถิติการเรียนของคุณ</h1>
+            <p class="muted">สรุปความคืบหน้า คำศัพท์ที่จำได้ และความถนัดในแต่ละหมวดหมู่</p>
+          </div>
+        </div>
+        <div class="stats-summary-grid" id="statsSummaryGrid"></div>
+        <div class="stats-section-card">
+          <h2>ความคืบหน้าตามระดับ</h2>
+          <div class="stats-bars-list" id="statsLevelBreakdown"></div>
+        </div>
+        <div class="stats-section-card">
+          <h2>ความคืบหน้าแยกตามหมวดหมู่ (14 หมวด)</h2>
+          <div class="stats-bars-list" id="statsCategoryList"></div>
+        </div>
+      </section>
+
       <!-- VIEW 3: Active Lesson / Exercise Arena -->
       <section class="view" id="viewLesson">
         <div class="arena-wrap">
@@ -748,6 +781,8 @@
       </div>
     </div>
   </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <script defer src="data/vocab.js"></script>
   <script defer src="data/vocab-extra.js"></script>

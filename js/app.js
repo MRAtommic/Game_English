@@ -81,6 +81,7 @@
       },
       characterName: "บักแหล่",
       assistantLang: "th",
+      theme: "light",
       soundEnabled: true,
       baklaeVoiceEnabled: true,
       preferredThaiVoiceURI: "",
@@ -287,12 +288,52 @@
     return list[0] || { id: "starter", name: "มือใหม่ใจสู้" };
   }
 
+  var hasInitialized = false;
+  var notifiedQuests = {};
+
+  function showToast(title, subtitle, icon) {
+    var box = $("toastContainer");
+    if (!box) return;
+    var el = document.createElement("div");
+    el.className = "toast-item";
+    el.innerHTML =
+      '<span class="toast-icon">' + (icon || "🎉") + "</span>" +
+      '<div class="toast-body">' +
+        "<strong>" + title + "</strong>" +
+        (subtitle ? "<small>" + subtitle + "</small>" : "") +
+      "</div>";
+    box.appendChild(el);
+    requestAnimationFrame(function () {
+      el.classList.add("is-visible");
+    });
+    setTimeout(function () {
+      el.classList.remove("is-visible");
+      setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 280);
+    }, 3600);
+  }
+
+  function applyTheme(theme) {
+    var t = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+    if ($("themeIcon")) $("themeIcon").textContent = t === "dark" ? "☀️" : "🌙";
+    if ($("themeLabel")) $("themeLabel").textContent = t === "dark" ? "โหมดสว่าง" : "โหมดมืด";
+  }
+
   function evaluateBadges() {
     var changed = false;
     function unlock(id) {
       if (state.unlockedBadges.indexOf(id) === -1) {
         state.unlockedBadges.push(id);
         changed = true;
+        if (hasInitialized) {
+          var badgeObj = (ASSISTANT.badges || []).find(function (b) { return b.id === id; });
+          if (badgeObj) {
+            AUDIO.playComplete();
+            showToast("ปลดล็อกฉายาใหม่!", badgeObj.name + " — " + badgeObj.desc, "🏆");
+          }
+        }
       }
     }
     if (state.completedLessons.length >= 3) unlock("three-lessons");
@@ -366,6 +407,10 @@
       var pct = Math.round((val / q.target) * 100);
       var claimed = state.dailyMetrics.claimedQuests.indexOf(q.id) !== -1;
       var ready = val >= q.target && !claimed;
+      if (hasInitialized && ready && !notifiedQuests[q.id]) {
+        notifiedQuests[q.id] = true;
+        showToast("ภารกิจรายวันสำเร็จ!", q.title + " (+ " + q.reward + " XP)", "⭐");
+      }
 
       var row = document.createElement("div");
       row.className = "quest-row";
@@ -532,6 +577,7 @@
     unit: "viewUnit",
     vocab: "viewVocab",
     shop: "viewShop",
+    stats: "viewStats",
     lesson: "viewLesson",
     study: "viewStudy",
     speed: "viewSpeed",
@@ -560,7 +606,7 @@
       tab.classList.toggle("is-active", isActive);
     });
 
-    var showFab = viewName === "learn" || viewName === "unit" || viewName === "vocab" || viewName === "shop" || viewName === "story";
+    var showFab = viewName === "learn" || viewName === "unit" || viewName === "vocab" || viewName === "shop" || viewName === "story" || viewName === "stats";
     $("btnOpenChatFab").hidden = !showFab;
     document.body.classList.toggle("is-immersive", !showFab);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2545,6 +2591,7 @@
       }
       if (accuracy === 100 && state.unlockedBadges.indexOf("perfectionist") === -1) {
         state.unlockedBadges.push("perfectionist");
+        showToast("ปลดล็อกฉายาใหม่!", "แม่นเป๊ะ 100% — ผ่านด่านด้วยความแม่นยำ 100%", "🏆");
       }
     }
     saveState();
@@ -3135,6 +3182,22 @@
       switchView("shop");
     });
 
+    if ($("tabStats")) {
+      $("tabStats").addEventListener("click", function () {
+        renderStatsView();
+        switchView("stats");
+      });
+    }
+
+    if ($("btnThemeToggle")) {
+      $("btnThemeToggle").addEventListener("click", function () {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        saveState();
+        applyTheme(state.theme);
+        AUDIO.playPop();
+      });
+    }
+
     // Story Mode Tab
     $("tabStory").addEventListener("click", function () {
       renderStoryHub();
@@ -3588,8 +3651,77 @@
     }, 6800);
   }
 
+  function renderStatsView() {
+    var summaryGrid = $("statsSummaryGrid");
+    var levelBox = $("statsLevelBreakdown");
+    var catBox = $("statsCategoryList");
+    if (!summaryGrid || !levelBox || !catBox) return;
+
+    var allWords = getAllWords();
+    var masteredCount = state.masteredIds.length;
+    var masteredPct = allWords.length ? Math.round((masteredCount / allWords.length) * 100) : 0;
+    var storyDone = (DATA.stories || []).filter(function (s) {
+      return state.completedLessons.indexOf("story-" + s.id) !== -1;
+    }).length;
+    var lessonDone = state.completedLessons.filter(function (id) {
+      return id.indexOf("story-") !== 0;
+    }).length;
+
+    var cards = [
+      { label: "XP สะสมทั้งหมด", val: state.totalXp + " XP", sub: "วันนี้ +" + state.dailyXp + " XP" },
+      { label: "เรียนต่อเนื่อง", val: state.streak + " วัน", sub: "ทำต่อไปทุกวัน!" },
+      { label: "คำศัพท์ที่จำได้", val: masteredCount + " / " + allWords.length, sub: "คิดเป็น " + masteredPct + "% ของคลัง" },
+      { label: "ด่านที่ผ่านแล้ว", val: lessonDone + " ด่าน", sub: "จำลองสถานการณ์ " + storyDone + " / " + (DATA.stories || []).length + " ตอน" },
+      { label: "สถิติโหมด 60 วิ", val: state.speedBestScore + " คะแนน", sub: "คำรอทวน SRS: " + getDueSrsWords().length + " คำ" },
+      { label: "ฉายาที่ปลดล็อก", val: state.unlockedBadges.length + " / " + (ASSISTANT.badges || []).length, sub: "ชุดที่สะสม: " + state.ownedItems.length + " ชิ้น" }
+    ];
+
+    summaryGrid.innerHTML = cards.map(function (c) {
+      return (
+        '<div class="stats-summary-card">' +
+          '<span class="stats-card-label">' + c.label + "</span>" +
+          '<strong class="stats-card-val">' + c.val + "</strong>" +
+          '<small class="muted">' + c.sub + "</small>" +
+        "</div>"
+      );
+    }).join("");
+
+    levelBox.innerHTML = "";
+    getLevels().forEach(function (lvl) {
+      var lvlWords = allWords.filter(function (w) { return w.levelId === lvl.id; });
+      var lvlMastered = lvlWords.filter(function (w) { return state.masteredIds.indexOf(w.id) !== -1; }).length;
+      var pct = lvlWords.length ? Math.round((lvlMastered / lvlWords.length) * 100) : 0;
+      var row = document.createElement("div");
+      row.className = "stats-bar-row";
+      row.innerHTML =
+        '<div class="stats-bar-head"><strong>' + lvl.badge + ": " + lvl.name + '</strong><span>' + lvlMastered + " / " + lvlWords.length + " คำ (" + pct + "%)</span></div>" +
+        '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>';
+      levelBox.appendChild(row);
+    });
+
+    var catRows = (DATA.categories || []).map(function (cat) {
+      var catWords = getCategoryAllWords(cat);
+      var catMastered = catWords.filter(function (w) { return state.masteredIds.indexOf(w.id) !== -1; }).length;
+      var pct = catWords.length ? Math.round((catMastered / catWords.length) * 100) : 0;
+      return { cat: cat, mastered: catMastered, total: catWords.length, pct: pct };
+    });
+    catRows.sort(function (a, b) { return b.pct - a.pct || a.cat.order - b.cat.order; });
+
+    catBox.innerHTML = "";
+    catRows.forEach(function (item, idx) {
+      var row = document.createElement("div");
+      row.className = "stats-bar-row";
+      var bestTag = idx === 0 && item.mastered > 0 ? ' <span class="mastered-tag">ถนัดที่สุด</span>' : "";
+      row.innerHTML =
+        '<div class="stats-bar-head"><strong>หมวดที่ ' + item.cat.order + ": " + item.cat.title + bestTag + '</strong><span>' + item.mastered + " / " + item.total + " คำ (" + item.pct + "%)</span></div>" +
+        '<div class="progress-track"><div class="progress-fill" style="width:' + item.pct + '%; background:' + item.cat.color + '"></div></div>';
+      catBox.appendChild(row);
+    });
+  }
+
   function init() {
     saveState();
+    applyTheme(state.theme || "light");
     renderAvatars("happy");
     initVocabFilter();
     updateHud();
@@ -3624,6 +3756,7 @@
     renderVocabBook();
     bindEvents();
     startBaklaeCompanionLoop();
+    hasInitialized = true;
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(function () {});
     }

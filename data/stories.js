@@ -498,6 +498,183 @@
         { q: "คำว่า 'Negotiate' แปลว่า?", options: ["ปฏิเสธ", "เจรจา / ต่อราคา", "สั่งอาหาร", "จ่ายเงิน"], answer: 1 },
         { q: "ประโยค 'I had a great time' แปลว่า?", options: ["ฉันมีเวลาน้อยมาก", "ฉันสนุกมาก / ฉันมีช่วงเวลาที่ดีมาก", "ฉันมีนาฬิกาดี", "ฉันมาถึงตรงเวลา"], answer: 1 }
       ]
+    },
+
+    // ==================== ตอนที่ 7 ====================
+    {
+      id: "story-cafe",
+      order: 7,
+      title: "Specialty Coffee Order",
+      titleTh: "สั่งกาแฟคาเฟ่ชิคๆ",
+      subtitle: "ช่วยนักท่องเที่ยวสั่งกาแฟและเลือกระดับความหวานที่คาเฟ่สุดฮิตในกรุงเทพ",
+      setting: "คาเฟ่ย่านอารีย์ กรุงเทพ",
+      difficulty: "beginner",
+      xpReward: 25,
+      bgColor: "#8D6E63",
+      bgDark: "#5D4037",
+      scenes: [
+        {
+          id: "s7-cafe-1",
+          storyText: "You are working at a cozy cafe in Ari. A tourist walks up to the counter looking at the menu.",
+          storyTh: "คุณทำงานอยู่ที่คาเฟ่ย่านอารีย์ นักท่องเที่ยวเดินมาที่เคาน์เตอร์และกำลังดูเมนู",
+          npcName: "Emma (Australian tourist)",
+          npcLine: "Hi there! Could I get an iced latte, please? Do you have oat milk?",
+          npcLineTh: "สวัสดีค่ะ! ขอไอซ์ลาเต้แก้วนึงได้ไหมคะ ที่นี่มีนมข้าวโอ๊ตไหม?",
+          task: "ตอบรับออเดอร์และแจ้งเรื่องนมข้าวโอ๊ต",
+          choices: [
+            { text: "Sure! We do have oat milk. Would you like it less sweet or normal sweet?", isCorrect: true, feedbackTh: "ตอบรับสุภาพและถามระดับความหวานต่อทันที" },
+            { text: "No, just drink water.", isCorrect: false, feedbackTh: "ไม่สุภาพและไม่ช่วยลูกค้า" },
+            { text: "Coffee is hot only.", isCorrect: false, feedbackTh: "ไม่ตรงกับที่ลูกค้าสั่ง (iced latte)" }
+          ],
+          vocab: [
+            { word: "Iced latte", meaningTh: "ลาเต้เย็น", phoneticTh: "ไอซ์ ลา-เต้" },
+            { word: "Oat milk", meaningTh: "นมข้าวโอ๊ต", phoneticTh: "โอ๊ต มิลค์" },
+            { word: "Less sweet", meaningTh: "หวานน้อย", phoneticTh: "เลส สวีท" }
+          ]
+        },
+        {
+          id: "s7-cafe-2",
+          storyText: "Emma chooses less sweet and asks if she can pay by card or QR code.",
+          storyTh: "เอ็มม่าเลือกหวานน้อย แล้วถามว่าจะจ่ายด้วยบัตรหรือสแกน QR ได้ไหม",
+          npcName: "Emma",
+          npcLine: "Less sweet, please! Also, can I pay by credit card or is it cash only?",
+          npcLineTh: "ขอหวานน้อยค่ะ! แล้วจ่ายด้วยบัตรเครดิตได้ไหมคะ หรือรับเฉพาะเงินสด?",
+          task: "แจ้งวิธีชำระเงินและบอกเวลาที่จะได้เครื่องดื่ม",
+          choices: [
+            { text: "We accept credit cards! That's 120 baht. Your drink will be ready in 3 minutes.", isCorrect: true, feedbackTh: "แจ้งชัดเจนทั้งการรับบัตร ราคา และเวลารอ" },
+            { text: "Give me money now.", isCorrect: false, feedbackTh: "ห้วนเกินไปสำหรับการบริการ" },
+            { text: "Card is broken forever.", isCorrect: false, feedbackTh: "ไม่สุภาพและฟังดูไม่เป็นมืออาชีพ" }
+          ],
+          vocab: [
+            { word: "Credit card", meaningTh: "บัตรเครดิต", phoneticTh: "เคร-ดิต คาร์ด" },
+            { word: "Cash only", meaningTh: "เงินสดเท่านั้น", phoneticTh: "แคช โอน-ลี่" },
+            { word: "Ready in...", meaningTh: "พร้อมในอีก...", phoneticTh: "เรด-ดี้ อิน" }
+          ]
+        }
+      ],
+      quiz: [
+        { q: "ถ้าอยากสั่งกาแฟ 'หวานน้อย' ภาษาอังกฤษพูดว่า?", options: ["More sugar", "Less sweet", "Very sour", "No ice"], answer: 1 },
+        { q: "คำว่า 'Oat milk' แปลว่า?", options: ["นมถั่วเหลือง", "นมอัลมอนด์", "นมข้าวโอ๊ต", "นมข้นหวาน"], answer: 2 },
+        { q: "ประโยค 'We accept credit cards' แปลว่า?", options: ["เราไม่รับบัตร", "เรารับบัตรเครดิต", "บัตรเสีย", "จ่ายเงินสดเท่านั้น"], answer: 1 }
+      ]
+    },
+
+    // ==================== ตอนที่ 8 ====================
+    {
+      id: "story-bts",
+      order: 8,
+      title: "Taking the BTS Skytrain",
+      titleTh: "ช่วยนักท่องเที่ยวขึ้น BTS",
+      subtitle: "ช่วยนักท่องเที่ยวซื้อตั๋วและเปลี่ยนขบวนรถไฟฟ้า BTS ที่สถานีสยาม",
+      setting: "สถานีรถไฟฟ้า BTS สยาม",
+      difficulty: "beginner",
+      xpReward: 30,
+      bgColor: "#0284C7",
+      bgDark: "#0369A1",
+      scenes: [
+        {
+          id: "s8-bts-1",
+          storyText: "At Siam BTS Station, a tourist is looking confused in front of the ticket machine.",
+          storyTh: "ที่สถานี BTS สยาม นักท่องเที่ยวดูงงๆ อยู่หน้าตู้ขายตั๋วอัตโนมัติ",
+          npcName: "Lucas (German tourist)",
+          npcLine: "Excuse me! How do I buy a ticket to Asok? And which platform should I go to?",
+          npcLineTh: "ขอโทษครับ! ผมต้องซื้อตั๋วไปอโศกยังไงครับ แล้วต้องไปชานชาลาไหน?",
+          task: "แนะนำวิธีซื้อตั๋วและบอกสายรถไฟฟ้า",
+          choices: [
+            { text: "Tap 'Asok' on the screen and insert coins or bills. Then go to the Sukhumvit Line platform toward Kheha.", isCorrect: true, feedbackTh: "อธิบายครบทั้งวิธีซื้อตั๋วและทิศทางชานชาลา!" },
+            { text: "Just jump over the gate.", isCorrect: false, feedbackTh: "ผิดกฎและอันตราย!" },
+            { text: "Walk there, it's 10 hours.", isCorrect: false, feedbackTh: "ไม่ช่วยแนะนำการขึ้น BTS เลย" }
+          ],
+          vocab: [
+            { word: "Ticket machine", meaningTh: "ตู้ขายตั๋ว", phoneticTh: "ทิค-เก็ต มะ-ชีน" },
+            { word: "Platform", meaningTh: "ชานชาลา", phoneticTh: "แพลท-ฟอร์ม" },
+            { word: "Toward", meaningTh: "มุ่งหน้าไปทาง", phoneticTh: "ทู-เวิร์ด" }
+          ]
+        },
+        {
+          id: "s8-bts-2",
+          storyText: "Lucas gets his ticket and asks how many stops it takes to reach Asok.",
+          storyTh: "ลูคัสได้ตั๋วแล้ว และถามว่าอีกกี่สถานีถึงจะถึงอโศก",
+          npcName: "Lucas",
+          npcLine: "Got it! Thank you! How many stops is it from Siam to Asok?",
+          npcLineTh: "ได้เลย ขอบคุณครับ! จากสยามไปอโศกต้องนั่งกี่สถานีครับ?",
+          task: "บอกจำนวนสถานีและแนะนำทางออก",
+          choices: [
+            { text: "It's only 4 stops! Get off at Asok Station and take Exit 3 for Terminal 21.", isCorrect: true, feedbackTh: "ข้อมูลแม่นยำและบอกทางออกให้ด้วย ยอดเยี่ยม!" },
+            { text: "Maybe 50 stops.", isCorrect: false, feedbackTh: "ข้อมูลผิดมาก ทำให้นักท่องเที่ยวสับสน" },
+            { text: "Don't get off, stay on all day.", isCorrect: false, feedbackTh: "ตอบเล่นเกินไป นักท่องเที่ยวอาจหลงทาง" }
+          ],
+          vocab: [
+            { word: "Stops", meaningTh: "จำนวนสถานี / ป้าย", phoneticTh: "สต็อปส์" },
+            { word: "Get off", meaningTh: "ลงจากรถ", phoneticTh: "เก็ต ออฟ" },
+            { word: "Exit", meaningTh: "ทางออก", phoneticTh: "เอ็ก-ซิท" }
+          ]
+        }
+      ],
+      quiz: [
+        { q: "คำว่า 'Platform' ในสถานีรถไฟฟ้าหมายถึง?", options: ["บันไดเลื่อน", "ชานชาลา", "ห้องน้ำ", "ร้านกาแฟ"], answer: 1 },
+        { q: "คำว่า 'Get off' แปลว่า?", options: ["ขึ้นรถ", "ลงจากรถ", "ซื้อตั๋ว", "รอรถ"], answer: 1 },
+        { q: "ถ้าต้องการบอกทางออกที่ 3 พูดว่า?", options: ["Take Exit 3", "Go to Platform 3", "Buy 3 tickets", "Wait 3 minutes"], answer: 0 }
+      ]
+    },
+
+    // ==================== ตอนที่ 9 ====================
+    {
+      id: "story-convenience",
+      order: 9,
+      title: "Midnight 7-Eleven Run",
+      titleTh: "ช้อปปิ้งใน 7-Eleven",
+      subtitle: "ช่วยนักท่องเที่ยวอุ่นอาหารและจ่ายเงินที่ร้านสะดวกซื้อในไทย",
+      setting: "ร้านสะดวกซื้อ 7-Eleven กรุงเทพ",
+      difficulty: "beginner",
+      xpReward: 20,
+      bgColor: "#16A34A",
+      bgDark: "#15803D",
+      scenes: [
+        {
+          id: "s9-conv-1",
+          storyText: "At a 7-Eleven late at night, a tourist holds a toasted sandwich and looks at the cashier.",
+          storyTh: "ในเซเว่นตอนดึก นักท่องเที่ยวถือแซนด์วิชอบร้อนและกำลังจะจ่ายเงินที่แคชเชียร์",
+          npcName: "Mia (Korean tourist)",
+          npcLine: "Excuse me, can the staff heat this sandwich up for me?",
+          npcLineTh: "ขอโทษค่ะ พนักงานช่วยอุ่นแซนด์วิชอันนี้ให้ได้ไหมคะ?",
+          task: "ช่วยบอกนักท่องเที่ยวเรื่องการอุ่นอาหาร",
+          choices: [
+            { text: "Yes, of course! Just hand it to the cashier and say 'Heat it up, please.'", isCorrect: true, feedbackTh: "ชัดเจนและสอนประโยคสั้นๆ ที่ใช้ได้จริงด้วย!" },
+            { text: "Eat it frozen.", isCorrect: false, feedbackTh: "ไม่ช่วยแก้ปัญหาเลย" },
+            { text: "No, microwave is for decoration.", isCorrect: false, feedbackTh: "ตอบกวนเกินไป" }
+          ],
+          vocab: [
+            { word: "Heat it up", meaningTh: "อุ่นให้ร้อน", phoneticTh: "ฮีท อิท อัพ" },
+            { word: "Cashier", meaningTh: "พนักงานคิดเงิน", phoneticTh: "แคช-เชียร์" },
+            { word: "Receipt", meaningTh: "ใบเสร็จ", phoneticTh: "ริ-ซีท" }
+          ]
+        },
+        {
+          id: "s9-conv-2",
+          storyText: "The cashier asks if Mia wants a plastic bag or a receipt.",
+          storyTh: "พนักงานถามมีอาว่าจะรับถุงพลาสติกหรือใบเสร็จไหม",
+          npcName: "Mia",
+          npcLine: "The cashier asked me something in Thai. What did she mean?",
+          npcLineTh: "พนักงานถามอะไรเป็นภาษาไทยเมื่อกี้คะ เธอหมายความว่ายังไง?",
+          task: "แปลความหมายให้มีอาเข้าใจ",
+          choices: [
+            { text: "She asked if you need a bag and a receipt. You can say 'No bag, thank you.'", isCorrect: true, feedbackTh: "ช่วยแปลได้อย่างถูกต้องและสุภาพ!" },
+            { text: "She wants you to pay double.", isCorrect: false, feedbackTh: "ข้อมูลผิด ทำให้เข้าใจผิด" },
+            { text: "She said the store is closed.", isCorrect: false, feedbackTh: "ไม่ตรงกับสถานการณ์จริง" }
+          ],
+          vocab: [
+            { word: "Plastic bag", meaningTh: "ถุงพลาสติก", phoneticTh: "พลาส-ทิค แบ็ก" },
+            { word: "No bag, thank you", meaningTh: "ไม่รับถุง ขอบคุณ", phoneticTh: "โน แบ็ก แธงค์ ยู" },
+            { word: "Total", meaningTh: "ยอดรวมทั้งหมด", phoneticTh: "โท-ทัล" }
+          ]
+        }
+      ],
+      quiz: [
+        { q: "ถ้าอยากให้พนักงาน 'อุ่นอาหาร' พูดว่า?", options: ["Freeze it, please", "Heat it up, please", "Throw it away", "Pack it cold"], answer: 1 },
+        { q: "คำว่า 'Receipt' แปลว่า?", options: ["ถุงผ้า", "ใบเสร็จรับเงิน", "เงินทอน", "คูปอง"], answer: 1 },
+        { q: "คำว่า 'Cashier' หมายถึง?", options: ["ลูกค้า", "พนักงานคิดเงิน", "คนส่งของ", "ผู้จัดการ"], answer: 1 }
+      ]
     }
   ];
 
@@ -555,6 +732,33 @@
       hair: "#78350F",
       skin: "#F4C29F",
       prop: "camera"
+    },
+    "story-cafe": {
+      img: "assets/stories/cafe.jpg",
+      tint: "linear-gradient(135deg, rgba(251,191,36,0.20) 0%, rgba(120,53,15,0.08) 55%, rgba(15,23,42,0.42) 100%)",
+      shirt: "#D97706",
+      pants: "#44403C",
+      hair: "#92400E",
+      skin: "#F6CBA8",
+      prop: "camera"
+    },
+    "story-bts": {
+      img: "assets/stories/bts.jpg",
+      tint: "linear-gradient(125deg, rgba(56,189,248,0.18) 0%, rgba(251,191,36,0.12) 55%, rgba(15,23,42,0.40) 100%)",
+      shirt: "#0284C7",
+      pants: "#1E293B",
+      hair: "#78350F",
+      skin: "#F4C29F",
+      prop: "folder"
+    },
+    "story-convenience": {
+      img: "assets/stories/convenience.jpg",
+      tint: "linear-gradient(135deg, rgba(34,197,94,0.14) 0%, rgba(56,189,248,0.10) 55%, rgba(15,23,42,0.44) 100%)",
+      shirt: "#EC4899",
+      pants: "#1E293B",
+      hair: "#1F1918",
+      skin: "#F6CBA8",
+      prop: "menu"
     }
   };
 

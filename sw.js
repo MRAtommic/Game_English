@@ -24,7 +24,10 @@ const PRECACHE_ASSETS = [
   "./assets/stories/hospital.jpg",
   "./assets/stories/hotel.jpg",
   "./assets/stories/office.jpg",
-  "./assets/stories/market.jpg"
+  "./assets/stories/market.jpg",
+  "./assets/stories/cafe.jpg",
+  "./assets/stories/bts.jpg",
+  "./assets/stories/convenience.jpg"
 ];
 
 self.addEventListener("install", function (event) {
