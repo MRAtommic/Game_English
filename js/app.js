@@ -58,6 +58,7 @@
       completedLessons: [],
       mistakeIds: [],
       masteredIds: [],
+      srsMap: {},
       speedBestScore: 0,
       unlockedBadges: ["starter"],
       activeBadge: "starter",
@@ -96,6 +97,7 @@
       if (merged.ownedItems.indexOf("bg-default") === -1) merged.ownedItems.push("bg-default");
       if (!Array.isArray(merged.mistakeIds)) merged.mistakeIds = [];
       if (!Array.isArray(merged.masteredIds)) merged.masteredIds = [];
+      if (!merged.srsMap || typeof merged.srsMap !== "object") merged.srsMap = {};
       if (!Array.isArray(merged.unlockedBadges)) merged.unlockedBadges = ["starter"];
       if (!Array.isArray(merged.completedLessons)) merged.completedLessons = [];
       merged.completedLessons = merged.completedLessons.map(function (id) {
@@ -300,6 +302,34 @@
     if (changed) saveState();
   }
 
+  function recordSrsReview(wordId, isCorrect) {
+    if (!wordId) return;
+    if (!state.srsMap || typeof state.srsMap !== "object") state.srsMap = {};
+    var cur = state.srsMap[wordId];
+    var now = Date.now();
+    if (isCorrect) {
+      var nextInterval = cur && cur.interval > 0 ? Math.min(30, cur.interval * 2) : 1;
+      state.srsMap[wordId] = {
+        interval: nextInterval,
+        nextReview: now + nextInterval * 86400000
+      };
+    } else {
+      state.srsMap[wordId] = {
+        interval: 0,
+        nextReview: now
+      };
+    }
+  }
+
+  function getDueSrsWords() {
+    var map = state.srsMap || {};
+    var now = Date.now();
+    return getAllWords().filter(function (w) {
+      var entry = map[w.id];
+      return entry && entry.nextReview <= now;
+    });
+  }
+
   function renderHomeWidgets() {
     evaluateBadges();
     var activeBadge = getActiveBadgeObj();
@@ -316,6 +346,11 @@
     if ($("mistakeCard") && $("mistakeCountLabel")) {
       $("mistakeCard").hidden = state.mistakeIds.length === 0;
       $("mistakeCountLabel").textContent = "มี " + state.mistakeIds.length + " คำรอแก้มือ";
+    }
+    if ($("srsReviewCard") && $("srsDueCountLabel")) {
+      var dueWords = getDueSrsWords();
+      $("srsReviewCard").hidden = dueWords.length === 0;
+      $("srsDueCountLabel").textContent = "มี " + dueWords.length + " คำถึงเวลาทวน";
     }
 
     renderQuests();
@@ -1680,6 +1715,15 @@
     );
   }
 
+  function startSrsReview() {
+    var dueWords = getDueSrsWords().slice(0, 6);
+    if (!dueWords.length) return;
+    startLesson(
+      { id: "srs-review", title: "ทบทวนศัพท์ตามเวลา (SRS)" },
+      { id: "srs-review", num: "ทวน SRS", label: "ทบทวนศัพท์ตามเวลา", words: dueWords, isMistakeReview: true }
+    );
+  }
+
   function updateComboUi() {
     var badge = $("comboBadge");
     if (!badge || !currentLesson) return;
@@ -1954,6 +1998,7 @@
         updateComboUi();
         ex.pairs.forEach(function (p) {
           if (state.masteredIds.indexOf(p.id) === -1) state.masteredIds.push(p.id);
+          recordSrsReview(p.id, ms.mistakes === 0);
         });
         saveState();
         var dlg = ASSISTANT.dialogue[state.assistantLang];
@@ -2389,6 +2434,7 @@
         if (state.masteredIds.indexOf(ex.word.id) === -1) {
           state.masteredIds.push(ex.word.id);
         }
+        recordSrsReview(ex.word.id, true);
         var mIdx = state.mistakeIds.indexOf(ex.word.id);
         if (currentLesson.meta.isMistakeReview && mIdx !== -1) {
           state.mistakeIds.splice(mIdx, 1);
@@ -2415,6 +2461,9 @@
       updateComboUi();
       if (ex.word && state.mistakeIds.indexOf(ex.word.id) === -1) {
         state.mistakeIds.push(ex.word.id);
+      }
+      if (ex.word) {
+        recordSrsReview(ex.word.id, false);
       }
       if (!currentLesson.meta.isMistakeReview) {
         state.hearts = Math.max(0, state.hearts - 1);
@@ -2628,8 +2677,10 @@
           AUDIO.playCorrect();
           speedState.score += 1;
           if (state.masteredIds.indexOf(target.id) === -1) state.masteredIds.push(target.id);
+          recordSrsReview(target.id, true);
         } else {
           AUDIO.playWrong();
+          recordSrsReview(target.id, false);
         }
         $("speedScore").textContent = String(speedState.score);
         setTimeout(function () {
@@ -2743,10 +2794,14 @@
     stories.forEach(function (story) {
       var isDone = state.completedLessons.indexOf("story-" + story.id) !== -1;
       var diffLabel = { beginner: "มือใหม่", intermediate: "กลาง", advanced: "ก้าวหน้า" }[story.difficulty] || story.difficulty;
+      var sceneMeta = (DATA.STORY_SCENES_META && DATA.STORY_SCENES_META[story.id]) || null;
+      var bannerStyle = sceneMeta
+        ? "background: linear-gradient(180deg, rgba(15,23,42,0.22) 0%, rgba(15,23,42,0.82) 100%), url('" + sceneMeta.img + "') center/cover no-repeat"
+        : "background:" + story.bgColor;
       var card = document.createElement("div");
       card.className = "story-card" + (isDone ? " is-done" : "");
       card.innerHTML =
-        '<div class="story-card-banner" style="background:' + story.bgColor + '">' +
+        '<div class="story-card-banner is-illustrated" style="' + bannerStyle + '">' +
           '<div class="story-card-order">ตอนที่ ' + story.order + '</div>' +
           '<div class="story-card-title">' + story.titleTh + '</div>' +
           '<div class="story-card-subtitle">' + story.subtitle + '</div>' +
@@ -3384,6 +3439,9 @@
       switchView("vocab");
     });
     $("btnStartMistakeReview").addEventListener("click", startMistakeReview);
+    if ($("btnStartSrsReview")) {
+      $("btnStartSrsReview").addEventListener("click", startSrsReview);
+    }
 
     $("btnExportProgress").addEventListener("click", function () {
       var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -3425,6 +3483,77 @@
       var val = input.value;
       input.value = "";
       sendChatQuery(val);
+    });
+
+    // Global keyboard shortcuts (1-4, Enter, ArrowLeft/ArrowRight)
+    document.addEventListener("keydown", function (e) {
+      var tag = document.activeElement ? document.activeElement.tagName : "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if ($("assistantDrawer") && !$("assistantDrawer").hidden) return;
+
+      if (currentView === "lesson" && currentLesson) {
+        if (e.key >= "1" && e.key <= "4" && !currentLesson.checked) {
+          var opts = document.querySelectorAll("#mcOptionsGrid .option-card");
+          var idx = parseInt(e.key, 10) - 1;
+          if (opts[idx]) {
+            e.preventDefault();
+            opts[idx].click();
+          }
+        } else if (e.key === "Enter") {
+          if ($("completeModal") && !$("completeModal").hidden) {
+            e.preventDefault();
+            if ($("btnCompleteNext") && !$("btnCompleteNext").hidden) $("btnCompleteNext").click();
+            else if ($("btnCompleteDone")) $("btnCompleteDone").click();
+          } else if ($("btnLessonAction") && !$("btnLessonAction").hidden && !$("btnLessonAction").disabled) {
+            e.preventDefault();
+            $("btnLessonAction").click();
+          }
+        }
+      } else if (currentView === "speed" && speedState.active) {
+        if (e.key >= "1" && e.key <= "4") {
+          var sOpts = document.querySelectorAll("#speedOptionsGrid .option-card");
+          var sIdx = parseInt(e.key, 10) - 1;
+          if (sOpts[sIdx]) {
+            e.preventDefault();
+            sOpts[sIdx].click();
+          }
+        }
+      } else if (currentView === "study") {
+        if (e.key === "ArrowLeft" && $("btnStudyPrev") && !$("btnStudyPrev").disabled) {
+          e.preventDefault();
+          $("btnStudyPrev").click();
+        } else if (e.key === "ArrowRight" && $("btnStudyNext")) {
+          e.preventDefault();
+          $("btnStudyNext").click();
+        } else if (e.key === " " && $("btnStudySpeakNormal")) {
+          e.preventDefault();
+          $("btnStudySpeakNormal").click();
+        }
+      } else if (currentView === "storyscene") {
+        if (e.key >= "1" && e.key <= "3" && !storyAnswered) {
+          var cBtns = document.querySelectorAll("#storyChoices .story-choice-btn");
+          var cIdx = parseInt(e.key, 10) - 1;
+          if (cBtns[cIdx]) {
+            e.preventDefault();
+            cBtns[cIdx].click();
+          }
+        } else if (e.key === "Enter" && $("btnNextScene") && !$("btnNextScene").disabled) {
+          e.preventDefault();
+          $("btnNextScene").click();
+        }
+      } else if (currentView === "storyquiz") {
+        if (e.key >= "1" && e.key <= "4" && !storyQuizAnswered) {
+          var qBtns = document.querySelectorAll("#storyQuizOptions .story-quiz-opt");
+          var qIdx = parseInt(e.key, 10) - 1;
+          if (qBtns[qIdx]) {
+            e.preventDefault();
+            qBtns[qIdx].click();
+          }
+        } else if (e.key === "Enter" && $("btnNextQuiz") && !$("btnNextQuiz").hidden) {
+          e.preventDefault();
+          $("btnNextQuiz").click();
+        }
+      }
     });
   }
 
@@ -3495,6 +3624,9 @@
     renderVocabBook();
     bindEvents();
     startBaklaeCompanionLoop();
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    }
   }
 
   document.addEventListener("DOMContentLoaded", init);

@@ -1,0 +1,99 @@
+const CACHE_NAME = "baklae-english-v1";
+const PRECACHE_ASSETS = [
+  "./",
+  "./index.html",
+  "./styles.css",
+  "./manifest.json",
+  "./icon.svg",
+  "./js/audio.js",
+  "./js/app.js",
+  "./data/vocab.js",
+  "./data/vocab-extra.js",
+  "./data/vocab-more.js",
+  "./data/chapters-cat1-2.js",
+  "./data/chapters-cat3-4.js",
+  "./data/chapters-cat5-6.js",
+  "./data/chapters-cat7-8.js",
+  "./data/chapters-cat9-10.js",
+  "./data/chapters-cat11-12.js",
+  "./data/chapters-cat13-14.js",
+  "./data/stories.js",
+  "./data/assistant.js",
+  "./assets/stories/airport.jpg",
+  "./assets/stories/restaurant.jpg",
+  "./assets/stories/hospital.jpg",
+  "./assets/stories/hotel.jpg",
+  "./assets/stories/office.jpg",
+  "./assets/stories/market.jpg"
+];
+
+self.addEventListener("install", function (event) {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(function (cache) {
+      return cache.addAll(PRECACHE_ASSETS);
+    })
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", function (event) {
+  event.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(
+        keys
+          .filter(function (k) {
+            return k !== CACHE_NAME;
+          })
+          .map(function (k) {
+            return caches.delete(k);
+          })
+      );
+    })
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", function (event) {
+  var req = event.request;
+  if (req.method !== "GET") return;
+  var url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Cache-first for heavy story illustrations
+  if (url.pathname.indexOf("/assets/stories/") !== -1) {
+    event.respondWith(
+      caches.match(req).then(function (cached) {
+        return (
+          cached ||
+          fetch(req).then(function (res) {
+            var copy = res.clone();
+            caches.open(CACHE_NAME).then(function (cache) {
+              cache.put(req, copy);
+            });
+            return res;
+          })
+        );
+      })
+    );
+    return;
+  }
+
+  // Network-first with cache fallback for app shell & data
+  event.respondWith(
+    fetch(req)
+      .then(function (res) {
+        if (res && res.status === 200) {
+          var copy = res.clone();
+          caches.open(CACHE_NAME).then(function (cache) {
+            cache.put(req, copy);
+          });
+        }
+        return res;
+      })
+      .catch(function () {
+        return caches.match(req).then(function (cached) {
+          return cached || caches.match("./index.html");
+        });
+      })
+  );
+});

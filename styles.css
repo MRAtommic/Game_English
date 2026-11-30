@@ -3642,3 +3642,42 @@ button {
     height: 130px;
   }
 }
+
+
+/* Story Hub Illustrated Cover Cards & Character Rim Lighting */
+.story-card-banner.is-illustrated {
+  min-height: 148px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  transition: transform 0.28s ease;
+}
+
+.story-card:hover .story-card-banner.is-illustrated {
+  transform: scale(1.02);
+}
+
+.story-actor-full {
+  position: relative;
+  filter:
+    drop-shadow(0 10px 16px rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 6px rgba(255, 240, 200, 0.28));
+}
+
+.story-actor-full::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 2px;
+  height: 12px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.45) 0%, transparent 75%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.mini-feature-card.is-srs {
+  border-color: #BAE6FD;
+  background: linear-gradient(135deg, #F0F9FF 0%, #FFFFFF 100%);
+}
