@@ -1,0 +1,18 @@
+{
+  "name": "ฝึกอังกฤษกับบักแหล่",
+  "short_name": "บักแหล่",
+  "description": "เว็บฝึกคำศัพท์ภาษาอังกฤษพื้นฐานสไตล์ไทย พร้อมผู้ช่วยบักแหล่พูดไทยและอีสาน",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF5EB",
+  "theme_color": "#2E8B57",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

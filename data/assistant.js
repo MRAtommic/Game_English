@@ -1,0 +1,831 @@
+(function () {
+  window.LINGO_DATA = window.LINGO_DATA || {};
+
+  var WARDROBE_ITEMS = [
+    {
+      id: "shirt-default",
+      slot: "shirt",
+      name: "เสื้อสีครามผ้าขาวม้า",
+      desc: "ชุดประจำตัวของบักแหล่ เรียบง่ายเป็นกันเอง",
+      price: 0
+    },
+    {
+      id: "shirt-morhom",
+      slot: "shirt",
+      name: "เสื้อม่อฮ่อมพื้นเมือง",
+      desc: "ผ้าฝ้ายย้อมครามเข้ม คอจีนกระดุมผ้า ใส่แล้วดูภูมิฐาน",
+      price: 30
+    },
+    {
+      id: "shirt-khit",
+      slot: "shirt",
+      name: "เสื้อลายผ้าขิดอีสาน",
+      desc: "เสื้อคลุมแต่งลายทอขิดสีแดงทอง เท่แบบวัยรุ่นอีสาน",
+      price: 55
+    },
+    {
+      id: "shirt-raj",
+      slot: "shirt",
+      name: "เสื้อราชปะแตนสีครีมทอง",
+      desc: "ชุดไทยสุดเนี้ยบ กระดุมทองหรูหรา ใส่แล้วหล่อขึ้นทันตา",
+      price: 95
+    },
+    {
+      id: "head-default",
+      slot: "head",
+      name: "ทรงผมธรรมชาติ (ไม่ใส่หมวก)",
+      desc: "ทรงผมแสกข้างสไตล์วัยรุ่นหล่อใส พร้อมลุยฝึกศัพท์",
+      price: 0
+    },
+    {
+      id: "head-ngob",
+      slot: "head",
+      name: "งอบสานไม้ไผ่",
+      desc: "งอบไทยแท้สานมือ กันแดดกันฝนได้สบาย",
+      price: 40
+    },
+    {
+      id: "head-cap",
+      slot: "head",
+      name: "หมวกแก๊ปสีเขียวใบไม้",
+      desc: "หมวกแก๊ปสไตล์นักเรียนอินเตอร์ คล่องแคล่วสดใส",
+      price: 65
+    },
+    {
+      id: "head-chada",
+      slot: "head",
+      name: "มงกุฎทองยอดแหลม",
+      desc: "ไอเทมระดับตำนาน สำหรับคนขยันเก็บ XP ตัวจริง",
+      price: 120
+    },
+    {
+      id: "acc-none",
+      slot: "accessory",
+      name: "ไม่ใส่ของแต่งเพิ่ม",
+      desc: "ลุคธรรมชาติ สบายๆ",
+      price: 0
+    },
+    {
+      id: "acc-glasses",
+      slot: "accessory",
+      name: "แว่นตากลมเด็กเรียน",
+      desc: "ใส่แล้วดูเป็นสายวิชาการ จำคำศัพท์แม่นขึ้น",
+      price: 25
+    },
+    {
+      id: "acc-sunglasses",
+      slot: "accessory",
+      name: "แว่นกันแดดสีเข้ม",
+      desc: "เท่แบบไม่ต้องพูดเยอะ ออกเสียงคำไหนก็ดูโปร",
+      price: 50
+    },
+    {
+      id: "acc-khaen",
+      slot: "accessory",
+      name: "แคนอีสานพาดบ่า",
+      desc: "เครื่องดนตรีพื้นบ้านคู่ใจ ม่วนซื่นทุกบทเรียน",
+      price: 80
+    },
+    {
+      id: "bg-default",
+      slot: "bg",
+      name: "พื้นหลังครีมใบตองอ่อน",
+      desc: "ฉากหลังเรียบง่ายสบายตา ใช้เป็นค่าเริ่มต้น",
+      price: 0
+    },
+    {
+      id: "bg-field",
+      slot: "bg",
+      name: "ทุ่งนาอีสานยามเย็น",
+      desc: "บรรยากาศแสงอาทิตย์ตกเหนือท้องทุ่งสีเขียวขจี",
+      price: 35
+    },
+    {
+      id: "bg-templefair",
+      slot: "bg",
+      name: "งานวัดยามค่ำคืน",
+      desc: "ไฟราวสีสันสดใสและธงงานบุญสุดครึกครื้น",
+      price: 60
+    },
+    {
+      id: "bg-cafe",
+      slot: "bg",
+      name: "คาเฟ่ไม้สไตล์ไทย",
+      desc: "มุมนั่งฝึกศัพท์อบอุ่นพร้อมโคมไฟและต้นไม้",
+      price: 75
+    }
+  ];
+
+  var QUESTS = [
+    { id: "q-lesson", title: "ผ่านด่านฝึก 1 ด่านวันนี้", target: 1, reward: 4, metric: "lessonsToday" },
+    { id: "q-combo", title: "ตอบถูกติดกัน 4 ข้อในด่าน", target: 4, reward: 4, metric: "maxComboToday" },
+    { id: "q-listen", title: "กดฟังเสียงคำศัพท์ 5 ครั้ง", target: 5, reward: 3, metric: "audioToday" }
+  ];
+
+  var BADGES = [
+    { id: "starter", name: "มือใหม่ใจสู้", desc: "เริ่มต้นฝึกคำศัพท์กับบักแหล่" },
+    { id: "three-lessons", name: "นักเรียนขยัน", desc: "ผ่านด่านสะสมครบ 3 ด่าน" },
+    { id: "perfectionist", name: "แม่นเป๊ะ 100%", desc: "ผ่านด่านด้วยความแม่นยำ 100%" },
+    { id: "fashionista", name: "สายเปย์บักแหล่", desc: "แลกชุดหรือไอเทมแต่งตัวให้บักแหล่" },
+    { id: "speedster", name: "เจ้าพ่อสปีด", desc: "ทำคะแนนโหมด 60 วิ ได้ 8 คะแนนขึ้นไป" },
+    { id: "vocab-master", name: "คลังศัพท์เดินได้", desc: "จำคำศัพท์แม่นยำครบ 20 คำขึ้นไป" }
+  ];
+
+  function renderBackgroundSvg(bgId, clipId) {
+    var inner = "";
+    if (bgId === "bg-field") {
+      inner =
+        '<rect x="0" y="0" width="100" height="100" fill="#F9C784"/>' +
+        '<rect x="0" y="0" width="100" height="58" fill="#F4A261"/>' +
+        '<circle cx="74" cy="34" r="11" fill="#FFE8A3"/>' +
+        '<path d="M0 64 Q30 55 58 63 Q80 68 100 60 L100 100 L0 100 Z" fill="#52944B"/>' +
+        '<path d="M0 76 Q45 70 100 78 L100 100 L0 100 Z" fill="#3B7A37"/>';
+    } else if (bgId === "bg-templefair") {
+      inner =
+        '<rect x="0" y="0" width="100" height="100" fill="#1E2749"/>' +
+        '<path d="M4 16 Q50 32 96 16" fill="none" stroke="#FAF6EE" stroke-width="1.4"/>' +
+        '<circle cx="18" cy="21" r="3" fill="#FF6B6B"/>' +
+        '<circle cx="34" cy="24" r="3" fill="#FFD166"/>' +
+        '<circle cx="50" cy="25" r="3" fill="#06D6A0"/>' +
+        '<circle cx="66" cy="24" r="3" fill="#FF6B6B"/>' +
+        '<circle cx="82" cy="21" r="3" fill="#FFD166"/>' +
+        '<circle cx="20" cy="48" r="1.4" fill="#FFF" opacity="0.7"/>' +
+        '<circle cx="84" cy="42" r="1.6" fill="#FFF" opacity="0.7"/>';
+    } else if (bgId === "bg-cafe") {
+      inner =
+        '<rect x="0" y="0" width="100" height="100" fill="#EFE2CE"/>' +
+        '<rect x="0" y="68" width="100" height="32" fill="#C9A27A"/>' +
+        '<line x1="22" y1="0" x2="22" y2="20" stroke="#4A3728" stroke-width="1.6"/>' +
+        '<path d="M14 20 L30 20 L26 14 L18 14 Z" fill="#D97706"/>' +
+        '<ellipse cx="82" cy="63" rx="8" ry="12" fill="#4F8A5B"/>';
+    } else {
+      inner = '<rect x="0" y="0" width="100" height="100" fill="#F3EAD8"/>';
+    }
+
+    return (
+      '<defs><clipPath id="' + clipId + '"><circle cx="50" cy="50" r="46"/></clipPath></defs>' +
+      '<g clip-path="url(#' + clipId + ')">' + inner + "</g>" +
+      '<circle cx="50" cy="50" r="47" fill="none" stroke="#2E8B57" stroke-width="3"/>'
+    );
+  }
+
+  function renderShirtSvg(shirtId) {
+    if (shirtId === "shirt-morhom") {
+      return (
+        '<path d="M22 92 C24 74 36 70 50 70 C64 70 76 74 78 92 Z" fill="#1D3557"/>' +
+        '<path d="M41 70 L50 78 L59 70" fill="none" stroke="#8ECAE6" stroke-width="2.2"/>' +
+        '<line x1="50" y1="77" x2="50" y2="92" stroke="#8ECAE6" stroke-width="2"/>' +
+        '<circle cx="50" cy="81" r="1.4" fill="#FAF6EE"/>' +
+        '<circle cx="50" cy="87" r="1.4" fill="#FAF6EE"/>'
+      );
+    }
+    if (shirtId === "shirt-khit") {
+      return (
+        '<path d="M22 92 C24 74 36 70 50 70 C64 70 76 74 78 92 Z" fill="#8C2D19"/>' +
+        '<path d="M36 71 L38 92 M64 71 L62 92" stroke="#E69F26" stroke-width="3.2"/>' +
+        '<path d="M36 79 L41 76 L36 73 M64 79 L59 76 L64 73" stroke="#FAF6EE" stroke-width="1.6" fill="none"/>' +
+        '<path d="M44 71 L50 92 L56 71 Z" fill="#FAF6EE"/>'
+      );
+    }
+    if (shirtId === "shirt-raj") {
+      return (
+        '<path d="M22 92 C24 74 36 70 50 70 C64 70 76 74 78 92 Z" fill="#F4EAD5" stroke="#C9A86A" stroke-width="1.5"/>' +
+        '<rect x="43" y="69" width="14" height="6" rx="2" fill="#E6D5B3" stroke="#C9A86A" stroke-width="1.2"/>' +
+        '<line x1="50" y1="75" x2="50" y2="92" stroke="#C9A86A" stroke-width="1.8"/>' +
+        '<circle cx="50" cy="80" r="1.7" fill="#D97706"/>' +
+        '<circle cx="50" cy="87" r="1.7" fill="#D97706"/>'
+      );
+    }
+    return (
+      '<path d="M22 92 C24 74 36 70 50 70 C64 70 76 74 78 92 Z" fill="#2B6CB0"/>' +
+      '<path d="M32 72 Q50 82 68 72 L65 82 Q50 89 35 82 Z" fill="#C84B31"/>' +
+      '<path d="M38 74 L41 83 M46 76 L48 85 M54 76 L52 85 M62 74 L59 83" stroke="#FAF6EE" stroke-width="2" opacity="0.85"/>'
+    );
+  }
+
+  function renderHeadSvg(headId) {
+    if (headId === "head-ngob") {
+      return (
+        '<path d="M12 28 Q50 3 88 28 Q50 33 12 28 Z" fill="#D9A760" stroke="#8C5E22" stroke-width="2"/>' +
+        '<path d="M32 21 Q50 7 68 21" fill="none" stroke="#8C5E22" stroke-width="1.8"/>' +
+        '<path d="M22 25 Q50 20 78 25" fill="none" stroke="#8C5E22" stroke-width="1.4"/>'
+      );
+    }
+    if (headId === "head-cap") {
+      return (
+        '<path d="M28 29 C28 13 40 10 50 10 C62 10 72 15 72 29 Z" fill="#2E8B57" stroke="#1E5D3A" stroke-width="1.7"/>' +
+        '<path d="M28 28 Q54 23 82 30 Q64 34 46 31 Z" fill="#216A41"/>' +
+        '<circle cx="50" cy="19" r="3.4" fill="#FAF6EE"/>'
+      );
+    }
+    if (headId === "head-chada") {
+      return (
+        '<path d="M31 25 L36 12 L43 18 L50 3 L57 18 L64 12 L69 25 Z" fill="#F2B705" stroke="#9A6B00" stroke-width="1.7" stroke-linejoin="round"/>' +
+        '<rect x="31" y="23" width="38" height="5" rx="2" fill="#D97706" stroke="#9A6B00" stroke-width="1.3"/>' +
+        '<circle cx="50" cy="18" r="2.2" fill="#C84B31"/>'
+      );
+    }
+    return "";
+  }
+
+  function renderAccessorySvg(accId) {
+    if (accId === "acc-glasses") {
+      return (
+        '<circle cx="41" cy="44" r="6.8" fill="none" stroke="#3D2B1F" stroke-width="2"/>' +
+        '<circle cx="59" cy="44" r="6.8" fill="none" stroke="#3D2B1F" stroke-width="2"/>' +
+        '<line x1="47.8" y1="44" x2="52.2" y2="44" stroke="#3D2B1F" stroke-width="2"/>'
+      );
+    }
+    if (accId === "acc-sunglasses") {
+      return (
+        '<rect x="33" y="39" width="15" height="10" rx="3.5" fill="#1B201E" stroke="#000" stroke-width="1.4"/>' +
+        '<rect x="52" y="39" width="15" height="10" rx="3.5" fill="#1B201E" stroke="#000" stroke-width="1.4"/>' +
+        '<line x1="48" y1="42" x2="52" y2="42" stroke="#1B201E" stroke-width="2.2"/>' +
+        '<line x1="36" y1="41.5" x2="41" y2="41.5" stroke="#FFF" stroke-width="1.2" opacity="0.5"/>' +
+        '<line x1="55" y1="41.5" x2="60" y2="41.5" stroke="#FFF" stroke-width="1.2" opacity="0.5"/>'
+      );
+    }
+    if (accId === "acc-khaen") {
+      return (
+        '<g transform="rotate(-18 76 74)">' +
+        '<rect x="70" y="42" width="3" height="44" rx="1" fill="#D9A760" stroke="#7A5218" stroke-width="0.9"/>' +
+        '<rect x="74" y="38" width="3" height="48" rx="1" fill="#E6B973" stroke="#7A5218" stroke-width="0.9"/>' +
+        '<rect x="78" y="44" width="3" height="42" rx="1" fill="#D9A760" stroke="#7A5218" stroke-width="0.9"/>' +
+        '<rect x="69" y="64" width="13" height="7" rx="2" fill="#5C3A16"/>' +
+        "</g>"
+      );
+    }
+    return "";
+  }
+
+  var SKIN_TONES = [
+    { id: "fair", name: "ขาวอมชมพู", face: "#F6CBA8", neck: "#E8B48E", shadow: "#D59A72", ear: "#EBB995", nose: "#D1956E" },
+    { id: "warm", name: "ขาวเหลืองไทย", face: "#F0BA8E", neck: "#E0A478", shadow: "#C98B60", ear: "#E5AA80", nose: "#C6865D" },
+    { id: "tan", name: "ผิวสองสี", face: "#D99B6C", neck: "#C88758", shadow: "#AE7044", ear: "#CE9062", nose: "#A6693E" },
+    { id: "deep", name: "ผิวเข้มคม", face: "#B6764C", neck: "#A3643D", shadow: "#8B502C", ear: "#AA6B42", nose: "#824A28" }
+  ];
+
+  var HAIR_STYLES = [
+    { id: "comma", name: "แสกคอมม่า (ไอดอล)" },
+    { id: "twoblock", name: "ทูบล็อกหน้าม้า" },
+    { id: "slick", name: "ปาดเสยเปิดหน้า" },
+    { id: "mullet", name: "มัลเล็ตวัยรุ่น" }
+  ];
+
+  var HAIR_COLORS = [
+    { id: "black", name: "ดำธรรมชาติ", main: "#1F1918", shine: "#403432" },
+    { id: "darkbrown", name: "น้ำตาลเข้ม", main: "#4A3222", shine: "#6E4D36" },
+    { id: "caramel", name: "น้ำตาลคาราเมล", main: "#7D4E2A", shine: "#A36B3F" },
+    { id: "blonde", name: "บลอนด์ทอง", main: "#C69A42", shine: "#E2BA64" }
+  ];
+
+  function findById(list, id) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return list[0];
+  }
+
+  function renderHairBackSvg(hairStyleId, hc) {
+    if (hairStyleId === "mullet") {
+      return (
+        '<path d="M27 42 C24 54 25 65 29 70 L35 66 L33 44 Z" fill="' + hc.main + '"/>' +
+        '<path d="M73 42 C76 54 75 65 71 70 L65 66 L67 44 Z" fill="' + hc.main + '"/>'
+      );
+    }
+    return "";
+  }
+
+  function renderHairSvg(hairStyleId, hc) {
+    if (hairStyleId === "twoblock") {
+      return (
+        '<path d="M29.5 41 C28 23 37 13 50 13 C63 13 72 23 70.5 41 C69 34 65 30 61 29 L57 36 L53 29 L48 37 L44 29 L39 36 L35 30 C32 32 30.5 36 29.5 41 Z" fill="' + hc.main + '"/>' +
+        '<path d="M38 19 Q50 15 62 19" stroke="' + hc.shine + '" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.75"/>'
+      );
+    }
+    if (hairStyleId === "slick") {
+      return (
+        '<path d="M29.5 40 C28.5 24 36 12 50 11.5 C64 12 71.5 24 70.5 40 C68.5 31 63 23 50 22.5 C37 23 31.5 31 29.5 40 Z" fill="' + hc.main + '"/>' +
+        '<path d="M39 17.5 Q50 13 61 17.5" stroke="' + hc.shine + '" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.8"/>' +
+        '<path d="M43 20 Q50 17 57 20" stroke="' + hc.shine + '" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.6"/>'
+      );
+    }
+    if (hairStyleId === "mullet") {
+      return (
+        '<path d="M29.5 41 C28 23 37 13 50 13 C63 13 72 23 70.5 41 C68 33 63 27 56 26.5 L51 35 L46 26.5 C38 27 32 33 29.5 41 Z" fill="' + hc.main + '"/>' +
+        '<path d="M48 21 C44 26 40 31 38 37 C42 33 46 29 49 24 Z" fill="' + hc.main + '"/>' +
+        '<path d="M39 18.5 Q49 15 60 18.5" stroke="' + hc.shine + '" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.75"/>'
+      );
+    }
+    // default: comma
+    return (
+      '<path d="M29.5 41 C28 24 37 13.5 50 13.5 C63 13.5 72 24 70.5 41 C69.5 33.5 66 28.5 61 27 C57 25.8 53 28 51.5 33.5 C50 28.5 46 25 41 26.5 C35 28.2 31 33.5 29.5 41 Z" fill="' + hc.main + '"/>' +
+      '<path d="M47 21 C43 26 39 31 37 36.5 C40.5 33.5 45 29.5 49 24.5 Z" fill="' + hc.main + '"/>' +
+      '<path d="M52 21.5 C56.5 26 60.5 31 62 36 C58.5 33 54.5 29 51 24.5 Z" fill="' + hc.main + '"/>' +
+      '<path d="M39 19.5 Q47 16 56 18.5" stroke="' + hc.shine + '" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.7"/>'
+    );
+  }
+
+  function getSleeveColor(shirtId) {
+    if (shirtId === "shirt-morhom") return "#1D3557";
+    if (shirtId === "shirt-khit") return "#8C2D19";
+    if (shirtId === "shirt-raj") return "#F4EAD5";
+    return "#2B6CB0";
+  }
+
+  function renderArmsSvg(mood, shirtId, skin) {
+    var sleeve = getSleeveColor(shirtId);
+    var leftArm =
+      '<g class="baklae-arm-left">' +
+      '<path d="M28 77 L22 92" stroke="' + sleeve + '" stroke-width="7.5" stroke-linecap="round"/>' +
+      '<circle cx="22" cy="93" r="4.1" fill="' + skin.face + '"/>' +
+      "</g>";
+
+    if (mood === "cheer") {
+      leftArm =
+        '<g class="baklae-arm-left">' +
+        '<path d="M28 78 L18 70" stroke="' + sleeve + '" stroke-width="7.2" stroke-linecap="round"/>' +
+        '<path d="M18 70 L18 58" stroke="' + skin.face + '" stroke-width="5.2" stroke-linecap="round"/>' +
+        '<circle cx="18" cy="56" r="4.2" fill="' + skin.face + '"/>' +
+        '<path d="M18 54 L20 50" stroke="' + skin.face + '" stroke-width="2.4" stroke-linecap="round"/>' +
+        "</g>";
+      var rightCheer =
+        '<g class="baklae-arm-right">' +
+        '<path d="M72 78 L82 70" stroke="' + sleeve + '" stroke-width="7.2" stroke-linecap="round"/>' +
+        '<path d="M82 70 L82 58" stroke="' + skin.face + '" stroke-width="5.2" stroke-linecap="round"/>' +
+        '<circle cx="82" cy="56" r="4.2" fill="' + skin.face + '"/>' +
+        '<path d="M82 54 L80 50" stroke="' + skin.face + '" stroke-width="2.4" stroke-linecap="round"/>' +
+        "</g>";
+      return leftArm + rightCheer;
+    }
+
+    if (mood === "wave") {
+      return (
+        leftArm +
+        '<g class="baklae-arm-right">' +
+        '<path d="M72 78 L82 76" stroke="' + sleeve + '" stroke-width="7.2" stroke-linecap="round"/>' +
+        '<g class="baklae-forearm">' +
+        '<path d="M82 76 L83 59" stroke="' + skin.face + '" stroke-width="5" stroke-linecap="round"/>' +
+        '<ellipse cx="83" cy="54" rx="4.2" ry="4.6" fill="' + skin.face + '"/>' +
+        '<path d="M79 54 L76.5 51.5" stroke="' + skin.face + '" stroke-width="2.2" stroke-linecap="round"/>' +
+        "</g>" +
+        "</g>"
+      );
+    }
+
+    if (mood === "snack") {
+      return (
+        leftArm +
+        '<g class="baklae-arm-right">' +
+        '<path d="M72 78 L81 84" stroke="' + sleeve + '" stroke-width="7.2" stroke-linecap="round"/>' +
+        '<g class="baklae-forearm">' +
+        '<path d="M81 84 L64 68" stroke="' + skin.face + '" stroke-width="4.8" stroke-linecap="round"/>' +
+        '<circle cx="63" cy="67" r="3.9" fill="' + skin.face + '"/>' +
+        '<path d="M56 61 L64 59 L65 67 L57 67 Z" fill="#52944B" stroke="#2E6B34" stroke-width="0.9"/>' +
+        '<circle cx="59" cy="61" r="2.8" fill="#FFFDF5" stroke="#D9CBB2" stroke-width="0.8"/>' +
+        "</g>" +
+        "</g>"
+      );
+    }
+
+    if (mood === "drink") {
+      return (
+        leftArm +
+        '<g class="baklae-arm-right">' +
+        '<path d="M72 78 L81 85" stroke="' + sleeve + '" stroke-width="7.2" stroke-linecap="round"/>' +
+        '<g class="baklae-forearm">' +
+        '<path d="M81 85 L66 70" stroke="' + skin.face + '" stroke-width="4.8" stroke-linecap="round"/>' +
+        '<line x1="62" y1="64" x2="53" y2="57" stroke="#FF9600" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<path d="M59 64 L69 64 L67 76 L61 76 Z" fill="#E3F5FF" stroke="#1CB0F6" stroke-width="1.2"/>' +
+        '<path d="M60.2 68 L67.8 68 L66.6 75 L61.4 75 Z" fill="#C9783B" opacity="0.85"/>' +
+        '<circle cx="66" cy="70" r="3.8" fill="' + skin.face + '"/>' +
+        "</g>" +
+        "</g>"
+      );
+    }
+
+    if (mood === "think") {
+      return (
+        leftArm +
+        '<g class="baklae-arm-right">' +
+        '<path d="M72 78 L80 84" stroke="' + sleeve + '" stroke-width="7.2" stroke-linecap="round"/>' +
+        '<g class="baklae-forearm">' +
+        '<path d="M80 84 L57 66" stroke="' + skin.face + '" stroke-width="4.8" stroke-linecap="round"/>' +
+        '<circle cx="55.5" cy="64.5" r="3.8" fill="' + skin.face + '"/>' +
+        "</g>" +
+        "</g>"
+      );
+    }
+
+    var rightArm =
+      '<g class="baklae-arm-right">' +
+      '<path d="M72 77 L78 92" stroke="' + sleeve + '" stroke-width="7.5" stroke-linecap="round"/>' +
+      '<circle cx="78" cy="93" r="4.1" fill="' + skin.face + '"/>' +
+      "</g>";
+
+    return leftArm + rightArm;
+  }
+
+  function getBakLaeSvg(mood, equipped) {
+    var eq = equipped || {};
+    var skin = findById(SKIN_TONES, eq.skin || "fair");
+    var hairColor = findById(HAIR_COLORS, eq.hairColor || "black");
+    var hairStyleId = eq.hairStyle || "comma";
+    var shirtId = eq.shirt || "shirt-default";
+
+    // คิ้วคมสไตล์พระเอกซีรีส์
+    var brows =
+      mood === "oops"
+        ? '<path d="M35 38 Q40 37 45 39.5" stroke="' + hairColor.main + '" stroke-width="2.1" fill="none" stroke-linecap="round"/><path d="M55 39.5 Q60 37 65 38" stroke="' + hairColor.main + '" stroke-width="2.1" fill="none" stroke-linecap="round"/>'
+        : '<path d="M35 38.5 Q40 36.2 45.5 38.2" stroke="' + hairColor.main + '" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M54.5 38.2 Q60 36.2 65 38.5" stroke="' + hairColor.main + '" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+
+    // ดวงตาเรียวคม + ตาดำขยับมองซ้ายขวาได้เป็นธรรมชาติ
+    var eyes =
+      mood === "cheer"
+        ? '<path d="M36 44.5 Q41 40 46 44.5" stroke="#1E1815" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M54 44.5 Q59 40 64 44.5" stroke="#1E1815" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+        : '<path d="M36.5 43.2 Q41 40.5 45.5 43.2" stroke="#1E1815" stroke-width="1.9" fill="none" stroke-linecap="round"/>' +
+          '<path d="M54.5 43.2 Q59 40.5 63.5 43.2" stroke="#1E1815" stroke-width="1.9" fill="none" stroke-linecap="round"/>' +
+          '<ellipse cx="41" cy="44.3" rx="4.1" ry="3.2" fill="#FFFDFB"/>' +
+          '<ellipse cx="59" cy="44.3" rx="4.1" ry="3.2" fill="#FFFDFB"/>' +
+          '<g class="baklae-pupils">' +
+          '<circle cx="41" cy="44.2" r="2.7" fill="#231915"/>' +
+          '<circle cx="59" cy="44.2" r="2.7" fill="#231915"/>' +
+          '<circle cx="42" cy="43.1" r="1.05" fill="#FFF"/>' +
+          '<circle cx="60" cy="43.1" r="1.05" fill="#FFF"/>' +
+          "</g>";
+
+    // รอยยิ้มหล่อละมุน / เคี้ยว / จิบน้ำ
+    var mouth =
+      mood === "cheer"
+        ? '<path d="M42 55.5 Q50 63.5 58 55.5 Z" fill="#D85B5B" stroke="#8E3535" stroke-width="1.4"/><path d="M44 56.5 Q50 58 56 56.5" stroke="#FFF" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+        : mood === "snack"
+        ? '<ellipse cx="50" cy="56.5" rx="4.2" ry="3.1" fill="#D85B5B" stroke="#8E3535" stroke-width="1.3"/>'
+        : mood === "drink"
+        ? '<ellipse cx="50" cy="57" rx="2.5" ry="2.2" fill="#C9645B" stroke="#8E3535" stroke-width="1.2"/>'
+        : mood === "oops"
+        ? '<path d="M45 57.5 Q50 55.5 55 57.5" stroke="#8E3535" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+        : mood === "think"
+        ? '<path d="M44 57 Q50 56 56 55" stroke="#9C5248" stroke-width="2.1" fill="none" stroke-linecap="round"/>'
+        : '<path d="M43 55.5 Q50 60.5 57 54.8" stroke="#9C5248" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+
+    var clipId = "blClip_" + Math.random().toString(36).slice(2, 8);
+    var moodClass = "mood-" + (mood || "happy");
+    return (
+      '<svg class="baklae-svg ' + moodClass + '" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      renderBackgroundSvg(eq.bg || "bg-default", clipId) +
+      '<g clip-path="url(#' + clipId + ')">' +
+      '<g class="baklae-rig">' +
+      '<g class="baklae-torso">' +
+      renderShirtSvg(shirtId) +
+      "</g>" +
+      '<g class="baklae-head-group">' +
+      renderHairBackSvg(hairStyleId, hairColor) +
+      // ลำคอเรียวและเงาคาง
+      '<path d="M44 61 L44 73 Q50 76 56 73 L56 61 Z" fill="' + skin.neck + '"/>' +
+      '<path d="M44 63 Q50 67 56 63 L56 66 Q50 69 44 66 Z" fill="' + skin.shadow + '" opacity="0.65"/>' +
+      // ใบหู
+      '<ellipse cx="30.5" cy="46.5" rx="3.4" ry="5.5" fill="' + skin.ear + '"/>' +
+      '<ellipse cx="69.5" cy="46.5" rx="3.4" ry="5.5" fill="' + skin.ear + '"/>' +
+      // กรอบหน้าเรียวสันกรามคมสไตล์พระเอกไทย
+      '<path d="M31.5 34 C31.5 22 39.5 17 50 17 C60.5 17 68.5 22 68.5 34 L67.2 48.5 C66.2 57.2 57.5 64.2 50 65.2 C42.5 64.2 33.8 57.2 32.8 48.5 Z" fill="' + skin.face + '"/>' +
+      // แก้มอมชมพูอ่อนๆ
+      '<ellipse cx="37.5" cy="50.5" rx="3.8" ry="1.9" fill="#E88B84" opacity="0.32"/>' +
+      '<ellipse cx="62.5" cy="50.5" rx="3.8" ry="1.9" fill="#E88B84" opacity="0.32"/>' +
+      // สันจมูกเรียว
+      '<path d="M50 42.5 L49.3 49.5 Q50.2 51 51.6 49.5" stroke="' + skin.nose + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+      brows +
+      '<g class="baklae-eyes">' +
+      eyes +
+      "</g>" +
+      '<g class="baklae-mouth">' +
+      mouth +
+      "</g>" +
+      renderHairSvg(hairStyleId, hairColor) +
+      renderHeadSvg(eq.head || "head-default") +
+      renderAccessorySvg(eq.accessory || "acc-none") +
+      "</g>" +
+      renderArmsSvg(mood || "happy", shirtId, skin) +
+      "</g>" +
+      "</g>" +
+      '<circle cx="50" cy="50" r="47" fill="none" stroke="#58CC02" stroke-width="3"/>' +
+      "</svg>"
+    );
+  }
+
+  var DIALOGUE = {
+    th: {
+      langName: "ไทยกลาง",
+      badge: "โหมดภาษาไทยกลาง",
+      tinyTag: "ไทยกลาง",
+      fabLabel: "ถามบักแหล่",
+      drawerSub: "ผู้ช่วยภาษาไทยกลาง (เปลี่ยนเป็นอีสานได้ด้านล่าง)",
+      heroGreetings: [
+        "สวัสดีครับ ผมชื่อ 'บักแหล่' ยินดีต้อนรับนะครับ มาเริ่มต้นฝึกคำศัพท์ภาษาอังกฤษง่ายๆ ไปด้วยกันทีละคำเลย",
+        "พร้อมฝึกหรือยังครับ? ลองกดปุ่ม 'ท่องศัพท์' ก่อนเริ่มเล่นก็ได้นะ จะได้เห็นคำอ่านภาษาไทยชัดๆ",
+        "ไม่เคยเรียนมาก่อนก็เริ่มได้สบายครับ กดฟังเสียงแบบช้าๆ แล้วค่อยๆ อ่านตามไปด้วยกันนะ"
+      ],
+      switchedToast: "เปลี่ยนมาพูดภาษาไทยกลางแล้วครับ มีคำไหนสงสัยถามบักแหล่ได้เลยนะ",
+      lessonStart: [
+        "เริ่มกันเลยครับ ค่อยๆ อ่านและกดฟังเสียงได้ตลอด ไม่ต้องรีบนะ",
+        "สู้ๆ ครับ ข้อนี้ไม่ยาก ลองดูคำอ่านภาษาไทยช่วยได้เลย"
+      ],
+      correct: [
+        "เก่งมากครับ ถูกต้องเลย",
+        "เยี่ยมมากครับ จำคำนี้ได้แม่นแล้วนะ",
+        "สุดยอด ไปต่อข้อถัดไปกันเลยครับ",
+        "ถูกต้องครับ พัฒนาไวมากเลย"
+      ],
+      wrong: [
+        "ไม่เป็นไรนะครับ ผิดเป็นครู ดูคำตอบที่ถูกต้องด้านล่างแล้วจำไว้ใช้รอบหน้ากัน",
+        "เกือบถูกแล้วครับ ลองอ่านคำแปลกับคำอ่านช้าๆ อีกทีนะ เดี๋ยวก็จำได้",
+        "ไม่ต้องกังวลครับ คนเก่งทุกคนก็เคยตอบผิดมาก่อน สู้ต่อนะ"
+      ],
+      complete: [
+        "โอ้โห ไม่ธรรมดาเลยนะเนี่ย นึกว่าแอบเปิดโพย! เก่งขนาดนี้ ไปลุยด่านถัดไปกันต่อเลยไหม?",
+        "แหม ตอบไวจนบักแหล่เกือบตามไม่ทัน ไฟกำลังแรงแบบนี้ รีบไปเก็บด่านถัดไปกันต่อเลย!",
+        "เอาเรื่องอยู่นะเรา เพิ่งเริ่มก็ตึงซะแล้ว อย่าเพิ่งหยุดครับ ไปต่อด่านถัดไปกันโลด!",
+        "ผ่านเฉย! สงสัยสมองกำลังแล่นฉิว พักหายใจสองวิ แล้วกดไปด่านถัดไปกันเลยครับ"
+      ],
+      completeFinal: "จบครบทุกด่านแล้วครับ โหดมาก! กดกลับไปทบทวนด่านไหนก็ได้ตามสบายเลยนะ",
+      completeZeroXp: "อ้าว รอบนี้ตอบผิดเยอะไปหน่อยนะ เลยยังไม่ได้ XP ครับ ลองทวนคำศัพท์แล้วมาแก้มือใหม่!",
+      completeReplayFull: "แม่นเป๊ะ 100% ขนาดด่านเก่ายังเก็บเรียบ! เอาไปเลย +1 XP ค่าขยัน ไปลุยด่านใหม่ต่อกันไหม?",
+      completeReplayLow: "ผ่านด่านซ้ำแล้วครับ แต่ด่านที่เคยผ่านแล้วต้องตอบถูก 100% เท่านั้นถึงจะได้ +1 XP นะ!",
+      studyIntro: "ลองกดปุ่มฟังเสียงปกติ หรือกดปุ่มฟังแบบช้าๆ เพื่อฝึกออกเสียงตามนะครับ",
+      noHearts: "หัวใจหมดแล้วครับ กดปุ่ม 'เติมหัวใจฟรี' เพื่อฝึกต่อได้เลยนะ"
+    },
+    isan: {
+      langName: "อีสาน",
+      badge: "โหมดภาษาอีสาน (บ้านเฮา)",
+      tinyTag: "อีสาน",
+      fabLabel: "ถามบักแหล่เด้อ",
+      drawerSub: "ผู้ช่วยเว่าอีสานม่วนซื่น (สลับเป็นไทยกลางได้เด้อ)",
+      heroGreetings: [
+        "สบายดีเด้อ! ข่อยซื่อ 'บักแหล่' มาเด้อมาฝึกคำศัพท์ภาษาอังกฤษง่ายๆ นำกัน บ่ต้องย่านผิด เฮาค่อยๆ ฝึกไปทีละคำ",
+        "มื้อนี้พร้อมลุยแล้วไป๊? กด 'ท่องศัพท์' เบิ่งคำอ่านไทยก่อนกะได้เด้อ บักแหล่ซ่อยเบิ่งอยู่ข้างๆ นี่ล่ะ",
+        "บ่มีพื้นฐานมาก่อนกะเรียนได้สบายมาก กดฟังเสียงซ้าๆ แล้วเว่าตามบักแหล่เลยเด้อ สู้ๆ"
+      ],
+      switchedToast: "เปลี่ยนมาเว่าภาษาอีสานแล้วเด้อ มีคำใด๋งึดหรืองง ถามบักแหล่มาโลด",
+      lessonStart: [
+        "มาลุยกันเลยเด้อ ค่อยๆ เบิ่ง ค่อยๆ กดฟังเสียงเอา บ่ต้องฟ้าว",
+        "ตั้งใจเบิ่งดีๆ เด้อ ข้อนี้กล้วยๆ เลย ลองกดฟังเสียงซ่อยกะได้"
+      ],
+      correct: [
+        "แม่นแล้วเด้อ เก่งคักขนาด!",
+        "คักอีหลี ถืกเป๊ะเลยพี่น้อง",
+        "สุดยอดหลาย ไปข้อต่อไปกันโลด",
+        "เก่งแท้ๆ จำแม่นปานจับวางเลยเด้อ"
+      ],
+      wrong: [
+        "บ่เป็นหยังเด้อ ผิดส่ำนี้จิ๊บๆ เบิ่งเฉลยข้างล่างแล้วจำไว้ รอบหน้าถืกแน่นอน",
+        "เกือบแม่นแล้วตั๊วะ ลองอ่านคำแปลช้าๆ อีกเทื่อเด้อ เดี๋ยวกะจำได้เอง",
+        "อย่าฟ้าวท้อเด้อ ผิดเทื่อนี้ เทื่อหน้าเฮาสิเก่งกว่าเก่า ลุยต่อเลย"
+      ],
+      complete: [
+        "ป๊าดดด เก่งจนบักแหล่งึด นึกว่าแอบเบิ่งโพย! ฮ้อนวิชาปานนี้ ไปลุยด่านถัดไปกันโลดไป๊!",
+        "เอาเรื่องคักเด้อพี่น้อง กดไวปานฟ้าผ่า อย่าฟ้าวเซาเด้อ มาต่อด่านถัดไปกันเลย!",
+        "โอ๊ย ตึงคักขนาด! สมองกำลังแล่นปานรถไถซิ่ง รีบกดไปด่านถัดไปนำบักแหล่โลด!",
+        "ผ่านสบายปานปอกกล้วยเข้าปาก เก่งส่ำนี้ด่านหน้าบ่คณามือดอก ไปต่อกันเลยบ่?"
+      ],
+      completeFinal: "จบเบิดทุกด่านแล้วเด้อ! โหดคักอีหลี กลับไปทวนด่านเก่าหรือเบิ่งสมุดคำศัพท์ต่อได้เลย!",
+      completeZeroXp: "อุ๊ย รอบนี้ตอบผิดหลายไปจักหน่อยเด้อ เลยยังบ่ได้ XP ไปเบิ่งศัพท์อีกนิดแล้วมาแก้มือใหม่โลด!",
+      completeReplayFull: "แม่นคัก 100% เต็ม! ขนาดด่านเก่ายังเก็บเรียบ เอาไปเลย +1 XP ค่าขยัน ไปลุยด่านใหม่ต่อกันโลด!",
+      completeReplayLow: "ผ่านด่านซ้ำแล้วเด้อ แต่ด่านที่เคยผ่านแล้วต้องถืก 100% เต็มจั่งสิได้ +1 XP รอบหน้าเอาใหม่!",
+      studyIntro: "ลองกดปุ่มฟังเสียงเบิ่งเด้อ คั่นฝรั่งเว่าไวโพด กดปุ่มฟังแบบซ้าๆ ได้เลย",
+      noHearts: "หัวใจเบิดแล้วเด้อ กดปุ่ม 'เติมหัวใจฟรี' โลด บักแหล่แจกให้ฟรีบ่คิดเงิน"
+    }
+  };
+
+  function pickRandom(list) {
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function getAllAssistantWords() {
+    var cats = window.LINGO_DATA.categories || [];
+    var all = [];
+    for (var i = 0; i < cats.length; i++) {
+      var lvls = cats[i].levels || {};
+      ["beginner", "intermediate", "advanced"].forEach(function (k) {
+        if (Array.isArray(lvls[k])) all = all.concat(lvls[k]);
+      });
+    }
+    return all;
+  }
+
+  function findWordInQuery(queryLower) {
+    var words = getAllAssistantWords();
+    for (var j = 0; j < words.length; j++) {
+      var w = words[j];
+      if (
+        queryLower.indexOf(w.word.toLowerCase()) !== -1 ||
+        w.meaningTh.indexOf(queryLower) !== -1 ||
+        queryLower.indexOf(w.meaningTh.split("/")[0].trim()) !== -1
+      ) {
+        return w;
+      }
+    }
+    return null;
+  }
+
+  function getRandomWord() {
+    var all = getAllAssistantWords();
+    return pickRandom(all);
+  }
+
+  function replyToUser(rawText, lang) {
+    var text = (rawText || "").trim();
+    var lower = text.toLowerCase();
+    var isIsan = lang === "isan";
+
+    if (!text) {
+      return isIsan
+        ? "พิมพ์คำถามหรือคำศัพท์มาให้บักแหล่ซ่อยเบิ่งได้เลยเด้อ"
+        : "พิมพ์คำศัพท์ภาษาอังกฤษ หรือคำถามที่อยากรู้มาได้เลยครับ";
+    }
+
+    if (lower.indexOf("สุ่มคำศัพท์") !== -1 || lower.indexOf("random") !== -1) {
+      var rw = getRandomWord();
+      return isIsan
+        ? "จัดให้เลย! คำนี้คือ \"" +
+            rw.word +
+            "\" อ่านว่า \"" +
+            rw.phoneticTh +
+            "\" แปลว่า \"" +
+            rw.meaningTh +
+            "\"\nตัวอย่าง: " +
+            rw.exampleEn +
+            "\nทริคบักแหล่: " +
+            rw.tipIsan
+        : "สุ่มมาให้แล้วครับ คำนี้คือ \"" +
+            rw.word +
+            "\" อ่านว่า \"" +
+            rw.phoneticTh +
+            "\" แปลว่า \"" +
+            rw.meaningTh +
+            "\"\nตัวอย่าง: " +
+            rw.exampleEn +
+            "\nทริคจากบักแหล่: " +
+            rw.tipTh;
+    }
+
+    if (
+      lower.indexOf("วิธีเริ่มต้น") !== -1 ||
+      lower.indexOf("เริ่มยังไง") !== -1 ||
+      lower.indexOf("เล่นยังไง") !== -1
+    ) {
+      return isIsan
+        ? "เริ่มต้นง่ายๆ เลยเด้อ:\n1) กด 'ท่องศัพท์' ในบทที่ 1 เพื่อเบิ่งคำอ่านไทยและกดฟังเสียง\n2) พอกะจำได้แล้ว กด 'เริ่มฝึก' เฮ็ดแบบฝึกหัดสั้นๆ\n3) สงสัยคำใด๋ กดปุ่ม 'ขอคำใบ้' หรือทักถามบักแหล่ได้ตลอดเลย"
+        : "เริ่มต้นง่ายๆ เลยครับ:\n1) กดปุ่ม 'ท่องศัพท์' ในบทที่ 1 เพื่อดูคำอ่านภาษาไทยและฟังเสียง\n2) พอคุ้นแล้วกด 'เริ่มฝึก' เพื่อเล่นแบบฝึกหัดสั้นๆ\n3) ถ้าข้อไหนไม่มั่นใจ กด 'ขอคำใบ้' หรือพิมพ์ถามบักแหล่ได้ตลอดครับ";
+    }
+
+    if (lower.indexOf("อ่านไม่ออก") !== -1 || lower.indexOf("ออกเสียง") !== -1) {
+      return isIsan
+        ? "บ่ต้องห่วงเลยเด้อ ในทุกคำศัพท์บักแหล่เขียน 'คำอ่านภาษาไทย' ไว้ให้เบิดแล้ว และยังมีปุ่ม 'ฟังแบบช้าๆ' ให้กดฟังเสียงฝรั่งซ้าๆ นำ ค่อยๆ เว่าตามรับรองคล่องแน่นอน"
+        : "ไม่ต้องกังวลเลยครับ ทุกคำศัพท์จะมี 'คำอ่านภาษาไทย' กำกับไว้ให้ และมีปุ่ม 'ฟังแบบช้าๆ' ด้วย ค่อยๆ ออกเสียงตามทีละพยางค์นะครับ";
+    }
+
+    if (lower.indexOf("กำลังใจ") !== -1 || lower.indexOf("ท้อ") !== -1 || lower.indexOf("ยาก") !== -1) {
+      return isIsan
+        ? "สู้ๆ เด้อพี่น้อง เก่งภาษาบ่ได้วัดกันมื้อเดียว เฮาฝึกมื้อละ 5-10 คำ หนึ่งเดือนกะได้หลายร้อยคำแล้ว บักแหล่เป็นกำลังใจให้เต็มร้อยเลย"
+        : "สู้ๆ นะครับ การเรียนภาษาเหมือนการปลูกต้นไม้ วันละ 5-10 นาทีก็เก่งขึ้นทุกวันแล้วครับ บักแหล่เอาใจช่วยเต็มที่เลย";
+    }
+
+    if (
+      lower.indexOf("สวัสดี") !== -1 ||
+      lower.indexOf("สบายดี") !== -1 ||
+      lower.indexOf("บักแหล่") !== -1
+    ) {
+      return isIsan
+        ? "สบายดีเด้อ! บักแหล่อยู่นี่พร้อมซ่อยฝึกภาษาอังกฤษแล้ว อยากให้แปลคำใด๋ หรืออยากฝึกบทใด๋ บอกมาโลด"
+        : "สวัสดีครับ บักแหล่พร้อมช่วยฝึกภาษาอังกฤษแล้วครับ อยากถามคำศัพท์คำไหนพิมพ์มาได้เลยนะ";
+    }
+
+    var matched = findWordInQuery(lower);
+    if (matched) {
+      return isIsan
+        ? "คำว่า \"" +
+            matched.word +
+            "\"\n• อ่านว่า: " +
+            matched.phoneticTh +
+            "\n• แปลว่า: " +
+            matched.meaningTh +
+            "\n• ตัวอย่าง: \"" +
+            matched.exampleEn +
+            "\" (" +
+            matched.exampleTh +
+            ")\n• ทริคบักแหล่: " +
+            matched.tipIsan
+        : "คำว่า \"" +
+            matched.word +
+            "\"\n• คำอ่าน: " +
+            matched.phoneticTh +
+            "\n• ความหมาย: " +
+            matched.meaningTh +
+            "\n• ตัวอย่าง: \"" +
+            matched.exampleEn +
+            "\" (" +
+            matched.exampleTh +
+            ")\n• ทริคจากบักแหล่: " +
+            matched.tipTh;
+    }
+
+    return isIsan
+      ? "อืม... คำว่า \"" +
+          text +
+          "\" บักแหล่ยังบ่มีข้อมูลในคลังคำศัพท์ทั้ง 14 หมวดหมู่ตอนนี้เด้อ ลองพิมพ์คำอย่าง hello, passport, profit, algorithm หรือกด 'สุ่มคำศัพท์ 1 คำ' เบิ่งกะได้"
+      : "คำว่า \"" +
+          text +
+          "\" ยังไม่มีในคลังคำศัพท์ทั้ง 14 หมวดหมู่ตอนนี้ครับ ลองพิมพ์คำในบทเรียน เช่น hello, passport, profit, algorithm หรือกดปุ่ม 'สุ่มคำศัพท์ 1 คำ' ดูนะครับ";
+  }
+
+  function buildExerciseHint(exercise, lang) {
+    var isIsan = lang === "isan";
+    if (!exercise) return "";
+
+    if (exercise.type === "intro") {
+      return isIsan
+        ? "กดฟังเสียงแล้วจำความหมายให้แม่นเด้อ คำนี้อ่านว่า '" + exercise.word.phoneticTh + "'"
+        : "กดฟังเสียงและจำคำอ่าน '" + exercise.word.phoneticTh + "' ไว้นะครับ แล้วค่อยกดไปต่อ";
+    }
+    if (exercise.type === "mc-en-to-th") {
+      return isIsan
+        ? "คำใบ้: คำว่า '" +
+            exercise.word.word +
+            "' อ่านว่า '" +
+            exercise.word.phoneticTh +
+            "' — " +
+            exercise.word.tipIsan
+        : "คำใบ้: คำนี้อ่านว่า '" +
+            exercise.word.phoneticTh +
+            "' — " +
+            exercise.word.tipTh;
+    }
+    if (exercise.type === "mc-th-to-en") {
+      var firstLetter = exercise.word.word.charAt(0).toUpperCase();
+      return isIsan
+        ? "คำใบ้: ขึ้นต้นด้วยโต '" +
+            firstLetter +
+            "' แล้วอ่านว่า '" +
+            exercise.word.phoneticTh +
+            "' เด้อ"
+        : "คำใบ้: คำตอบขึ้นต้นด้วยตัว '" +
+            firstLetter +
+            "' และอ่านว่า '" +
+            exercise.word.phoneticTh +
+            "' ครับ";
+    }
+    if (exercise.type === "match") {
+      var pair = exercise.pairs[0];
+      return isIsan
+        ? "คำใบ้: จับคู่คำแรกก่อนเลย '" + pair.word + "' คู่กับ '" + pair.meaningTh + "' เด้อ"
+        : "คำใบ้: ลองจับคู่ '" + pair.word + "' กับ '" + pair.meaningTh + "' ก่อนเลยครับ";
+    }
+    if (exercise.type === "spell") {
+      var w = exercise.word.word;
+      return isIsan
+        ? "คำใบ้: คำนี้มี " +
+            w.length +
+            " โตอักษร ขึ้นต้นด้วย '" +
+            w.charAt(0).toUpperCase() +
+            "' ลงท้ายด้วย '" +
+            w.charAt(w.length - 1).toUpperCase() +
+            "' เด้อ"
+        : "คำใบ้: คำนี้มี " +
+            w.length +
+            " ตัวอักษร ขึ้นต้นด้วย '" +
+            w.charAt(0).toUpperCase() +
+            "' และลงท้ายด้วย '" +
+            w.charAt(w.length - 1).toUpperCase() +
+            "' ครับ";
+    }
+    if (exercise.type === "listen") {
+      return isIsan
+        ? "คำใบ้: ลองกดปุ่ม 'ฟังแบบช้าๆ' เบิ่งเด้อ คำนี้แปลว่าหมวด " + exercise.word.pos + " (" + exercise.word.tipIsan + ")"
+        : "คำใบ้: กดฟังแบบช้าๆ ดูนะครับ คำนี้เป็นคำ" + exercise.word.pos + " — " + exercise.word.tipTh;
+    }
+    if (exercise.type === "sentence") {
+      return isIsan
+        ? "คำใบ้: ประโยคนี้ขึ้นต้นด้วยคำว่า '" + exercise.sentence.words[0] + "' เด้อ!"
+        : "คำใบ้: ประโยคนี้เริ่มต้นด้วยคำว่า '" + exercise.sentence.words[0] + "' ครับ!";
+    }
+    if (exercise.type === "speak") {
+      return isIsan
+        ? "คำใบ้: กดฟังเสียงฝรั่งก่อน แล้วค่อยๆ เว่าตามว่า '" + exercise.word.phoneticTh + "' เด้อ!"
+        : "คำใบ้: กดฟังเสียงก่อน แล้วค่อยพูดตามคำอ่านว่า '" + exercise.word.phoneticTh + "' นะครับ!";
+    }
+    return "";
+  }
+
+  window.LINGO_DATA.assistant = {
+    wardrobeItems: WARDROBE_ITEMS,
+    skinTones: SKIN_TONES,
+    hairStyles: HAIR_STYLES,
+    hairColors: HAIR_COLORS,
+    quests: QUESTS,
+    badges: BADGES,
+    getAvatarSvg: getBakLaeSvg,
+    dialogue: DIALOGUE,
+    pickRandom: pickRandom,
+    replyToUser: replyToUser,
+    buildExerciseHint: buildExerciseHint
+  };
+})();

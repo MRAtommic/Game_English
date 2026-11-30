@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#58CC02" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="บักแหล่" />
+  <title>ฝึกอังกฤษกับบักแหล่ — เรียนคำศัพท์พื้นฐานสไตล์ Duolingo</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Prompt:wght@500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="top-pattern-strip" aria-hidden="true"></div>
+
+  <div class="app-layout">
+    <!-- Left Navigation Rail (Desktop) / Top Header (Mobile) -->
+    <aside class="left-rail" aria-label="แถบนำทางหลัก">
+      <div class="left-rail-top">
+        <button class="brand" id="btnHomeLogo" type="button" aria-label="กลับหน้าหลัก">
+          <span class="brand-badge" id="brandAvatar"></span>
+          <span class="brand-text">
+            <strong>บักแหล่</strong>
+            <small>ฝึกอังกฤษพื้นฐาน</small>
+          </span>
+        </button>
+
+        <nav class="nav-tabs" aria-label="เมนูหลัก">
+          <button class="nav-tab is-active" data-view="learn" id="tabLearn" type="button">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6z" />
+              <path d="M9 3v15" />
+              <path d="M15 6v15" />
+            </svg>
+            <span>ด่านฝึกคำศัพท์</span>
+          </button>
+          <button class="nav-tab" data-view="vocab" id="tabVocab" type="button">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+            <span>สมุดคำศัพท์</span>
+          </button>
+          <button class="nav-tab" data-view="story" id="tabStory" type="button">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span>จำลองสถานการณ์</span>
+          </button>
+          <button class="nav-tab" data-view="shop" id="tabShop" type="button">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path
+                d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" />
+            </svg>
+            <span>แต่งตัวบักแหล่</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="left-rail-bottom">
+        <!-- เมนูเลือกภาษาของผู้ช่วย -->
+        <div class="lang-menu-wrap" id="langMenuWrap">
+          <button class="lang-menu-btn" id="langMenuBtn" type="button" aria-haspopup="true" aria-expanded="false"
+            title="เปลี่ยนภาษาที่บักแหล่ใช้พูด">
+            <span class="lang-dot" id="currentLangDot"></span>
+            <span class="lang-label" id="currentLangLabel">บักแหล่: ไทยกลาง</span>
+            <svg class="ui-icon-sm" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd"
+                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                clip-rule="evenodd" />
+            </svg>
+          </button>
+          <div class="lang-dropdown" id="langDropdown" role="menu" aria-label="เลือกภาษาผู้ช่วย">
+            <div class="lang-dropdown-title">ภาษาพูดของ "บักแหล่"</div>
+            <button class="lang-option is-selected" data-lang="th" type="button" role="menuitem">
+              <span class="lang-tag-pill tag-th">ก</span>
+              <span class="lang-option-text">
+                <strong>ภาษาไทยกลาง</strong>
+                <small>พูดสุภาพ อธิบายเข้าใจง่าย</small>
+              </span>
+              <span class="lang-check">เลือกอยู่</span>
+            </button>
+            <button class="lang-option" data-lang="isan" type="button" role="menuitem">
+              <span class="lang-tag-pill tag-isan">อ</span>
+              <span class="lang-option-text">
+                <strong>ภาษาอีสาน</strong>
+                <small>เว่าอีสานม่วนซื่น เป็นกันเอง</small>
+              </span>
+              <span class="lang-check">เลือกอยู่</span>
+            </button>
+          </div>
+        </div>
+
+        <button class="sound-pill-btn" id="btnSoundToggle" type="button" title="เปิดหรือปิดเสียงเอฟเฟกต์"
+          aria-label="เปิดหรือปิดเสียงเอฟเฟกต์">
+          <svg class="ui-icon-sm" id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          </svg>
+          <span>เสียงระบบ</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Stage -->
+    <main class="main-stage">
+      <!-- VIEW 1: Learning Path -->
+      <section class="view is-active" id="viewLearn">
+        <div class="learn-grid">
+          <!-- Center Column: Bak Lae Banner + Winding Path -->
+          <div class="learn-center">
+            <div class="assistant-hero-card">
+              <div class="hero-avatar-col">
+                <div class="baklae-avatar-box" id="heroAvatarBox"></div>
+                <span class="baklae-nametag">บักแหล่</span>
+                <span class="baklae-title-tag" id="heroTitleTag">มือใหม่ใจสู้</span>
+              </div>
+              <div class="hero-speech-col">
+                <div class="hero-speech-top">
+                  <span class="dialect-badge" id="heroDialectBadge">โหมดภาษาไทยกลาง</span>
+                  <div class="hero-quick-switch" role="group" aria-label="สลับภาษาผู้ช่วย">
+                    <button class="chip-switch is-active" data-set-lang="th" type="button">ไทยกลาง</button>
+                    <button class="chip-switch" data-set-lang="isan" type="button">ภาษาอีสาน</button>
+                  </div>
+                </div>
+                <p class="hero-message" id="heroSpeechText"></p>
+                <div class="hero-actions">
+                  <button class="btn btn-secondary btn-sm" id="btnHeroListen" type="button">
+                    ฟังเสียงบักแหล่
+                  </button>
+                  <button class="btn btn-outline btn-sm" id="btnToggleBaklaeVoice" type="button">
+                    เสียงพูดอัตโนมัติ: เปิด
+                  </button>
+                  <button class="btn btn-outline btn-sm" id="btnOpenChatFromHero" type="button">
+                    ถามบักแหล่
+                  </button>
+                  <button class="btn btn-ghost btn-sm" id="btnRefillHearts" type="button" hidden>
+                    เติมหัวใจฟรี
+                  </button>
+                </div>
+                <details class="voice-drawer">
+                  <summary>ตั้งค่าเสียงพูดของบักแหล่</summary>
+                  <div class="voice-settings-row" id="voiceSettingsRow">
+                    <label for="thaiVoiceSelect">เสียงที่ใช้:</label>
+                    <select id="thaiVoiceSelect" class="voice-select" aria-label="เลือกเสียงพูดของบักแหล่"></select>
+                    <span class="voice-quality-hint" id="voiceQualityHint"></span>
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <!-- เส้นทางบทเรียนสไตล์ Duolingo -->
+            <div class="units-container" id="unitsContainer"></div>
+          </div>
+
+          <!-- Right Dashboard Column -->
+          <aside class="learn-right" aria-label="ความคืบหน้าและภารกิจ">
+            <!-- แถบสถานะ -->
+            <div class="hud-card">
+              <div class="hud-stats" aria-label="สถานะการเรียน">
+                <div class="hud-pill hud-streak" title="เรียนต่อเนื่อง (วัน)">
+                  <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M12.5 2C12.5 2 7 7.2 7 13a5.5 5.5 0 0 0 11 0c0-2.6-1.3-5-2.6-6.7-.2 1.6-1.1 2.7-2.2 3.1.4-2.1-.1-4.8-.7-7.4z" />
+                  </svg>
+                  <span id="statStreak">1</span>
+                  <small>วัน</small>
+                </div>
+                <div class="hud-pill hud-xp" title="คะแนนสะสม (XP)">
+                  <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+                  </svg>
+                  <span id="statXp">0</span>
+                  <small>XP</small>
+                </div>
+                <div class="hud-pill hud-hearts" title="หัวใจคงเหลือ">
+                  <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                  </svg>
+                  <span id="statHearts">5</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- เป้าหมายประจำวัน -->
+            <div class="daily-goal-card">
+              <div class="daily-goal-info">
+                <div>
+                  <strong id="dailyGoalTitle">เป้าหมายวันนี้</strong>
+                  <p class="muted" id="dailyGoalSub">เก็บ XP แลกชุดหล่อๆ ให้บักแหล่</p>
+                </div>
+                <span class="daily-goal-count" id="dailyGoalCount">0 / 20 XP</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="dailyGoalFill" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- โหมดพิเศษ & ทวนคำผิด -->
+            <div class="special-modes-grid">
+              <div class="mini-feature-card">
+                <div>
+                  <strong>โหมดท้าทาย 60 วิ</strong>
+                  <p class="muted" id="speedBestLabel">สถิติสูงสุด: 0 คะแนน</p>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="btnStartSpeedMode" type="button">
+                  เล่นเลย
+                </button>
+              </div>
+              <div class="mini-feature-card">
+                <div>
+                  <strong>ความจำคำศัพท์</strong>
+                  <p class="muted" id="masteryCountLabel">จำได้แล้ว 0 / 56 คำ</p>
+                </div>
+                <button class="btn btn-outline btn-sm" id="btnViewMasteryVocab" type="button">
+                  ดูคลัง
+                </button>
+              </div>
+              <div class="mini-feature-card is-mistake" id="mistakeCard" hidden>
+                <div>
+                  <strong>ทวนคำที่เคยตอบผิด</strong>
+                  <p class="muted" id="mistakeCountLabel">มี 0 คำรอแก้มือ</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" id="btnStartMistakeReview" type="button">
+                  แก้มือ
+                </button>
+              </div>
+            </div>
+
+            <!-- ภารกิจรายวัน -->
+            <div class="quests-card" id="questsCard">
+              <div class="quests-header">
+                <strong>ภารกิจรายวัน</strong>
+                <span class="muted">รับโบนัส XP</span>
+              </div>
+              <div class="quests-list" id="questsList"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 1.5: Unit Detail Path -->
+      <section class="view" id="viewUnit">
+        <div class="unit-detail-wrap">
+          <div class="unit-detail-topbar">
+            <button class="btn btn-outline btn-sm" id="btnBackToUnits" type="button">
+              กลับหน้ารวมหมวดหมู่
+            </button>
+            <span class="unit-detail-progress" id="unitDetailProgress">0 / 63 ด่าน</span>
+          </div>
+          <div class="unit-header" id="unitDetailBanner">
+            <div class="unit-header-text">
+              <h2 id="unitDetailTitle">หมวดที่ 1</h2>
+              <p id="unitDetailSub"></p>
+            </div>
+            <button class="unit-study-btn" id="btnUnitDetailStudy" type="button">
+              ท่องศัพท์ระดับนี้
+            </button>
+          </div>
+          <div class="level-tabs-bar" id="unitLevelTabs" role="tablist" aria-label="เลือกระดับความยาก"></div>
+          <div class="unit-path" id="unitDetailPath"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: Vocabulary Book -->
+      <section class="view" id="viewVocab">
+        <div class="vocab-header">
+          <div>
+            <h1>สมุดคำศัพท์พื้นฐาน</h1>
+            <p class="muted" id="vocabMasterySummary">กดฟังเสียงอ่านปกติ หรือกดฟังช้าๆ เพื่อฝึกออกเสียงตามทีละคำ</p>
+          </div>
+          <div class="vocab-controls">
+            <input type="search" id="vocabSearchInput" class="search-input"
+              placeholder="ค้นหาคำศัพท์ เช่น hello, profit, algorithm..." aria-label="ค้นหาคำศัพท์" />
+            <select id="vocabUnitFilter" class="select-input" aria-label="กรองตามหมวดหมู่">
+              <option value="all">ทุกหมวดหมู่ (2,352 คำ)</option>
+            </select>
+            <select id="vocabLevelFilter" class="select-input" aria-label="กรองตามระดับความยาก">
+              <option value="all">ทุกระดับความยาก</option>
+              <option value="beginner">ระดับ 1: มือใหม่</option>
+              <option value="intermediate">ระดับ 2: พอมีพื้นฐาน</option>
+              <option value="advanced">ระดับ 3: ก้าวหน้า</option>
+            </select>
+          </div>
+        </div>
+        <div class="vocab-grid" id="vocabGrid"></div>
+      </section>
+
+      <!-- VIEW 3: Story Mode (จำลองสถานการณ์) -->
+      <section class="view" id="viewStory">
+        <div class="story-hub">
+          <div class="story-hub-header">
+            <h1 class="story-hub-title">จำลองสถานการณ์จริง</h1>
+            <p class="story-hub-sub">เรียนภาษาอังกฤษผ่านเรื่องราวสมจริง ช่วยเหลือชาวต่างชาติ สัมภาษณ์งาน และอีกมากมาย</p>
+          </div>
+          <div class="story-cards-grid" id="storyCardsGrid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: Story Scene (เนื้อเรื่องแต่ละฉาก) -->
+      <section class="view" id="viewStoryScene">
+        <div class="story-scene-wrap">
+          <!-- Back button + progress bar -->
+          <div class="story-topbar">
+            <button class="btn btn-outline btn-sm" id="btnBackToStories" type="button">กลับ</button>
+            <div class="story-progress-bar">
+              <div class="story-progress-fill" id="storyProgressFill"></div>
+            </div>
+            <span class="story-step-label" id="storyStepLabel">ฉาก 1 / 3</span>
+          </div>
+
+          <!-- Story context card -->
+          <div class="story-context-card" id="storyContextCard">
+            <div class="story-context-setting" id="storyContextSetting"></div>
+            <p class="story-context-text" id="storyContextText"></p>
+            <p class="story-context-th" id="storyContextTh"></p>
+          </div>
+
+          <!-- NPC dialogue bubble -->
+          <div class="story-dialogue-box" id="storyDialogueBox">
+            <div class="story-npc-row">
+              <div class="story-npc-avatar" id="storyNpcAvatar">
+                <svg viewBox="0 0 60 60" width="52" height="52" aria-hidden="true">
+                  <circle cx="30" cy="30" r="30" fill="#E3F2FD"/>
+                  <circle cx="30" cy="23" r="12" fill="#90CAF9"/>
+                  <ellipse cx="30" cy="52" rx="18" ry="12" fill="#90CAF9"/>
+                </svg>
+              </div>
+              <div class="story-npc-bubble">
+                <span class="story-npc-name" id="storyNpcName"></span>
+                <p class="story-npc-line" id="storyNpcLine"></p>
+                <p class="story-npc-line-th" id="storyNpcLineTh"></p>
+                <button class="btn-speak-inline" id="btnSpeakNpcLine" type="button" title="ฟังเสียง">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  </svg>
+                  ฟังเสียง
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vocabulary spotlights -->
+          <div class="story-vocab-row" id="storyVocabRow"></div>
+
+          <!-- Task + choices -->
+          <div class="story-task-card">
+            <p class="story-task-label" id="storyTaskLabel"></p>
+            <div class="story-choices" id="storyChoices"></div>
+          </div>
+
+          <!-- Scene feedback (shown after answer) -->
+          <div class="story-feedback-panel" id="storyFeedbackPanel" hidden>
+            <div class="story-feedback-inner" id="storyFeedbackInner"></div>
+            <button class="btn btn-primary btn-block" id="btnNextScene" type="button">ฉากถัดไป</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: Story Quiz (ทดสอบสรุปท้ายเรื่อง) -->
+      <section class="view" id="viewStoryQuiz">
+        <div class="story-quiz-wrap">
+          <div class="story-quiz-header">
+            <h2 id="storyQuizTitle">ทดสอบสรุปเรื่อง</h2>
+            <p class="muted" id="storyQuizSubtitle"></p>
+          </div>
+          <div class="story-quiz-progress">
+            <div class="story-quiz-bar">
+              <div class="story-quiz-fill" id="storyQuizFill"></div>
+            </div>
+            <span id="storyQuizCounter"></span>
+          </div>
+          <div class="story-quiz-question-card" id="storyQuizCard">
+            <p class="story-quiz-q" id="storyQuizQ"></p>
+            <div class="story-quiz-options" id="storyQuizOptions"></div>
+          </div>
+          <div class="story-quiz-feedback" id="storyQuizFeedback" hidden></div>
+          <button class="btn btn-primary btn-block" id="btnNextQuiz" type="button" hidden>ข้อถัดไป</button>
+        </div>
+      </section>
+
+      <!-- VIEW 6: Story Complete -->
+      <section class="view" id="viewStoryComplete">
+        <div class="story-complete-wrap">
+          <div class="story-complete-avatar" id="storyCompleteAvatar"></div>
+          <h2 class="story-complete-title" id="storyCompleteTitle">จบเรื่องราวแล้ว!</h2>
+          <div class="story-complete-scores" id="storyCompleteScores"></div>
+          <div class="story-complete-stars" id="storyCompleteStars"></div>
+          <p class="story-complete-msg" id="storyCompleteMsg"></p>
+          <div class="story-complete-actions">
+            <button class="btn btn-primary btn-block" id="btnStoryPlayAgain" type="button">เล่นอีกครั้ง</button>
+            <button class="btn btn-outline btn-block" id="btnStoryBackToHub" type="button">กลับเลือกสถานการณ์</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2.5: Bak Lae Wardrobe Shop -->
+      <section class="view" id="viewShop">
+        <div class="shop-hero-card">
+          <div class="shop-preview-avatar" id="shopPreviewAvatar"></div>
+          <div class="shop-hero-info">
+            <div class="shop-xp-row">
+              <span class="shop-xp-pill">XP ใช้แลกได้: <strong id="shopXpBalance">0 XP</strong></span>
+              <span class="shop-total-pill">สะสมทั้งหมด: <strong id="shopTotalXp">0 XP</strong></span>
+            </div>
+            <h1>ตู้เสื้อผ้าแต่งตัวบักแหล่</h1>
+            <p class="shop-message" id="shopMessage">เก็บคะแนน XP จากการผ่านด่านให้แม่นยำ แล้วมาแลกชุดหล่อๆ
+              ให้บักแหล่กันครับ</p>
+          </div>
+        </div>
+
+        <div class="shop-custom-card">
+          <div class="shop-custom-group">
+            <span class="shop-custom-label">สีผิว (เลือกฟรี):</span>
+            <div class="swatch-row" id="skinToneRow"></div>
+          </div>
+          <div class="shop-custom-group">
+            <span class="shop-custom-label">สีผม:</span>
+            <div class="swatch-row" id="hairColorRow"></div>
+          </div>
+          <div class="shop-custom-group shop-custom-hair">
+            <span class="shop-custom-label">ทรงผม (เลือกฟรี):</span>
+            <div class="hair-style-row" id="hairStyleRow"></div>
+          </div>
+        </div>
+
+        <div class="shop-filters" id="shopFilters" role="group" aria-label="หมวดหมู่เครื่องแต่งกาย">
+          <button class="shop-filter-btn is-active" data-slot="all" type="button">ทั้งหมด</button>
+          <button class="shop-filter-btn" data-slot="shirt" type="button">เสื้อ / ชุด</button>
+          <button class="shop-filter-btn" data-slot="head" type="button">หมวก / ศีรษะ</button>
+          <button class="shop-filter-btn" data-slot="accessory" type="button">ของแต่งเพิ่ม</button>
+          <button class="shop-filter-btn" data-slot="bg" type="button">ฉากหลัง</button>
+        </div>
+
+        <div class="wardrobe-grid" id="wardrobeGrid"></div>
+
+        <!-- ฉายา & เหรียญความสำเร็จ -->
+        <div class="badges-section">
+          <h2>ฉายาและเหรียญความสำเร็จ</h2>
+          <p class="muted">ปลดล็อกฉายาจากการฝึก แล้วกดเลือกใส่โชว์ใต้ชื่อบักแหล่ได้</p>
+          <div class="badges-grid" id="badgesGrid"></div>
+        </div>
+
+        <!-- สำรอง / รีเซ็ตข้อมูล -->
+        <div class="data-backup-bar">
+          <span class="muted">จัดการข้อมูลความคืบหน้าในเครื่อง:</span>
+          <div class="data-backup-actions">
+            <button class="btn btn-outline btn-sm" id="btnExportProgress" type="button">สำรองข้อมูล (.json)</button>
+            <button class="btn btn-ghost btn-sm" id="btnResetProgress" type="button">เริ่มใหม่ทั้งหมด</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: Active Lesson / Exercise Arena -->
+      <section class="view" id="viewLesson">
+        <div class="arena-wrap">
+          <div class="lesson-topbar">
+            <button class="icon-btn" id="btnExitLesson" type="button" title="ออกจากบทเรียน" aria-label="ออกจากบทเรียน">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+            <div class="lesson-progress-wrap">
+              <div class="progress-track progress-track-lg">
+                <div class="progress-fill" id="lessonProgressFill" style="width: 0%"></div>
+              </div>
+              <span class="lesson-step-label" id="lessonStepLabel">1 / 7</span>
+            </div>
+            <div class="hud-pill hud-hearts">
+              <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+              </svg>
+              <span id="lessonHearts">5</span>
+            </div>
+          </div>
+
+          <!-- บักแหล่ช่วยอยู่ข้างสนาม -->
+          <div class="lesson-assistant-bar">
+            <div class="lesson-assistant-avatar" id="lessonAvatarBox"></div>
+            <div class="lesson-assistant-bubble">
+              <div class="lesson-assistant-meta">
+                <strong>บักแหล่</strong>
+                <span class="tiny-tag" id="lessonDialectTag">ไทยกลาง</span>
+                <span class="combo-pill" id="comboBadge" hidden>คอมโบ x0</span>
+              </div>
+              <p id="lessonAssistantMsg"></p>
+            </div>
+            <button class="btn btn-hint btn-sm" id="btnAskHint" type="button">
+              ขอคำใบ้
+            </button>
+          </div>
+
+          <!-- พื้นที่ทำแบบฝึกหัด -->
+          <div class="exercise-stage" id="exerciseStage"></div>
+
+          <!-- แถบตรวจคำตอบด้านล่าง -->
+          <div class="lesson-footer" id="lessonFooter">
+            <div class="feedback-banner" id="feedbackBanner" hidden>
+              <div class="feedback-icon" id="feedbackIcon"></div>
+              <div class="feedback-copy">
+                <strong id="feedbackTitle"></strong>
+                <p id="feedbackDetail"></p>
+              </div>
+            </div>
+            <div class="lesson-footer-actions">
+              <button class="btn btn-primary btn-lg" id="btnLessonAction" type="button" disabled>
+                ตรวจคำตอบ
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: Flashcard Study Mode -->
+      <section class="view" id="viewStudy">
+        <div class="arena-wrap">
+          <div class="lesson-topbar">
+            <button class="icon-btn" id="btnExitStudy" type="button" title="กลับหน้าหลัก" aria-label="กลับหน้าหลัก">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+            <div class="lesson-progress-wrap">
+              <strong id="studyUnitTitle">ท่องศัพท์ก่อนเริ่ม</strong>
+              <span class="lesson-step-label" id="studyStepLabel">1 / 8</span>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btnStartLessonFromStudy" type="button">
+              เริ่มทำแบบฝึกหัด
+            </button>
+          </div>
+
+          <div class="study-stage">
+            <div class="flashcard" id="flashcard">
+              <div class="flashcard-top">
+                <span class="pos-badge" id="studyPos">คำนาม</span>
+                <span class="study-unit-pill" id="studyOrderTag">คำที่ 1</span>
+              </div>
+              <div class="flashcard-word" id="studyWord">Hello</div>
+              <div class="flashcard-phonetic" id="studyPhonetic">คำอ่าน: เฮล-โล่</div>
+              <div class="flashcard-audio-row">
+                <button class="btn btn-secondary" id="btnStudySpeakNormal" type="button">
+                  ฟังเสียงปกติ
+                </button>
+                <button class="btn btn-outline" id="btnStudySpeakSlow" type="button">
+                  ฟังแบบช้าๆ
+                </button>
+              </div>
+              <div class="flashcard-meaning-box">
+                <div class="meaning-label">ความหมาย</div>
+                <div class="flashcard-meaning" id="studyMeaning">สวัสดี</div>
+              </div>
+              <div class="flashcard-example">
+                <div class="example-en" id="studyExampleEn">"Hello, how are you?"</div>
+                <div class="example-th" id="studyExampleTh">สวัสดี คุณสบายดีไหม?</div>
+              </div>
+              <div class="flashcard-tip">
+                <div class="tip-avatar" id="studyTipAvatar"></div>
+                <div>
+                  <strong>คำแนะนำจากบักแหล่</strong>
+                  <p id="studyTipText"></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="study-nav">
+              <button class="btn btn-outline" id="btnStudyPrev" type="button">คำก่อนหน้า</button>
+              <button class="btn btn-primary" id="btnStudyNext" type="button">คำถัดไป</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: 60-Second Speed Challenge -->
+      <section class="view" id="viewSpeed">
+        <div class="arena-wrap">
+          <div class="lesson-topbar">
+            <button class="icon-btn" id="btnExitSpeed" type="button" title="ออกจากโหมดจับเวลา"
+              aria-label="ออกจากโหมดจับเวลา">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+            <div class="speed-hud-bar">
+              <span class="speed-timer-pill">เวลาที่เหลือ: <strong id="speedTimer">60</strong> วิ</span>
+              <span class="speed-score-pill">คะแนน: <strong id="speedScore">0</strong></span>
+            </div>
+          </div>
+
+          <div class="exercise-stage" id="speedStage"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ปุ่มลอยเปิดผู้ช่วยบักแหล่ -->
+  <button class="fab-assistant" id="btnOpenChatFab" type="button" aria-label="เปิดผู้ช่วยบักแหล่">
+    <span class="fab-avatar" id="fabAvatar"></span>
+    <span class="fab-label" id="fabLabel">ถามบักแหล่</span>
+  </button>
+
+  <!-- หน้าต่างแชทผู้ช่วยบักแหล่ -->
+  <div class="drawer-backdrop" id="chatBackdrop" hidden></div>
+  <aside class="assistant-drawer" id="assistantDrawer" aria-label="ผู้ช่วยบักแหล่" hidden>
+    <div class="drawer-header">
+      <div class="drawer-title-group">
+        <div class="drawer-avatar" id="drawerAvatar"></div>
+        <div>
+          <h2>บักแหล่ ผู้ช่วยฝึกคำศัพท์</h2>
+          <p class="muted" id="drawerSubtitle">พร้อมช่วยแปลและบอกคำอ่านภาษาไทย</p>
+        </div>
+      </div>
+      <button class="icon-btn" id="btnCloseChat" type="button" aria-label="ปิดหน้าต่างผู้ช่วย">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+          stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-lang-bar">
+      <span>ภาษาที่บักแหล่พูด:</span>
+      <div class="segmented-control" role="group" aria-label="สลับภาษาผู้ช่วย">
+        <button class="seg-btn is-active" data-set-lang="th" type="button">ไทยกลาง</button>
+        <button class="seg-btn" data-set-lang="isan" type="button">ภาษาอีสาน</button>
+      </div>
+    </div>
+
+    <div class="quick-prompts" id="quickPrompts">
+      <button class="prompt-chip" data-prompt="วิธีเริ่มต้น" type="button">เริ่มต้นยังไงดี?</button>
+      <button class="prompt-chip" data-prompt="อ่านไม่ออก" type="button">อ่านภาษาอังกฤษไม่ออก</button>
+      <button class="prompt-chip" data-prompt="ขอกำลังใจ" type="button">ขอกำลังใจหน่อย</button>
+      <button class="prompt-chip" data-prompt="สุ่มคำศัพท์" type="button">สุ่มคำศัพท์ 1 คำ</button>
+    </div>
+
+    <div class="chat-messages" id="chatMessages"></div>
+
+    <form class="chat-input-form" id="chatForm">
+      <input type="text" id="chatInput" placeholder="พิมพ์คำศัพท์หรือคำถาม เช่น hello, น้ำ, ทักทาย..."
+        autocomplete="off" />
+      <button class="btn btn-primary" type="submit">ส่ง</button>
+    </form>
+  </aside>
+
+  <!-- หน้าต่างสรุปผลเมื่อจบด่าน -->
+  <div class="modal-backdrop" id="completeModal" hidden>
+    <div class="modal-card">
+      <div class="modal-avatar" id="completeAvatar"></div>
+      <h2 id="completeTitle">ผ่านด่านเรียบร้อยแล้ว!</h2>
+      <div class="modal-speech-box">
+        <div class="modal-speech-head">
+          <span class="modal-speaker-tag" id="completeSpeakerTag">บักแหล่พูดว่า</span>
+          <button class="btn btn-secondary btn-xs" id="btnCompleteListen" type="button">ฟังเสียง</button>
+        </div>
+        <p class="modal-speech" id="completeSpeech"></p>
+      </div>
+      <div class="modal-rewards">
+        <div class="reward-box">
+          <span>คะแนนที่ได้</span>
+          <strong id="rewardXp">+10 XP</strong>
+        </div>
+        <div class="reward-box">
+          <span>ความแม่นยำ</span>
+          <strong id="rewardAccuracy">100%</strong>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary btn-lg btn-block" id="btnCompleteNext" type="button">
+          ไปด่านถัดไปเลย
+        </button>
+        <button class="btn btn-outline btn-block" id="btnCompleteDone" type="button">
+          กลับหน้าด่านฝึกคำศัพท์
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="data/vocab.js"></script>
+  <script defer src="data/vocab-extra.js"></script>
+  <script defer src="data/vocab-more.js"></script>
+  <script defer src="data/chapters-cat1-2.js"></script>
+  <script defer src="data/chapters-cat3-4.js"></script>
+  <script defer src="data/chapters-cat5-6.js"></script>
+  <script defer src="data/chapters-cat7-8.js"></script>
+  <script defer src="data/chapters-cat9-10.js"></script>
+  <script defer src="data/chapters-cat11-12.js"></script>
+  <script defer src="data/chapters-cat13-14.js"></script>
+  <script defer src="data/stories.js"></script>
+  <script defer src="data/assistant.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+
+</html>

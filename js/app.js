@@ -1,0 +1,3079 @@
+(function () {
+  var STORAGE_KEY = "baklae_english_v1";
+  var DAILY_GOAL_XP = 20;
+  var MAX_HEARTS = 5;
+
+  var DATA = window.LINGO_DATA;
+  var AUDIO = window.LINGO_AUDIO;
+  var ASSISTANT = DATA.assistant;
+
+  var state = loadState();
+  var currentView = "learn";
+  var currentUnitIndex = 0;
+  var currentLevelId = "beginner";
+  var currentChapterNum = 1;
+  var currentStudy = { unitIndex: 0, levelId: "all", chapterNum: 0, wordIndex: 0 };
+  var currentLesson = null;
+  var currentShopSlot = "all";
+  var speedState = { active: false, timerId: null, timeLeft: 60, score: 0, question: null };
+  var chatHistory = [];
+
+  // Story Mode State
+  var currentStoryId = null;
+  var currentSceneIdx = 0;
+  var currentQuizIdx = 0;
+  var storySceneScore = 0;
+  var storyQuizScore = 0;
+  var storyAnswered = false;
+  var storyQuizAnswered = false;
+
+  // DOM shortcuts
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
+
+  function loadState() {
+    var fallback = {
+      xp: 0,
+      totalXp: 0,
+      dailyXp: 0,
+      streak: 1,
+      hearts: MAX_HEARTS,
+      completedLessons: [],
+      mistakeIds: [],
+      masteredIds: [],
+      speedBestScore: 0,
+      unlockedBadges: ["starter"],
+      activeBadge: "starter",
+      dailyMetrics: {
+        lessonsToday: 0,
+        maxComboToday: 0,
+        audioToday: 0,
+        claimedQuests: []
+      },
+      ownedItems: ["shirt-default", "head-default", "acc-none", "bg-default"],
+      equippedOutfit: {
+        shirt: "shirt-default",
+        head: "head-default",
+        accessory: "acc-none",
+        bg: "bg-default",
+        skin: "fair",
+        hairStyle: "comma",
+        hairColor: "black"
+      },
+      assistantLang: "th",
+      soundEnabled: true,
+      baklaeVoiceEnabled: true,
+      preferredThaiVoiceURI: "",
+      lastDate: todayKey()
+    };
+
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return fallback;
+      var parsed = JSON.parse(raw);
+      var merged = Object.assign({}, fallback, parsed);
+      if (typeof merged.totalXp !== "number") merged.totalXp = merged.xp || 0;
+      if (!Array.isArray(merged.ownedItems)) merged.ownedItems = fallback.ownedItems.slice();
+      if (merged.ownedItems.indexOf("bg-default") === -1) merged.ownedItems.push("bg-default");
+      if (!Array.isArray(merged.mistakeIds)) merged.mistakeIds = [];
+      if (!Array.isArray(merged.masteredIds)) merged.masteredIds = [];
+      if (!Array.isArray(merged.unlockedBadges)) merged.unlockedBadges = ["starter"];
+      if (!Array.isArray(merged.completedLessons)) merged.completedLessons = [];
+      merged.completedLessons = merged.completedLessons.map(function (id) {
+        return id.replace(/^(cat-[a-z]+-(?:beginner|intermediate|advanced))-(L[123])$/, "$1-C1-$2");
+      });
+      merged.equippedOutfit = Object.assign({}, fallback.equippedOutfit, parsed.equippedOutfit || {});
+      merged.dailyMetrics = Object.assign({}, fallback.dailyMetrics, parsed.dailyMetrics || {});
+      if (!Array.isArray(merged.dailyMetrics.claimedQuests)) merged.dailyMetrics.claimedQuests = [];
+      if (merged.lastDate !== todayKey()) {
+        merged.dailyXp = 0;
+        merged.dailyMetrics = { lessonsToday: 0, maxComboToday: 0, audioToday: 0, claimedQuests: [] };
+        merged.lastDate = todayKey();
+      }
+      return merged;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // Ignore storage quota errors
+    }
+  }
+
+  function shuffle(arr) {
+    var copy = arr.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function getLevels() {
+    return DATA.levels || [];
+  }
+
+  function getLevelMeta(levelId) {
+    var levels = getLevels();
+    for (var i = 0; i < levels.length; i++) {
+      if (levels[i].id === levelId) return levels[i];
+    }
+    return levels[0] || { id: "beginner", name: "มือใหม่", badge: "ระดับ 1" };
+  }
+
+  function getCategoryLevelWords(cat, levelId) {
+    if (!cat || !cat.levels) return [];
+    return cat.levels[levelId] || [];
+  }
+
+  function getCategoryAllWords(cat) {
+    var list = [];
+    if (!cat) return list;
+    getLevels().forEach(function (lvl) {
+      getCategoryLevelWords(cat, lvl.id).forEach(function (w) {
+        list.push(
+          Object.assign(
+            {
+              unitId: cat.id,
+              unitTitle: cat.title,
+              levelId: lvl.id,
+              levelName: lvl.name,
+              levelBadge: lvl.badge
+            },
+            w
+          )
+        );
+      });
+    });
+    return list;
+  }
+
+  function getAllWords() {
+    var list = [];
+    (DATA.categories || []).forEach(function (cat) {
+      list = list.concat(getCategoryAllWords(cat));
+    });
+    return list;
+  }
+
+  function getOrderedLessonIds() {
+    var ids = [];
+    (DATA.categories || []).forEach(function (cat) {
+      getLevels().forEach(function (lvl) {
+        getUnitLessonsMeta(cat, lvl.id).forEach(function (m) {
+          ids.push(m.id);
+        });
+      });
+    });
+    return ids;
+  }
+
+  function isLessonUnlocked(lessonId) {
+    var match = lessonId.match(/^(.+)-C(\d+)-L([123])$/);
+    if (!match) return true;
+    var prefix = match[1];
+    var chNum = parseInt(match[2], 10);
+    var stageNum = parseInt(match[3], 10);
+
+    if (stageNum === 1) {
+      if (chNum === 1) return true;
+      return state.completedLessons.indexOf(prefix + "-C" + (chNum - 1) + "-L3") !== -1;
+    }
+    if (stageNum === 2) {
+      return state.completedLessons.indexOf(prefix + "-C" + chNum + "-L1") !== -1;
+    }
+    if (stageNum === 3) {
+      return state.completedLessons.indexOf(prefix + "-C" + chNum + "-L2") !== -1;
+    }
+    return true;
+  }
+
+  function renderAvatars(mood) {
+    var eq = state.equippedOutfit;
+    var svgNormal = ASSISTANT.getAvatarSvg(mood || "happy", eq);
+    $("brandAvatar").innerHTML = ASSISTANT.getAvatarSvg("happy", eq);
+    $("heroAvatarBox").innerHTML = svgNormal;
+    $("lessonAvatarBox").innerHTML = svgNormal;
+    $("studyTipAvatar").innerHTML = ASSISTANT.getAvatarSvg("happy", eq);
+    $("fabAvatar").innerHTML = ASSISTANT.getAvatarSvg("happy", eq);
+    $("drawerAvatar").innerHTML = ASSISTANT.getAvatarSvg("happy", eq);
+    $("completeAvatar").innerHTML = ASSISTANT.getAvatarSvg("cheer", eq);
+    if ($("shopPreviewAvatar")) {
+      $("shopPreviewAvatar").innerHTML = ASSISTANT.getAvatarSvg("cheer", eq);
+    }
+  }
+
+  function setHeroMood(mood) {
+    $("heroAvatarBox").innerHTML = ASSISTANT.getAvatarSvg(mood || "happy", state.equippedOutfit);
+  }
+
+  function setLessonMood(mood) {
+    $("lessonAvatarBox").innerHTML = ASSISTANT.getAvatarSvg(mood || "happy", state.equippedOutfit);
+  }
+
+  function updateHud() {
+    $("statStreak").textContent = state.streak;
+    $("statXp").textContent = state.xp;
+    $("statHearts").textContent = state.hearts;
+    $("lessonHearts").textContent = state.hearts;
+
+    var pct = Math.min(100, Math.round((state.dailyXp / DAILY_GOAL_XP) * 100));
+    $("dailyGoalCount").textContent = state.dailyXp + " / " + DAILY_GOAL_XP + " XP";
+    $("dailyGoalFill").style.width = pct + "%";
+
+    $("btnRefillHearts").hidden = state.hearts >= MAX_HEARTS;
+
+    var btnSound = $("btnSoundToggle");
+    btnSound.classList.toggle("is-muted", !state.soundEnabled);
+    AUDIO.setSoundEnabled(state.soundEnabled);
+    AUDIO.setBaklaeVoiceEnabled(state.baklaeVoiceEnabled);
+    AUDIO.setPreferredThaiVoice(state.preferredThaiVoiceURI);
+
+    var voiceBtn = $("btnToggleBaklaeVoice");
+    if (voiceBtn) {
+      voiceBtn.textContent =
+        "เสียงพูดอัตโนมัติ: " + (state.baklaeVoiceEnabled ? "เปิด" : "ปิด");
+    }
+
+    renderHomeWidgets();
+  }
+
+  function getActiveBadgeObj() {
+    var list = ASSISTANT.badges || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === state.activeBadge) return list[i];
+    }
+    return list[0] || { id: "starter", name: "มือใหม่ใจสู้" };
+  }
+
+  function evaluateBadges() {
+    var changed = false;
+    function unlock(id) {
+      if (state.unlockedBadges.indexOf(id) === -1) {
+        state.unlockedBadges.push(id);
+        changed = true;
+      }
+    }
+    if (state.completedLessons.length >= 3) unlock("three-lessons");
+    if (state.ownedItems.length > 4) unlock("fashionista");
+    if (state.speedBestScore >= 8) unlock("speedster");
+    if (state.masteredIds.length >= 20) unlock("vocab-master");
+    if (changed) saveState();
+  }
+
+  function renderHomeWidgets() {
+    evaluateBadges();
+    var activeBadge = getActiveBadgeObj();
+    if ($("heroTitleTag")) $("heroTitleTag").textContent = activeBadge.name;
+
+    var totalWords = getAllWords().length;
+    if ($("speedBestLabel")) {
+      $("speedBestLabel").textContent = "สถิติสูงสุด: " + state.speedBestScore + " คะแนน";
+    }
+    if ($("masteryCountLabel")) {
+      $("masteryCountLabel").textContent =
+        "จำได้แล้ว " + state.masteredIds.length + " / " + totalWords + " คำ";
+    }
+    if ($("mistakeCard") && $("mistakeCountLabel")) {
+      $("mistakeCard").hidden = state.mistakeIds.length === 0;
+      $("mistakeCountLabel").textContent = "มี " + state.mistakeIds.length + " คำรอแก้มือ";
+    }
+
+    renderQuests();
+  }
+
+  function renderQuests() {
+    var container = $("questsList");
+    if (!container) return;
+    container.innerHTML = "";
+
+    (ASSISTANT.quests || []).forEach(function (q) {
+      var val = Math.min(q.target, state.dailyMetrics[q.metric] || 0);
+      var pct = Math.round((val / q.target) * 100);
+      var claimed = state.dailyMetrics.claimedQuests.indexOf(q.id) !== -1;
+      var ready = val >= q.target && !claimed;
+
+      var row = document.createElement("div");
+      row.className = "quest-row";
+
+      var info = document.createElement("div");
+      info.className = "quest-info";
+      info.innerHTML =
+        "<strong>" + q.title + "</strong>" +
+        '<div class="quest-bar-wrap">' +
+        '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+        '<span class="quest-progress-text">' + val + " / " + q.target + "</span>" +
+        "</div>";
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-sm " + (ready ? "btn-primary" : "btn-outline");
+      if (claimed) {
+        btn.textContent = "รับแล้ว";
+        btn.disabled = true;
+      } else if (ready) {
+        btn.textContent = "รับ +" + q.reward + " XP";
+        btn.addEventListener("click", function () {
+          state.dailyMetrics.claimedQuests.push(q.id);
+          state.xp += q.reward;
+          state.totalXp += q.reward;
+          state.dailyXp += q.reward;
+          saveState();
+          AUDIO.playComplete();
+          updateHud();
+        });
+      } else {
+        btn.textContent = "+" + q.reward + " XP";
+        btn.disabled = true;
+      }
+
+      row.appendChild(info);
+      row.appendChild(btn);
+      container.appendChild(row);
+    });
+  }
+
+  function renderThaiVoiceSelector() {
+    var select = $("thaiVoiceSelect");
+    var hint = $("voiceQualityHint");
+    if (!select || !hint) return;
+
+    var info = AUDIO.getActiveThaiVoiceInfo();
+    select.innerHTML = "";
+
+    if (!info.allVoices.length) {
+      var emptyOpt = document.createElement("option");
+      emptyOpt.value = "";
+      emptyOpt.textContent = "ไม่พบเสียงไทยในเบราว์เซอร์";
+      select.appendChild(emptyOpt);
+      select.disabled = true;
+      hint.textContent = "แนะนำเปิดผ่าน Microsoft Edge หรือ Chrome เพื่อใช้เสียงภาษาไทย";
+      hint.classList.remove("is-natural");
+      return;
+    }
+
+    select.disabled = false;
+    info.allVoices.forEach(function (v) {
+      var opt = document.createElement("option");
+      opt.value = v.voiceURI;
+      opt.textContent = v.name;
+      if (v.voiceURI === info.uri) opt.selected = true;
+      select.appendChild(opt);
+    });
+
+    if (info.isNatural) {
+      hint.textContent = "กำลังใช้เสียงธรรมชาติ";
+      hint.classList.add("is-natural");
+    } else {
+      hint.textContent =
+        "เสียงพื้นฐานของเครื่อง (ถ้าเปิดใน Microsoft Edge จะมีเสียง Niwat Natural ที่เป็นธรรมชาติเหมือนคนพูดจริง)";
+      hint.classList.remove("is-natural");
+    }
+  }
+
+  function syncLanguageUI(announceInChat) {
+    var lang = state.assistantLang;
+    var dlg = ASSISTANT.dialogue[lang];
+    var isIsan = lang === "isan";
+
+    $("currentLangLabel").textContent = "บักแหล่: " + dlg.langName;
+    $("currentLangDot").classList.toggle("is-isan", isIsan);
+
+    var options = document.querySelectorAll(".lang-option");
+    options.forEach(function (el) {
+      el.classList.toggle("is-selected", el.getAttribute("data-lang") === lang);
+    });
+
+    var switchBtns = document.querySelectorAll("[data-set-lang]");
+    switchBtns.forEach(function (btn) {
+      btn.classList.toggle("is-active", btn.getAttribute("data-set-lang") === lang);
+    });
+
+    $("heroDialectBadge").textContent = dlg.badge;
+    $("heroDialectBadge").classList.toggle("is-isan", isIsan);
+    $("heroSpeechText").textContent = announceInChat
+      ? dlg.switchedToast
+      : ASSISTANT.pickRandom(dlg.heroGreetings);
+
+    $("lessonDialectTag").textContent = dlg.tinyTag;
+    $("lessonDialectTag").classList.toggle("is-isan", isIsan);
+
+    $("fabLabel").textContent = dlg.fabLabel;
+    $("drawerSubtitle").textContent = dlg.drawerSub;
+
+    if (currentView === "study") {
+      renderStudyCard();
+    }
+
+    if (announceInChat) {
+      appendChatMessage("bot", dlg.switchedToast);
+      AUDIO.speakThai(dlg.switchedToast, 60);
+    }
+  }
+
+  function setAssistantLanguage(lang) {
+    if (lang !== "th" && lang !== "isan") return;
+    if (state.assistantLang === lang) return;
+    state.assistantLang = lang;
+    saveState();
+    AUDIO.playPop();
+    syncLanguageUI(true);
+  }
+
+  function switchView(viewName) {
+    if (currentView === "speed" && viewName !== "speed") {
+      stopSpeedTimer();
+    }
+    currentView = viewName;
+    var views = ["learn", "unit", "vocab", "shop", "lesson", "study", "speed", "story", "storyscene", "storyquiz", "storycomplete"];
+    views.forEach(function (v) {
+      var id = "view" + v.charAt(0).toUpperCase() + v.slice(1);
+      var el = $(id);
+      if (el) el.classList.toggle("is-active", v === viewName);
+    });
+
+    document.querySelectorAll(".nav-tab").forEach(function (tab) {
+      var targetView = tab.getAttribute("data-view");
+      var isStoryView = viewName === "story" || viewName === "storyscene" || viewName === "storyquiz" || viewName === "storycomplete";
+      var isActive = targetView === viewName ||
+        (targetView === "learn" && viewName === "unit") ||
+        (targetView === "story" && isStoryView);
+      tab.classList.toggle("is-active", isActive);
+    });
+
+    var showFab = viewName === "learn" || viewName === "unit" || viewName === "vocab" || viewName === "shop" || viewName === "story";
+    $("btnOpenChatFab").hidden = !showFab;
+    document.body.classList.toggle("is-immersive", !showFab);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function getLevelChapters(cat, levelId) {
+    var lvl = getLevelMeta(levelId || "beginner");
+    var words = getCategoryLevelWords(cat, lvl.id);
+    var titles = (cat.chapterTitles && cat.chapterTitles[lvl.id]) || [];
+    var numChapters = Math.max(1, Math.ceil(words.length / 8));
+    var chapters = [];
+
+    for (var c = 1; c <= numChapters; c++) {
+      var sliceWords = words.slice((c - 1) * 8, c * 8);
+      var prefix = cat.id + "-" + lvl.id + "-C" + c;
+      var rawTitle = titles[c - 1] || ("บทที่ " + c);
+      var shortTitle = rawTitle.replace(/^บทที่ \d+:\s*/, "");
+
+      chapters.push({
+        chapterNum: c,
+        title: "บทที่ " + c + ": " + shortTitle,
+        shortTitle: shortTitle,
+        words: sliceWords,
+        lessons: [
+          {
+            id: prefix + "-L1",
+            levelId: lvl.id,
+            levelName: lvl.name,
+            chapterNum: c,
+            num: "1",
+            label: "ด่าน 1: คำชุดแรก (4 คำ)",
+            words: sliceWords.slice(0, 4),
+            shift: ""
+          },
+          {
+            id: prefix + "-L2",
+            levelId: lvl.id,
+            levelName: lvl.name,
+            chapterNum: c,
+            num: "2",
+            label: "ด่าน 2: คำชุดหลัง (4 คำ)",
+            words: sliceWords.slice(4, 8),
+            shift: ""
+          },
+          {
+            id: prefix + "-L3",
+            levelId: lvl.id,
+            levelName: lvl.name,
+            chapterNum: c,
+            num: "ทวน",
+            label: "ด่านทบทวนรวม 8 คำ",
+            words: sliceWords.slice(),
+            shift: ""
+          }
+        ]
+      });
+    }
+    return chapters;
+  }
+
+  function getUnitLessonsMeta(cat, levelId) {
+    var all = [];
+    getLevelChapters(cat, levelId).forEach(function (ch) {
+      all = all.concat(ch.lessons);
+    });
+    return all;
+  }
+
+  function getNextLessonTarget(currentLessonId) {
+    var sequence = [];
+    (DATA.categories || []).forEach(function (cat) {
+      getLevels().forEach(function (lvl) {
+        getUnitLessonsMeta(cat, lvl.id).forEach(function (meta) {
+          sequence.push({ unit: cat, meta: meta });
+        });
+      });
+    });
+    for (var i = 0; i < sequence.length; i++) {
+      if (sequence[i].meta.id === currentLessonId && i + 1 < sequence.length) {
+        return sequence[i + 1];
+      }
+    }
+    return null;
+  }
+
+  // Render Compact Category Cards on Home
+  function renderLearningPath() {
+    var container = $("unitsContainer");
+    container.innerHTML = "";
+    var levels = getLevels();
+
+    (DATA.categories || []).forEach(function (cat, catIdx) {
+      var doneCount = 0;
+      var totalStages = 0;
+      var totalWords = 0;
+      var firstIncompleteLevel = levels[0] ? levels[0].id : "beginner";
+      var foundIncomplete = false;
+
+      var levelStats = levels.map(function (lvl) {
+        var chapters = getLevelChapters(cat, lvl.id);
+        var lvlWords = getCategoryLevelWords(cat, lvl.id);
+        var lvlDoneStages = 0;
+        var lvlTotalStages = 0;
+        var lvlDoneChapters = 0;
+
+        chapters.forEach(function (ch) {
+          var chDone = 0;
+          ch.lessons.forEach(function (m) {
+            lvlTotalStages += 1;
+            if (state.completedLessons.indexOf(m.id) !== -1) {
+              lvlDoneStages += 1;
+              chDone += 1;
+            }
+          });
+          if (ch.lessons.length > 0 && chDone === ch.lessons.length) {
+            lvlDoneChapters += 1;
+          }
+        });
+
+        doneCount += lvlDoneStages;
+        totalStages += lvlTotalStages;
+        totalWords += lvlWords.length;
+        if (!foundIncomplete && lvlDoneStages < lvlTotalStages) {
+          firstIncompleteLevel = lvl.id;
+          foundIncomplete = true;
+        }
+        return {
+          lvl: lvl,
+          doneStages: lvlDoneStages,
+          doneChapters: lvlDoneChapters,
+          totalChapters: chapters.length,
+          totalStages: lvlTotalStages
+        };
+      });
+
+      var pct = totalStages ? Math.round((doneCount / totalStages) * 100) : 0;
+      var catDone = totalStages > 0 && doneCount === totalStages;
+
+      var statusText = "";
+      var statusClass = "";
+      if (catDone) {
+        statusText = "ผ่านครบทุกบทแล้ว";
+        statusClass = "is-done";
+      } else if (doneCount > 0) {
+        statusText = "ผ่านแล้ว " + doneCount + " / " + totalStages + " ด่าน";
+        statusClass = "is-active";
+      } else {
+        statusText = "ระดับละ 7 บท • " + totalWords + " คำ";
+        statusClass = "is-active";
+      }
+
+      var card = document.createElement("article");
+      card.className = "unit-summary-card";
+      card.style.setProperty("--unit-color", cat.color);
+
+      var topRow = document.createElement("div");
+      topRow.className = "unit-summary-top";
+
+      var numPill = document.createElement("span");
+      numPill.className = "unit-num-pill";
+      numPill.style.backgroundColor = cat.color;
+      numPill.textContent = "หมวดที่ " + cat.order;
+
+      var statusBadge = document.createElement("span");
+      statusBadge.className = "unit-status-badge " + statusClass;
+      statusBadge.textContent = statusText;
+
+      topRow.appendChild(numPill);
+      topRow.appendChild(statusBadge);
+
+      var title = document.createElement("h3");
+      title.className = "unit-summary-title";
+      title.textContent = cat.title.replace(/^หมวดที่ \d+:\s*/, "");
+
+      var sub = document.createElement("p");
+      sub.className = "unit-summary-sub";
+      sub.textContent = cat.subtitle;
+
+      var levelPills = document.createElement("div");
+      levelPills.className = "unit-level-pills";
+      levelStats.forEach(function (st) {
+        var pillBtn = document.createElement("button");
+        pillBtn.type = "button";
+        pillBtn.className = "mini-level-pill";
+        if (st.doneStages === st.totalStages && st.totalStages > 0) {
+          pillBtn.classList.add("is-done");
+        } else if (st.doneStages > 0) {
+          pillBtn.classList.add("is-partial");
+        }
+        pillBtn.textContent = st.lvl.name + " " + st.doneChapters + "/" + st.totalChapters + " บท";
+        pillBtn.addEventListener("click", function () {
+          openUnitDetail(catIdx, st.lvl.id);
+        });
+        levelPills.appendChild(pillBtn);
+      });
+
+      var progRow = document.createElement("div");
+      progRow.className = "unit-summary-progress";
+      progRow.innerHTML =
+        '<div class="progress-track"><div class="progress-fill" style="width:' +
+        pct +
+        '%; background:' +
+        cat.color +
+        '"></div></div>' +
+        '<span class="unit-progress-label">' +
+        doneCount +
+        " / " +
+        totalStages +
+        " ด่าน</span>";
+
+      var actions = document.createElement("div");
+      actions.className = "unit-summary-actions";
+
+      var enterBtn = document.createElement("button");
+      enterBtn.type = "button";
+      enterBtn.className = "btn btn-sm btn-primary";
+      enterBtn.textContent = catDone ? "เข้าดู / ทบทวน" : "เข้าไปฝึกด่าน";
+      enterBtn.addEventListener("click", function () {
+        openUnitDetail(catIdx, firstIncompleteLevel);
+      });
+
+      var studyBtn = document.createElement("button");
+      studyBtn.type = "button";
+      studyBtn.className = "btn btn-outline btn-sm";
+      studyBtn.textContent = "ท่องศัพท์ (" + totalWords + " คำ)";
+      studyBtn.addEventListener("click", function () {
+        openStudyMode(catIdx, "all", 0);
+      });
+
+      actions.appendChild(enterBtn);
+      actions.appendChild(studyBtn);
+
+      card.appendChild(topRow);
+      card.appendChild(title);
+      card.appendChild(sub);
+      card.appendChild(levelPills);
+      card.appendChild(progRow);
+      card.appendChild(actions);
+      container.appendChild(card);
+    });
+
+    if (currentView === "unit") {
+      renderUnitDetail(currentUnitIndex, currentLevelId);
+    }
+  }
+
+  function findDefaultChapterNum(cat, levelId) {
+    var chapters = getLevelChapters(cat, levelId);
+    for (var i = 0; i < chapters.length; i++) {
+      var ch = chapters[i];
+      var chDone = ch.lessons.every(function (m) {
+        return state.completedLessons.indexOf(m.id) !== -1;
+      });
+      if (!chDone) return ch.chapterNum;
+    }
+    return 1;
+  }
+
+  function openUnitDetail(unitIdx, levelId) {
+    currentUnitIndex = unitIdx;
+    if (levelId) {
+      currentLevelId = levelId;
+    } else if (!getLevelMeta(currentLevelId)) {
+      currentLevelId = "beginner";
+    }
+    var cat = (DATA.categories || [])[unitIdx];
+    if (cat) {
+      currentChapterNum = findDefaultChapterNum(cat, currentLevelId);
+    }
+    renderUnitDetail(currentUnitIndex, currentLevelId);
+    switchView("unit");
+  }
+
+  function renderUnitDetail(unitIdx, levelId) {
+    var cat = (DATA.categories || [])[unitIdx];
+    if (!cat) return;
+    var activeLvl = getLevelMeta(levelId || currentLevelId);
+    currentLevelId = activeLvl.id;
+
+    var levels = getLevels();
+    var totalDone = 0;
+    var totalStages = 0;
+    levels.forEach(function (lvl) {
+      var metas = getUnitLessonsMeta(cat, lvl.id);
+      totalStages += metas.length;
+      metas.forEach(function (m) {
+        if (state.completedLessons.indexOf(m.id) !== -1) totalDone += 1;
+      });
+    });
+
+    var chapters = getLevelChapters(cat, activeLvl.id);
+    var levelDoneStages = 0;
+    var levelTotalStages = 0;
+    var levelDoneChapters = 0;
+    chapters.forEach(function (ch) {
+      var chDone = 0;
+      ch.lessons.forEach(function (m) {
+        levelTotalStages += 1;
+        if (state.completedLessons.indexOf(m.id) !== -1) {
+          levelDoneStages += 1;
+          chDone += 1;
+        }
+      });
+      if (chDone === ch.lessons.length) levelDoneChapters += 1;
+    });
+
+    $("unitDetailBanner").style.backgroundColor = cat.color;
+    $("unitDetailTitle").textContent = cat.title;
+    $("unitDetailSub").textContent =
+      cat.subtitle + " • " + activeLvl.badge + ": " + activeLvl.name + " (" + chapters.length + " บท / " + levelTotalStages + " ด่าน)";
+    $("unitDetailProgress").textContent =
+      "ผ่านรวม " + totalDone + " / " + totalStages + " ด่าน (ระดับนี้ " + levelDoneChapters + "/" + chapters.length + " บท)";
+
+    var tabsBar = $("unitLevelTabs");
+    if (tabsBar) {
+      tabsBar.innerHTML = "";
+      levels.forEach(function (lvl) {
+        var lvlChapters = getLevelChapters(cat, lvl.id);
+        var lvlDoneCh = 0;
+        lvlChapters.forEach(function (ch) {
+          var allDone = ch.lessons.every(function (m) {
+            return state.completedLessons.indexOf(m.id) !== -1;
+          });
+          if (allDone) lvlDoneCh += 1;
+        });
+
+        var tabBtn = document.createElement("button");
+        tabBtn.type = "button";
+        tabBtn.className = "level-tab-btn" + (lvl.id === activeLvl.id ? " is-active" : "");
+        tabBtn.setAttribute("role", "tab");
+        tabBtn.setAttribute("aria-selected", String(lvl.id === activeLvl.id));
+        if (lvl.id === activeLvl.id) {
+          tabBtn.style.borderColor = cat.color;
+          tabBtn.style.color = cat.colorDark;
+        }
+        tabBtn.innerHTML =
+          lvl.badge +
+          ": " +
+          lvl.name +
+          ' <span class="level-tab-count">' +
+          lvlDoneCh +
+          "/" +
+          lvlChapters.length +
+          " บท</span>";
+        tabBtn.addEventListener("click", function () {
+          currentLevelId = lvl.id;
+          currentChapterNum = findDefaultChapterNum(cat, lvl.id);
+          renderUnitDetail(unitIdx, lvl.id);
+        });
+        tabsBar.appendChild(tabBtn);
+      });
+    }
+
+    var path = $("unitDetailPath");
+    path.innerHTML = "";
+
+    chapters.forEach(function (ch) {
+      var chDoneCount = 0;
+      var chUnlockedCount = 0;
+      ch.lessons.forEach(function (m) {
+        if (state.completedLessons.indexOf(m.id) !== -1) chDoneCount += 1;
+        if (isLessonUnlocked(m.id)) chUnlockedCount += 1;
+      });
+      var chAllDone = chDoneCount === ch.lessons.length;
+      var chUnlocked = chUnlockedCount > 0;
+      var isExpanded = currentChapterNum === ch.chapterNum;
+
+      var chCard = document.createElement("div");
+      chCard.className =
+        "chapter-card" +
+        (isExpanded ? " is-expanded" : "") +
+        (chUnlocked ? "" : " is-locked") +
+        (chAllDone ? " is-done" : "");
+      chCard.style.setProperty("--unit-color", cat.color);
+
+      var head = document.createElement("div");
+      head.className = "chapter-card-head";
+      head.setAttribute("role", "button");
+      head.setAttribute("tabindex", "0");
+      head.setAttribute("aria-expanded", String(isExpanded));
+
+      var chInfo = document.createElement("div");
+      chInfo.className = "chapter-card-info";
+
+      var chBadge = document.createElement("span");
+      chBadge.className = "chapter-num-pill";
+      chBadge.style.backgroundColor = chUnlocked ? cat.color : "#AEB6AA";
+      chBadge.textContent = "บทที่ " + ch.chapterNum;
+
+      var chTitleWrap = document.createElement("div");
+      chTitleWrap.className = "chapter-title-wrap";
+      chTitleWrap.innerHTML =
+        '<strong class="chapter-card-title">' +
+        ch.shortTitle +
+        '</strong><span class="chapter-card-meta">' +
+        chDoneCount +
+        "/" +
+        ch.lessons.length +
+        " ด่าน • " +
+        ch.words.length +
+        " คำ (" +
+        (chAllDone ? "ผ่านครบแล้ว" : chUnlocked ? "พร้อมฝึก" : "ผ่านบทก่อนหน้าเพื่อปลดล็อก") +
+        ")</span>";
+
+      chInfo.appendChild(chBadge);
+      chInfo.appendChild(chTitleWrap);
+
+      var chRight = document.createElement("div");
+      chRight.className = "chapter-card-right";
+
+      var studyChBtn = document.createElement("button");
+      studyChBtn.type = "button";
+      studyChBtn.className = "btn btn-outline btn-xs";
+      studyChBtn.textContent = "ท่อง " + ch.words.length + " คำ";
+      studyChBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        openStudyMode(unitIdx, activeLvl.id, ch.chapterNum);
+      });
+
+      var chev = document.createElement("span");
+      chev.className = "chapter-chevron";
+      chev.innerHTML =
+        '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+
+      chRight.appendChild(studyChBtn);
+      chRight.appendChild(chev);
+
+      head.appendChild(chInfo);
+      head.appendChild(chRight);
+
+      head.addEventListener("click", function () {
+        currentChapterNum = isExpanded ? 0 : ch.chapterNum;
+        renderUnitDetail(unitIdx, activeLvl.id);
+      });
+      head.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          currentChapterNum = isExpanded ? 0 : ch.chapterNum;
+          renderUnitDetail(unitIdx, activeLvl.id);
+        }
+      });
+
+      chCard.appendChild(head);
+
+      if (isExpanded) {
+        var body = document.createElement("div");
+        body.className = "chapter-card-body";
+
+        var row = document.createElement("div");
+        row.className = "chapter-stages-row";
+
+        ch.lessons.forEach(function (meta) {
+          var unlocked = isLessonUnlocked(meta.id);
+          var done = state.completedLessons.indexOf(meta.id) !== -1;
+
+          var stageItem = document.createElement("div");
+          stageItem.className = "chapter-stage-item";
+
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "lesson-node-btn";
+          if (!unlocked) btn.classList.add("is-locked");
+          if (done) btn.classList.add("is-done");
+          btn.style.backgroundColor = cat.color;
+          btn.style.borderColor = cat.colorDark;
+          btn.disabled = !unlocked;
+          btn.textContent = done ? "ผ่าน" : meta.num;
+          btn.setAttribute("aria-label", ch.title + " - " + meta.label);
+          btn.addEventListener("click", function () {
+            startLesson(cat, meta);
+          });
+
+          var label = document.createElement("div");
+          label.className = "lesson-node-label";
+          var statusText = done
+            ? "เรียนจบแล้ว (ฝึกซ้ำได้)"
+            : unlocked
+            ? "พร้อมฝึกแล้ว"
+            : "ผ่านด่านก่อนหน้าเพื่อปลดล็อก";
+          label.innerHTML =
+            meta.label +
+            '<span class="lesson-node-status ' +
+            (done ? "is-done" : "") +
+            '">' +
+            statusText +
+            "</span>";
+
+          stageItem.appendChild(btn);
+          stageItem.appendChild(label);
+          row.appendChild(stageItem);
+        });
+
+        body.appendChild(row);
+        chCard.appendChild(body);
+      }
+
+      path.appendChild(chCard);
+    });
+  }
+
+  // Vocabulary Book View
+  function initVocabFilter() {
+    var sel = $("vocabUnitFilter");
+    if (sel.options[0]) {
+      sel.options[0].textContent = "ทุกหมวดหมู่ (" + getAllWords().length + " คำ)";
+    }
+    (DATA.categories || []).forEach(function (cat) {
+      var opt = document.createElement("option");
+      opt.value = cat.id;
+      opt.textContent = cat.title;
+      sel.appendChild(opt);
+    });
+  }
+
+  function renderVocabBook() {
+    var query = ($("vocabSearchInput").value || "").trim().toLowerCase();
+    var unitFilter = $("vocabUnitFilter").value;
+    var levelFilter = $("vocabLevelFilter") ? $("vocabLevelFilter").value : "all";
+    var grid = $("vocabGrid");
+    grid.innerHTML = "";
+
+    var words = getAllWords().filter(function (w) {
+      if (unitFilter !== "all" && w.unitId !== unitFilter) return false;
+      if (levelFilter !== "all" && w.levelId !== levelFilter) return false;
+      if (!query) return true;
+      return (
+        w.word.toLowerCase().indexOf(query) !== -1 ||
+        w.meaningTh.toLowerCase().indexOf(query) !== -1 ||
+        w.phoneticTh.toLowerCase().indexOf(query) !== -1
+      );
+    });
+
+    if (words.length === 0) {
+      grid.innerHTML =
+        '<p class="muted">ไม่พบคำศัพท์ที่ค้นหา ลองพิมพ์คำอื่นดูนะครับ</p>';
+      return;
+    }
+
+    if ($("vocabMasterySummary")) {
+      $("vocabMasterySummary").textContent =
+        "จำแม่นแล้ว " +
+        state.masteredIds.length +
+        " จาก " +
+        getAllWords().length +
+        " คำ • กดฟังเสียงปกติหรือแบบช้าๆ ได้ทุกคำ (กำลังแสดง " +
+        words.length +
+        " คำ)";
+    }
+
+    words.forEach(function (w) {
+      var isMastered = state.masteredIds.indexOf(w.id) !== -1;
+      var card = document.createElement("div");
+      card.className = "vocab-card";
+
+      card.innerHTML =
+        '<div class="vocab-card-top">' +
+        '<span class="pos-badge">' + w.pos + "</span>" +
+        (isMastered
+          ? '<span class="mastered-tag">จำได้แล้ว</span>'
+          : '<span class="pos-badge">' + w.unitTitle.split(":")[0] + " • " + w.levelName + "</span>") +
+        "</div>" +
+        '<div class="vocab-word-en">' + w.word + "</div>" +
+        '<div class="vocab-phonetic">คำอ่าน: ' + w.phoneticTh + "</div>" +
+        '<div class="vocab-meaning-th">' + w.meaningTh + "</div>" +
+        '<div class="vocab-example"><strong>' + w.exampleEn + "</strong><br>" + w.exampleTh + "</div>";
+
+      var actions = document.createElement("div");
+      actions.className = "vocab-audio-actions";
+
+      var btnNormal = document.createElement("button");
+      btnNormal.type = "button";
+      btnNormal.className = "btn btn-secondary btn-sm";
+      btnNormal.textContent = "ฟังปกติ";
+      btnNormal.addEventListener("click", function () {
+        AUDIO.speakEnglish(w.word, false);
+      });
+
+      var btnSlow = document.createElement("button");
+      btnSlow.type = "button";
+      btnSlow.className = "btn btn-outline btn-sm";
+      btnSlow.textContent = "ฟังช้าๆ";
+      btnSlow.addEventListener("click", function () {
+        AUDIO.speakEnglish(w.word, true);
+      });
+
+      actions.appendChild(btnNormal);
+      actions.appendChild(btnSlow);
+      card.appendChild(actions);
+      grid.appendChild(card);
+    });
+  }
+
+  // Wardrobe Shop
+  var SLOT_LABELS = {
+    shirt: "เสื้อ / ชุด",
+    head: "หมวก / ศีรษะ",
+    accessory: "ของแต่งเพิ่ม",
+    bg: "ฉากหลัง"
+  };
+
+  function renderPersonalizeControls() {
+    var skinRow = $("skinToneRow");
+    var hairColorRow = $("hairColorRow");
+    var hairStyleRow = $("hairStyleRow");
+    if (!skinRow || !hairColorRow || !hairStyleRow) return;
+
+    skinRow.innerHTML = "";
+    (ASSISTANT.skinTones || []).forEach(function (tone) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "swatch-btn" + (state.equippedOutfit.skin === tone.id ? " is-active" : "");
+      btn.style.backgroundColor = tone.face;
+      btn.title = tone.name;
+      btn.setAttribute("aria-label", "สีผิว " + tone.name);
+      btn.addEventListener("click", function () {
+        state.equippedOutfit.skin = tone.id;
+        AUDIO.playPop();
+        saveState();
+        renderAvatars("cheer");
+        renderWardrobeShop();
+      });
+      skinRow.appendChild(btn);
+    });
+
+    hairColorRow.innerHTML = "";
+    (ASSISTANT.hairColors || []).forEach(function (hc) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "swatch-btn" + (state.equippedOutfit.hairColor === hc.id ? " is-active" : "");
+      btn.style.backgroundColor = hc.main;
+      btn.title = hc.name;
+      btn.setAttribute("aria-label", "สีผม " + hc.name);
+      btn.addEventListener("click", function () {
+        state.equippedOutfit.hairColor = hc.id;
+        AUDIO.playPop();
+        saveState();
+        renderAvatars("cheer");
+        renderWardrobeShop();
+      });
+      hairColorRow.appendChild(btn);
+    });
+
+    hairStyleRow.innerHTML = "";
+    (ASSISTANT.hairStyles || []).forEach(function (hs) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "hair-pill-btn" + (state.equippedOutfit.hairStyle === hs.id ? " is-active" : "");
+      btn.textContent = hs.name;
+      btn.addEventListener("click", function () {
+        state.equippedOutfit.hairStyle = hs.id;
+        AUDIO.playPop();
+        saveState();
+        renderAvatars("cheer");
+        renderWardrobeShop();
+      });
+      hairStyleRow.appendChild(btn);
+    });
+  }
+
+  function renderWardrobeShop() {
+    if ($("shopXpBalance")) $("shopXpBalance").textContent = state.xp + " XP";
+    if ($("shopTotalXp")) $("shopTotalXp").textContent = state.totalXp + " XP";
+    if ($("shopPreviewAvatar")) {
+      $("shopPreviewAvatar").innerHTML = ASSISTANT.getAvatarSvg("cheer", state.equippedOutfit);
+    }
+    renderPersonalizeControls();
+
+    var grid = $("wardrobeGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+
+    var items = (ASSISTANT.wardrobeItems || []).filter(function (item) {
+      return currentShopSlot === "all" || item.slot === currentShopSlot;
+    });
+
+    items.forEach(function (item) {
+      var owned = state.ownedItems.indexOf(item.id) !== -1;
+      var equipped = state.equippedOutfit[item.slot] === item.id;
+
+      var previewOutfit = Object.assign({}, state.equippedOutfit);
+      previewOutfit[item.slot] = item.id;
+
+      var card = document.createElement("div");
+      card.className = "wardrobe-card" + (equipped ? " is-equipped" : "");
+
+      var thumb = document.createElement("div");
+      thumb.className = "wardrobe-thumb";
+      thumb.innerHTML = ASSISTANT.getAvatarSvg("happy", previewOutfit);
+
+      var slotTag = document.createElement("span");
+      slotTag.className = "wardrobe-slot-tag";
+      slotTag.textContent = SLOT_LABELS[item.slot] || item.slot;
+
+      var nameEl = document.createElement("div");
+      nameEl.className = "wardrobe-name";
+      nameEl.textContent = item.name;
+
+      var descEl = document.createElement("p");
+      descEl.className = "wardrobe-desc";
+      descEl.textContent = item.desc;
+
+      var priceEl = document.createElement("div");
+      priceEl.className = "wardrobe-price";
+      priceEl.textContent = item.price === 0 ? "ของเริ่มต้น" : "ราคา " + item.price + " XP";
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-sm btn-block ";
+
+      if (equipped) {
+        btn.className += "btn-outline";
+        btn.textContent = "กำลังใส่อยู่";
+        btn.disabled = true;
+      } else if (owned) {
+        btn.className += "btn-secondary";
+        btn.textContent = "สวมใส่ชุดนี้";
+      } else if (state.xp >= item.price) {
+        btn.className += "btn-primary";
+        btn.textContent = "แลกเลย (" + item.price + " XP)";
+      } else {
+        btn.className += "btn-outline";
+        btn.textContent = "ขาดอีก " + (item.price - state.xp) + " XP";
+        btn.disabled = true;
+      }
+
+      btn.addEventListener("click", function () {
+        handleWardrobeAction(item);
+      });
+
+      card.appendChild(thumb);
+      card.appendChild(slotTag);
+      card.appendChild(nameEl);
+      card.appendChild(descEl);
+      card.appendChild(priceEl);
+      card.appendChild(btn);
+      grid.appendChild(card);
+    });
+
+    renderBadgesGrid();
+  }
+
+  function renderBadgesGrid() {
+    var grid = $("badgesGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    evaluateBadges();
+
+    (ASSISTANT.badges || []).forEach(function (badge) {
+      var unlocked = state.unlockedBadges.indexOf(badge.id) !== -1;
+      var active = state.activeBadge === badge.id;
+
+      var card = document.createElement("div");
+      card.className =
+        "badge-card" + (unlocked ? " is-unlocked" : "") + (active ? " is-active" : "");
+
+      var title = document.createElement("strong");
+      title.textContent = badge.name;
+
+      var desc = document.createElement("p");
+      desc.textContent = badge.desc;
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-sm " + (active ? "btn-outline" : unlocked ? "btn-secondary" : "btn-outline");
+
+      if (active) {
+        btn.textContent = "กำลังติดฉายานี้";
+        btn.disabled = true;
+      } else if (unlocked) {
+        btn.textContent = "เลือกใช้ฉายา";
+        btn.addEventListener("click", function () {
+          state.activeBadge = badge.id;
+          saveState();
+          AUDIO.playPop();
+          updateHud();
+          renderBadgesGrid();
+        });
+      } else {
+        btn.textContent = "ยังไม่ปลดล็อก";
+        btn.disabled = true;
+      }
+
+      card.appendChild(title);
+      card.appendChild(desc);
+      card.appendChild(btn);
+      grid.appendChild(card);
+    });
+  }
+
+  function handleWardrobeAction(item) {
+    var owned = state.ownedItems.indexOf(item.id) !== -1;
+    var isIsan = state.assistantLang === "isan";
+    var reaction = "";
+
+    if (!owned) {
+      if (state.xp < item.price) return;
+      state.xp -= item.price;
+      state.ownedItems.push(item.id);
+      state.equippedOutfit[item.slot] = item.id;
+      AUDIO.playComplete();
+      reaction = isIsan
+        ? "โอ๊ย หล่อคัก! ขอบคุณหลายๆ เด้อที่แลก " + item.name + " ให้บักแหล่!"
+        : "หล่อเลยครับ ขอบคุณมากนะครับที่แลก " + item.name + " ให้บักแหล่!";
+    } else {
+      state.equippedOutfit[item.slot] = item.id;
+      AUDIO.playPop();
+      reaction = isIsan
+        ? "เปลี่ยนมาใส่ " + item.name + " แล้วเด้อ เท่ปานพระเอก!"
+        : "เปลี่ยนมาใส่ " + item.name + " แล้วครับ ดูดีขึ้นเลยไหมครับ!";
+    }
+
+    saveState();
+    updateHud();
+    renderAvatars("cheer");
+    renderWardrobeShop();
+    if ($("shopMessage")) $("shopMessage").textContent = reaction;
+    AUDIO.speakThai(reaction, 60);
+  }
+
+  // Study Flashcard Mode
+  function getStudyContext() {
+    var cat = (DATA.categories || [])[currentStudy.unitIndex];
+    if (!cat) return null;
+    var words = [];
+    if (currentStudy.levelId === "all") {
+      words = getCategoryAllWords(cat);
+    } else if (currentStudy.chapterNum > 0) {
+      var ch = getLevelChapters(cat, currentStudy.levelId)[currentStudy.chapterNum - 1];
+      words = ch ? ch.words : [];
+    } else {
+      words = getCategoryLevelWords(cat, currentStudy.levelId);
+    }
+    return { cat: cat, words: words };
+  }
+
+  function openStudyMode(unitIndex, levelId, chapterNum) {
+    currentStudy.unitIndex = unitIndex;
+    currentStudy.levelId = levelId || "all";
+    currentStudy.chapterNum = chapterNum || 0;
+    currentStudy.wordIndex = 0;
+    renderStudyCard();
+    switchView("study");
+  }
+
+  function startLessonFromStudy() {
+    var ctx = getStudyContext();
+    if (!ctx || !ctx.words.length) return;
+    var curWord = ctx.words[currentStudy.wordIndex] || ctx.words[0];
+    var targetLevelId =
+      currentStudy.levelId !== "all"
+        ? currentStudy.levelId
+        : curWord.levelId || "beginner";
+    var chapters = getLevelChapters(ctx.cat, targetLevelId);
+    var chIdx = 0;
+    if (currentStudy.chapterNum > 0) {
+      chIdx = Math.max(0, currentStudy.chapterNum - 1);
+    } else {
+      for (var i = 0; i < chapters.length; i++) {
+        var found = chapters[i].words.some(function (w) {
+          return w.id === curWord.id;
+        });
+        if (found) {
+          chIdx = i;
+          break;
+        }
+      }
+    }
+    var targetCh = chapters[chIdx] || chapters[0];
+    if (targetCh && targetCh.lessons[0]) {
+      startLesson(ctx.cat, targetCh.lessons[0]);
+    }
+  }
+
+  function renderStudyCard() {
+    var ctx = getStudyContext();
+    if (!ctx || !ctx.words.length) return;
+    var cat = ctx.cat;
+    var word = ctx.words[currentStudy.wordIndex];
+    var total = ctx.words.length;
+    var isIsan = state.assistantLang === "isan";
+    var lvlLabel =
+      currentStudy.levelId === "all"
+        ? (word.levelBadge ? word.levelBadge + ": " + word.levelName : "ครบ 3 ระดับ")
+        : getLevelMeta(currentStudy.levelId).badge + ": " + getLevelMeta(currentStudy.levelId).name;
+    var chLabel = currentStudy.chapterNum > 0 ? " • บทที่ " + currentStudy.chapterNum : "";
+
+    $("studyUnitTitle").textContent = cat.title + " (" + lvlLabel + chLabel + ")";
+    $("studyStepLabel").textContent = (currentStudy.wordIndex + 1) + " / " + total;
+    $("studyPos").textContent = word.pos;
+    $("studyOrderTag").textContent = "คำที่ " + (currentStudy.wordIndex + 1);
+    $("studyWord").textContent = word.word;
+    $("studyPhonetic").textContent = "คำอ่าน: " + word.phoneticTh;
+    $("studyMeaning").textContent = word.meaningTh;
+    $("studyExampleEn").textContent = '"' + word.exampleEn + '"';
+    $("studyExampleTh").textContent = word.exampleTh;
+    $("studyTipText").textContent = isIsan ? word.tipIsan : word.tipTh;
+
+    $("btnStudyPrev").disabled = currentStudy.wordIndex === 0;
+    $("btnStudyNext").textContent =
+      currentStudy.wordIndex === total - 1 ? "เริ่มทำแบบฝึกหัด" : "คำถัดไป";
+  }
+
+  // Exercise Generator (mixed modes: intro, MC, listening, match, sentence, spell, speaking)
+  function buildExercises(unit, meta) {
+    var pool = getAllWords();
+    var targetWords = meta.words;
+    var exercises = [];
+
+    if (meta.isMistakeReview) {
+      targetWords.forEach(function (w, idx) {
+        var distractors = shuffle(
+          pool.filter(function (p) {
+            return p.id !== w.id;
+          })
+        ).slice(0, 3);
+        var opts = shuffle([w].concat(distractors));
+        exercises.push({
+          type: idx % 2 === 0 ? "mc-en-to-th" : "listen",
+          word: w,
+          options: opts
+        });
+      });
+      return exercises;
+    }
+
+    // 1. Intro flashcards
+    var introCount = meta.num === "ทวน" ? 1 : 2;
+    for (var i = 0; i < Math.min(introCount, targetWords.length); i++) {
+      exercises.push({ type: "intro", word: targetWords[i] });
+    }
+
+    // 2. Multiple choice EN -> TH
+    if (targetWords[0]) {
+      var d0 = shuffle(pool.filter(function (p) { return p.id !== targetWords[0].id; })).slice(0, 3);
+      exercises.push({ type: "mc-en-to-th", word: targetWords[0], options: shuffle([targetWords[0]].concat(d0)) });
+    }
+
+    // 3. Listening Quiz (audio-only challenge!)
+    var listenWord = targetWords[1] || targetWords[0];
+    if (listenWord) {
+      var d1 = shuffle(pool.filter(function (p) { return p.id !== listenWord.id; })).slice(0, 3);
+      exercises.push({ type: "listen", word: listenWord, options: shuffle([listenWord].concat(d1)) });
+    }
+
+    // 4. Match pairs
+    var matchWords = shuffle(targetWords).slice(0, Math.min(4, targetWords.length));
+    exercises.push({ type: "match", pairs: matchWords });
+
+    // 5. Multiple choice TH -> EN
+    var thToEnWord = targetWords[2] || targetWords[0];
+    if (thToEnWord) {
+      var d2 = shuffle(pool.filter(function (p) { return p.id !== thToEnWord.id; })).slice(0, 3);
+      exercises.push({ type: "mc-th-to-en", word: thToEnWord, options: shuffle([thToEnWord].concat(d2)) });
+    }
+
+    // 6. Sentence Builder (if sentences exist for this category)
+    var unitSentences = (DATA.sentences || []).filter(function (s) {
+      return (s.catId || s.unitId) === unit.id;
+    });
+    if (unitSentences.length > 0) {
+      var pickSentence = unitSentences[meta.num === "2" && unitSentences[1] ? 1 : 0];
+      exercises.push({ type: "sentence", sentence: pickSentence });
+    }
+
+    // 7. Spelling OR Speaking Check
+    var spellCandidate =
+      targetWords.find(function (w) {
+        return w.word.indexOf(" ") === -1 && w.word.length <= 6;
+      }) || targetWords[0];
+
+    if (meta.num === "2" || meta.num === "ทวน") {
+      var speakWord = targetWords[targetWords.length - 1] || targetWords[0];
+      exercises.push({ type: "speak", word: speakWord });
+    } else if (spellCandidate && spellCandidate.word.indexOf(" ") === -1) {
+      exercises.push({ type: "spell", word: spellCandidate });
+    }
+
+    return exercises;
+  }
+
+  function startLesson(unit, meta) {
+    if (state.hearts <= 0) {
+      var dlg = ASSISTANT.dialogue[state.assistantLang];
+      $("heroSpeechText").textContent = dlg.noHearts;
+      setHeroMood("oops");
+      $("btnRefillHearts").hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    var uIdx = (DATA.categories || []).indexOf(unit);
+    if (uIdx !== -1) currentUnitIndex = uIdx;
+    if (meta && meta.levelId) currentLevelId = meta.levelId;
+    if (meta && meta.chapterNum) currentChapterNum = meta.chapterNum;
+
+    var exercises = buildExercises(unit, meta);
+    currentLesson = {
+      unit: unit,
+      meta: meta,
+      exercises: exercises,
+      index: 0,
+      checked: false,
+      correctCount: 0,
+      gradableCount: 0,
+      combo: 0,
+      maxCombo: 0,
+      selection: null,
+      spellPlaced: [],
+      spellBank: [],
+      sentencePlaced: [],
+      sentenceBank: [],
+      matchState: null
+    };
+
+    switchView("lesson");
+    renderCurrentExercise();
+  }
+
+  function startMistakeReview() {
+    var all = getAllWords();
+    var mistakeWords = all.filter(function (w) {
+      return state.mistakeIds.indexOf(w.id) !== -1;
+    }).slice(0, 6);
+
+    if (!mistakeWords.length) return;
+    startLesson(
+      { id: "mistake-review", title: "ทบทวนคำที่เคยตอบผิด" },
+      { id: "mistake-review", num: "ทวนคำผิด", label: "ทบทวนคำที่เคยตอบผิด", words: mistakeWords, isMistakeReview: true }
+    );
+  }
+
+  function updateComboUi() {
+    var badge = $("comboBadge");
+    if (!badge || !currentLesson) return;
+    if (currentLesson.combo >= 2) {
+      badge.hidden = false;
+      badge.textContent = "คอมโบ x" + currentLesson.combo;
+    } else {
+      badge.hidden = true;
+    }
+  }
+
+  function renderCurrentExercise() {
+    var ex = currentLesson.exercises[currentLesson.index];
+    var total = currentLesson.exercises.length;
+    var pct = Math.round((currentLesson.index / total) * 100);
+    var dlg = ASSISTANT.dialogue[state.assistantLang];
+
+    $("lessonProgressFill").style.width = pct + "%";
+    $("lessonStepLabel").textContent = (currentLesson.index + 1) + " / " + total;
+    $("lessonHearts").textContent = state.hearts;
+    updateComboUi();
+
+    currentLesson.checked = false;
+    currentLesson.selection = null;
+    $("feedbackBanner").hidden = true;
+    $("lessonFooter").className = "lesson-footer";
+    $("lessonFooter").hidden = ex.type !== "intro";
+    setLessonMood("happy");
+    $("lessonAssistantMsg").textContent = ASSISTANT.pickRandom(dlg.lessonStart);
+
+    var stage = $("exerciseStage");
+    stage.innerHTML = "";
+    var actionBtn = $("btnLessonAction");
+
+    if (ex.type === "intro") {
+      renderIntroExercise(stage, ex);
+      actionBtn.textContent = "เข้าใจแล้ว ไปต่อ";
+      actionBtn.disabled = false;
+      actionBtn.hidden = false;
+      currentLesson.checked = true;
+      AUDIO.speakEnglish(ex.word.word, false);
+    } else if (ex.type === "mc-en-to-th") {
+      renderMcEnToTh(stage, ex);
+      actionBtn.hidden = true;
+      AUDIO.speakEnglish(ex.word.word, false);
+    } else if (ex.type === "listen") {
+      renderListenExercise(stage, ex);
+      actionBtn.hidden = true;
+      AUDIO.speakEnglish(ex.word.word, false);
+    } else if (ex.type === "mc-th-to-en") {
+      renderMcThToEn(stage, ex);
+      actionBtn.hidden = true;
+    } else if (ex.type === "match") {
+      renderMatchExercise(stage, ex);
+      actionBtn.hidden = true;
+    } else if (ex.type === "sentence") {
+      renderSentenceExercise(stage, ex);
+      actionBtn.hidden = true;
+    } else if (ex.type === "spell") {
+      renderSpellExercise(stage, ex);
+      actionBtn.hidden = true;
+      AUDIO.speakEnglish(ex.word.word, false);
+    } else if (ex.type === "speak") {
+      renderSpeakExercise(stage, ex);
+      actionBtn.hidden = true;
+      AUDIO.speakEnglish(ex.word.word, false);
+    }
+  }
+
+  function renderIntroExercise(stage, ex) {
+    var w = ex.word;
+    var isIsan = state.assistantLang === "isan";
+
+    stage.innerHTML =
+      '<div class="exercise-prompt-label">คำศัพท์ใหม่ในบทนี้</div>' +
+      '<h2 class="exercise-title">ลองฟังเสียงและจำความหมายของคำนี้</h2>' +
+      '<div class="word-showcase">' +
+      '<div class="word-showcase-en">' + w.word + "</div>" +
+      '<div class="word-showcase-phonetic">คำอ่าน: ' + w.phoneticTh + " • ความหมาย: " + w.meaningTh + "</div>" +
+      '<div class="word-showcase-audio" id="introAudioBtns"></div>' +
+      "</div>" +
+      '<div class="vocab-example"><strong>ตัวอย่าง:</strong> ' +
+      w.exampleEn +
+      " (" +
+      w.exampleTh +
+      ")<br><strong>บักแหล่แนะนำ:</strong> " +
+      (isIsan ? w.tipIsan : w.tipTh) +
+      "</div>";
+
+    var audioRow = $("introAudioBtns");
+    var b1 = document.createElement("button");
+    b1.type = "button";
+    b1.className = "btn btn-secondary btn-sm";
+    b1.textContent = "ฟังเสียงปกติ";
+    b1.addEventListener("click", function () {
+      AUDIO.speakEnglish(w.word, false);
+    });
+
+    var b2 = document.createElement("button");
+    b2.type = "button";
+    b2.className = "btn btn-outline btn-sm";
+    b2.textContent = "ฟังแบบช้าๆ";
+    b2.addEventListener("click", function () {
+      AUDIO.speakEnglish(w.word, true);
+    });
+
+    audioRow.appendChild(b1);
+    audioRow.appendChild(b2);
+  }
+
+  function renderMcEnToTh(stage, ex) {
+    var w = ex.word;
+    stage.innerHTML =
+      '<div class="exercise-prompt-label">เลือกคำแปลภาษาไทยที่ถูกต้อง</div>' +
+      '<h2 class="exercise-title">คำนี้แปลว่าอะไร?</h2>' +
+      '<div class="word-showcase">' +
+      '<div class="word-showcase-en">' + w.word + "</div>" +
+      '<div class="word-showcase-phonetic">คำอ่าน: ' + w.phoneticTh + "</div>" +
+      '<div class="word-showcase-audio" id="mcAudioRow"></div>' +
+      "</div>" +
+      '<div class="options-grid" id="mcOptionsGrid"></div>';
+
+    var b1 = document.createElement("button");
+    b1.type = "button";
+    b1.className = "btn btn-secondary btn-sm";
+    b1.textContent = "ฟังเสียงคำนี้";
+    b1.addEventListener("click", function () {
+      AUDIO.speakEnglish(w.word, false);
+    });
+    $("mcAudioRow").appendChild(b1);
+
+    var grid = $("mcOptionsGrid");
+    ex.options.forEach(function (opt, idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-card";
+      btn.setAttribute("data-opt-id", opt.id);
+      btn.innerHTML =
+        '<span class="option-key">' + (idx + 1) + "</span>" +
+        "<span>" + opt.meaningTh + "</span>";
+      btn.addEventListener("click", function () {
+        if (currentLesson.checked) return;
+        currentLesson.selection = opt.id;
+        grid.querySelectorAll(".option-card").forEach(function (c) {
+          c.classList.toggle("is-selected", c === btn);
+        });
+        checkExerciseAnswer(ex);
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function renderMcThToEn(stage, ex) {
+    var w = ex.word;
+    stage.innerHTML =
+      '<div class="exercise-prompt-label">เลือกคำศัพท์ภาษาอังกฤษที่ตรงกับความหมาย</div>' +
+      '<h2 class="exercise-title">"' + w.meaningTh + '" ภาษาอังกฤษคือคำไหน?</h2>' +
+      '<div class="options-grid" id="mcOptionsGrid"></div>';
+
+    var grid = $("mcOptionsGrid");
+    ex.options.forEach(function (opt, idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-card";
+      btn.setAttribute("data-opt-id", opt.id);
+      btn.innerHTML =
+        '<span class="option-key">' + (idx + 1) + "</span>" +
+        "<span>" + opt.word + "</span>";
+      btn.addEventListener("click", function () {
+        if (currentLesson.checked) return;
+        currentLesson.selection = opt.id;
+        grid.querySelectorAll(".option-card").forEach(function (c) {
+          c.classList.toggle("is-selected", c === btn);
+        });
+        checkExerciseAnswer(ex);
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function renderMatchExercise(stage, ex) {
+    var leftItems = shuffle(ex.pairs);
+    var rightItems = shuffle(ex.pairs);
+
+    currentLesson.matchState = {
+      selectedLeft: null,
+      selectedRight: null,
+      matchedIds: []
+    };
+
+    stage.innerHTML =
+      '<div class="exercise-prompt-label">แตะจับคู่คำศัพท์ภาษาอังกฤษกับคำแปลไทย</div>' +
+      '<h2 class="exercise-title">จับคู่คำศัพท์ให้ครบทั้ง ' + ex.pairs.length + ' คู่</h2>' +
+      '<div class="match-columns">' +
+      '<div class="match-col" id="matchLeftCol"></div>' +
+      '<div class="match-col" id="matchRightCol"></div>' +
+      "</div>";
+
+    var leftCol = $("matchLeftCol");
+    var rightCol = $("matchRightCol");
+
+    leftItems.forEach(function (item) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "match-tile";
+      btn.textContent = item.word;
+      btn.setAttribute("data-id", item.id);
+      btn.addEventListener("click", function () {
+        if (currentLesson.matchState.matchedIds.indexOf(item.id) !== -1) return;
+        AUDIO.speakEnglish(item.word, false);
+        currentLesson.matchState.selectedLeft = item.id;
+        leftCol.querySelectorAll(".match-tile").forEach(function (t) {
+          t.classList.toggle("is-selected", t === btn);
+        });
+        checkMatchPair(ex);
+      });
+      leftCol.appendChild(btn);
+    });
+
+    rightItems.forEach(function (item) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "match-tile";
+      btn.textContent = item.meaningTh;
+      btn.setAttribute("data-id", item.id);
+      btn.addEventListener("click", function () {
+        if (currentLesson.matchState.matchedIds.indexOf(item.id) !== -1) return;
+        AUDIO.playPop();
+        currentLesson.matchState.selectedRight = item.id;
+        rightCol.querySelectorAll(".match-tile").forEach(function (t) {
+          t.classList.toggle("is-selected", t === btn);
+        });
+        checkMatchPair(ex);
+      });
+      rightCol.appendChild(btn);
+    });
+  }
+
+  function checkMatchPair(ex) {
+    var ms = currentLesson.matchState;
+    if (!ms.selectedLeft || !ms.selectedRight) return;
+
+    var leftBtn = document.querySelector('#matchLeftCol [data-id="' + ms.selectedLeft + '"]');
+    var rightBtn = document.querySelector('#matchRightCol [data-id="' + ms.selectedRight + '"]');
+
+    if (ms.selectedLeft === ms.selectedRight) {
+      AUDIO.playCorrect();
+      ms.matchedIds.push(ms.selectedLeft);
+      leftBtn.classList.remove("is-selected");
+      rightBtn.classList.remove("is-selected");
+      leftBtn.classList.add("is-matched");
+      rightBtn.classList.add("is-matched");
+      ms.selectedLeft = null;
+      ms.selectedRight = null;
+
+      if (ms.matchedIds.length === ex.pairs.length) {
+        currentLesson.checked = true;
+        currentLesson.correctCount += 1;
+        currentLesson.gradableCount += 1;
+        currentLesson.combo += 1;
+        if (currentLesson.combo > currentLesson.maxCombo) {
+          currentLesson.maxCombo = currentLesson.combo;
+        }
+        updateComboUi();
+        ex.pairs.forEach(function (p) {
+          if (state.masteredIds.indexOf(p.id) === -1) state.masteredIds.push(p.id);
+        });
+        saveState();
+        var dlg = ASSISTANT.dialogue[state.assistantLang];
+        var praise = ASSISTANT.pickRandom(dlg.correct);
+        setLessonMood("cheer");
+        $("lessonAssistantMsg").textContent = praise;
+        $("lessonFooter").hidden = false;
+        $("lessonFooter").className = "lesson-footer is-correct";
+        $("feedbackBanner").hidden = false;
+        $("feedbackIcon").textContent = "✓";
+        $("feedbackTitle").textContent = state.assistantLang === "isan" ? "จับคู่ครบถืกเบิดเลย!" : "จับคู่ครบถูกต้องทั้งหมด!";
+        $("feedbackDetail").textContent = "";
+        $("btnLessonAction").hidden = false;
+        $("btnLessonAction").textContent =
+          currentLesson.index === currentLesson.exercises.length - 1
+            ? "ดูสรุปผล"
+            : "ไปข้อถัดไป";
+        $("btnLessonAction").disabled = false;
+        AUDIO.speakThai(praise, 300);
+      }
+    } else {
+      AUDIO.playWrong();
+      leftBtn.classList.add("is-error");
+      rightBtn.classList.add("is-error");
+      ms.selectedLeft = null;
+      ms.selectedRight = null;
+      setTimeout(function () {
+        leftBtn.classList.remove("is-error", "is-selected");
+        rightBtn.classList.remove("is-error", "is-selected");
+      }, 420);
+    }
+  }
+
+  function renderSpellExercise(stage, ex) {
+    var w = ex.word;
+    var letters = w.word.toUpperCase().split("").map(function (ch, idx) {
+      return { id: idx, ch: ch, used: false };
+    });
+
+    currentLesson.spellBank = shuffle(letters);
+    currentLesson.spellPlaced = [];
+
+    stage.innerHTML =
+      '<div class="exercise-prompt-label">เรียงตัวอักษรให้เป็นคำศัพท์ที่ถูกต้อง</div>' +
+      '<h2 class="exercise-title">คำว่า "' + w.meaningTh + '" สะกดอย่างไร?</h2>' +
+      '<div class="word-showcase-audio" id="spellAudioRow" style="margin-bottom:14px;"></div>' +
+      '<div class="spell-answer-slots" id="spellSlots"></div>' +
+      '<div class="spell-bank" id="spellBank"></div>';
+
+    var listenBtn = document.createElement("button");
+    listenBtn.type = "button";
+    listenBtn.className = "btn btn-secondary btn-sm";
+    listenBtn.textContent = "ฟังเสียงคำใบ้ (" + w.phoneticTh + ")";
+    listenBtn.addEventListener("click", function () {
+      AUDIO.speakEnglish(w.word, true);
+    });
+    $("spellAudioRow").appendChild(listenBtn);
+
+    renderSpellTiles();
+  }
+
+  function renderSpellTiles() {
+    var slots = $("spellSlots");
+    var bank = $("spellBank");
+    slots.innerHTML = "";
+    bank.innerHTML = "";
+
+    if (currentLesson.spellPlaced.length === 0) {
+      slots.innerHTML = '<span class="muted">แตะตัวอักษรด้านล่างเพื่อเรียงคำ</span>';
+    } else {
+      currentLesson.spellPlaced.forEach(function (tileObj, slotIdx) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "letter-tile is-placed";
+        btn.textContent = tileObj.ch;
+        btn.addEventListener("click", function () {
+          if (currentLesson.checked) return;
+          AUDIO.playPop();
+          tileObj.used = false;
+          currentLesson.spellPlaced.splice(slotIdx, 1);
+          renderSpellTiles();
+        });
+        slots.appendChild(btn);
+      });
+    }
+
+    currentLesson.spellBank.forEach(function (tileObj) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "letter-tile";
+      if (tileObj.used) btn.classList.add("is-used");
+      btn.disabled = tileObj.used;
+      btn.textContent = tileObj.ch;
+      btn.addEventListener("click", function () {
+        if (currentLesson.checked || tileObj.used) return;
+        AUDIO.playPop();
+        tileObj.used = true;
+        currentLesson.spellPlaced.push(tileObj);
+        renderSpellTiles();
+        if (currentLesson.spellPlaced.length === currentLesson.spellBank.length) {
+          checkExerciseAnswer(currentLesson.exercises[currentLesson.index]);
+        }
+      });
+      bank.appendChild(btn);
+    });
+  }
+
+  function renderListenExercise(stage, ex) {
+    var w = ex.word;
+    stage.innerHTML =
+      '<div class="exercise-prompt-label">ฝึกฟังเสียงภาษาอังกฤษแล้วเลือกคำแปล</div>' +
+      '<h2 class="exercise-title">คุณได้ยินคำว่าอะไร?</h2>' +
+      '<div class="word-showcase">' +
+      '<div class="word-showcase-phonetic" id="listenRevealText">กดฟังเสียงด้านล่าง (ซ่อนตัวหนังสือไว้ก่อน)</div>' +
+      '<div class="word-showcase-audio" id="listenAudioRow"></div>' +
+      "</div>" +
+      '<div class="options-grid" id="mcOptionsGrid"></div>';
+
+    var b1 = document.createElement("button");
+    b1.type = "button";
+    b1.className = "btn btn-secondary";
+    b1.textContent = "ฟังเสียงปกติ";
+    b1.addEventListener("click", function () {
+      AUDIO.speakEnglish(w.word, false);
+    });
+
+    var b2 = document.createElement("button");
+    b2.type = "button";
+    b2.className = "btn btn-outline";
+    b2.textContent = "ฟังแบบช้าๆ";
+    b2.addEventListener("click", function () {
+      AUDIO.speakEnglish(w.word, true);
+    });
+
+    $("listenAudioRow").appendChild(b1);
+    $("listenAudioRow").appendChild(b2);
+
+    var grid = $("mcOptionsGrid");
+    ex.options.forEach(function (opt, idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-card";
+      btn.setAttribute("data-opt-id", opt.id);
+      btn.innerHTML =
+        '<span class="option-key">' + (idx + 1) + "</span>" +
+        "<span>" + opt.meaningTh + "</span>";
+      btn.addEventListener("click", function () {
+        if (currentLesson.checked) return;
+        currentLesson.selection = opt.id;
+        grid.querySelectorAll(".option-card").forEach(function (c) {
+          c.classList.toggle("is-selected", c === btn);
+        });
+        $("listenRevealText").textContent = w.word + " (อ่านว่า " + w.phoneticTh + ")";
+        checkExerciseAnswer(ex);
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function renderSentenceExercise(stage, ex) {
+    var s = ex.sentence;
+    var bankWords = s.words.concat(s.distractors || []).map(function (word, idx) {
+      return { id: idx, word: word, used: false };
+    });
+
+    currentLesson.sentenceBank = shuffle(bankWords);
+    currentLesson.sentencePlaced = [];
+
+    stage.innerHTML =
+      '<div class="exercise-prompt-label">เรียงคำเป็นประโยคสั้นๆ ที่ใช้พูดจริง</div>' +
+      '<h2 class="exercise-title">"' + s.th + '" พูดเป็นภาษาอังกฤษว่าอย่างไร?</h2>' +
+      '<div class="spell-answer-slots" id="sentenceSlots"></div>' +
+      '<div class="spell-bank" id="sentenceBank"></div>';
+
+    renderSentenceTiles(ex);
+  }
+
+  function renderSentenceTiles(ex) {
+    var slots = $("sentenceSlots");
+    var bank = $("sentenceBank");
+    if (!slots || !bank) return;
+    slots.innerHTML = "";
+    bank.innerHTML = "";
+
+    if (currentLesson.sentencePlaced.length === 0) {
+      slots.innerHTML = '<span class="muted">แตะการ์ดคำด้านล่างเพื่อเรียงประโยค</span>';
+    } else {
+      currentLesson.sentencePlaced.forEach(function (tileObj, slotIdx) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sentence-tile is-placed";
+        btn.textContent = tileObj.word;
+        btn.addEventListener("click", function () {
+          if (currentLesson.checked) return;
+          AUDIO.playPop();
+          tileObj.used = false;
+          currentLesson.sentencePlaced.splice(slotIdx, 1);
+          renderSentenceTiles(ex);
+        });
+        slots.appendChild(btn);
+      });
+    }
+
+    currentLesson.sentenceBank.forEach(function (tileObj) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sentence-tile";
+      if (tileObj.used) btn.classList.add("is-used");
+      btn.disabled = tileObj.used;
+      btn.textContent = tileObj.word;
+      btn.addEventListener("click", function () {
+        if (currentLesson.checked || tileObj.used) return;
+        AUDIO.speakEnglish(tileObj.word, false);
+        tileObj.used = true;
+        currentLesson.sentencePlaced.push(tileObj);
+        renderSentenceTiles(ex);
+        if (currentLesson.sentencePlaced.length === ex.sentence.words.length) {
+          checkExerciseAnswer(ex);
+        }
+      });
+      bank.appendChild(btn);
+    });
+  }
+
+  function renderSpeakExercise(stage, ex) {
+    var w = ex.word;
+    var supported = AUDIO.isSpeechRecognitionSupported();
+    var targetClean = w.word.toLowerCase().replace(/[^a-z\s]/g, "").trim();
+
+    stage.innerHTML =
+      '<div class="exercise-prompt-label">ฝึกออกเสียงภาษาอังกฤษใส่ไมค์</div>' +
+      '<h2 class="exercise-title">ลองออกเสียงคำนี้ให้บักแหล่ฟังหน่อย</h2>' +
+      '<div class="word-showcase">' +
+      '<div class="word-showcase-en">' + w.word + "</div>" +
+      '<div class="word-showcase-phonetic">คำอ่าน: ' + w.phoneticTh + " • แปลว่า: " + w.meaningTh + "</div>" +
+      '<div class="word-showcase-audio" id="speakListenRow"></div>' +
+      "</div>" +
+      '<div class="mic-area">' +
+      '<button type="button" class="mic-btn" id="btnMicSpeak">' +
+      (supported ? "กดค้างหรือแตะแล้วพูดคำนี้" : "เบราว์เซอร์นี้ยังไม่รองรับไมโครโฟน") +
+      "</button>" +
+      '<div class="mic-status" id="micStatus">' +
+      (supported ? "กดปุ่มด้านบนแล้วพูดคำว่า " + w.word : "กดปุ่มข้ามด้านล่างเพื่อไปข้อถัดไปได้เลย") +
+      "</div>" +
+      '<button type="button" class="btn btn-outline btn-sm" id="btnSkipSpeak">ข้ามข้อฝึกพูด (กรณีไม่มีไมค์)</button>' +
+      "</div>";
+
+    var listenBtn = document.createElement("button");
+    listenBtn.type = "button";
+    listenBtn.className = "btn btn-secondary btn-sm";
+    listenBtn.textContent = "ฟังตัวอย่างก่อนพูด";
+    listenBtn.addEventListener("click", function () {
+      AUDIO.speakEnglish(w.word, true);
+    });
+    $("speakListenRow").appendChild(listenBtn);
+
+    var micBtn = $("btnMicSpeak");
+    if (!supported) {
+      micBtn.disabled = true;
+    } else {
+      micBtn.addEventListener("click", function () {
+        if (currentLesson.checked) return;
+        micBtn.classList.add("is-listening");
+        micBtn.textContent = "กำลังฟังเสียงคุณ...";
+        $("micStatus").textContent = "พูดคำว่า " + w.word + " ชัดๆ ได้เลยครับ";
+
+        AUDIO.listenEnglishSpeech(
+          function (alts) {
+            micBtn.classList.remove("is-listening");
+            micBtn.textContent = "กดแล้วพูดคำนี้";
+            var spoken = alts[0] || "";
+            var matched = alts.some(function (a) {
+              var clean = a.toLowerCase().replace(/[^a-z\s]/g, "").trim();
+              return clean === targetClean || clean.indexOf(targetClean) !== -1 || targetClean.indexOf(clean) !== -1;
+            });
+            $("micStatus").textContent = 'คุณพูดว่า: "' + spoken + '"';
+            currentLesson.speakPassed = matched;
+            currentLesson.speakHeard = spoken;
+            checkExerciseAnswer(ex);
+          },
+          function (err) {
+            micBtn.classList.remove("is-listening");
+            micBtn.textContent = "กดลองพูดอีกครั้ง";
+            $("micStatus").textContent =
+              err === "not-allowed"
+                ? "ยังไม่ได้อนุญาตไมโครโฟน กดปุ่มข้ามด้านล่างได้เลยครับ"
+                : "ไม่ได้ยินเสียงชัดเจน ลองกดพูดใหม่หรือกดข้ามได้เลยครับ";
+          }
+        );
+      });
+    }
+
+    $("btnSkipSpeak").addEventListener("click", function () {
+      if (currentLesson.checked) return;
+      currentLesson.checked = true;
+      $("lessonAssistantMsg").textContent =
+        state.assistantLang === "isan"
+          ? "บ่เป็นหยังเด้อ ข้ามไปข้อต่อไปได้เลย!"
+          : "ไม่เป็นไรครับ ข้ามข้อฝึกพูดไปต่อได้เลย!";
+      $("lessonFooter").hidden = false;
+      $("feedbackBanner").hidden = true;
+      $("btnLessonAction").hidden = false;
+      $("btnLessonAction").disabled = false;
+      $("btnLessonAction").textContent =
+        currentLesson.index === currentLesson.exercises.length - 1 ? "ดูสรุปผล" : "ไปข้อถัดไป";
+    });
+  }
+
+  function handleLessonAction() {
+    var ex = currentLesson.exercises[currentLesson.index];
+
+    if (!currentLesson.checked) {
+      checkExerciseAnswer(ex);
+    } else {
+      currentLesson.index += 1;
+      if (currentLesson.index >= currentLesson.exercises.length) {
+        finishLesson();
+      } else {
+        renderCurrentExercise();
+      }
+    }
+  }
+
+  function checkExerciseAnswer(ex) {
+    var isCorrect = false;
+    var correctLabel = "";
+
+    if (ex.type === "mc-en-to-th" || ex.type === "listen") {
+      isCorrect = currentLesson.selection === ex.word.id;
+      correctLabel = ex.word.word + " = " + ex.word.meaningTh + " (อ่านว่า " + ex.word.phoneticTh + ")";
+      document.querySelectorAll("#mcOptionsGrid .option-card").forEach(function (card) {
+        var id = card.getAttribute("data-opt-id");
+        if (id === ex.word.id) card.classList.add("is-correct");
+        else if (id === currentLesson.selection && !isCorrect) card.classList.add("is-wrong");
+      });
+    } else if (ex.type === "mc-th-to-en") {
+      isCorrect = currentLesson.selection === ex.word.id;
+      correctLabel = ex.word.word + " (อ่านว่า " + ex.word.phoneticTh + ")";
+      document.querySelectorAll("#mcOptionsGrid .option-card").forEach(function (card) {
+        var id = card.getAttribute("data-opt-id");
+        if (id === ex.word.id) card.classList.add("is-correct");
+        else if (id === currentLesson.selection && !isCorrect) card.classList.add("is-wrong");
+      });
+    } else if (ex.type === "sentence") {
+      var userSentence = currentLesson.sentencePlaced.map(function (t) { return t.word; }).join(" ");
+      var targetSentence = ex.sentence.words.join(" ");
+      isCorrect = userSentence.toLowerCase() === targetSentence.toLowerCase();
+      correctLabel = targetSentence + " (" + ex.sentence.th + ")";
+    } else if (ex.type === "speak") {
+      isCorrect = Boolean(currentLesson.speakPassed);
+      correctLabel = ex.word.word + " (อ่านว่า " + ex.word.phoneticTh + ")";
+    } else if (ex.type === "spell") {
+      var userWord = currentLesson.spellPlaced
+        .map(function (t) {
+          return t.ch;
+        })
+        .join("");
+      isCorrect = userWord === ex.word.word.toUpperCase();
+      correctLabel = ex.word.word + " (" + ex.word.meaningTh + ")";
+    }
+
+    currentLesson.checked = true;
+    currentLesson.gradableCount += 1;
+
+    var dlg = ASSISTANT.dialogue[state.assistantLang];
+    var isIsan = state.assistantLang === "isan";
+
+    if (isCorrect) {
+      currentLesson.correctCount += 1;
+      currentLesson.combo += 1;
+      if (currentLesson.combo > currentLesson.maxCombo) {
+        currentLesson.maxCombo = currentLesson.combo;
+      }
+      if (currentLesson.combo > state.dailyMetrics.maxComboToday) {
+        state.dailyMetrics.maxComboToday = currentLesson.combo;
+      }
+      if (ex.word) {
+        if (state.masteredIds.indexOf(ex.word.id) === -1) {
+          state.masteredIds.push(ex.word.id);
+        }
+        var mIdx = state.mistakeIds.indexOf(ex.word.id);
+        if (currentLesson.meta.isMistakeReview && mIdx !== -1) {
+          state.mistakeIds.splice(mIdx, 1);
+        }
+      }
+      saveState();
+      updateComboUi();
+      AUDIO.playCorrect();
+      setLessonMood("cheer");
+      var correctLine = ASSISTANT.pickRandom(dlg.correct);
+      $("lessonAssistantMsg").textContent = correctLine;
+      $("lessonFooter").className = "lesson-footer is-correct";
+      $("feedbackIcon").textContent = "✓";
+      $("feedbackTitle").textContent = isIsan ? "แม่นแล้วเด้อ!" : "ถูกต้องครับ!";
+      $("feedbackDetail").textContent = correctLabel;
+      AUDIO.speakThai(correctLine, 0);
+    } else {
+      currentLesson.combo = 0;
+      updateComboUi();
+      if (ex.word && state.mistakeIds.indexOf(ex.word.id) === -1) {
+        state.mistakeIds.push(ex.word.id);
+      }
+      state.hearts = Math.max(0, state.hearts - 1);
+      saveState();
+      updateHud();
+      AUDIO.playWrong();
+      setLessonMood("oops");
+      var wrongLine = ASSISTANT.pickRandom(dlg.wrong);
+      $("lessonAssistantMsg").textContent = wrongLine;
+      $("lessonFooter").className = "lesson-footer is-wrong";
+      $("feedbackIcon").textContent = "!";
+      $("feedbackTitle").textContent = isIsan ? "คำตอบที่ถืกคือ:" : "คำตอบที่ถูกต้องคือ:";
+      $("feedbackDetail").textContent = correctLabel;
+      AUDIO.speakThai(wrongLine, 0);
+    }
+
+    $("lessonFooter").hidden = false;
+    $("feedbackBanner").hidden = false;
+    $("btnLessonAction").hidden = false;
+    $("btnLessonAction").disabled = false;
+    $("btnLessonAction").textContent =
+      currentLesson.index === currentLesson.exercises.length - 1
+        ? "ดูสรุปผล"
+        : "ไปข้อถัดไป";
+  }
+
+  function calculateEarnedXp(accuracy, isReplay, isReview) {
+    if (isReplay) {
+      return accuracy === 100 ? 1 : 0;
+    }
+    if (accuracy === 100) return isReview ? 15 : 10;
+    if (accuracy >= 80) return isReview ? 8 : 5;
+    if (accuracy >= 60) return 2;
+    return 0;
+  }
+
+  function finishLesson() {
+    var accuracy =
+      currentLesson.gradableCount > 0
+        ? Math.round((currentLesson.correctCount / currentLesson.gradableCount) * 100)
+        : 100;
+    var isMistakeReview = Boolean(currentLesson.meta.isMistakeReview);
+    var isReplay = !isMistakeReview && state.completedLessons.indexOf(currentLesson.meta.id) !== -1;
+    var isReview = currentLesson.meta.num === "ทวน";
+    var passed = accuracy >= 60;
+    var earnedXp = isMistakeReview
+      ? (passed ? 3 : 0)
+      : calculateEarnedXp(accuracy, isReplay, isReview);
+
+    if (passed && currentLesson.maxCombo >= 3 && earnedXp > 0) {
+      earnedXp += 1; // โบนัสคอมโบ
+    }
+
+    state.xp += earnedXp;
+    state.totalXp += earnedXp;
+    state.dailyXp += earnedXp;
+    if (passed && !isMistakeReview) {
+      state.dailyMetrics.lessonsToday += 1;
+      if (!isReplay) {
+        state.completedLessons.push(currentLesson.meta.id);
+      }
+      if (accuracy === 100 && state.unlockedBadges.indexOf("perfectionist") === -1) {
+        state.unlockedBadges.push("perfectionist");
+      }
+    }
+    saveState();
+    updateHud();
+    renderLearningPath();
+
+    var dlg = ASSISTANT.dialogue[state.assistantLang];
+    var isIsan = state.assistantLang === "isan";
+    var nextTarget = passed && !isMistakeReview ? getNextLessonTarget(currentLesson.meta.id) : null;
+    currentLesson.nextTarget = nextTarget;
+
+    var speechText = "";
+    if (!passed) {
+      speechText = dlg.completeZeroXp;
+    } else if (isMistakeReview) {
+      speechText = isIsan
+        ? "เยี่ยมคัก! แก้มือคำที่เคยผิดได้แล้วเด้อ เก่งขึ้นหลายเลย!"
+        : "เยี่ยมมากครับ แก้มือคำที่เคยผิดได้แล้ว จำแม่นขึ้นอีกเยอะเลย!";
+    } else if (isReplay) {
+      speechText = accuracy === 100 ? dlg.completeReplayFull : dlg.completeReplayLow;
+    } else {
+      speechText = nextTarget ? ASSISTANT.pickRandom(dlg.complete) : dlg.completeFinal;
+    }
+
+    if (!passed) {
+      $("completeTitle").textContent = isIsan
+        ? "ยังไม่ผ่านเกณฑ์ (60%) เด้อ!"
+        : "ยังไม่ผ่านเกณฑ์ (60%) ครับ";
+    } else {
+      $("completeTitle").textContent = isIsan
+        ? "ผ่านด่านเรียบร้อยแล้วเด้อ!"
+        : "ผ่านด่านเรียบร้อยแล้ว!";
+    }
+    $("completeSpeakerTag").textContent = isIsan ? "บักแหล่แซวว่า" : "บักแหล่พูดว่า";
+    $("completeSpeech").textContent = speechText;
+
+    var nextBtn = $("btnCompleteNext");
+    if (nextTarget) {
+      nextBtn.hidden = false;
+      nextBtn.textContent = isIsan
+        ? "ไปด่านถัดไปโลด (" + nextTarget.meta.label + ")"
+        : "ไปด่านถัดไปเลย (" + nextTarget.meta.label + ")";
+    } else {
+      nextBtn.hidden = true;
+    }
+
+    $("rewardXp").textContent = "+" + earnedXp + " XP";
+    $("rewardAccuracy").textContent = accuracy + "%";
+    $("completeModal").hidden = false;
+    if (passed) {
+      AUDIO.playComplete();
+    } else {
+      AUDIO.playWrong();
+    }
+    AUDIO.speakThai(speechText, 0);
+  }
+
+  // 60-Second Speed Challenge
+  function stopSpeedTimer() {
+    if (speedState.timerId) {
+      clearInterval(speedState.timerId);
+      speedState.timerId = null;
+    }
+    speedState.active = false;
+  }
+
+  function startSpeedChallenge() {
+    stopSpeedTimer();
+    speedState.active = true;
+    speedState.timeLeft = 60;
+    speedState.score = 0;
+    $("speedTimer").textContent = "60";
+    $("speedScore").textContent = "0";
+    switchView("speed");
+    renderSpeedQuestion();
+
+    speedState.timerId = setInterval(function () {
+      speedState.timeLeft -= 1;
+      $("speedTimer").textContent = String(Math.max(0, speedState.timeLeft));
+      if (speedState.timeLeft <= 0) {
+        finishSpeedChallenge();
+      }
+    }, 1000);
+  }
+
+  function renderSpeedQuestion() {
+    var pool = getAllWords();
+    var target = pool[Math.floor(Math.random() * pool.length)];
+    var distractors = shuffle(pool.filter(function (p) { return p.id !== target.id; })).slice(0, 3);
+    var opts = shuffle([target].concat(distractors));
+    speedState.question = target;
+
+    var stage = $("speedStage");
+    stage.innerHTML =
+      '<div class="exercise-prompt-label">โหมดจับเวลา 60 วินาที • ตอบให้ไวที่สุด!</div>' +
+      '<h2 class="exercise-title">"' + target.word + '" แปลว่าอะไร?</h2>' +
+      '<div class="word-showcase-phonetic" style="margin-bottom:14px;">คำอ่าน: ' + target.phoneticTh + "</div>" +
+      '<div class="options-grid" id="speedOptionsGrid"></div>';
+
+    var grid = $("speedOptionsGrid");
+    opts.forEach(function (opt, idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-card";
+      btn.innerHTML = '<span class="option-key">' + (idx + 1) + "</span><span>" + opt.meaningTh + "</span>";
+      btn.addEventListener("click", function () {
+        if (!speedState.active) return;
+        if (opt.id === target.id) {
+          AUDIO.playCorrect();
+          speedState.score += 1;
+          if (state.masteredIds.indexOf(target.id) === -1) state.masteredIds.push(target.id);
+        } else {
+          AUDIO.playWrong();
+        }
+        $("speedScore").textContent = String(speedState.score);
+        renderSpeedQuestion();
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function finishSpeedChallenge() {
+    stopSpeedTimer();
+    var score = speedState.score;
+    var bonusXp = Math.min(5, Math.floor(score / 5));
+    var isRecord = score > state.speedBestScore;
+    if (isRecord) state.speedBestScore = score;
+    state.xp += bonusXp;
+    state.totalXp += bonusXp;
+    state.dailyXp += bonusXp;
+    saveState();
+    updateHud();
+    AUDIO.playComplete();
+
+    var isIsan = state.assistantLang === "isan";
+    var stage = $("speedStage");
+    stage.innerHTML =
+      '<div class="word-showcase">' +
+      '<div class="word-showcase-en">หมดเวลา!</div>' +
+      '<div class="word-showcase-phonetic">ทำได้ ' + score + " ข้อ • ได้โบนัส +" + bonusXp + " XP" + (isRecord ? " (สถิติใหม่!)" : "") + "</div>" +
+      "<p>" + (isIsan ? "มือไวคักเด้อพี่น้อง ลองกดเล่นอีกรอบเอาสถิติใหม่โลด!" : "ไวมากเลยครับ อยากลองทำลายสถิติอีกรอบไหม?") + "</p>" +
+      '<div class="word-showcase-audio" id="speedEndActions"></div>' +
+      "</div>";
+
+    var retryBtn = document.createElement("button");
+    retryBtn.type = "button";
+    retryBtn.className = "btn btn-primary";
+    retryBtn.textContent = "เล่นอีกรอบ (60 วิ)";
+    retryBtn.addEventListener("click", startSpeedChallenge);
+
+    var backBtn = document.createElement("button");
+    backBtn.type = "button";
+    backBtn.className = "btn btn-outline";
+    backBtn.textContent = "กลับหน้าด่าน";
+    backBtn.addEventListener("click", function () {
+      switchView("learn");
+    });
+
+    $("speedEndActions").appendChild(retryBtn);
+    $("speedEndActions").appendChild(backBtn);
+  }
+
+  // Chat Drawer
+  function openChatDrawer() {
+    $("chatBackdrop").hidden = false;
+    $("assistantDrawer").hidden = false;
+    if (chatHistory.length === 0) {
+      var dlg = ASSISTANT.dialogue[state.assistantLang];
+      appendChatMessage("bot", ASSISTANT.pickRandom(dlg.heroGreetings));
+    }
+    $("chatInput").focus();
+  }
+
+  function closeChatDrawer() {
+    $("chatBackdrop").hidden = true;
+    $("assistantDrawer").hidden = true;
+  }
+
+  function appendChatMessage(sender, text) {
+    chatHistory.push({ sender: sender, text: text });
+    var box = $("chatMessages");
+    var bubble = document.createElement("div");
+    bubble.className = "chat-msg " + (sender === "user" ? "from-user" : "from-bot");
+    bubble.textContent = text;
+    box.appendChild(bubble);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function sendChatQuery(text) {
+    var trimmed = (text || "").trim();
+    if (!trimmed) return;
+    appendChatMessage("user", trimmed);
+    var reply = ASSISTANT.replyToUser(trimmed, state.assistantLang);
+    setTimeout(function () {
+      appendChatMessage("bot", reply);
+      AUDIO.speakThai(reply, 40);
+    }, 150);
+  }
+
+  // Bind all events
+  // ============================================
+  // STORY MODE FUNCTIONS
+  // ============================================
+
+  function getCurrentStory() {
+    var stories = (window.LINGO_DATA && window.LINGO_DATA.stories) || [];
+    for (var i = 0; i < stories.length; i++) {
+      if (stories[i].id === currentStoryId) return stories[i];
+    }
+    return null;
+  }
+
+  function renderStoryHub() {
+    var grid = $("storyCardsGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    var stories = (window.LINGO_DATA && window.LINGO_DATA.stories) || [];
+    if (!stories.length) {
+      grid.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:32px 0;">ไม่พบข้อมูลเรื่อง กรุณารีโหลดหน้าใหม่</p>';
+      return;
+    }
+    stories.forEach(function (story) {
+      var isDone = state.completedLessons.indexOf("story-" + story.id) !== -1;
+      var diffLabel = { beginner: "มือใหม่", intermediate: "กลาง", advanced: "ก้าวหน้า" }[story.difficulty] || story.difficulty;
+      var card = document.createElement("div");
+      card.className = "story-card" + (isDone ? " is-done" : "");
+      card.innerHTML =
+        '<div class="story-card-banner" style="background:' + story.bgColor + '">' +
+          '<div class="story-card-order">ตอนที่ ' + story.order + '</div>' +
+          '<div class="story-card-title">' + story.titleTh + '</div>' +
+          '<div class="story-card-subtitle">' + story.subtitle + '</div>' +
+        '</div>' +
+        '<div class="story-card-body">' +
+          '<span class="story-card-setting">' + story.setting + '</span>' +
+          '<div class="story-card-meta">' +
+            '<span class="story-difficulty-pill ' + story.difficulty + '">' + diffLabel + '</span>' +
+            '<span class="story-xp-pill">+' + story.xpReward + ' XP</span>' +
+          '</div>' +
+        '</div>';
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-primary btn-sm story-card-btn";
+      btn.textContent = isDone ? "เล่นอีกครั้ง" : "เริ่มเลย";
+      btn.addEventListener("click", function () { openStory(story.id); });
+      card.appendChild(btn);
+      grid.appendChild(card);
+    });
+  }
+
+  function openStory(storyId) {
+    currentStoryId = storyId;
+    currentSceneIdx = 0;
+    currentQuizIdx = 0;
+    storySceneScore = 0;
+    storyQuizScore = 0;
+    storyAnswered = false;
+    storyQuizAnswered = false;
+    renderStoryScene();
+    switchView("storyscene");
+  }
+
+  function renderStoryScene() {
+    var story = getCurrentStory();
+    if (!story) return;
+    var scene = story.scenes[currentSceneIdx];
+    if (!scene) { startStoryQuiz(); return; }
+    storyAnswered = false;
+
+    var total = story.scenes.length;
+    var pct = Math.round((currentSceneIdx / total) * 100);
+    $("storyProgressFill").style.width = pct + "%";
+    $("storyStepLabel").textContent = "ฉาก " + (currentSceneIdx + 1) + " / " + total;
+    $("storyContextSetting").textContent = story.setting;
+    $("storyContextText").textContent = scene.storyText;
+    $("storyContextTh").textContent = scene.storyTh;
+    $("storyNpcName").textContent = scene.npcName;
+    $("storyNpcLine").textContent = scene.npcLine;
+    $("storyNpcLineTh").textContent = scene.npcLineTh;
+    $("storyTaskLabel").textContent = scene.task;
+    $("storyFeedbackPanel").hidden = true;
+
+    // Vocab chips
+    var vocabRow = $("storyVocabRow");
+    vocabRow.innerHTML = "";
+    (scene.vocab || []).forEach(function (v) {
+      var chip = document.createElement("div");
+      chip.className = "story-vocab-chip";
+      chip.innerHTML =
+        '<span class="story-vocab-word">' + v.word + '</span>' +
+        '<span class="story-vocab-phonetic">' + (v.phoneticTh || "") + '</span>' +
+        '<span class="story-vocab-meaning">' + (v.meaningTh || "") + '</span>';
+      chip.addEventListener("click", function () { AUDIO.speakEnglish(v.word, false); });
+      vocabRow.appendChild(chip);
+    });
+
+    // Choices
+    var choicesEl = $("storyChoices");
+    choicesEl.innerHTML = "";
+    scene.choices.forEach(function (ch, idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "story-choice-btn";
+      btn.textContent = ch.text;
+      btn.addEventListener("click", function () { handleStoryChoice(idx); });
+      choicesEl.appendChild(btn);
+    });
+
+    var isLast = currentSceneIdx >= story.scenes.length - 1;
+    $("btnNextScene").textContent = isLast ? "ไปทดสอบสรุป" : "ฉากถัดไป";
+    $("btnNextScene").disabled = true;
+  }
+
+  function handleStoryChoice(idx) {
+    if (storyAnswered) return;
+    storyAnswered = true;
+    var story = getCurrentStory();
+    var scene = story.scenes[currentSceneIdx];
+    var ch = scene.choices[idx];
+    var btns = $("storyChoices").querySelectorAll(".story-choice-btn");
+    btns.forEach(function (b, i) {
+      b.disabled = true;
+      if (scene.choices[i].isCorrect) b.classList.add("is-correct");
+      else if (i === idx && !ch.isCorrect) b.classList.add("is-wrong");
+    });
+    if (ch.isCorrect) storySceneScore += 1;
+
+    var fb = $("storyFeedbackInner");
+    fb.className = "story-feedback-inner " + (ch.isCorrect ? "is-correct" : "is-wrong");
+    fb.textContent = (ch.isCorrect ? "ถูกต้อง! " : "ไม่ถูก... ") + (ch.feedbackTh || "");
+    $("storyFeedbackPanel").hidden = false;
+    $("btnNextScene").disabled = false;
+    AUDIO[ch.isCorrect ? "playCorrect" : "playWrong"]();
+  }
+
+  function startStoryQuiz() {
+    var story = getCurrentStory();
+    if (!story || !story.quiz || !story.quiz.length) { showStoryComplete(); return; }
+    currentQuizIdx = 0;
+    storyQuizScore = 0;
+    storyQuizAnswered = false;
+    var titleEl = $("storyQuizTitle");
+    var subEl = $("storyQuizSubtitle");
+    if (titleEl) titleEl.textContent = story.titleTh + " — ทดสอบ";
+    if (subEl) subEl.textContent = "ตอบให้ถูกต้อง " + story.quiz.length + " ข้อ เพื่อรับ XP เต็ม";
+    renderStoryQuizQuestion();
+    switchView("storyquiz");
+  }
+
+  function renderStoryQuizQuestion() {
+    var story = getCurrentStory();
+    if (!story) return;
+    var q = story.quiz[currentQuizIdx];
+    if (!q) { showStoryComplete(); return; }
+    storyQuizAnswered = false;
+    var pct = Math.round((currentQuizIdx / story.quiz.length) * 100);
+    $("storyQuizFill").style.width = pct + "%";
+    $("storyQuizCounter").textContent = "ข้อ " + (currentQuizIdx + 1) + " / " + story.quiz.length;
+    $("storyQuizQ").textContent = q.q;
+    var fbEl = $("storyQuizFeedback");
+    if (fbEl) fbEl.hidden = true;
+    var nextBtn = $("btnNextQuiz");
+    if (nextBtn) nextBtn.hidden = true;
+
+    var opts = $("storyQuizOptions");
+    opts.innerHTML = "";
+    q.options.forEach(function (opt, i) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "story-quiz-opt";
+      btn.textContent = opt;
+      btn.addEventListener("click", function () { handleStoryQuizAnswer(i); });
+      opts.appendChild(btn);
+    });
+  }
+
+  function handleStoryQuizAnswer(idx) {
+    if (storyQuizAnswered) return;
+    storyQuizAnswered = true;
+    var story = getCurrentStory();
+    var q = story.quiz[currentQuizIdx];
+    var correct = idx === q.answer;
+    if (correct) storyQuizScore += 1;
+    var btns = $("storyQuizOptions").querySelectorAll(".story-quiz-opt");
+    btns.forEach(function (b, i) {
+      b.disabled = true;
+      if (i === q.answer) b.classList.add("is-correct");
+      else if (i === idx && !correct) b.classList.add("is-wrong");
+    });
+    var fb = $("storyQuizFeedback");
+    if (fb) {
+      fb.className = "story-quiz-feedback " + (correct ? "is-correct" : "is-wrong");
+      fb.textContent = correct ? "ถูกต้อง!" : "ไม่ถูก คำตอบที่ถูกคือ: " + q.options[q.answer];
+      fb.hidden = false;
+    }
+    var nextBtn = $("btnNextQuiz");
+    if (nextBtn) {
+      nextBtn.hidden = false;
+      var isLast = currentQuizIdx >= story.quiz.length - 1;
+      nextBtn.textContent = isLast ? "ดูผลลัพธ์" : "ข้อถัดไป";
+    }
+    AUDIO[correct ? "playCorrect" : "playWrong"]();
+  }
+
+  function makeStoryStar(filled) {
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "story-star");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z");
+    path.setAttribute("fill", filled ? "#FFB300" : "none");
+    path.setAttribute("stroke", filled ? "#FFB300" : "#CBD5E1");
+    path.setAttribute("stroke-width", "1.5");
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function showStoryComplete() {
+    var story = getCurrentStory();
+    if (!story) return;
+    var totalScenes = story.scenes.length;
+    var totalQuiz = story.quiz ? story.quiz.length : 0;
+    var pctScene = totalScenes > 0 ? Math.round((storySceneScore / totalScenes) * 100) : 100;
+    var pctQuiz = totalQuiz > 0 ? Math.round((storyQuizScore / totalQuiz) * 100) : 100;
+    var overallPct = Math.round((pctScene + pctQuiz) / 2);
+    var stars = overallPct >= 90 ? 3 : overallPct >= 60 ? 2 : 1;
+    var xpEarned = Math.round(story.xpReward * (overallPct / 100));
+
+    var avatarEl = $("storyCompleteAvatar");
+    if (avatarEl && window.ASSISTANT) {
+      avatarEl.innerHTML = ASSISTANT.getAvatarSvg("cheer", state.equippedOutfit);
+    }
+
+    var titleEl = $("storyCompleteTitle");
+    if (titleEl) titleEl.textContent = "จบ: " + story.titleTh;
+
+    $("storyCompleteScores").innerHTML =
+      '<div class="story-score-box"><span>ฉาก</span><strong>' + storySceneScore + '/' + totalScenes + '</strong></div>' +
+      '<div class="story-score-box"><span>ทดสอบ</span><strong>' + storyQuizScore + '/' + totalQuiz + '</strong></div>' +
+      '<div class="story-score-box"><span>XP ได้รับ</span><strong>+' + xpEarned + '</strong></div>';
+
+    var starsEl = $("storyCompleteStars");
+    starsEl.innerHTML = "";
+    for (var s = 0; s < 3; s++) {
+      starsEl.appendChild(makeStoryStar(s < stars));
+    }
+
+    $("storyCompleteMsg").textContent = overallPct >= 80
+      ? "เก่งมากเลย! คุณสื่อสารภาษาอังกฤษได้ยอดเยี่ยม!"
+      : overallPct >= 50
+      ? "ดีแล้ว! ลองฝึกอีกครั้งเพื่อให้คะแนนดีขึ้น"
+      : "ไม่เป็นไร ลองใหม่ได้เลย การฝึกบ่อยๆ ทำให้เก่งขึ้นแน่นอน";
+
+    if (xpEarned > 0) {
+      state.xp += xpEarned;
+      state.totalXp += xpEarned;
+      state.dailyXp += xpEarned;
+      state.dailyMetrics.lessonsToday += 1;
+      if (state.completedLessons.indexOf("story-" + story.id) === -1) {
+        state.completedLessons.push("story-" + story.id);
+      }
+      saveState();
+      updateHud();
+    }
+    switchView("storycomplete");
+  }
+
+  // ============================================
+  // END STORY MODE FUNCTIONS
+  // ============================================
+
+  function bindEvents() {
+    $("btnHomeLogo").addEventListener("click", function () {
+      switchView("learn");
+    });
+
+    $("tabLearn").addEventListener("click", function () {
+      switchView("learn");
+    });
+
+    $("tabVocab").addEventListener("click", function () {
+      renderVocabBook();
+      switchView("vocab");
+    });
+
+    $("tabShop").addEventListener("click", function () {
+      renderWardrobeShop();
+      switchView("shop");
+    });
+
+    // Story Mode Tab
+    $("tabStory").addEventListener("click", function () {
+      renderStoryHub();
+      switchView("story");
+    });
+
+    // Story Scene Events
+    $("btnBackToStories").addEventListener("click", function () {
+      renderStoryHub();
+      switchView("story");
+    });
+
+    $("btnSpeakNpcLine").addEventListener("click", function () {
+      var story = getCurrentStory();
+      if (!story) return;
+      var scene = story.scenes[currentSceneIdx];
+      if (scene) AUDIO.speakEnglish(scene.npcLine, false);
+    });
+
+    $("btnNextScene").addEventListener("click", function () {
+      var story = getCurrentStory();
+      if (!story) return;
+      currentSceneIdx += 1;
+      if (currentSceneIdx >= story.scenes.length) {
+        startStoryQuiz();
+      } else {
+        renderStoryScene();
+      }
+    });
+
+    // Story Quiz Events
+    $("btnNextQuiz").addEventListener("click", function () {
+      var story = getCurrentStory();
+      if (!story) return;
+      currentQuizIdx += 1;
+      if (currentQuizIdx >= story.quiz.length) {
+        showStoryComplete();
+      } else {
+        renderStoryQuizQuestion();
+      }
+    });
+
+    // Story Complete Events
+    $("btnStoryPlayAgain").addEventListener("click", function () {
+      if (currentStoryId) openStory(currentStoryId);
+    });
+
+    $("btnStoryBackToHub").addEventListener("click", function () {
+      renderStoryHub();
+      switchView("story");
+    });
+
+    document.querySelectorAll(".shop-filter-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        currentShopSlot = btn.getAttribute("data-slot");
+        document.querySelectorAll(".shop-filter-btn").forEach(function (b) {
+          b.classList.toggle("is-active", b === btn);
+        });
+        renderWardrobeShop();
+      });
+    });
+
+    // Dropdown menu for assistant language
+    $("langMenuBtn").addEventListener("click", function (e) {
+      e.stopPropagation();
+      var dropdown = $("langDropdown");
+      var isOpen = dropdown.classList.contains("is-open");
+      dropdown.classList.toggle("is-open", !isOpen);
+      dropdown.hidden = isOpen;
+      $("langMenuBtn").setAttribute("aria-expanded", String(!isOpen));
+    });
+
+    $("langDropdown").hidden = true;
+
+    document.addEventListener("click", function (e) {
+      if (!$("langMenuWrap").contains(e.target)) {
+        $("langDropdown").classList.remove("is-open");
+        $("langDropdown").hidden = true;
+        $("langMenuBtn").setAttribute("aria-expanded", "false");
+      }
+    });
+
+    document.querySelectorAll(".lang-option").forEach(function (opt) {
+      opt.addEventListener("click", function () {
+        setAssistantLanguage(opt.getAttribute("data-lang"));
+        $("langDropdown").classList.remove("is-open");
+        $("langDropdown").hidden = true;
+        $("langMenuBtn").setAttribute("aria-expanded", "false");
+      });
+    });
+
+    document.querySelectorAll("[data-set-lang]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setAssistantLanguage(btn.getAttribute("data-set-lang"));
+      });
+    });
+
+    $("btnSoundToggle").addEventListener("click", function () {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      updateHud();
+    });
+
+    $("btnHeroListen").addEventListener("click", function () {
+      AUDIO.speakThai($("heroSpeechText").textContent, 30, true);
+    });
+
+    $("btnToggleBaklaeVoice").addEventListener("click", function () {
+      state.baklaeVoiceEnabled = !state.baklaeVoiceEnabled;
+      saveState();
+      updateHud();
+      if (state.baklaeVoiceEnabled) {
+        AUDIO.speakThai(
+          state.assistantLang === "isan"
+            ? "เปิดเสียงบักแหล่แล้วเด้อ"
+            : "เปิดเสียงพูดของบักแหล่แล้วครับ",
+          30,
+          true
+        );
+      }
+    });
+
+    $("thaiVoiceSelect").addEventListener("change", function () {
+      state.preferredThaiVoiceURI = this.value;
+      saveState();
+      AUDIO.setPreferredThaiVoice(state.preferredThaiVoiceURI);
+      renderThaiVoiceSelector();
+      AUDIO.speakThai(
+        state.assistantLang === "isan"
+          ? "ทดสอบเสียงบักแหล่ ม่วนบ่ครับ"
+          : "ทดสอบเสียงพูดของบักแหล่ครับ ฟังเป็นธรรมชาติขึ้นไหมครับ",
+        30,
+        true
+      );
+    });
+
+    $("btnRefillHearts").addEventListener("click", function () {
+      state.hearts = MAX_HEARTS;
+      saveState();
+      updateHud();
+      AUDIO.playCorrect();
+      $("heroSpeechText").textContent =
+        state.assistantLang === "isan"
+          ? "เติมหัวใจให้เต็ม 5 ดวงแล้วเด้อ ไปลุยต่อกันโลด!"
+          : "เติมหัวใจให้เต็ม 5 ดวงเรียบร้อยแล้วครับ ไปฝึกต่อกันเลย!";
+      setHeroMood("cheer");
+    });
+
+    // Vocab filters
+    $("vocabSearchInput").addEventListener("input", renderVocabBook);
+    $("vocabUnitFilter").addEventListener("change", renderVocabBook);
+    if ($("vocabLevelFilter")) {
+      $("vocabLevelFilter").addEventListener("change", renderVocabBook);
+    }
+
+    // Study mode
+    $("btnExitStudy").addEventListener("click", function () {
+      if (currentStudy.levelId !== "all") {
+        openUnitDetail(currentUnitIndex, currentStudy.levelId);
+      } else {
+        switchView("learn");
+      }
+    });
+
+    $("btnStudySpeakNormal").addEventListener("click", function () {
+      var ctx = getStudyContext();
+      if (ctx && ctx.words[currentStudy.wordIndex]) {
+        AUDIO.speakEnglish(ctx.words[currentStudy.wordIndex].word, false);
+      }
+    });
+
+    $("btnStudySpeakSlow").addEventListener("click", function () {
+      var ctx = getStudyContext();
+      if (ctx && ctx.words[currentStudy.wordIndex]) {
+        AUDIO.speakEnglish(ctx.words[currentStudy.wordIndex].word, true);
+      }
+    });
+
+    $("btnStudyPrev").addEventListener("click", function () {
+      if (currentStudy.wordIndex > 0) {
+        currentStudy.wordIndex -= 1;
+        renderStudyCard();
+      }
+    });
+
+    $("btnStudyNext").addEventListener("click", function () {
+      var ctx = getStudyContext();
+      if (!ctx || !ctx.words.length) return;
+      if (currentStudy.wordIndex < ctx.words.length - 1) {
+        currentStudy.wordIndex += 1;
+        renderStudyCard();
+      } else {
+        startLessonFromStudy();
+      }
+    });
+
+    $("btnStartLessonFromStudy").addEventListener("click", startLessonFromStudy);
+
+    // Unit detail view
+    $("btnBackToUnits").addEventListener("click", function () {
+      switchView("learn");
+    });
+
+    $("btnUnitDetailStudy").addEventListener("click", function () {
+      openStudyMode(currentUnitIndex, currentLevelId);
+    });
+
+    // Lesson arena
+    $("btnExitLesson").addEventListener("click", function () {
+      if (currentLesson && !currentLesson.meta.isMistakeReview) {
+        openUnitDetail(currentUnitIndex);
+      } else {
+        switchView("learn");
+      }
+    });
+
+    $("btnLessonAction").addEventListener("click", handleLessonAction);
+
+    $("btnAskHint").addEventListener("click", function () {
+      if (!currentLesson) return;
+      var ex = currentLesson.exercises[currentLesson.index];
+      setLessonMood("think");
+      var hint = ASSISTANT.buildExerciseHint(ex, state.assistantLang);
+      $("lessonAssistantMsg").textContent = hint;
+      AUDIO.playPop();
+      AUDIO.speakThai(hint, 120);
+    });
+
+    // Complete modal
+    $("btnCompleteNext").addEventListener("click", function () {
+      var target = currentLesson && currentLesson.nextTarget;
+      $("completeModal").hidden = true;
+      if (target) {
+        startLesson(target.unit, target.meta);
+      } else {
+        switchView("learn");
+      }
+    });
+
+    $("btnCompleteDone").addEventListener("click", function () {
+      $("completeModal").hidden = true;
+      if (currentLesson && !currentLesson.meta.isMistakeReview) {
+        openUnitDetail(currentUnitIndex);
+      } else {
+        switchView("learn");
+      }
+    });
+
+    $("btnCompleteListen").addEventListener("click", function () {
+      AUDIO.speakThai($("completeSpeech").textContent, 0, true);
+    });
+
+    $("btnStartSpeedMode").addEventListener("click", startSpeedChallenge);
+    $("btnExitSpeed").addEventListener("click", function () {
+      stopSpeedTimer();
+      switchView("learn");
+    });
+    $("btnViewMasteryVocab").addEventListener("click", function () {
+      renderVocabBook();
+      switchView("vocab");
+    });
+    $("btnStartMistakeReview").addEventListener("click", startMistakeReview);
+
+    $("btnExportProgress").addEventListener("click", function () {
+      var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "baklae-progress.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    $("btnResetProgress").addEventListener("click", function () {
+      if (!window.confirm("ต้องการล้างคะแนนและเริ่มฝึกใหม่ทั้งหมดใช่ไหมครับ?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      renderAvatars("happy");
+      updateHud();
+      renderLearningPath();
+      renderWardrobeShop();
+      syncLanguageUI(false);
+    });
+
+    // Chat drawer
+    $("btnOpenChatFab").addEventListener("click", openChatDrawer);
+    $("btnOpenChatFromHero").addEventListener("click", openChatDrawer);
+    $("btnCloseChat").addEventListener("click", closeChatDrawer);
+    $("chatBackdrop").addEventListener("click", closeChatDrawer);
+
+    document.querySelectorAll(".prompt-chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        sendChatQuery(chip.getAttribute("data-prompt"));
+      });
+    });
+
+    $("chatForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var input = $("chatInput");
+      var val = input.value;
+      input.value = "";
+      sendChatQuery(val);
+    });
+  }
+
+  var isBaklaeSpeaking = false;
+  var companionActionTimer = null;
+
+  function startBaklaeCompanionLoop() {
+    var homeActions = ["wave", "drink", "snack", "think", "happy"];
+    setInterval(function () {
+      if (isBaklaeSpeaking) return;
+      if (currentView === "learn") {
+        var action = homeActions[Math.floor(Math.random() * homeActions.length)];
+        setHeroMood(action);
+        if (companionActionTimer) clearTimeout(companionActionTimer);
+        if (action !== "happy") {
+          companionActionTimer = setTimeout(function () {
+            if (!isBaklaeSpeaking && currentView === "learn") {
+              setHeroMood("happy");
+            }
+          }, 3600);
+        }
+      } else if (currentView === "lesson" && currentLesson && !currentLesson.checked) {
+        var lessonAction = Math.random() < 0.5 ? "drink" : "think";
+        setLessonMood(lessonAction);
+        if (companionActionTimer) clearTimeout(companionActionTimer);
+        companionActionTimer = setTimeout(function () {
+          if (!isBaklaeSpeaking && currentView === "lesson" && currentLesson && !currentLesson.checked) {
+            setLessonMood("happy");
+          }
+        }, 3000);
+      }
+    }, 6800);
+  }
+
+  function init() {
+    renderAvatars("happy");
+    initVocabFilter();
+    updateHud();
+    renderThaiVoiceSelector();
+    window.onLingoVoicesUpdated = renderThaiVoiceSelector;
+    window.onLingoEnglishSpoken = function () {
+      state.dailyMetrics.audioToday += 1;
+      saveState();
+      renderQuests();
+    };
+    window.onLingoBaklaeSpeaking = function (isSpeaking) {
+      isBaklaeSpeaking = Boolean(isSpeaking);
+      if (isBaklaeSpeaking && currentView === "learn") {
+        setHeroMood("happy");
+      }
+      var ids = [
+        "heroAvatarBox",
+        "lessonAvatarBox",
+        "completeAvatar",
+        "drawerAvatar",
+        "fabAvatar",
+        "shopPreviewAvatar"
+      ];
+      ids.forEach(function (id) {
+        var el = $(id);
+        if (el) el.classList.toggle("is-speaking", isBaklaeSpeaking);
+      });
+    };
+    syncLanguageUI(false);
+    renderLearningPath();
+    renderVocabBook();
+    bindEvents();
+    startBaklaeCompanionLoop();
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
