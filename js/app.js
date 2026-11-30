@@ -1853,11 +1853,15 @@
       '<div class="word-showcase-phonetic">คำอ่าน: ' + w.phoneticTh + " • ความหมาย: " + w.meaningTh + "</div>" +
       '<div class="word-showcase-audio" id="introAudioBtns"></div>' +
       "</div>" +
-      '<div class="vocab-example"><strong>ตัวอย่าง:</strong> ' +
+      '<div class="vocab-example">' +
+      (currentLesson && currentLesson.unit && currentLesson.unit.title
+        ? '<div class="intro-situation-pill">กรณีที่ใช้: ' + currentLesson.unit.title + " (" + w.pos + ")</div>"
+        : "") +
+      "<strong>ตัวอย่าง:</strong> " +
       w.exampleEn +
       " (" +
       w.exampleTh +
-      ")<br><strong>บักแหล่แนะนำ:</strong> " +
+      ")<br><strong>" + getCharName() + "แนะนำ:</strong> " +
       (isIsan ? w.tipIsan : w.tipTh) +
       "</div>";
 
@@ -3691,9 +3695,9 @@
         ["They (พวกเขา)", "Them (พวกเขา)", "I know them. (ฉันรู้จักพวกเขา)"]
       ],
       examples: [
-        { en: "I love you.", th: "ฉันรักคุณ (I อยู่หน้า, you อยู่หลัง)" },
-        { en: "He called me yesterday.", th: "เขาโทรหาฉันเมื่อวาน (He ทำ, me ถูกโทร)" },
-        { en: "Did you see him?", th: "คุณเห็นเขาไหม? (you ทำ, him ถูกเห็น)" }
+        { en: "I love you.", th: "ฉันรักคุณ (I อยู่หน้า, you อยู่หลัง)", sit: "บอกความรู้สึกกับคนรัก/ครอบครัว" },
+        { en: "He called me yesterday.", th: "เขาโทรหาฉันเมื่อวาน (He ทำ, me ถูกโทร)", sit: "เล่าเรื่องคนอื่นติดต่อมาหาเรา" },
+        { en: "Did you see him?", th: "คุณเห็นเขาไหม? (you ทำ, him ถูกเห็น)", sit: "ถามเพื่อนว่าเห็นผู้ชายคนนั้นไหม" }
       ]
     },
     {
@@ -3701,9 +3705,9 @@
       title: "เมื่อไหร่ต้องใส่ is / am / are และ was / were?",
       rule: "คนไทยพูดว่า <em>\"ฉันหิว\"</em> หรือ <em>\"เขาอยู่บ้าน\"</em> ได้เลย แต่ภาษาอังกฤษ <strong>ถ้าประโยคไม่มีคำกริยา (เช่น หิว, สวย, เหนื่อย, เป็นหมอ, อยู่ที่บ้าน) ต้องใส่ <code>is / am / are</code> เสมอ!</strong><br>• ปัจจุบัน: <code>I → am</code> | <code>You / We / They → are</code> | <code>He / She / It → is</code><br>• อดีต (เมื่อวาน/ที่ผ่านมา): <code>I / He / She / It → was</code> | <code>You / We / They → were</code>",
       examples: [
-        { en: "I am hungry.", th: "ฉันหิว (ห้ามพูดว่า I hungry)" },
-        { en: "You are very kind.", th: "คุณใจดีมาก (You คู่กับ are)" },
-        { en: "She was at home yesterday.", th: "เมื่อวานเธออยู่ที่บ้าน (อดีตใช้ was)" }
+        { en: "I am hungry.", th: "ฉันหิว (ห้ามพูดว่า I hungry)", sit: "บอกความรู้สึก/อาการของตัวเองตอนนี้" },
+        { en: "You are very kind.", th: "คุณใจดีมาก (You คู่กับ are)", sit: "พูดชมคนอื่นเวลาเขาช่วยเหลือเรา" },
+        { en: "She was at home yesterday.", th: "เมื่อวานเธออยู่ที่บ้าน (อดีตใช้ was)", sit: "เล่าว่าเมื่อวานใครอยู่ที่ไหน" }
       ]
     },
     {
@@ -3711,10 +3715,10 @@
       title: "วิธีพูด 'ไม่' และ 'ตั้งคำถาม' ด้วย Do / Does / Did",
       rule: "• ถ้าประโยคมี <code>is / am / are</code> ให้เติม <code>not</code> หลังตัวนั้นได้เลย เช่น <code>I am not tired.</code><br>• ถ้าประโยคมี <strong>คำกริยาทั่วไป</strong> (เช่น <code>like, eat, see, know, go</code>) <strong>ห้ามพูดว่า I not know</strong>! ต้องเอา <code>do / does / did</code> มาช่วย:<br>  - ปัจจุบัน: <code>I / You / We / They → don't / Do...?</code> | <code>He / She / It → doesn't / Does...?</code><br>  - <strong>อดีต (เรื่องที่ผ่านมาแล้ว): ใช้ <code>didn't / Did...?</code> ได้กับทุกตัว!</strong> (และกริยาหลัง did กลับเป็นช่อง 1 เสมอ เช่น <code>Did you see...?</code>)",
       examples: [
-        { en: "I don't know.", th: "ฉันไม่รู้ (ห้ามพูดว่า I not know)" },
-        { en: "He doesn't like coffee.", th: "เขาไม่ชอบกาแฟ (He ใช้ doesn't)" },
-        { en: "Did you see him?", th: "คุณเห็นเขาไหม? (อดีต ใช้ Did + กริยาปกติ)" },
-        { en: "I didn't go yesterday.", th: "เมื่อวานฉันไม่ได้ไป" }
+        { en: "I don't know.", th: "ฉันไม่รู้ (ห้ามพูดว่า I not know)", sit: "ตอบเวลาคนถามแล้วเราไม่ทราบคำตอบ" },
+        { en: "He doesn't like coffee.", th: "เขาไม่ชอบกาแฟ (He ใช้ doesn't)", sit: "บอกรสนิยม/สิ่งที่ไม่ชอบของคนอื่น" },
+        { en: "Did you see him?", th: "คุณเห็นเขาไหม? (อดีต ใช้ Did + กริยาปกติ)", sit: "ถามถึงเหตุการณ์ที่เพิ่งผ่านมา" },
+        { en: "I didn't go yesterday.", th: "เมื่อวานฉันไม่ได้ไป", sit: "ปฏิเสธว่าเมื่อวานไม่ได้ทำสิ่งนั้น" }
       ]
     },
     {
@@ -3722,10 +3726,10 @@
       title: "เชื่อมประโยคด้วย and, or, but, because, if, so",
       rule: "อยากพูดประโยคยาวๆ ให้เอา <strong>[ประโยคที่ 1] + [คำเชื่อม] + [ประโยคที่ 2]</strong> มาต่อกันตรงๆ เลย:<br>• <code>and</code> (และ - ไปทางเดียวกัน) • <code>or</code> (หรือ - เลือกอย่างหนึ่ง) • <code>but</code> (แต่ - ขัดแย้งกัน)<br>• <code>because</code> (เพราะว่า - บอกเหตุผล) • <code>so</code> (ดังนั้น - บอกผลลัพธ์) • <code>if</code> (ถ้า - บอกเงื่อนไข)",
       examples: [
-        { en: "I like tea and coffee.", th: "ฉันชอบชาและกาแฟ" },
-        { en: "It is cheap, but good.", th: "มันถูก แต่มันดีนะ" },
-        { en: "I stay home because it rains.", th: "ฉันอยู่บ้านเพราะว่าฝนตก" },
-        { en: "Call me if you are free.", th: "โทรหาฉันนะ ถ้าคุณว่าง" }
+        { en: "I like tea and coffee.", th: "ฉันชอบชาและกาแฟ", sit: "สั่งเครื่องดื่ม / บอกสิ่งที่ชอบ 2 อย่าง" },
+        { en: "It is cheap, but good.", th: "มันถูก แต่มันดีนะ", sit: "รีวิวของ/อาหารที่ราคาถูกแต่คุณภาพดี" },
+        { en: "I stay home because it rains.", th: "ฉันอยู่บ้านเพราะว่าฝนตก", sit: "อธิบายเหตุผลว่าทำไมไม่ออกไปข้างนอก" },
+        { en: "Call me if you are free.", th: "โทรหาฉันนะ ถ้าคุณว่าง", sit: "นัดเพื่อนแบบมีเงื่อนไข" }
       ]
     },
     {
@@ -3733,10 +3737,10 @@
       title: "ใช้ a / an / the และ in / on / at / to ยังไงไม่ให้งง?",
       rule: "• <code>a / an</code> = 1 อันแบบไหนก็ได้ (<code>an</code> ใช้หน้าเสียงสระ เช่น <code>an apple</code>)<br>• <code>the</code> = อันนั้นแหละที่ผู้พูดและผู้ฟังรู้ตรงกัน เช่น <code>the sun, the door</code><br>• <code>in</code> = ข้างใน (ห้อง/เมือง) • <code>on</code> = ข้างบน (โต๊ะ/วัน) • <code>at</code> = จุดเฉพาะ/เวลาเป๊ะๆ • <code>to</code> = ไปยัง/ถึง",
       examples: [
-        { en: "I have a pen and an egg.", th: "ฉันมีปากกา 1 ด้ามและไข่ 1 ฟอง" },
-        { en: "Close the door, please.", th: "กรุณาปิดประตูด้วย (ประตูบานนั้น)" },
-        { en: "Look at me.", th: "มองมาที่ฉันสิ (look คู่กับ at)" },
-        { en: "Let's go to the market.", th: "ไปตลาดกันเถอะ (go คู่กับ to)" }
+        { en: "I have a pen and an egg.", th: "ฉันมีปากกา 1 ด้ามและไข่ 1 ฟอง", sit: "พูดถึงของทั่วไปที่มีอย่างละ 1 ชิ้น" },
+        { en: "Close the door, please.", th: "กรุณาปิดประตูด้วย (ประตูบานนั้น)", sit: "ขอให้คนช่วยปิดประตูห้องที่อยู่ด้วยกัน" },
+        { en: "Look at me.", th: "มองมาที่ฉันสิ (look คู่กับ at)", sit: "เรียกความสนใจให้คนหันมามอง" },
+        { en: "Let's go to the market.", th: "ไปตลาดกันเถอะ (go คู่กับ to)", sit: "ชวนเพื่อนเดินทางไปสถานที่ต่างๆ" }
       ]
     },
     {
@@ -3744,10 +3748,10 @@
       title: "สูตรใช้จริง: How much / How to / I didn't / No ต่างกันยังไง?",
       rule: "• <code>How much...?</code> = <strong>ราคาเท่าไร / มากแค่ไหน</strong> (ใช้ถามราคาของ หรือปริมาณของนับไม่ได้ เช่น น้ำ เงิน เวลา)<br>• <code>How to ...</code> = <strong>วิธีทำ...ยังไง</strong> (ตามด้วยกริยาช่อง 1 เช่น <code>How to go</code> = ไปยังไง, <code>How to say</code> = พูดยังไง)<br>• <code>I didn't ...</code> = <strong>ฉันไม่ได้ทำ... (ในอดีต)</strong> ใช้เล่าเรื่องที่ผ่านไปแล้ว เช่น <code>I didn't see</code> (ฉันไม่ได้เห็น), <code>I didn't know</code> (ฉันไม่รู้ตอนนั้น)<br>• <code>No</code> vs <code>Not</code> = <code>No</code> ใช้ตอบสั้นๆ ว่า \"ไม่\" หรือวางหน้าคำนามแปลว่า \"ไม่มี\" (<code>No money</code>) ส่วน <code>Not</code> ใช้คู่กับกริยาช่วย (<code>I am not / I did not</code>)",
       examples: [
-        { en: "How much is this?", th: "อันนี้ราคาเท่าไร? (ใช้ตอนซื้อของ)" },
-        { en: "How to get to Asok?", th: "ไปอโศกยังไง? (ถามวิธีเดินทาง/วิธีทำ)" },
-        { en: "I didn't see you yesterday.", th: "เมื่อวานฉันไม่เห็นคุณ (อดีต)" },
-        { en: "No problem! I have no cash.", th: "ไม่มีปัญหา! ฉันไม่มีเงินสดเลย" }
+        { en: "How much is this?", th: "อันนี้ราคาเท่าไร?", sit: "ซื้อของที่ร้านค้า / ตลาดนัด" },
+        { en: "How to get to Asok?", th: "ไปอโศกยังไง?", sit: "ถามทางไปสถานีหรือสถานที่" },
+        { en: "I didn't see you yesterday.", th: "เมื่อวานฉันไม่เห็นคุณ", sit: "ทักเพื่อนที่ไม่ได้เจอกันเมื่อวาน" },
+        { en: "No problem! I have no cash.", th: "ไม่มีปัญหา! ฉันไม่มีเงินสดเลย", sit: "ตอบรับสบายๆ / บอกว่าไม่มีเงินสด" }
       ]
     }
   ];
@@ -3849,7 +3853,9 @@
           var btn = document.createElement("button");
           btn.type = "button";
           btn.className = "grammar-example-btn";
-          btn.innerHTML = "<strong>🔊 " + ex.en + "</strong><small>" + ex.th + "</small>";
+          btn.innerHTML =
+            (ex.sit ? '<span class="grammar-sit-tag">กรณีใช้: ' + ex.sit + "</span>" : "") +
+            "<strong>🔊 " + ex.en + "</strong><small>" + ex.th + "</small>";
           btn.addEventListener("click", function () {
             AUDIO.speakEnglish(ex.en, false);
           });
