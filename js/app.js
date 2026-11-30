@@ -88,6 +88,7 @@
       soundEnabled: true,
       baklaeVoiceEnabled: true,
       preferredThaiVoiceURI: "",
+      voiceGender: "male",
       speechSpeed: "normal",
       lastDate: todayKey()
     };
@@ -280,7 +281,12 @@
     AUDIO.setSoundEnabled(state.soundEnabled);
     AUDIO.setBaklaeVoiceEnabled(state.baklaeVoiceEnabled);
     AUDIO.setPreferredThaiVoice(state.preferredThaiVoiceURI);
+    AUDIO.setVoiceGender(state.voiceGender || "male");
     AUDIO.setSpeechSpeed(state.speechSpeed || "normal");
+    document.querySelectorAll("[data-voice-gender]").forEach(function (btn) {
+      btn.classList.toggle("is-active", btn.getAttribute("data-voice-gender") === (state.voiceGender || "male"));
+    });
+
     document.querySelectorAll("[data-speech-speed]").forEach(function (btn) {
       btn.classList.toggle("is-active", btn.getAttribute("data-speech-speed") === (state.speechSpeed || "normal"));
     });
@@ -3541,6 +3547,24 @@
         30,
         true
       );
+    });
+
+    document.querySelectorAll("[data-voice-gender]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var g = btn.getAttribute("data-voice-gender") || "male";
+        state.voiceGender = g;
+        saveState();
+        AUDIO.setVoiceGender(g);
+        renderThaiVoiceSelector();
+        document.querySelectorAll("[data-voice-gender]").forEach(function (b) {
+          b.classList.toggle("is-active", b === btn);
+        });
+        AUDIO.speakThai(
+          g === "female" ? "เปลี่ยนเป็นเสียงผู้หญิงแล้วค่ะ" : "เปลี่ยนเป็นเสียงผู้ชายแล้วครับ",
+          30,
+          true
+        );
+      });
     });
 
     document.querySelectorAll("[data-speech-speed]").forEach(function (btn) {
