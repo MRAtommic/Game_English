@@ -8,7 +8,11 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="บักแหล่" />
-  <title>ฝึกอังกฤษกับบักแหล่ — เรียนคำศัพท์พื้นฐานสไตล์ Duolingo</title>
+  <title>ฝึกอังกฤษกับบักแหล่ — เกมเรียนภาษาอังกฤษสำหรับคนไทย</title>
+  <meta name="description" content="เกมเรียนภาษาอังกฤษพื้นฐานสำหรับคนไทย พร้อมผู้ช่วยบักแหล่พูดได้ 4 ภาค ฝึกคำศัพท์ แต่งประโยค และจำลองสถานการณ์" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ฝึกอังกฤษกับบักแหล่ — เกมเรียนภาษาอังกฤษสำหรับคนไทย" />
+  <meta property="og:description" content="เกมเรียนภาษาอังกฤษพื้นฐานสำหรับคนไทย พร้อมผู้ช่วยบักแหล่พูดได้ 4 ภาค ฝึกคำศัพท์ แต่งประโยค และจำลองสถานการณ์" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -154,6 +158,16 @@
           <span id="themeIcon">🌙</span>
           <span id="themeLabel">โหมดมืด</span>
         </button>
+        <button class="sound-pill-btn guest-pill-btn" id="btnGuestRename" type="button"
+          title="คลิกเพื่อตั้งชื่อเล่นของคุณ (ไม่ต้องสมัครสมาชิก)">
+          <span>👤</span>
+          <span id="guestProfileLabel">ผู้เรียน</span>
+          <small class="guest-id-tag" id="guestProfileId"></small>
+        </button>
+        <button class="sound-pill-btn admin-pill-btn" id="btnOpenAdmin" type="button" title="เข้าสู่ระบบผู้ดูแล (Admin)">
+          <span>🔐</span>
+          <span>Admin</span>
+        </button>
       </div>
     </aside>
 
@@ -206,13 +220,13 @@
               </div>
             </div>
 
-            <!-- เส้นทางบทเรียนสไตล์ Duolingo -->
+            <!-- เส้นทางบทเรียน -->
             <div class="units-section-head">
               <div>
                 <h2 class="units-section-title">หมวดหมู่คำศัพท์ทั้งหมด</h2>
                 <p class="units-section-sub">เลือกหมวดที่สนใจเพื่อเริ่มฝึกคำศัพท์ หรือกด "ท่องศัพท์" เพื่อดูคำอ่านก่อน</p>
               </div>
-              <span class="units-section-pill">15 หมวด • คำศัพท์ &amp; ไวยากรณ์</span>
+              <span class="units-section-pill">16 หมวด • คำศัพท์ &amp; ไวยากรณ์</span>
             </div>
             <div class="units-container" id="unitsContainer"></div>
           </div>
@@ -366,7 +380,7 @@
       <section class="view" id="viewGrammar">
         <div class="grammar-page-head">
           <div>
-            <h1>ด่านปูพื้นฐานแต่งประโยค (6 ด่าน)</h1>
+            <h1>ด่านปูพื้นฐานแต่งประโยค (12 ด่าน)</h1>
             <p class="muted">เรียนทีละเรื่องสั้นๆ แล้วเล่นเกมเรียงประโยค + เติมคำทันที เล่นจบรับ XP เหมือนด่านปกติเลย!</p>
           </div>
           <span class="units-section-pill" id="grammarProgressPill">ผ่านแล้ว 0 / 6 ด่าน</span>
@@ -567,7 +581,7 @@
           <div class="stats-bars-list" id="statsLevelBreakdown"></div>
         </div>
         <div class="stats-section-card">
-          <h2>ความคืบหน้าแยกตามหมวดหมู่ (15 หมวด)</h2>
+          <h2>ความคืบหน้าแยกตามหมวดหมู่ (16 หมวด)</h2>
           <div class="stats-bars-list" id="statsCategoryList"></div>
         </div>
       </section>
@@ -717,6 +731,101 @@
           <div class="exercise-stage" id="speedStage"></div>
         </div>
       </section>
+
+      <!-- VIEW 6: Admin KPI Dashboard -->
+      <section class="view" id="viewAdmin">
+        <div class="admin-dashboard" id="adminDashboardBody">
+          <div class="admin-header">
+            <div>
+              <span class="badge-pill">Admin Mode</span>
+              <h1>แดชบอร์ด KPI และสถิติผู้เล่น</h1>
+              <p class="muted">ติดตามจำนวนผู้เล่น ด่านที่เล่น และความคืบหน้าแบบไม่ต้องสมัครสมาชิก (ระบุตัวตนด้วย Guest ID)</p>
+            </div>
+            <div class="admin-header-actions">
+              <button class="btn btn-outline btn-sm" id="btnAdminRefresh" type="button">รีเฟรชข้อมูล</button>
+              <button class="btn btn-secondary btn-sm" id="btnAdminLogout" type="button">ออกจาก Admin</button>
+            </div>
+          </div>
+
+          <div class="admin-kpi-grid" id="adminKpiGrid"></div>
+
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <h2>สถิติการเล่นแยกตามด่าน</h2>
+                <p class="muted">ดูว่ามีคนเล่นด่านไหนไปแล้วบ้าง กี่รอบ และผ่านกี่เปอร์เซ็นต์</p>
+              </div>
+              <div class="admin-filter-pills" role="group" aria-label="กรองประเภทด่าน">
+                <button class="admin-filter-btn is-active" data-admin-filter="all" type="button">ทั้งหมด</button>
+                <button class="admin-filter-btn" data-admin-filter="lesson" type="button">คำศัพท์</button>
+                <button class="admin-filter-btn" data-admin-filter="grammar" type="button">แต่งประโยค</button>
+                <button class="admin-filter-btn" data-admin-filter="story" type="button">สถานการณ์</button>
+                <button class="admin-filter-btn" data-admin-filter="speed" type="button">จับเวลา</button>
+              </div>
+            </div>
+            <div class="admin-stage-list" id="adminStageList"></div>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <h2>รายชื่อผู้ใช้งาน (Guest Profiles)</h2>
+                <p class="muted">คลิกที่แถวผู้ใช้เพื่อดูว่าเล่นด่านไหนไปแล้วบ้าง</p>
+              </div>
+              <input type="search" class="admin-search-input" id="adminUserSearch" placeholder="ค้นหาชื่อหรือ Guest ID..." />
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>ผู้เล่น / Guest ID</th>
+                    <th>อุปกรณ์</th>
+                    <th>เข้าเล่น</th>
+                    <th>ด่านที่เล่น</th>
+                    <th>XP รวม</th>
+                    <th>ใช้งานล่าสุด</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUserTableBody"></tbody>
+              </table>
+            </div>
+            <div class="admin-user-detail" id="adminUserDetail" hidden></div>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <h2>ประวัติกิจกรรมล่าสุด</h2>
+                <p class="muted">แสดง 30 รายการล่าสุดของการเข้าใช้งานและการจบด่าน</p>
+              </div>
+            </div>
+            <div class="admin-events-list" id="adminEventsList"></div>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <h2>จัดการข้อมูลและซิงค์ข้ามอุปกรณ์</h2>
+                <p class="muted">ค่าเริ่มต้นเก็บข้อมูลในเบราว์เซอร์เครื่องนี้ (Local) และสามารถส่งออก/นำเข้า JSON หรือเชื่อมต่อ Firebase Realtime DB (.json) เพื่อรวมสถิติจากทุกเครื่องได้</p>
+              </div>
+            </div>
+            <div class="admin-tools-row">
+              <button class="btn btn-outline btn-sm" id="btnAdminExport" type="button">ส่งออกไฟล์ KPI (.json)</button>
+              <label class="btn btn-outline btn-sm admin-import-label">
+                นำเข้าไฟล์ KPI (.json)
+                <input type="file" id="adminImportFile" accept=".json,application/json" hidden />
+              </label>
+              <button class="btn btn-outline btn-sm admin-danger-btn" id="btnAdminClearData" type="button">ล้างข้อมูล KPI</button>
+            </div>
+            <div class="admin-sync-row">
+              <input type="url" class="admin-search-input" id="adminSyncUrlInput"
+                placeholder="ตัวเลือกเสริม: URL ของ Firebase Realtime DB เช่น https://your-db.firebaseio.com/baklae.json" />
+              <button class="btn btn-primary btn-sm" id="btnAdminSaveSync" type="button">บันทึก URL</button>
+              <button class="btn btn-secondary btn-sm" id="btnAdminPullSync" type="button">ดึงข้อมูลจาก Cloud</button>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -803,6 +912,23 @@
     </div>
   </div>
 
+  <!-- หน้าต่างเข้าสู่ระบบ Admin -->
+  <div class="modal-backdrop" id="adminLoginModal" hidden>
+    <div class="modal-card admin-login-card">
+      <h2>เข้าสู่ระบบผู้ดูแล (Admin)</h2>
+      <p class="muted">กรอกรหัสผ่านเพื่อดูแดชบอร์ด KPI และสถิติผู้เล่น</p>
+      <form id="adminLoginForm" class="admin-login-form">
+        <input type="password" id="adminPinInput" class="admin-pin-input" inputmode="numeric"
+          placeholder="กรอกรหัสผ่าน (เช่น 1234)" autocomplete="off" required />
+        <p class="admin-pin-error" id="adminPinError" hidden>รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่</p>
+        <div class="modal-actions">
+          <button class="btn btn-primary btn-block" type="submit">เข้าสู่ระบบ</button>
+          <button class="btn btn-outline btn-block" id="btnCloseAdminModal" type="button">ยกเลิก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <script defer src="data/vocab.js"></script>
@@ -816,9 +942,12 @@
   <script defer src="data/chapters-cat11-12.js"></script>
   <script defer src="data/chapters-cat13-14.js"></script>
   <script defer src="data/chapters-cat15.js"></script>
+  <script defer src="data/chapters-cat16.js"></script>
+  <script defer src="data/grammar-stages.js"></script>
   <script defer src="data/stories.js"></script>
   <script defer src="data/assistant.js"></script>
   <script defer src="js/audio.js"></script>
+  <script defer src="js/admin.js"></script>
   <script defer src="js/app.js"></script>
 </body>
 

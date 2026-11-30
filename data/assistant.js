@@ -502,17 +502,15 @@
     if (mood === "cheer") {
       leftArm =
         '<g class="baklae-arm-left">' +
-        '<path d="M28 78 L18 70" stroke="' + sleeve + '" stroke-width="7.2" stroke-linecap="round"/>' +
-        '<path d="M18 70 L18 58" stroke="' + skin.face + '" stroke-width="5.2" stroke-linecap="round"/>' +
-        '<circle cx="18" cy="56" r="4.2" fill="' + skin.face + '"/>' +
-        '<path d="M18 54 L20 50" stroke="' + skin.face + '" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path d="M29 77 Q19 73 17 59" stroke="' + skin.face + '" stroke-width="5.2" fill="none" stroke-linecap="round"/>' +
+        '<path d="M29 77 Q22 75 20 69" stroke="' + sleeve + '" stroke-width="7.4" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="16.8" cy="56.5" rx="3.8" ry="4.2" fill="' + skin.face + '"/>' +
         "</g>";
       var rightCheer =
         '<g class="baklae-arm-right">' +
-        '<path d="M72 78 L82 70" stroke="' + sleeve + '" stroke-width="7.2" stroke-linecap="round"/>' +
-        '<path d="M82 70 L82 58" stroke="' + skin.face + '" stroke-width="5.2" stroke-linecap="round"/>' +
-        '<circle cx="82" cy="56" r="4.2" fill="' + skin.face + '"/>' +
-        '<path d="M82 54 L80 50" stroke="' + skin.face + '" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path d="M71 77 Q81 73 83 59" stroke="' + skin.face + '" stroke-width="5.2" fill="none" stroke-linecap="round"/>' +
+        '<path d="M71 77 Q78 75 80 69" stroke="' + sleeve + '" stroke-width="7.4" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="83.2" cy="56.5" rx="3.8" ry="4.2" fill="' + skin.face + '"/>' +
         "</g>";
       return leftArm + rightCheer;
     }
@@ -521,11 +519,10 @@
       return (
         leftArm +
         '<g class="baklae-arm-right">' +
-        '<path d="M72 78 L82 76" stroke="' + sleeve + '" stroke-width="7.2" stroke-linecap="round"/>' +
+        '<path d="M71 77 Q82 74 83 59" stroke="' + skin.face + '" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+        '<path d="M71 77 Q78 75 80 70" stroke="' + sleeve + '" stroke-width="7.4" fill="none" stroke-linecap="round"/>' +
         '<g class="baklae-forearm">' +
-        '<path d="M82 76 L83 59" stroke="' + skin.face + '" stroke-width="5" stroke-linecap="round"/>' +
-        '<ellipse cx="83" cy="54" rx="4.2" ry="4.6" fill="' + skin.face + '"/>' +
-        '<path d="M79 54 L76.5 51.5" stroke="' + skin.face + '" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<ellipse cx="83" cy="56" rx="4" ry="4.4" fill="' + skin.face + '"/>' +
         "</g>" +
         "</g>"
       );

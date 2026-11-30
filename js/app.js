@@ -67,6 +67,8 @@
         lessonsToday: 0,
         maxComboToday: 0,
         audioToday: 0,
+        speedRunsToday: 0,
+        freeHeartRefillsToday: 0,
         claimedQuests: []
       },
       ownedItems: ["shirt-default", "head-default", "acc-none", "bg-default"],
@@ -121,7 +123,7 @@
         }
         merged.dailyXp = 0;
         merged.hearts = MAX_HEARTS;
-        merged.dailyMetrics = { lessonsToday: 0, maxComboToday: 0, audioToday: 0, claimedQuests: [] };
+        merged.dailyMetrics = { lessonsToday: 0, maxComboToday: 0, audioToday: 0, speedRunsToday: 0, freeHeartRefillsToday: 0, claimedQuests: [] };
         merged.lastDate = todayKey();
       }
       return merged;
@@ -263,7 +265,13 @@
 
     $("btnRefillHearts").hidden = state.hearts >= MAX_HEARTS;
     if (state.hearts < MAX_HEARTS) {
-      $("btnRefillHearts").textContent = state.xp >= 5 ? "เติมหัวใจเต็ม (5 XP)" : "เติมหัวใจฟรี";
+      if (state.xp >= 5) {
+        $("btnRefillHearts").textContent = "เติมหัวใจเต็ม (5 XP)";
+      } else if ((state.dailyMetrics.freeHeartRefillsToday || 0) < 1) {
+        $("btnRefillHearts").textContent = "เติมหัวใจฟรี (วันนี้ 1 ครั้ง)";
+      } else {
+        $("btnRefillHearts").textContent = "ทวนคำศัพท์เพื่อรับหัวใจ";
+      }
     }
 
     var btnSound = $("btnSoundToggle");
@@ -586,8 +594,11 @@
     story: "viewStory",
     storyscene: "viewStoryScene",
     storyquiz: "viewStoryQuiz",
-    storycomplete: "viewStoryComplete"
+    storycomplete: "viewStoryComplete",
+    admin: "viewAdmin"
   };
+
+  window.__baklaeSwitchView = switchView;
 
   function switchView(viewName) {
     if (currentView === "speed" && viewName !== "speed") {
@@ -1625,7 +1636,7 @@
     var targetWords = meta.words || [];
     var exercises = [];
 
-    if (meta.isMistakeReview) {
+    if (meta.isMistakeReview || meta.isSrsReview) {
       targetWords.forEach(function (w, idx) {
         var distractors = pickUniqueDistractors(pool, w, 3);
         var opts = shuffle([w].concat(distractors));
@@ -1730,9 +1741,10 @@
   }
 
   function startLesson(unit, meta) {
-    if (state.hearts <= 0) {
+    var isPractice = Boolean(meta && (meta.isMistakeReview || meta.isSrsReview));
+    if (state.hearts <= 0 && !isPractice) {
       var dlg = ASSISTANT.dialogue[state.assistantLang];
-      $("heroSpeechText").textContent = dlg.noHearts;
+      $("heroSpeechText").textContent = withCharName(dlg.noHearts);
       setHeroMood("oops");
       $("btnRefillHearts").hidden = false;
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1785,7 +1797,7 @@
     if (!dueWords.length) return;
     startLesson(
       { id: "srs-review", title: "ทบทวนศัพท์ตามเวลา (SRS)" },
-      { id: "srs-review", num: "ทวน SRS", label: "ทบทวนศัพท์ตามเวลา", words: dueWords, isMistakeReview: true }
+      { id: "srs-review", num: "ทวน SRS", label: "ทบทวนศัพท์ตามเวลา", words: dueWords, isSrsReview: true }
     );
   }
 
@@ -2121,7 +2133,8 @@
       if (state.mistakeIds.indexOf(ms.selectedLeft) === -1) {
         state.mistakeIds.push(ms.selectedLeft);
       }
-      if (!currentLesson.meta.isMistakeReview) {
+      var isPracticeMatch = Boolean(currentLesson.meta.isMistakeReview || currentLesson.meta.isSrsReview);
+      if (!isPracticeMatch) {
         state.hearts = Math.max(0, state.hearts - 1);
       }
       saveState();
@@ -2136,7 +2149,7 @@
         rightBtn.classList.remove("is-error", "is-selected");
       }, 420);
 
-      if (!currentLesson.meta.isMistakeReview && state.hearts <= 0) {
+      if (!isPracticeMatch && state.hearts <= 0) {
         currentLesson.checked = true;
         currentLesson.outOfHearts = true;
         var outMsg = state.assistantLang === "isan"
@@ -2568,7 +2581,8 @@
       if (ex.word) {
         recordSrsReview(ex.word.id, false);
       }
-      if (!currentLesson.meta.isMistakeReview) {
+      var isPracticeEx = Boolean(currentLesson.meta.isMistakeReview || currentLesson.meta.isSrsReview);
+      if (!isPracticeEx) {
         state.hearts = Math.max(0, state.hearts - 1);
       }
       saveState();
@@ -2576,7 +2590,7 @@
       AUDIO.playWrong();
       setLessonMood("oops");
       var wrongLine = ASSISTANT.pickRandom(dlg.wrong);
-      if (!currentLesson.meta.isMistakeReview && state.hearts <= 0) {
+      if (!isPracticeEx && state.hearts <= 0) {
         currentLesson.outOfHearts = true;
         wrongLine = tDialect({
           th: "หัวใจหมดแล้วครับ! ออกไปเติมหัวใจก่อนแล้วค่อยมาลุยใหม่นะ",
@@ -2632,10 +2646,12 @@
         ? Math.round((currentLesson.correctCount / currentLesson.gradableCount) * 100)
         : 100;
     var isMistakeReview = Boolean(currentLesson.meta.isMistakeReview);
-    var isReplay = !isMistakeReview && state.completedLessons.indexOf(currentLesson.meta.id) !== -1;
+    var isSrsReview = Boolean(currentLesson.meta.isSrsReview);
+    var isPractice = isMistakeReview || isSrsReview;
+    var isReplay = !isPractice && state.completedLessons.indexOf(currentLesson.meta.id) !== -1;
     var isReview = currentLesson.meta.num === "ทวน";
     var passed = accuracy >= 60;
-    var earnedXp = isMistakeReview
+    var earnedXp = isPractice
       ? (passed ? 3 : 0)
       : calculateEarnedXp(accuracy, isReplay, isReview);
 
@@ -2646,10 +2662,10 @@
     state.xp += earnedXp;
     state.totalXp += earnedXp;
     state.dailyXp += earnedXp;
-    if (passed && isMistakeReview) {
+    if (passed && isPractice) {
       state.hearts = MAX_HEARTS;
     }
-    if (passed && !isMistakeReview) {
+    if (passed && !isPractice) {
       state.dailyMetrics.lessonsToday += 1;
       if (!isReplay) {
         state.completedLessons.push(currentLesson.meta.id);
@@ -2662,15 +2678,31 @@
     saveState();
     updateHud();
     renderLearningPath();
+    if (window.BAKLAE_ADMIN) {
+      window.BAKLAE_ADMIN.recordStagePlay({
+        stageId: currentLesson.meta.id,
+        stageTitle: currentLesson.meta.title || currentLesson.meta.id,
+        stageType: currentLesson.meta.isGrammar ? "grammar" : "lesson",
+        passed: passed,
+        accuracy: accuracy,
+        xp: earnedXp
+      }, state);
+    }
 
     var dlg = ASSISTANT.dialogue[state.assistantLang];
-    var isIsan = state.assistantLang === "isan";
-    var nextTarget = passed && !isMistakeReview ? getNextLessonTarget(currentLesson.meta.id) : null;
+    var nextTarget = passed && !isPractice ? getNextLessonTarget(currentLesson.meta.id) : null;
     currentLesson.nextTarget = nextTarget;
 
     var speechText = "";
     if (!passed) {
       speechText = dlg.completeZeroXp;
+    } else if (isSrsReview) {
+      speechText = tDialect({
+        th: "เยี่ยมมากครับ ทบทวนคำศัพท์ตามเวลา (SRS) เรียบร้อยและเติมหัวใจให้แล้ว!",
+        isan: "เยี่ยมคัก! ทวนศัพท์ตามเวลาเรียบร้อยแล้วเด้อ เติมหัวใจให้เต็มแล้ว!",
+        north: "เยี่ยมขนาด! ทวนศัพท์ตามเวลาเรียบร้อยแล้วเน้อ เติมหัวใจ๋หื้อเต็มแล้ว!",
+        south: "เยี่ยมจังหู! ทวนศัพท์ตามเวลาเรียบร้อยแล้วนะ เติมหัวใจให้เต็มแล้ว!"
+      });
     } else if (isMistakeReview) {
       speechText = tDialect({
         th: "เยี่ยมมากครับ แก้มือคำที่เคยผิดได้แล้ว จำแม่นขึ้นอีกเยอะเลย!",
@@ -2823,7 +2855,10 @@
   function finishSpeedChallenge() {
     stopSpeedTimer();
     var score = speedState.score;
-    var bonusXp = Math.min(15, Math.floor(score / 2));
+    state.dailyMetrics.speedRunsToday = (state.dailyMetrics.speedRunsToday || 0) + 1;
+    var bonusXp = state.dailyMetrics.speedRunsToday <= 2
+      ? Math.min(8, Math.floor(score / 3))
+      : Math.min(2, Math.floor(score / 8));
     var isRecord = score > state.speedBestScore;
     if (isRecord) state.speedBestScore = score;
     state.xp += bonusXp;
@@ -2832,6 +2867,16 @@
     saveState();
     updateHud();
     AUDIO.playComplete();
+    if (window.BAKLAE_ADMIN) {
+      window.BAKLAE_ADMIN.recordStagePlay({
+        stageId: "speed-60s",
+        stageTitle: "โหมดจับเวลา 60 วินาที (" + score + " ข้อ)",
+        stageType: "speed",
+        passed: score > 0,
+        accuracy: Math.min(100, score * 10),
+        xp: bonusXp
+      }, state);
+    }
 
     var isIsan = state.assistantLang === "isan";
     var stage = $("speedStage");
@@ -3207,7 +3252,11 @@
     var pctQuiz = totalQuiz > 0 ? Math.round((storyQuizScore / totalQuiz) * 100) : 100;
     var overallPct = Math.round((pctScene + pctQuiz) / 2);
     var stars = overallPct >= 90 ? 3 : overallPct >= 60 ? 2 : 1;
-    var xpEarned = Math.round(story.xpReward * (overallPct / 100));
+    var isStoryReplay = state.completedLessons.indexOf("story-" + story.id) !== -1;
+    var storyPassed = overallPct >= 50;
+    var xpEarned = isStoryReplay
+      ? (overallPct >= 80 ? 2 : 0)
+      : (storyPassed ? Math.round(story.xpReward * (overallPct / 100)) : 0);
 
     var avatarEl = $("storyCompleteAvatar");
     if (avatarEl && window.ASSISTANT) {
@@ -3228,22 +3277,36 @@
       starsEl.appendChild(makeStoryStar(s < stars));
     }
 
-    $("storyCompleteMsg").textContent = overallPct >= 80
-      ? "เก่งมากเลย! คุณสื่อสารภาษาอังกฤษได้ยอดเยี่ยม!"
-      : overallPct >= 50
-      ? "ดีแล้ว! ลองฝึกอีกครั้งเพื่อให้คะแนนดีขึ้น"
-      : "ไม่เป็นไร ลองใหม่ได้เลย การฝึกบ่อยๆ ทำให้เก่งขึ้นแน่นอน";
+    $("storyCompleteMsg").textContent = isStoryReplay
+      ? (overallPct >= 80
+          ? "เล่นซ้ำได้ยอดเยี่ยม! รับโบนัส +2 XP ค่าทบทวนครับ"
+          : "เล่นซ้ำจบแล้ว (ต้องได้คะแนน 80% ขึ้นไปจึงจะได้ +2 XP)")
+      : (overallPct >= 80
+          ? "เก่งมากเลย! คุณสื่อสารภาษาอังกฤษได้ยอดเยี่ยม!"
+          : storyPassed
+          ? "ดีแล้ว! ลองฝึกอีกครั้งเพื่อให้คะแนนดีขึ้น"
+          : "คะแนนยังไม่ถึง 50% เลยยังไม่ได้ XP นะครับ ลองใหม่อีกครั้งได้เลย!");
 
-    if (xpEarned > 0) {
+    if (storyPassed) {
       state.xp += xpEarned;
       state.totalXp += xpEarned;
       state.dailyXp += xpEarned;
       state.dailyMetrics.lessonsToday += 1;
-      if (state.completedLessons.indexOf("story-" + story.id) === -1) {
+      if (!isStoryReplay) {
         state.completedLessons.push("story-" + story.id);
       }
       saveState();
       updateHud();
+    }
+    if (window.BAKLAE_ADMIN) {
+      window.BAKLAE_ADMIN.recordStagePlay({
+        stageId: "story-" + story.id,
+        stageTitle: story.titleTh || story.id,
+        stageType: "story",
+        passed: storyPassed,
+        accuracy: overallPct,
+        xp: storyPassed ? xpEarned : 0
+      }, state);
     }
     switchView("storycomplete");
   }
@@ -3472,29 +3535,45 @@
 
     $("btnRefillHearts").addEventListener("click", function () {
       if (state.hearts >= MAX_HEARTS) return;
-      var usedXp = false;
       if (state.xp >= 5) {
         state.xp -= 5;
-        usedXp = true;
+        state.hearts = MAX_HEARTS;
+        saveState();
+        updateHud();
+        AUDIO.playCorrect();
+        $("heroSpeechText").textContent = withCharName(tDialect({
+          th: "ใช้ 5 XP เติมหัวใจเต็ม 5 ดวงเรียบร้อยครับ ไปฝึกต่อกันเลย!",
+          isan: "ใช้ 5 XP เติมหัวใจเต็ม 5 ดวงแล้วเด้อ ไปลุยต่อกันโลด!",
+          north: "ใจ้ 5 XP เติมหัวใจ๋เต็ม 5 ดวงแล้วเน้อ ไปลุยต่อกั๋นเต๊อะ!",
+          south: "ใช้ 5 XP เติมหัวใจเต็ม 5 ดวงแล้วนะ ไปลุยต่อกันเลยเหอ!"
+        }));
+        setHeroMood("cheer");
+      } else if ((state.dailyMetrics.freeHeartRefillsToday || 0) < 1) {
+        state.dailyMetrics.freeHeartRefillsToday = 1;
+        state.hearts = MAX_HEARTS;
+        saveState();
+        updateHud();
+        AUDIO.playCorrect();
+        $("heroSpeechText").textContent = withCharName(tDialect({
+          th: "ใช้สิทธิ์เติมหัวใจฟรีประจำวันแล้วครับ (วันละ 1 ครั้ง) ไปฝึกต่อกันเลย!",
+          isan: "ใช้สิทธิ์เติมหัวใจฟรีมื้อนี้แล้วเด้อ (มื้อละ 1 เทื่อ) ลุยต่อโลด!",
+          north: "ใจ้สิทธิ์เติมหัวใจ๋ฟรีวันนี้แล้วเน้อ (วันละ 1 กำ) ลุยต่อเต๊อะ!",
+          south: "ใช้สิทธิ์เติมหัวใจฟรีวันนี้แล้วนะ (วันละ 1 ที) ไปลุยต่อเลย!"
+        }));
+        setHeroMood("cheer");
+      } else if (state.mistakeIds.length > 0) {
+        startMistakeReview();
+      } else if (getDueSrsWords().length > 0) {
+        startSrsReview();
+      } else {
+        var fallbackWords = (DATA.categories[0] && DATA.categories[0].levels.beginner.slice(0, 4)) || [];
+        if (fallbackWords.length) {
+          startLesson(
+            { id: "practice-hearts", title: "ฝึกทบทวนรับหัวใจ" },
+            { id: "practice-hearts", num: "ทวน", label: "ฝึกทบทวนรับหัวใจ", words: fallbackWords, isSrsReview: true }
+          );
+        }
       }
-      state.hearts = MAX_HEARTS;
-      saveState();
-      updateHud();
-      AUDIO.playCorrect();
-      $("heroSpeechText").textContent = usedXp
-        ? tDialect({
-            th: "ใช้ 5 XP เติมหัวใจเต็ม 5 ดวงเรียบร้อยครับ ไปฝึกต่อกันเลย!",
-            isan: "ใช้ 5 XP เติมหัวใจเต็ม 5 ดวงแล้วเด้อ ไปลุยต่อกันโลด!",
-            north: "ใจ้ 5 XP เติมหัวใจ๋เต็ม 5 ดวงแล้วเน้อ ไปลุยต่อกั๋นเต๊อะ!",
-            south: "ใช้ 5 XP เติมหัวใจเต็ม 5 ดวงแล้วนะ ไปลุยต่อกันเลยเหอ!"
-          })
-        : tDialect({
-            th: "XP ยังไม่พอ บักแหล่เลยเติมหัวใจให้ฟรี 5 ดวงครับ ไปฝึกต่อกันเลย!",
-            isan: "XP ยังบ่พอ บักแหล่เติมหัวใจให้ฟรี 5 ดวงเลยเด้อ ลุยต่อโลด!",
-            north: "XP ยังบ่ปอ บักแหล่เลยเติมหัวใจ๋หื้อฟรี 5 ดวงเน้อ ลุยต่อเต๊อะ!",
-            south: "XP ยังไม่พอ บักแหล่เลยเติมหัวใจให้ฟรี 5 ดวงนะ ไปลุยต่อเลย!"
-          });
-      setHeroMood("cheer");
     });
 
     // Vocab filters
@@ -3566,7 +3645,7 @@
       if (currentLesson && currentLesson.meta && currentLesson.meta.isGrammarStage) {
         renderGrammarView();
         switchView("grammar");
-      } else if (currentLesson && !currentLesson.meta.isMistakeReview) {
+      } else if (currentLesson && !currentLesson.meta.isMistakeReview && !currentLesson.meta.isSrsReview) {
         openUnitDetail(currentUnitIndex);
       } else {
         switchView("learn");
@@ -3601,7 +3680,7 @@
       if (currentLesson && currentLesson.meta && currentLesson.meta.isGrammarStage) {
         renderGrammarView();
         switchView("grammar");
-      } else if (currentLesson && !currentLesson.meta.isMistakeReview) {
+      } else if (currentLesson && !currentLesson.meta.isMistakeReview && !currentLesson.meta.isSrsReview) {
         openUnitDetail(currentUnitIndex);
       } else {
         switchView("learn");
@@ -3771,293 +3850,7 @@
     }, 6800);
   }
 
-  var GRAMMAR_STAGES = [
-    {
-      id: "grammar-S1",
-      order: 1,
-      title: "ด่านที่ 1: ประธาน vs กรรม (I / Me / He / Him)",
-      subtitle: "รู้ว่าเมื่อไหร่ใช้ I / He / She และเมื่อไหร่ใช้ Me / Him / Her",
-      color: "#6366F1",
-      teach: {
-        title: "วางตำแหน่ง I / Me / He / Him ให้ถูกที่",
-        rule: "ประโยคภาษาอังกฤษเรียง: <strong>[คนทำ (ประธาน)] + [กริยา] + [คนถูกทำ (กรรม)]</strong><br>• อยู่ <strong>หน้ากริยา</strong> (คนทำ): ใช้ <code>I, You, We, They, He, She, It</code><br>• อยู่ <strong>หลังกริยา หรือหลัง to / with / for / at</strong>: ใช้ <code>Me, You, Us, Them, Him, Her, It</code>",
-        table: [
-          ["คนทำ (หน้ากริยา)", "คนถูกทำ (หลังกริยา)", "ตัวอย่าง (กดฟังเสียง)"],
-          ["I (ฉัน)", "Me (ฉัน)", "He helps me."],
-          ["He (เขาชาย)", "Him (เขาชาย)", "I see him."],
-          ["She (เธอหญิง)", "Her (เธอหญิง)", "Look at her."],
-          ["We (พวกเรา)", "Us (พวกเรา)", "Come with us."],
-          ["They (พวกเขา)", "Them (พวกเขา)", "I know them."]
-        ],
-        examples: [
-          { en: "I love you.", th: "ฉันรักคุณ", sit: "บอกความรู้สึกกับคนรัก/ครอบครัว" },
-          { en: "He called me yesterday.", th: "เขาโทรหาฉันเมื่อวาน", sit: "เล่าเรื่องคนอื่นติดต่อมาหาเรา" },
-          { en: "Did you see him?", th: "คุณเห็นเขาไหม?", sit: "ถามเพื่อนว่าเห็นผู้ชายคนนั้นไหม" }
-        ]
-      },
-      exercises: [
-        {
-          type: "grammar-mc",
-          sit: "เล่าเหตุการณ์ที่สถานีรถไฟ",
-          q: "____ saw ____ at the station yesterday.",
-          options: ["I / him", "Me / he", "Me / him", "I / he"],
-          answer: 0,
-          explain: "'I' อยู่หน้ากริยา (คนทำ) ส่วน 'him' อยู่หลังกริยา saw (คนถูกเห็น)"
-        },
-        {
-          type: "grammar-mc",
-          sit: "ชวนเพื่อนไปคาเฟ่ด้วยกัน",
-          q: "Please come with ____ to the cafe.",
-          options: ["I", "we", "me", "he"],
-          answer: 2,
-          explain: "หลังคำบุพบท (with, to, for, at) ต้องใช้รูปกรรมคือ 'me'"
-        },
-        {
-          type: "grammar-mc",
-          sit: "บอกเพื่อนว่ามีคนช่วยเราอยู่",
-          q: "____ always helps ____ with English.",
-          options: ["Him / I", "He / me", "He / I", "Him / me"],
-          answer: 1,
-          explain: "He เป็นคนช่วย (อยู่หน้ากริยา) และ me เป็นคนถูกช่วย (อยู่หลังกริยา)"
-        },
-        {
-          type: "sentence",
-          sentence: { words: ["He", "called", "me", "yesterday"], distractors: ["I", "him"], th: "เขาโทรหาฉันเมื่อวาน" }
-        }
-      ]
-    },
-    {
-      id: "grammar-S2",
-      order: 2,
-      title: "ด่านที่ 2: การใช้ is / am / are และ was / were",
-      subtitle: "เมื่อประโยคไม่มีการกระทำ (หิว, เหนื่อย, อยู่บ้าน) ต้องเชื่อมด้วยคำไหน?",
-      color: "#0EA5E9",
-      teach: {
-        title: "กฎเหล็ก: ไม่มีกริยา ต้องใส่ is / am / are!",
-        rule: "ภาษาไทยพูด <em>\"ฉันหิว\"</em> ได้เลย แต่ภาษาอังกฤษ <strong>ถ้าไม่มีการกระทำ ต้องใส่ <code>is / am / are</code> เสมอ</strong>:<br>• ปัจจุบัน: <code>I → am</code> | <code>You / We / They → are</code> | <code>He / She / It → is</code><br>• อดีต (เมื่อวาน): <code>I / He / She / It → was</code> | <code>You / We / They → were</code>",
-        examples: [
-          { en: "I am hungry.", th: "ฉันหิว (ห้ามพูด I hungry)", sit: "บอกอาการ/ความรู้สึกตอนนี้" },
-          { en: "You are very kind.", th: "คุณใจดีมาก", sit: "พูดชมคนอื่นเวลาเขาช่วยเรา" },
-          { en: "She was at home yesterday.", th: "เมื่อวานเธออยู่ที่บ้าน", sit: "เล่าว่าเมื่อวานใครอยู่ที่ไหน" }
-        ]
-      },
-      exercises: [
-        {
-          type: "grammar-mc",
-          sit: "บอกเพื่อนว่าวันนี้เหนื่อยมาก",
-          q: "She ____ very tired today.",
-          options: ["are", "am", "is", "did"],
-          answer: 2,
-          explain: "She (เธอ 1 คน) ใช้คู่กับ 'is' เสมอในปัจจุบัน"
-        },
-        {
-          type: "grammar-mc",
-          sit: "บอกพนักงานร้านอาหารว่าหิว",
-          q: "____ hungry! Let's order food.",
-          options: ["I", "I am", "I are", "Me is"],
-          answer: 1,
-          explain: "I ต้องคู่กับ am (I am hungry) ห้ามละทิ้ง am"
-        },
-        {
-          type: "grammar-mc",
-          sit: "เล่าเรื่องเมื่อวานตอนเย็น",
-          q: "We ____ at the night market yesterday.",
-          options: ["are", "was", "were", "is"],
-          answer: 2,
-          explain: "yesterday เป็นอดีต และ We (หลายคน) ใช้คู่กับ 'were'"
-        },
-        {
-          type: "sentence",
-          sentence: { words: ["You", "are", "very", "kind"], distractors: ["is", "am"], th: "คุณใจดีมาก" }
-        }
-      ]
-    },
-    {
-      id: "grammar-S3",
-      order: 3,
-      title: "ด่านที่ 3: ปฏิเสธและตั้งคำถาม (Do / Does / Did / Not)",
-      subtitle: "วิธีพูดว่า 'ไม่' และตั้งคำถามเรื่องปัจจุบัน/อดีตอย่างถูกต้อง",
-      color: "#EC4899",
-      teach: {
-        title: "ห้ามพูด I not know! ต้องใช้ do / does / did ช่วย",
-        rule: "• ถ้ามี <code>is/am/are</code> เติม <code>not</code> หลังได้เลย (<code>I am not tired.</code>)<br>• ถ้าเป็นกริยาทั่วไป (<code>like, eat, see, know</code>) ใช้ <code>do/does/did</code> มาช่วย:<br>  - ปัจจุบัน: <code>I/You/We/They → don't / Do...?</code> | <code>He/She/It → doesn't / Does...?</code><br>  - <strong>อดีต: ใช้ <code>didn't / Did...?</code> ได้กับทุกประธาน!</strong> (กริยาหลัง did เป็นช่อง 1)",
-        examples: [
-          { en: "I don't know.", th: "ฉันไม่รู้", sit: "ตอบเวลาคนถามแล้วเราไม่ทราบ" },
-          { en: "He doesn't like coffee.", th: "เขาไม่ชอบกาแฟ", sit: "บอกรสนิยมของคนอื่น" },
-          { en: "Did you see him?", th: "คุณเห็นเขาไหม?", sit: "ถามถึงเหตุการณ์ที่เพิ่งผ่านมา" }
-        ]
-      },
-      exercises: [
-        {
-          type: "grammar-mc",
-          sit: "ถามเพื่อนถึงเหตุการณ์เมื่อเช้า",
-          q: "____ you see my friend this morning?",
-          options: ["Are", "Did", "Does", "Was"],
-          answer: 1,
-          explain: "ถามอดีตที่มีคำกริยาทั่วไป (see) ต้องใช้ 'Did' นำหน้า"
-        },
-        {
-          type: "grammar-mc",
-          sit: "บอกเพื่อนว่าไม่กินเผ็ด",
-          q: "I ____ like spicy food.",
-          options: ["not", "am not", "don't", "doesn't"],
-          answer: 2,
-          explain: "ปฏิเสธปัจจุบันของกริยาทั่วไป (like) กับประธาน I ใช้ 'don't'"
-        },
-        {
-          type: "grammar-mc",
-          sit: "บอกว่าเมื่อวานไม่ได้ไปทำงาน",
-          q: "She ____ go to the office yesterday.",
-          options: ["doesn't", "didn't", "isn't", "not"],
-          answer: 1,
-          explain: "yesterday เป็นอดีต จึงใช้ 'didn't' (+ กริยาช่อง 1 go)"
-        },
-        {
-          type: "sentence",
-          sentence: { words: ["Did", "you", "see", "him?"], distractors: ["Are", "he"], th: "คุณเห็นเขาไหม?" }
-        }
-      ]
-    },
-    {
-      id: "grammar-S4",
-      order: 4,
-      title: "ด่านที่ 4: คำเชื่อมประโยค (and, or, but, because, if, so)",
-      subtitle: "ต่อประโยคสั้นๆ ให้ยาวขึ้นและมีเหตุผลเหมือนเจ้าของภาษา",
-      color: "#10B981",
-      teach: {
-        title: "สูตรต่อประโยค: [ประโยค 1] + [คำเชื่อม] + [ประโยค 2]",
-        rule: "• <code>and</code> = และ (ไปทางเดียวกัน) • <code>or</code> = หรือ (เลือกอย่างใดอย่างหนึ่ง)<br>• <code>but</code> = แต่ (ขัดแย้งกัน) • <code>because</code> = เพราะว่า (บอกเหตุผล)<br>• <code>so</code> = ดังนั้น (บอกผลลัพธ์) • <code>if</code> = ถ้า (บอกเงื่อนไข)",
-        examples: [
-          { en: "I like tea and coffee.", th: "ฉันชอบชาและกาแฟ", sit: "บอกสิ่งที่ชอบ 2 อย่าง" },
-          { en: "It is cheap, but good.", th: "มันถูก แต่มันดีนะ", sit: "รีวิวของที่คุ้มราคา" },
-          { en: "Call me if you are free.", th: "โทรหาฉันนะ ถ้าคุณว่าง", sit: "นัดเพื่อนแบบมีเงื่อนไข" }
-        ]
-      },
-      exercises: [
-        {
-          type: "grammar-mc",
-          sit: "อธิบายเหตุผลที่อยู่บ้าน",
-          q: "I stayed home ____ it rained heavily.",
-          options: ["but", "or", "because", "if"],
-          answer: 2,
-          explain: "'because' แปลว่า 'เพราะว่า' ใช้บอกเหตุผล"
-        },
-        {
-          type: "grammar-mc",
-          sit: "ถามลูกค้าให้เลือกเครื่องดื่ม",
-          q: "Would you like hot coffee ____ iced tea?",
-          options: ["or", "because", "so", "if"],
-          answer: 0,
-          explain: "'or' แปลว่า 'หรือ' ใช้เชื่อมตัวเลือก 2 อย่าง"
-        },
-        {
-          type: "grammar-mc",
-          sit: "บอกเงื่อนไขให้เพื่อนติดต่อมา",
-          q: "Send me a message ____ you arrive at the airport.",
-          options: ["but", "or", "if", "so"],
-          answer: 2,
-          explain: "'if' แปลว่า 'ถ้า' ใช้บอกเงื่อนไข"
-        },
-        {
-          type: "sentence",
-          sentence: { words: ["It", "is", "cheap", "but", "good"], distractors: ["or", "if"], th: "มันถูกแต่มันดี" }
-        }
-      ]
-    },
-    {
-      id: "grammar-S5",
-      order: 5,
-      title: "ด่านที่ 5: คำนำหน้านาม (a/an/the) และคำบุพบท (in/on/at/to)",
-      subtitle: "ใช้ a/an/the และบอกตำแหน่ง/ทิศทาง in/on/at/to ไม่ให้สับสน",
-      color: "#F59E0B",
-      teach: {
-        title: "จำง่าย: a/an (ทั่วไป), the (เจาะจง) และ in/on/at/to",
-        rule: "• <code>a / an</code> = 1 อันแบบไหนก็ได้ (<code>an</code> ใช้หน้าเสียงสระ เช่น <code>an apple</code>)<br>• <code>the</code> = อันนั้นที่รู้กันทั้งคนพูดและคนฟัง (<code>Close the door</code>)<br>• <code>in</code> = ข้างใน • <code>on</code> = ข้างบน/วัน • <code>at</code> = จุดเฉพาะ/เวลาเป๊ะๆ • <code>to</code> = ไปยัง/ถึง",
-        examples: [
-          { en: "I have a pen and an egg.", th: "ฉันมีปากกา 1 ด้ามและไข่ 1 ฟอง", sit: "พูดถึงของทั่วไปอย่างละ 1 ชิ้น" },
-          { en: "Look at me.", th: "มองมาที่ฉันสิ", sit: "เรียกให้คนหันมามอง (look คู่ at)" },
-          { en: "Let's go to the market.", th: "ไปตลาดกันเถอะ", sit: "ชวนเดินทางไปสถานที่ (go คู่ to)" }
-        ]
-      },
-      exercises: [
-        {
-          type: "grammar-mc",
-          sit: "เรียกเพื่อนให้ดูรูปในมือถือ",
-          q: "Look ____ this picture! Isn't it beautiful?",
-          options: ["to", "at", "in", "on"],
-          answer: 1,
-          explain: "กริยา Look (มองดู) ใช้คู่กับ 'at' เสมอ (Look at)"
-        },
-        {
-          type: "grammar-mc",
-          sit: "สั่งอาหารเช้าเป็นไข่ 1 ฟอง",
-          q: "I would like ____ egg and a coffee, please.",
-          options: ["a", "an", "the", "to"],
-          answer: 1,
-          explain: "egg ขึ้นต้นด้วยเสียงสระ (เอ็ก) จึงใช้ 'an' นำหน้า"
-        },
-        {
-          type: "grammar-mc",
-          sit: "นัดเจอเพื่อนที่สถานี BTS",
-          q: "Let's meet ____ Siam Station at 5 p.m.",
-          options: ["on", "at", "to", "a"],
-          answer: 1,
-          explain: "ระบุจุดนัดพบเฉพาะ (Siam Station) ใช้ 'at' ครับ"
-        },
-        {
-          type: "sentence",
-          sentence: { words: ["Let's", "go", "to", "the", "market"], distractors: ["at", "an"], th: "ไปตลาดกันเถอะ" }
-        }
-      ]
-    },
-    {
-      id: "grammar-S6",
-      order: 6,
-      title: "ด่านที่ 6: สูตรใช้จริง (How much / How to / I didn't / No)",
-      subtitle: "รวมประโยคฮิตที่ถามหากันบ่อยที่สุดในชีวิตประจำวัน",
-      color: "#8B5CF6",
-      teach: {
-        title: "4 สูตรใช้จริงที่ฝรั่งใช้คุยทุกวัน",
-        rule: "• <code>How much...?</code> = <strong>ราคาเท่าไร</strong> (ใช้ตอนซื้อของ)<br>• <code>How to ...</code> = <strong>วิธีทำ...ยังไง</strong> (ตามด้วยกริยาช่อง 1 เช่น <code>How to get to...?</code>)<br>• <code>I didn't ...</code> = <strong>ฉันไม่ได้ทำ... (ในอดีต)</strong> เช่น <code>I didn't know</code><br>• <code>No</code> = ตอบสั้นๆ / ไม่มี (<code>No cash</code>) ส่วน <code>Not</code> = ใช้คู่กริยาช่วย (<code>I am not</code>)",
-        examples: [
-          { en: "How much is this?", th: "อันนี้ราคาเท่าไร?", sit: "ซื้อของที่ร้านค้า / ตลาดนัด" },
-          { en: "How to get to Asok?", th: "ไปอโศกยังไง?", sit: "ถามทางไปสถานีหรือสถานที่" },
-          { en: "I didn't see you yesterday.", th: "เมื่อวานฉันไม่เห็นคุณ", sit: "ทักเพื่อนที่ไม่ได้เจอกันเมื่อวาน" },
-          { en: "No problem! I have no cash.", th: "ไม่มีปัญหา! ฉันไม่มีเงินสดเลย", sit: "ตอบรับสบายๆ / บอกว่าไม่มีเงินสด" }
-        ]
-      },
-      exercises: [
-        {
-          type: "grammar-mc",
-          sit: "หยิบเสื้อที่ตลาดนัดขึ้นมาถามราคาแม่ค้า",
-          q: "Excuse me, ____ is this shirt?",
-          options: ["how to", "how much", "I didn't", "no"],
-          answer: 1,
-          explain: "ถามราคาสิ่งของใช้ 'How much' ครับ"
-        },
-        {
-          type: "grammar-mc",
-          sit: "บอกเพื่อนว่าเมื่อวานไม่ได้ยินเสียงโทรศัพท์",
-          q: "Sorry, ____ hear my phone yesterday.",
-          options: ["I didn't", "I am not", "no", "how to"],
-          answer: 0,
-          explain: "ปฏิเสธการกระทำในอดีต (yesterday) ใช้ 'I didn't' + กริยาช่อง 1 (hear)"
-        },
-        {
-          type: "grammar-mc",
-          sit: "บอกพนักงานว่าไม่มีเงินสดติดตัวเลย",
-          q: "Can I pay by card? I have ____ cash.",
-          options: ["not", "no", "didn't", "don't"],
-          answer: 1,
-          explain: "วางหน้าคำนาม (cash) เพื่อบอกว่า 'ไม่มี' ใช้ 'no' (I have no cash)"
-        },
-        {
-          type: "sentence",
-          sentence: { words: ["How", "much", "is", "this?"], distractors: ["to", "didn't"], th: "อันนี้ราคาเท่าไร?" }
-        }
-      ]
-    }
-  ];
+  var GRAMMAR_STAGES = DATA.GRAMMAR_STAGES || [];
 
   function buildGrammarStageTarget(st) {
     return {
@@ -4092,14 +3885,36 @@
       tableHtml += "</tbody></table></div>";
     }
 
+    var vocabSectionHtml = (t.vocabList && t.vocabList.length)
+      ? '<div class="grammar-vocab-section"><div class="grammar-vocab-label">คำศัพท์ที่ใช้ในด่านนี้ (แตะเพื่อฟังเสียง):</div><div class="grammar-vocab-grid" id="grammarTeachVocab"></div></div>'
+      : "";
+
     stage.innerHTML =
       '<div class="exercise-prompt-label">บทเรียนปูพื้นฐาน • ' + ex.stageTitle + "</div>" +
       '<h2 class="exercise-title">' + t.title + "</h2>" +
       '<div class="grammar-teach-box">' +
+        vocabSectionHtml +
         '<p class="grammar-lesson-rule">' + t.rule + "</p>" +
         tableHtml +
         '<div class="grammar-examples-grid" id="grammarTeachExamples"></div>' +
       "</div>";
+
+    if ($("grammarTeachVocab") && t.vocabList) {
+      var vGrid = $("grammarTeachVocab");
+      t.vocabList.forEach(function (v) {
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "grammar-vocab-chip";
+        chip.innerHTML =
+          '<span class="gv-word">🔊 ' + v.word + "</span>" +
+          '<span class="gv-phon">' + v.phonetic + "</span>" +
+          '<span class="gv-mean">' + v.meaning + "</span>";
+        chip.addEventListener("click", function () {
+          AUDIO.speakEnglish(v.word, false);
+        });
+        vGrid.appendChild(chip);
+      });
+    }
 
     var exGrid = $("grammarTeachExamples");
     (t.examples || []).forEach(function (item) {
@@ -4121,6 +3936,7 @@
       '<div class="exercise-prompt-label">เลือกคำที่ถูกต้องเพื่อแต่งประโยค</div>' +
       (ex.sit ? '<div class="intro-situation-pill">กรณีใช้: ' + ex.sit + "</div>" : "") +
       '<h2 class="exercise-title">' + ex.q + "</h2>" +
+      (ex.qTh ? '<p class="grammar-q-th">' + ex.qTh + "</p>" : "") +
       '<div class="options-grid" id="mcOptionsGrid"></div>';
 
     var grid = $("mcOptionsGrid");
@@ -4255,7 +4071,11 @@
     updateHud();
     renderThaiVoiceSelector();
     window.onLingoVoicesUpdated = renderThaiVoiceSelector;
-    window.onLingoEnglishSpoken = function () {
+    var audioSpokenSet = {};
+    window.onLingoEnglishSpoken = function (spokenText) {
+      var key = String(spokenText || "").toLowerCase().trim();
+      if (key && audioSpokenSet[key]) return;
+      if (key) audioSpokenSet[key] = true;
       state.dailyMetrics.audioToday += 1;
       saveState();
       renderQuests();
@@ -4284,6 +4104,9 @@
     renderVocabBook();
     bindEvents();
     startBaklaeCompanionLoop();
+    if (window.BAKLAE_ADMIN) {
+      window.BAKLAE_ADMIN.recordVisit(state);
+    }
     hasInitialized = true;
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(function () {});

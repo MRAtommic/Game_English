@@ -6,7 +6,71 @@
   var cachedVoices = [];
   var speakTimer = null;
   var activeUtterance = null;
+  var activeAudioEl = null;
   var speakingResetTimer = null;
+  var voicePackMap = {};
+  var enAudioUrlCache = {};
+  var voicePackLoaded = false;
+
+  function loadVoicePackManifest() {
+    if (voicePackLoaded || typeof fetch !== "function") return;
+    voicePackLoaded = true;
+    fetch("./assets/audio/pack.json")
+      .then(function (res) {
+        if (!res.ok) return null;
+        return res.json();
+      })
+      .then(function (data) {
+        if (data && typeof data === "object") {
+          voicePackMap = data;
+        }
+      })
+      .catch(function () {
+        // Optional voice pack not installed yet; fallback works normally
+      });
+  }
+
+  loadVoicePackManifest();
+
+  function stopAudioElement() {
+    if (activeAudioEl) {
+      try {
+        activeAudioEl.pause();
+        activeAudioEl.currentTime = 0;
+      } catch (e) {}
+      activeAudioEl = null;
+    }
+  }
+
+  function playAudioFile(src, rate, onEnd, onFail) {
+    try {
+      stopAudioElement();
+      var audio = new Audio(src);
+      audio.playbackRate = rate || 1.0;
+      activeAudioEl = audio;
+      if (onEnd) {
+        audio.onended = function () {
+          if (activeAudioEl === audio) activeAudioEl = null;
+          onEnd();
+        };
+      }
+      audio.onerror = function () {
+        if (activeAudioEl === audio) activeAudioEl = null;
+        if (onFail) onFail();
+      };
+      var playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(function () {
+          if (activeAudioEl === audio) activeAudioEl = null;
+          if (onFail) onFail();
+        });
+      }
+      return true;
+    } catch (e) {
+      if (onFail) onFail();
+      return false;
+    }
+  }
 
   function notifySpeaking(isSpeaking) {
     if (speakingResetTimer) {
@@ -183,15 +247,8 @@
       .filter(Boolean);
   }
 
-  function speakEnglish(text, slow) {
-    if (typeof window.onLingoEnglishSpoken === "function") {
-      window.onLingoEnglishSpoken();
-    }
+  function speakEnglishWithSynth(text, slow) {
     if (!("speechSynthesis" in window) || !text) return;
-    if (speakTimer) {
-      clearTimeout(speakTimer);
-      speakTimer = null;
-    }
     try {
       window.speechSynthesis.cancel();
       if (window.speechSynthesis.paused) window.speechSynthesis.resume();
@@ -209,6 +266,101 @@
     }
   }
 
+  function speakEnglish(text, slow) {
+    if (typeof window.onLingoEnglishSpoken === "function") {
+      window.onLingoEnglishSpoken(text);
+    }
+    if (!text) return;
+    if (speakTimer) {
+      clearTimeout(speakTimer);
+      speakTimer = null;
+    }
+    stopAudioElement();
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (e) {}
+    }
+
+    var cleanText = String(text).trim();
+    var lowerKey = cleanText.toLowerCase();
+    var rate = slow ? 0.72 : 1.0;
+
+    // 1) Local Voice Pack MP3 (if installed in assets/audio/pack.json)
+    var packSrc = voicePackMap["en:" + lowerKey] || voicePackMap[lowerKey];
+    if (packSrc) {
+      playAudioFile(packSrc, rate, null, function () {
+        speakEnglishWithSynth(cleanText, slow);
+      });
+      return;
+    }
+
+    // 2) Free human pronunciation MP3 for single English words (dictionaryapi.dev)
+    if (/^[a-zA-Z][a-zA-Z'-]{0,30}$/.test(cleanText) && typeof fetch === "function") {
+      var cached = enAudioUrlCache[lowerKey];
+      if (cached && cached !== "none") {
+        playAudioFile(cached, rate, null, function () {
+          speakEnglishWithSynth(cleanText, slow);
+        });
+        return;
+      }
+      if (cached !== "none") {
+        var settled = false;
+        var fallbackTimer = setTimeout(function () {
+          if (!settled) {
+            settled = true;
+            speakEnglishWithSynth(cleanText, slow);
+          }
+        }, 1200);
+
+        fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(lowerKey))
+          .then(function (r) {
+            return r.ok ? r.json() : null;
+          })
+          .then(function (entries) {
+            var audioUrl = "";
+            if (Array.isArray(entries)) {
+              for (var i = 0; i < entries.length && !audioUrl; i++) {
+                var phs = entries[i] && entries[i].phonetics;
+                if (Array.isArray(phs)) {
+                  for (var j = 0; j < phs.length; j++) {
+                    var u = phs[j] && phs[j].audio;
+                    if (u && u.indexOf("-us") !== -1) {
+                      audioUrl = u;
+                      break;
+                    }
+                    if (u && !audioUrl) audioUrl = u;
+                  }
+                }
+              }
+            }
+            enAudioUrlCache[lowerKey] = audioUrl || "none";
+            if (settled) return;
+            settled = true;
+            clearTimeout(fallbackTimer);
+            if (audioUrl) {
+              playAudioFile(audioUrl, rate, null, function () {
+                speakEnglishWithSynth(cleanText, slow);
+              });
+            } else {
+              speakEnglishWithSynth(cleanText, slow);
+            }
+          })
+          .catch(function () {
+            if (!settled) {
+              settled = true;
+              clearTimeout(fallbackTimer);
+              speakEnglishWithSynth(cleanText, slow);
+            }
+          });
+        return;
+      }
+    }
+
+    // 3) Fallback to Web Speech Synthesis
+    speakEnglishWithSynth(cleanText, slow);
+  }
+
   function speakThai(text, delayMs, force) {
     if (!("speechSynthesis" in window) || !text) return;
     if (!force && (!soundEnabled || !baklaeVoiceEnabled)) return;
@@ -221,6 +373,18 @@
     if (!cleaned) return;
 
     function doSpeak() {
+      stopAudioElement();
+      var thPackSrc = voicePackMap["th:" + cleaned];
+      if (thPackSrc) {
+        notifySpeaking(true);
+        playAudioFile(
+          thPackSrc,
+          1.0,
+          function () { notifySpeaking(false); },
+          function () { notifySpeaking(false); }
+        );
+        return;
+      }
       try {
         window.speechSynthesis.cancel();
         if (window.speechSynthesis.paused) window.speechSynthesis.resume();
@@ -261,6 +425,7 @@
 
   function stopSpeaking() {
     notifySpeaking(false);
+    stopAudioElement();
     if (speakTimer) {
       clearTimeout(speakTimer);
       speakTimer = null;
