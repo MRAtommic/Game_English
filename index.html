@@ -74,6 +74,13 @@
             </svg>
             <span>จำลองสถานการณ์</span>
           </button>
+          <button class="nav-tab" data-view="survival" id="tabSurvival" type="button">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+            <span>ประโยคเอาตัวรอด</span>
+          </button>
           <button class="nav-tab" data-view="shop" id="tabShop" type="button">
             <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -324,6 +331,15 @@
                   ดูคลัง
                 </button>
               </div>
+              <div class="mini-feature-card">
+                <div>
+                  <strong>เจาะจุดอ่อน 3 นาที</strong>
+                  <p class="muted" id="weakDrillLabel">ฝึกเฉพาะคำที่พลาดบ่อย &amp; ใกล้ลืม</p>
+                </div>
+                <button class="btn btn-primary btn-sm" id="btnStartWeakDrill" type="button">
+                  ฝึกเลย
+                </button>
+              </div>
               <div class="mini-feature-card is-mistake" id="mistakeCard" hidden>
                 <div>
                   <strong>ทวนคำที่เคยตอบผิด</strong>
@@ -422,6 +438,7 @@
             <h1 class="story-hub-title">จำลองสถานการณ์จริง</h1>
             <p class="story-hub-sub">เรียนภาษาอังกฤษผ่านเรื่องราวสมจริง ช่วยเหลือชาวต่างชาติ สัมภาษณ์งาน และอีกมากมาย</p>
           </div>
+          <div class="campaign-strip" id="storyCampaignStrip"></div>
           <div class="story-cards-grid" id="storyCardsGrid"></div>
         </div>
       </section>
@@ -485,6 +502,18 @@
           <!-- Scene feedback (shown after answer) -->
           <div class="story-feedback-panel" id="storyFeedbackPanel" hidden>
             <div class="story-feedback-inner" id="storyFeedbackInner"></div>
+            <div class="story-mic-coach" id="storyMicCoach" hidden>
+              <div class="story-mic-coach-head">
+                <div>
+                  <strong>โค้ชฝึกพูดฟรี (Speaking Coach)</strong>
+                  <p class="muted" id="storyMicTargetText"></p>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="btnStoryMicSpeak" type="button">
+                  ฝึกพูดใส่ไมค์
+                </button>
+              </div>
+              <div class="story-mic-result" id="storyMicResult" hidden></div>
+            </div>
             <button class="btn btn-primary btn-block" id="btnNextScene" type="button">ฉากถัดไป</button>
           </div>
         </div>
@@ -760,6 +789,18 @@
         </div>
       </section>
 
+      <!-- VIEW 5.5: Survival Phrasebook -->
+      <section class="view" id="viewSurvival">
+        <div class="survival-header">
+          <div>
+            <h1>ประโยคเอาตัวรอดฉุกเฉิน</h1>
+            <p class="muted">เปิดใช้งานจริงนอกบ้านได้ทันที กดฟังเสียงหรือขยายตัวหนังสือใหญ่ให้ชาวต่างชาติอ่าน</p>
+          </div>
+        </div>
+        <div class="survival-tabs" id="survivalTabs"></div>
+        <div class="survival-grid" id="survivalGrid"></div>
+      </section>
+
       <!-- VIEW 6: Admin KPI Dashboard -->
       <section class="view" id="viewAdmin">
         <div class="admin-dashboard" id="adminDashboardBody">
@@ -940,6 +981,19 @@
     </div>
   </div>
 
+  <!-- หน้าต่างแสดงประโยคตัวใหญ่ให้ชาวต่างชาติอ่าน -->
+  <div class="modal-backdrop" id="survivalBigModal" hidden>
+    <div class="modal-card survival-big-card">
+      <p class="muted" id="survivalBigTh"></p>
+      <h2 class="survival-big-en" id="survivalBigEn"></h2>
+      <p class="survival-big-ph" id="survivalBigPh"></p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary btn-block" id="btnSurvivalBigSpeak" type="button">ฟังเสียงดังชัด</button>
+        <button class="btn btn-outline btn-block" id="btnCloseSurvivalBig" type="button">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
   <!-- หน้าต่างเข้าสู่ระบบ Admin -->
   <div class="modal-backdrop" id="adminLoginModal" hidden>
     <div class="modal-card admin-login-card">
@@ -973,6 +1027,7 @@
   <script defer src="data/chapters-cat16.js"></script>
   <script defer src="data/grammar-stages.js"></script>
   <script defer src="data/stories.js"></script>
+  <script defer src="data/survival.js"></script>
   <script defer src="data/assistant.js"></script>
   <script defer src="js/audio.js"></script>
   <script defer src="js/admin.js"></script>

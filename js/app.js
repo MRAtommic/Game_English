@@ -267,13 +267,7 @@
 
     $("btnRefillHearts").hidden = state.hearts >= MAX_HEARTS;
     if (state.hearts < MAX_HEARTS) {
-      if (state.xp >= 5) {
-        $("btnRefillHearts").textContent = "เติมหัวใจเต็ม (5 XP)";
-      } else if ((state.dailyMetrics.freeHeartRefillsToday || 0) < 1) {
-        $("btnRefillHearts").textContent = "เติมหัวใจฟรี (วันนี้ 1 ครั้ง)";
-      } else {
-        $("btnRefillHearts").textContent = "ทวนคำศัพท์เพื่อรับหัวใจ";
-      }
+      $("btnRefillHearts").textContent = "เติมหัวใจฟรี (เรียนฟรี 100%)";
     }
 
     var btnSound = $("btnSoundToggle");
@@ -611,6 +605,7 @@
     storyscene: "viewStoryScene",
     storyquiz: "viewStoryQuiz",
     storycomplete: "viewStoryComplete",
+    survival: "viewSurvival",
     admin: "viewAdmin"
   };
 
@@ -635,7 +630,7 @@
       tab.classList.toggle("is-active", isActive);
     });
 
-    var showFab = viewName === "learn" || viewName === "unit" || viewName === "vocab" || viewName === "grammar" || viewName === "shop" || viewName === "story" || viewName === "stats";
+    var showFab = viewName === "learn" || viewName === "unit" || viewName === "vocab" || viewName === "grammar" || viewName === "shop" || viewName === "story" || viewName === "stats" || viewName === "survival";
     $("btnOpenChatFab").hidden = !showFab;
     document.body.classList.toggle("is-immersive", !showFab);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1817,6 +1812,44 @@
     );
   }
 
+  function startWeakSpotDrill() {
+    var all = getAllWords();
+    var seen = {};
+    var picked = [];
+
+    // 1. Words answered wrong previously
+    all.forEach(function (w) {
+      if (state.mistakeIds.indexOf(w.id) !== -1 && !seen[w.id] && picked.length < 6) {
+        seen[w.id] = true;
+        picked.push(w);
+      }
+    });
+
+    // 2. Due SRS words
+    getDueSrsWords().forEach(function (w) {
+      if (!seen[w.id] && picked.length < 6) {
+        seen[w.id] = true;
+        picked.push(w);
+      }
+    });
+
+    // 3. Fallback: unmastered words so user can always do a 3-min drill
+    if (picked.length < 4) {
+      all.forEach(function (w) {
+        if (!seen[w.id] && state.masteredIds.indexOf(w.id) === -1 && picked.length < 6) {
+          seen[w.id] = true;
+          picked.push(w);
+        }
+      });
+    }
+
+    if (!picked.length) picked = all.slice(0, 6);
+    startLesson(
+      { id: "weak-spot-drill", title: "เจาะจุดอ่อน 3 นาที" },
+      { id: "weak-spot-drill", num: "เจาะจุดอ่อน", label: "ฝึกคำที่พลาดบ่อย & ใกล้ลืม", words: picked, isSrsReview: true }
+    );
+  }
+
   function updateComboUi() {
     var badge = $("comboBadge");
     if (!badge || !currentLesson) return;
@@ -2977,7 +3010,130 @@
     return null;
   }
 
+  var activeSurvivalCatId = "all";
+
+  function openSurvivalBigModal(p) {
+    if (!p) return;
+    if ($("survivalBigTh")) $("survivalBigTh").textContent = p.th;
+    if ($("survivalBigEn")) $("survivalBigEn").textContent = p.en;
+    if ($("survivalBigPh")) $("survivalBigPh").textContent = p.ph;
+    if ($("survivalBigModal")) $("survivalBigModal").hidden = false;
+    AUDIO.speakEnglish(p.en, false);
+  }
+
+  function renderSurvivalView() {
+    var cats = (window.LINGO_DATA && window.LINGO_DATA.SURVIVAL_CATEGORIES) || [];
+    var tabsEl = $("survivalTabs");
+    var gridEl = $("survivalGrid");
+    if (!tabsEl || !gridEl) return;
+
+    tabsEl.innerHTML = "";
+    var allBtn = document.createElement("button");
+    allBtn.type = "button";
+    allBtn.className = "admin-filter-btn" + (activeSurvivalCatId === "all" ? " is-active" : "");
+    allBtn.textContent = "ทั้งหมด";
+    allBtn.addEventListener("click", function () {
+      activeSurvivalCatId = "all";
+      renderSurvivalView();
+    });
+    tabsEl.appendChild(allBtn);
+
+    cats.forEach(function (c) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "admin-filter-btn" + (activeSurvivalCatId === c.id ? " is-active" : "");
+      btn.textContent = c.title;
+      btn.addEventListener("click", function () {
+        activeSurvivalCatId = c.id;
+        renderSurvivalView();
+      });
+      tabsEl.appendChild(btn);
+    });
+
+    gridEl.innerHTML = "";
+    cats.forEach(function (c) {
+      if (activeSurvivalCatId !== "all" && activeSurvivalCatId !== c.id) return;
+      c.phrases.forEach(function (p) {
+        var card = document.createElement("div");
+        card.className = "survival-card";
+        card.innerHTML =
+          '<span class="survival-cat-tag">' + c.title + '</span>' +
+          '<strong class="survival-en">' + p.en + '</strong>' +
+          '<span class="survival-ph">' + p.ph + '</span>' +
+          '<p class="survival-th">' + p.th + '</p>';
+
+        var actions = document.createElement("div");
+        actions.className = "survival-actions";
+
+        var speakBtn = document.createElement("button");
+        speakBtn.type = "button";
+        speakBtn.className = "btn btn-secondary btn-sm";
+        speakBtn.textContent = "ฟังเสียง";
+        speakBtn.addEventListener("click", function () {
+          AUDIO.speakEnglish(p.en, false);
+        });
+
+        var bigBtn = document.createElement("button");
+        bigBtn.type = "button";
+        bigBtn.className = "btn btn-outline btn-sm";
+        bigBtn.textContent = "จอใหญ่ให้ฝรั่งอ่าน";
+        bigBtn.addEventListener("click", function () {
+          openSurvivalBigModal(p);
+        });
+
+        actions.appendChild(speakBtn);
+        actions.appendChild(bigBtn);
+        card.appendChild(actions);
+        gridEl.appendChild(card);
+      });
+    });
+  }
+
+  function renderStoryCampaign() {
+    var strip = $("storyCampaignStrip");
+    if (!strip) return;
+    var chapters = (window.LINGO_DATA && window.LINGO_DATA.CAMPAIGN_CHAPTERS) || [];
+    if (!chapters.length) {
+      strip.hidden = true;
+      return;
+    }
+    strip.hidden = false;
+    var unlockedChanged = false;
+    var html = '<div class="campaign-head"><strong>ภารกิจผจญภัยของบักแหล่ (Story Campaign)</strong><span class="muted">เล่นสถานการณ์ให้ครบแต่ละบทเพื่อรับโบนัส XP</span></div><div class="campaign-grid">';
+    chapters.forEach(function (ch) {
+      var doneCount = 0;
+      ch.storyIds.forEach(function (sid) {
+        if (state.completedLessons.indexOf("story-" + sid) !== -1) doneCount += 1;
+      });
+      var total = ch.storyIds.length;
+      var cleared = doneCount >= total;
+      if (cleared && state.completedLessons.indexOf(ch.id) === -1) {
+        state.completedLessons.push(ch.id);
+        state.xp += ch.rewardXp;
+        state.totalXp += ch.rewardXp;
+        state.dailyXp += ch.rewardXp;
+        unlockedChanged = true;
+        showToast("สำเร็จภารกิจผจญภัย!", ch.title + " รับโบนัส +" + ch.rewardXp + " XP", "🏆");
+      }
+      var pct = Math.round((doneCount / total) * 100);
+      html +=
+        '<div class="campaign-card' + (cleared ? " is-cleared" : "") + '">' +
+          '<div class="campaign-card-top"><strong>' + ch.title + '</strong><span class="campaign-xp">+' + ch.rewardXp + ' XP</span></div>' +
+          '<p class="muted">' + ch.desc + '</p>' +
+          '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+          '<small class="muted">' + (cleared ? "เคลียร์บทนี้แล้ว!" : "คืบหน้า " + doneCount + " / " + total + " ตอน") + '</small>' +
+        '</div>';
+    });
+    html += "</div>";
+    strip.innerHTML = html;
+    if (unlockedChanged) {
+      saveState();
+      updateHud();
+    }
+  }
+
   function renderStoryHub() {
+    renderStoryCampaign();
     var grid = $("storyCardsGrid");
     if (!grid) return;
     grid.innerHTML = "";
@@ -3153,18 +3309,45 @@
     $("btnNextScene").disabled = true;
   }
 
+  var currentMicTargetText = "";
+  var storyMicBonusAwarded = false;
+
+  function scoreSpokenWords(target, spoken) {
+    var clean = function (s) {
+      return String(s || "").toLowerCase().replace(/[^a-z0-9'\s]/g, " ").trim().split(/\s+/).filter(Boolean);
+    };
+    var tWords = clean(target);
+    var sWords = clean(spoken);
+    if (!tWords.length) return { pct: 0, matched: 0, total: 0 };
+    var matched = 0;
+    tWords.forEach(function (w) {
+      if (sWords.indexOf(w) !== -1) matched += 1;
+    });
+    return {
+      pct: Math.round((matched / tWords.length) * 100),
+      matched: matched,
+      total: tWords.length
+    };
+  }
+
   function handleStoryChoice(idx) {
     if (storyAnswered) return;
     storyAnswered = true;
+    storyMicBonusAwarded = false;
     var story = getCurrentStory();
     var scene = story.scenes[currentSceneIdx];
     var ch = currentSceneChoices[idx] || scene.choices[idx];
     var btns = $("storyChoices").querySelectorAll(".story-choice-btn");
+    var correctChoice = ch;
     btns.forEach(function (b, i) {
       b.disabled = true;
       var item = currentSceneChoices[i] || scene.choices[i];
-      if (item && item.isCorrect) b.classList.add("is-correct");
-      else if (i === idx && !ch.isCorrect) b.classList.add("is-wrong");
+      if (item && item.isCorrect) {
+        b.classList.add("is-correct");
+        correctChoice = item;
+      } else if (i === idx && !ch.isCorrect) {
+        b.classList.add("is-wrong");
+      }
     });
     if (ch.isCorrect) storySceneScore += 1;
     renderStoryVisualStage(story, currentSceneIdx, ch.isCorrect ? "cheer" : "oops");
@@ -3172,6 +3355,21 @@
     var fb = $("storyFeedbackInner");
     fb.className = "story-feedback-inner " + (ch.isCorrect ? "is-correct" : "is-wrong");
     fb.textContent = (ch.isCorrect ? "ถูกต้อง! " : "ไม่ถูก... ") + (ch.feedbackTh || "");
+
+    // Setup Speaking Coach for the correct reply
+    var coachEl = $("storyMicCoach");
+    var targetEl = $("storyMicTargetText");
+    var resEl = $("storyMicResult");
+    if (coachEl && targetEl && correctChoice && correctChoice.text) {
+      currentMicTargetText = correctChoice.text;
+      targetEl.textContent = 'ลองพูดประโยคนี้: "' + currentMicTargetText + '"';
+      if (resEl) {
+        resEl.hidden = true;
+        resEl.textContent = "";
+      }
+      coachEl.hidden = false;
+    }
+
     $("storyFeedbackPanel").hidden = false;
     $("btnNextScene").disabled = false;
     AUDIO[ch.isCorrect ? "playCorrect" : "playWrong"]();
@@ -3394,6 +3592,13 @@
       switchView("story");
     });
 
+    if ($("tabSurvival")) {
+      $("tabSurvival").addEventListener("click", function () {
+        renderSurvivalView();
+        switchView("survival");
+      });
+    }
+
     // Story Scene Events
     $("btnBackToStories").addEventListener("click", function () {
       renderStoryHub();
@@ -3586,45 +3791,17 @@
 
     $("btnRefillHearts").addEventListener("click", function () {
       if (state.hearts >= MAX_HEARTS) return;
-      if (state.xp >= 5) {
-        state.xp -= 5;
-        state.hearts = MAX_HEARTS;
-        saveState();
-        updateHud();
-        AUDIO.playCorrect();
-        $("heroSpeechText").textContent = withCharName(tDialect({
-          th: "ใช้ 5 XP เติมหัวใจเต็ม 5 ดวงเรียบร้อยครับ ไปฝึกต่อกันเลย!",
-          isan: "ใช้ 5 XP เติมหัวใจเต็ม 5 ดวงแล้วเด้อ ไปลุยต่อกันโลด!",
-          north: "ใจ้ 5 XP เติมหัวใจ๋เต็ม 5 ดวงแล้วเน้อ ไปลุยต่อกั๋นเต๊อะ!",
-          south: "ใช้ 5 XP เติมหัวใจเต็ม 5 ดวงแล้วนะ ไปลุยต่อกันเลยเหอ!"
-        }));
-        setHeroMood("cheer");
-      } else if ((state.dailyMetrics.freeHeartRefillsToday || 0) < 1) {
-        state.dailyMetrics.freeHeartRefillsToday = 1;
-        state.hearts = MAX_HEARTS;
-        saveState();
-        updateHud();
-        AUDIO.playCorrect();
-        $("heroSpeechText").textContent = withCharName(tDialect({
-          th: "ใช้สิทธิ์เติมหัวใจฟรีประจำวันแล้วครับ (วันละ 1 ครั้ง) ไปฝึกต่อกันเลย!",
-          isan: "ใช้สิทธิ์เติมหัวใจฟรีมื้อนี้แล้วเด้อ (มื้อละ 1 เทื่อ) ลุยต่อโลด!",
-          north: "ใจ้สิทธิ์เติมหัวใจ๋ฟรีวันนี้แล้วเน้อ (วันละ 1 กำ) ลุยต่อเต๊อะ!",
-          south: "ใช้สิทธิ์เติมหัวใจฟรีวันนี้แล้วนะ (วันละ 1 ที) ไปลุยต่อเลย!"
-        }));
-        setHeroMood("cheer");
-      } else if (state.mistakeIds.length > 0) {
-        startMistakeReview();
-      } else if (getDueSrsWords().length > 0) {
-        startSrsReview();
-      } else {
-        var fallbackWords = (DATA.categories[0] && DATA.categories[0].levels.beginner.slice(0, 4)) || [];
-        if (fallbackWords.length) {
-          startLesson(
-            { id: "practice-hearts", title: "ฝึกทบทวนรับหัวใจ" },
-            { id: "practice-hearts", num: "ทวน", label: "ฝึกทบทวนรับหัวใจ", words: fallbackWords, isSrsReview: true }
-          );
-        }
-      }
+      state.hearts = MAX_HEARTS;
+      saveState();
+      updateHud();
+      AUDIO.playCorrect();
+      $("heroSpeechText").textContent = withCharName(tDialect({
+        th: "เติมหัวใจฟรีให้เต็ม 5 ดวงเรียบร้อยครับ! ที่นี่เรียนฟรี 100% ไม่จำกัดรอบ",
+        isan: "เติมหัวใจฟรีให้เต็ม 5 ดวงแล้วเด้อ! เรียนฟรีบ่จำกัดรอบโลด",
+        north: "เติมหัวใจ๋ฟรีหื้อเต็ม 5 ดวงแล้วเน้อ! เฮียนฟรีบ่จำกัดรอบเจ้า",
+        south: "เติมหัวใจฟรีให้เต็ม 5 ดวงแล้วนะ! เรียนฟรี 100% ไม่จำกัดรอบเลย"
+      }));
+      setHeroMood("cheer");
     });
 
     // Vocab filters
@@ -3743,6 +3920,86 @@
     });
 
     $("btnStartSpeedMode").addEventListener("click", startSpeedChallenge);
+
+    if ($("btnStartWeakDrill")) {
+      $("btnStartWeakDrill").addEventListener("click", startWeakSpotDrill);
+    }
+
+    if ($("btnStoryMicSpeak")) {
+      $("btnStoryMicSpeak").addEventListener("click", function () {
+        var resEl = $("storyMicResult");
+        var btn = $("btnStoryMicSpeak");
+        if (!AUDIO.isSpeechRecognitionSupported()) {
+          if (resEl) {
+            resEl.hidden = false;
+            resEl.className = "story-mic-result is-warn";
+            resEl.textContent = "เบราว์เซอร์นี้ยังไม่รองรับไมโครโฟน (แนะนำใช้ Chrome / Edge)";
+          }
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = "กำลังฟัง...";
+        if (resEl) {
+          resEl.hidden = false;
+          resEl.className = "story-mic-result";
+          resEl.textContent = "พูดประโยคภาษาอังกฤษใส่ไมค์ได้เลย...";
+        }
+        AUDIO.listenEnglishSpeech(
+          function (alts) {
+            btn.disabled = false;
+            btn.textContent = "ฝึกพูดใส่ไมค์";
+            var best = { pct: 0, text: alts[0] || "" };
+            alts.forEach(function (a) {
+              var s = scoreSpokenWords(currentMicTargetText, a);
+              if (s.pct > best.pct) best = { pct: s.pct, text: a };
+            });
+            var ok = best.pct >= 60;
+            if (resEl) {
+              resEl.hidden = false;
+              resEl.className = "story-mic-result " + (ok ? "is-good" : "is-warn");
+              resEl.textContent =
+                'ได้ยินว่า: "' + best.text + '" • ความแม่นยำ ' + best.pct + "% " +
+                (ok ? (storyMicBonusAwarded ? "(ยอดเยี่ยม!)" : "(ยอดเยี่ยม! +2 XP)") : "(ลองพูดช้าๆ ชัดๆ อีกรอบนะ)");
+            }
+            if (ok && !storyMicBonusAwarded) {
+              storyMicBonusAwarded = true;
+              state.xp += 2;
+              state.totalXp += 2;
+              state.dailyXp += 2;
+              saveState();
+              updateHud();
+              AUDIO.playCorrect();
+            }
+          },
+          function () {
+            btn.disabled = false;
+            btn.textContent = "ฝึกพูดใส่ไมค์";
+            if (resEl) {
+              resEl.hidden = false;
+              resEl.className = "story-mic-result is-warn";
+              resEl.textContent = "ไม่ได้ยินเสียงพูด ลองกดแล้วพูดใกล้ไมค์อีกทีครับ";
+            }
+          }
+        );
+      });
+    }
+
+    if ($("btnCloseSurvivalBig")) {
+      $("btnCloseSurvivalBig").addEventListener("click", function () {
+        $("survivalBigModal").hidden = true;
+      });
+    }
+    if ($("survivalBigModal")) {
+      $("survivalBigModal").addEventListener("click", function (e) {
+        if (e.target === $("survivalBigModal")) $("survivalBigModal").hidden = true;
+      });
+    }
+    if ($("btnSurvivalBigSpeak")) {
+      $("btnSurvivalBigSpeak").addEventListener("click", function () {
+        var txt = $("survivalBigEn") ? $("survivalBigEn").textContent : "";
+        if (txt) AUDIO.speakEnglish(txt, false);
+      });
+    }
     $("btnExitSpeed").addEventListener("click", function () {
       stopSpeedTimer();
       switchView("learn");
