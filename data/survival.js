@@ -64,28 +64,28 @@
       id: "camp-1",
       title: "บทที่ 1: บักแหล่ฝึกเอาตัวรอดในเมือง",
       desc: "ผ่านด่านร้านสะดวกซื้อ คาเฟ่ และตลาด",
-      storyIds: ["convenience", "cafe", "market"],
+      storyIds: ["story-convenience", "story-cafe", "story-market"],
       rewardXp: 15
     },
     {
       id: "camp-2",
       title: "บทที่ 2: บักแหล่ออกเดินทาง",
       desc: "ผ่านด่านรถไฟฟ้า BTS และสนามบิน",
-      storyIds: ["bts", "airport"],
+      storyIds: ["story-bts", "story-airport"],
       rewardXp: 15
     },
     {
       id: "camp-3",
       title: "บทที่ 3: บักแหล่ทำงาน & บริการ",
-      desc: "ผ่านด่านร้านอาหาร โรงแรม และออฟฟิศ",
-      storyIds: ["restaurant", "hotel", "office"],
+      desc: "ผ่านด่านร้านอาหาร โรงแรม และสัมภาษณ์งาน",
+      storyIds: ["story-restaurant", "story-hotel", "story-job-interview"],
       rewardXp: 20
     },
     {
       id: "camp-4",
       title: "บทที่ 4: บักแหล่รับมือเหตุฉุกเฉิน",
       desc: "ผ่านด่านโรงพยาบาลครบทุกสถานการณ์",
-      storyIds: ["hospital"],
+      storyIds: ["story-hospital"],
       rewardXp: 15
     }
   ];
