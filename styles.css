@@ -2794,6 +2794,7 @@ button {
   .learn-grid {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 10px;
   }
 
@@ -2861,6 +2862,7 @@ button {
 
   .special-modes-grid {
     order: 5;
+    width: 100%;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
     gap: 10px;
@@ -2868,6 +2870,7 @@ button {
 
   .quests-card {
     order: 6;
+    width: 100%;
   }
 
   /* ซ่อนปุ่มลอยซ้ำซ้อนบนมือถือ (ใช้ปุ่ม 'ถามบักแหล่' บนการ์ดแทน) */

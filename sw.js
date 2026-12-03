@@ -1,4 +1,4 @@
-const CACHE_NAME = "baklae-english-v17";
+const CACHE_NAME = "baklae-english-v18";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
