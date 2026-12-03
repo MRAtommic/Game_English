@@ -90,6 +90,8 @@
       preferredThaiVoiceURI: "",
       voiceGender: "female",
       speechSpeed: "normal",
+      hidePhonetics: false,
+      placementLevel: "",
       lastDate: todayKey()
     };
 
@@ -200,6 +202,59 @@
     return list;
   }
 
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getUniqueWordCount() {
+    var seen = {};
+    var count = 0;
+    getAllWords().forEach(function (w) {
+      var k = (w.word || "").toLowerCase().trim();
+      if (k && !seen[k]) {
+        seen[k] = true;
+        count += 1;
+      }
+    });
+    return count;
+  }
+
+  function getUniqueMasteredCount() {
+    var byId = {};
+    getAllWords().forEach(function (w) {
+      byId[w.id] = (w.word || "").toLowerCase().trim();
+    });
+    var seen = {};
+    var count = 0;
+    state.masteredIds.forEach(function (id) {
+      var k = byId[id] || id;
+      if (k && !seen[k]) {
+        seen[k] = true;
+        count += 1;
+      }
+    });
+    return count;
+  }
+
+  function markWordMastered(wordObj) {
+    if (!wordObj) return;
+    if (state.masteredIds.indexOf(wordObj.id) === -1) {
+      state.masteredIds.push(wordObj.id);
+    }
+    var targetText = (wordObj.word || "").toLowerCase().trim();
+    if (!targetText) return;
+    // Deduplicate across categories: mastering a word marks identical spellings in other categories too
+    getAllWords().forEach(function (w) {
+      if ((w.word || "").toLowerCase().trim() === targetText && state.masteredIds.indexOf(w.id) === -1) {
+        state.masteredIds.push(w.id);
+      }
+    });
+  }
+
   function getOrderedLessonIds() {
     var ids = [];
     (DATA.categories || []).forEach(function (cat) {
@@ -267,7 +322,14 @@
 
     $("btnRefillHearts").hidden = state.hearts >= MAX_HEARTS;
     if (state.hearts < MAX_HEARTS) {
-      $("btnRefillHearts").textContent = "เติมหัวใจฟรี (เรียนฟรี 100%)";
+      $("btnRefillHearts").textContent = "ทวน 6 คำรับหัวใจเต็ม (ฟรี)";
+    }
+
+    var phonBtn = $("btnTogglePhonetics");
+    if (phonBtn) {
+      phonBtn.textContent = state.hidePhonetics
+        ? "คำอ่านไทย: ซ่อน (ฝึกอ่านจริง)"
+        : "คำอ่านไทย: แสดง";
     }
 
     var btnSound = $("btnSoundToggle");
@@ -395,22 +457,26 @@
     var activeBadge = getActiveBadgeObj();
     if ($("heroTitleTag")) $("heroTitleTag").textContent = activeBadge.name;
 
-    var totalWords = getAllWords().length;
+    var uniqueTotal = getUniqueWordCount();
+    var uniqueMastered = getUniqueMasteredCount();
     if ($("speedBestLabel")) {
       $("speedBestLabel").textContent = "สถิติสูงสุด: " + state.speedBestScore + " คะแนน";
     }
     if ($("masteryCountLabel")) {
       $("masteryCountLabel").textContent =
-        "จำได้แล้ว " + state.masteredIds.length + " / " + totalWords + " คำ";
+        "จำได้แล้ว " + uniqueMastered + " / " + uniqueTotal + " คำ (ไม่ซ้ำ)";
     }
-    if ($("mistakeCard") && $("mistakeCountLabel")) {
-      $("mistakeCard").hidden = state.mistakeIds.length === 0;
-      $("mistakeCountLabel").textContent = "มี " + state.mistakeIds.length + " คำรอแก้มือ";
-    }
-    if ($("srsReviewCard") && $("srsDueCountLabel")) {
-      var dueWords = getDueSrsWords();
-      $("srsReviewCard").hidden = dueWords.length === 0;
-      $("srsDueCountLabel").textContent = "มี " + dueWords.length + " คำถึงเวลาทวน";
+    // Consolidated Smart Review card (eliminates 3-card clutter)
+    var dueWords = getDueSrsWords();
+    if ($("mistakeCard")) $("mistakeCard").hidden = true;
+    if ($("srsReviewCard")) $("srsReviewCard").hidden = true;
+    if ($("weakDrillLabel")) {
+      if (state.mistakeIds.length > 0 || dueWords.length > 0) {
+        $("weakDrillLabel").textContent =
+          "คำผิด " + state.mistakeIds.length + " • ถึงรอบทวน " + dueWords.length + " (จบแล้วเติมหัวใจฟรี)";
+      } else {
+        $("weakDrillLabel").textContent = "สุ่มฝึก 6 คำสำคัญ • จบแล้วเติมหัวใจเต็มฟรี";
+      }
     }
 
     renderQuests();
@@ -1215,7 +1281,7 @@
           : '<span class="pos-badge">' + w.unitTitle.split(":")[0] + " • " + w.levelName + "</span>") +
         "</div>" +
         '<div class="vocab-word-en">' + w.word + "</div>" +
-        '<div class="vocab-phonetic">คำอ่าน: ' + w.phoneticTh + "</div>" +
+        '<div class="vocab-phonetic">' + (state.hidePhonetics ? "คำอ่าน: (ซ่อนเพื่อฝึกอ่านจริง)" : "คำอ่าน: " + w.phoneticTh) + "</div>" +
         '<div class="vocab-meaning-th">' + w.meaningTh + "</div>" +
         '<div class="vocab-example"><strong>' + w.exampleEn + "</strong><br>" + w.exampleTh + "</div>";
 
@@ -1605,7 +1671,9 @@
     $("studyPos").textContent = word.pos;
     $("studyOrderTag").textContent = "คำที่ " + (currentStudy.wordIndex + 1);
     $("studyWord").textContent = word.word;
-    $("studyPhonetic").textContent = "คำอ่าน: " + word.phoneticTh;
+    $("studyPhonetic").textContent = state.hidePhonetics
+      ? "คำอ่าน: (ซ่อนอยู่ — กดฟังเสียงแล้วลองอ่านเอง)"
+      : "คำอ่าน: " + word.phoneticTh;
     $("studyMeaning").textContent = word.meaningTh;
     $("studyExampleEn").textContent = '"' + word.exampleEn + '"';
     $("studyExampleTh").textContent = word.exampleTh;
@@ -1619,14 +1687,30 @@
   function pickUniqueDistractors(pool, target, count) {
     var usedWords = {};
     var usedMeanings = {};
+    var targetWord = (target && target.word ? target.word : "").toLowerCase().trim();
+    var targetPos = (target && target.pos ? target.pos : "").trim();
+    var targetMainPos = targetPos.split("/")[0].trim();
     if (target) {
-      usedWords[(target.word || "").toLowerCase().trim()] = true;
+      usedWords[targetWord] = true;
       usedMeanings[(target.meaningTh || "").trim()] = true;
     }
+
+    // Score candidates by Part-of-Speech & length similarity so distractors aren't trivial random guesses
+    var scored = shuffle(pool).map(function (p) {
+      var score = Math.random();
+      if (!p) return { item: null, score: -1 };
+      var pPos = (p.pos || "").trim();
+      var pMainPos = pPos.split("/")[0].trim();
+      if (targetPos && pPos === targetPos) score += 10;
+      else if (targetMainPos && pMainPos === targetMainPos) score += 5;
+      if (targetWord && p.word && Math.abs(p.word.length - targetWord.length) <= 3) score += 2;
+      return { item: p, score: score };
+    });
+    scored.sort(function (a, b) { return b.score - a.score; });
+
     var picked = [];
-    var candidates = shuffle(pool);
-    for (var i = 0; i < candidates.length && picked.length < count; i++) {
-      var p = candidates[i];
+    for (var i = 0; i < scored.length && picked.length < count; i++) {
+      var p = scored[i].item;
       if (!p || (target && p.id === target.id)) continue;
       var wKey = (p.word || "").toLowerCase().trim();
       var mKey = (p.meaningTh || "").trim();
@@ -1939,7 +2023,9 @@
       '<h2 class="exercise-title">ลองฟังเสียงและจำความหมายของคำนี้</h2>' +
       '<div class="word-showcase">' +
       '<div class="word-showcase-en">' + w.word + "</div>" +
-      '<div class="word-showcase-phonetic">คำอ่าน: ' + w.phoneticTh + " • ความหมาย: " + w.meaningTh + "</div>" +
+      '<div class="word-showcase-phonetic">' +
+      (state.hidePhonetics ? "ซ่อนคำอ่านไทยอยู่" : "คำอ่าน: " + w.phoneticTh) +
+      " • ความหมาย: " + w.meaningTh + "</div>" +
       '<div class="word-showcase-audio" id="introAudioBtns"></div>' +
       "</div>" +
       '<div class="vocab-example">' +
@@ -1950,7 +2036,7 @@
       w.exampleEn +
       " (" +
       w.exampleTh +
-      ")<br><strong>" + getCharName() + "แนะนำ:</strong> " +
+      ")<br><strong>" + escapeHtml(getCharName()) + "แนะนำ:</strong> " +
       (isIsan ? w.tipIsan : w.tipTh) +
       "</div>";
 
@@ -1982,7 +2068,7 @@
       '<h2 class="exercise-title">คำนี้แปลว่าอะไร?</h2>' +
       '<div class="word-showcase">' +
       '<div class="word-showcase-en">' + w.word + "</div>" +
-      '<div class="word-showcase-phonetic">คำอ่าน: ' + w.phoneticTh + "</div>" +
+      '<div class="word-showcase-phonetic">' + (state.hidePhonetics ? "ฝึกอ่านคำอังกฤษด้วยตัวเอง" : "คำอ่าน: " + w.phoneticTh) + "</div>" +
       '<div class="word-showcase-audio" id="mcAudioRow"></div>' +
       "</div>" +
       '<div class="options-grid" id="mcOptionsGrid"></div>';
@@ -2138,7 +2224,7 @@
         }
         updateComboUi();
         ex.pairs.forEach(function (p) {
-          if (state.masteredIds.indexOf(p.id) === -1) state.masteredIds.push(p.id);
+          markWordMastered(p);
           recordSrsReview(p.id, ms.mistakes === 0);
         });
         saveState();
@@ -2591,9 +2677,7 @@
         state.dailyMetrics.maxComboToday = currentLesson.combo;
       }
       if (ex.word) {
-        if (state.masteredIds.indexOf(ex.word.id) === -1) {
-          state.masteredIds.push(ex.word.id);
-        }
+        markWordMastered(ex.word);
         recordSrsReview(ex.word.id, true);
         var mIdx = state.mistakeIds.indexOf(ex.word.id);
         if (currentLesson.meta.isMistakeReview && mIdx !== -1) {
@@ -2886,7 +2970,7 @@
         if (isRight) {
           AUDIO.playCorrect();
           speedState.score += 1;
-          if (state.masteredIds.indexOf(target.id) === -1) state.masteredIds.push(target.id);
+          markWordMastered(target);
           recordSrsReview(target.id, true);
         } else {
           AUDIO.playWrong();
@@ -3318,15 +3402,29 @@
     };
     var tWords = clean(target);
     var sWords = clean(spoken);
-    if (!tWords.length) return { pct: 0, matched: 0, total: 0 };
-    var matched = 0;
-    tWords.forEach(function (w) {
-      if (sWords.indexOf(w) !== -1) matched += 1;
-    });
+    var m = tWords.length;
+    var n = sWords.length;
+    if (!m) return { pct: 0, matched: 0, total: 0 };
+
+    // Longest Common Subsequence (LCS) to enforce proper word order, not bag-of-words
+    var dp = [];
+    for (var i = 0; i <= m; i++) {
+      dp[i] = new Array(n + 1).fill(0);
+    }
+    for (var r = 1; r <= m; r++) {
+      for (var c = 1; c <= n; c++) {
+        if (tWords[r - 1] === sWords[c - 1]) {
+          dp[r][c] = dp[r - 1][c - 1] + 1;
+        } else {
+          dp[r][c] = Math.max(dp[r - 1][c], dp[r][c - 1]);
+        }
+      }
+    }
+    var lcsLen = dp[m][n];
     return {
-      pct: Math.round((matched / tWords.length) * 100),
-      matched: matched,
-      total: tWords.length
+      pct: Math.round((lcsLen / m) * 100),
+      matched: lcsLen,
+      total: m
     };
   }
 
@@ -3791,18 +3889,48 @@
 
     $("btnRefillHearts").addEventListener("click", function () {
       if (state.hearts >= MAX_HEARTS) return;
-      state.hearts = MAX_HEARTS;
-      saveState();
-      updateHud();
-      AUDIO.playCorrect();
-      $("heroSpeechText").textContent = withCharName(tDialect({
-        th: "เติมหัวใจฟรีให้เต็ม 5 ดวงเรียบร้อยครับ! ที่นี่เรียนฟรี 100% ไม่จำกัดรอบ",
-        isan: "เติมหัวใจฟรีให้เต็ม 5 ดวงแล้วเด้อ! เรียนฟรีบ่จำกัดรอบโลด",
-        north: "เติมหัวใจ๋ฟรีหื้อเต็ม 5 ดวงแล้วเน้อ! เฮียนฟรีบ่จำกัดรอบเจ้า",
-        south: "เติมหัวใจฟรีให้เต็ม 5 ดวงแล้วนะ! เรียนฟรี 100% ไม่จำกัดรอบเลย"
-      }));
-      setHeroMood("cheer");
+      startWeakSpotDrill();
     });
+
+    if ($("btnTogglePhonetics")) {
+      $("btnTogglePhonetics").addEventListener("click", function () {
+        state.hidePhonetics = !state.hidePhonetics;
+        saveState();
+        updateHud();
+        renderVocabBook(false);
+        AUDIO.playPop();
+      });
+    }
+
+    if ($("btnMobileToSurvival")) {
+      $("btnMobileToSurvival").addEventListener("click", function () {
+        renderSurvivalView();
+        switchView("survival");
+      });
+    }
+
+    if ($("btnMobileToStats")) {
+      $("btnMobileToStats").addEventListener("click", function () {
+        renderStatsView();
+        switchView("stats");
+      });
+    }
+
+    if ($("btnOpenPlacement")) {
+      $("btnOpenPlacement").addEventListener("click", startPlacementTest);
+    }
+
+    if ($("btnClosePlacement")) {
+      $("btnClosePlacement").addEventListener("click", function () {
+        $("placementModal").hidden = true;
+      });
+    }
+
+    if ($("placementModal")) {
+      $("placementModal").addEventListener("click", function (e) {
+        if (e.target === $("placementModal")) $("placementModal").hidden = true;
+      });
+    }
 
     // Vocab filters
     $("vocabSearchInput").addEventListener("input", function () {
@@ -4057,6 +4185,20 @@
 
     // Global keyboard shortcuts (1-4, Enter, ArrowLeft/ArrowRight)
     document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        if ($("survivalBigModal") && !$("survivalBigModal").hidden) {
+          $("survivalBigModal").hidden = true;
+          return;
+        }
+        if ($("placementModal") && !$("placementModal").hidden) {
+          $("placementModal").hidden = true;
+          return;
+        }
+        if ($("completeModal") && !$("completeModal").hidden) {
+          $("completeModal").hidden = true;
+          return;
+        }
+      }
       var tag = document.activeElement ? document.activeElement.tagName : "";
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if ($("assistantDrawer") && !$("assistantDrawer").hidden) return;
@@ -4303,26 +4445,102 @@
     }
   }
 
+  var PLACEMENT_QUESTIONS = [
+    { q: 'คำว่า "Water" แปลว่าอะไร?', opts: ["น้ำดื่ม", "ขนมปัง", "กาแฟ", "กระเป๋า"], ans: 0 },
+    { q: 'ข้อใดถูกไวยากรณ์?', opts: ["She are happy.", "She is happy.", "She am happy.", "She be happy."], ans: 1 },
+    { q: 'ประโยค "Can I have the bill?" ใช้ตอนไหน?', opts: ["ถามทางไปโรงแรม", "ขอเก็บเงินที่ร้านอาหาร", "ขอเปลี่ยนห้องพัก", "สมัครงาน"], ans: 1 },
+    { q: 'คำว่า "Deadline" หมายถึงอะไร?', opts: ["กำหนดส่งงานวันสุดท้าย", "วันหยุดประจำปี", "ห้องประชุมใหญ่", "เงินเดือน"], ans: 0 },
+    { q: 'ข้อใดสื่อสารในอดีตได้ถูกต้อง?', opts: ["I go to the market yesterday.", "I went to the market yesterday.", "I going to the market yesterday.", "I am go yesterday."], ans: 1 }
+  ];
+  var placementIdx = 0;
+  var placementScore = 0;
+
+  function renderPlacementStep() {
+    var body = $("placementBody");
+    if (!body) return;
+    if (placementIdx >= PLACEMENT_QUESTIONS.length) {
+      var levelId = placementScore >= 4 ? "advanced" : placementScore >= 2 ? "intermediate" : "beginner";
+      var levelTh = levelId === "advanced" ? "ก้าวหน้า (ระดับ 3)" : levelId === "intermediate" ? "พอมีพื้นฐาน (ระดับ 2)" : "มือใหม่ (ระดับ 1)";
+      state.placementLevel = levelId;
+      currentLevelId = levelId;
+      if (!state.placementRewarded) {
+        state.placementRewarded = true;
+        state.xp += 10;
+        state.totalXp += 10;
+        state.dailyXp += 10;
+      }
+      saveState();
+      updateHud();
+      AUDIO.playComplete();
+      body.innerHTML =
+        '<div class="placement-result">' +
+          '<h3>ผลวัดระดับของคุณ: ' + placementScore + ' / ' + PLACEMENT_QUESTIONS.length + '</h3>' +
+          '<p>แนะนำให้เริ่มฝึกที่ระดับ: <strong>' + levelTh + '</strong></p>' +
+          '<button class="btn btn-primary btn-block" id="btnPlacementApply" type="button">เริ่มเรียนระดับนี้เลย</button>' +
+        '</div>';
+      var applyBtn = $("btnPlacementApply");
+      if (applyBtn) {
+        applyBtn.addEventListener("click", function () {
+          $("placementModal").hidden = true;
+          renderLearningPath();
+        });
+      }
+      return;
+    }
+
+    var item = PLACEMENT_QUESTIONS[placementIdx];
+    body.innerHTML =
+      '<div class="placement-step">ข้อ ' + (placementIdx + 1) + ' / ' + PLACEMENT_QUESTIONS.length + '</div>' +
+      '<h3 class="placement-q">' + item.q + '</h3>' +
+      '<div class="placement-opts" id="placementOpts"></div>';
+
+    var optsEl = $("placementOpts");
+    item.opts.forEach(function (optText, idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-card";
+      btn.textContent = optText;
+      btn.addEventListener("click", function () {
+        if (idx === item.ans) {
+          placementScore += 1;
+          AUDIO.playCorrect();
+        } else {
+          AUDIO.playWrong();
+        }
+        placementIdx += 1;
+        renderPlacementStep();
+      });
+      optsEl.appendChild(btn);
+    });
+  }
+
+  function startPlacementTest() {
+    placementIdx = 0;
+    placementScore = 0;
+    if ($("placementModal")) $("placementModal").hidden = false;
+    renderPlacementStep();
+  }
+
   function renderStatsView() {
     var summaryGrid = $("statsSummaryGrid");
     var levelBox = $("statsLevelBreakdown");
     var catBox = $("statsCategoryList");
     if (!summaryGrid || !levelBox || !catBox) return;
 
-    var allWords = getAllWords();
-    var masteredCount = state.masteredIds.length;
-    var masteredPct = allWords.length ? Math.round((masteredCount / allWords.length) * 100) : 0;
+    var uniqueTotal = getUniqueWordCount();
+    var masteredCount = getUniqueMasteredCount();
+    var masteredPct = uniqueTotal ? Math.round((masteredCount / uniqueTotal) * 100) : 0;
     var storyDone = (DATA.stories || []).filter(function (s) {
       return state.completedLessons.indexOf("story-" + s.id) !== -1;
     }).length;
     var lessonDone = state.completedLessons.filter(function (id) {
-      return id.indexOf("story-") !== 0;
+      return id.indexOf("story-") !== 0 && id.indexOf("camp-") !== 0;
     }).length;
 
     var cards = [
       { label: "XP สะสมทั้งหมด", val: state.totalXp + " XP", sub: "วันนี้ +" + state.dailyXp + " XP" },
       { label: "เรียนต่อเนื่อง", val: state.streak + " วัน", sub: "ทำต่อไปทุกวัน!" },
-      { label: "คำศัพท์ที่จำได้", val: masteredCount + " / " + allWords.length, sub: "คิดเป็น " + masteredPct + "% ของคลัง" },
+      { label: "คำศัพท์ที่จำได้", val: masteredCount + " / " + uniqueTotal, sub: "คำไม่ซ้ำ • คิดเป็น " + masteredPct + "% ของคลัง" },
       { label: "ด่านที่ผ่านแล้ว", val: lessonDone + " ด่าน", sub: "จำลองสถานการณ์ " + storyDone + " / " + (DATA.stories || []).length + " ตอน" },
       { label: "สถิติโหมด 60 วิ", val: state.speedBestScore + " คะแนน", sub: "คำรอทวน SRS: " + getDueSrsWords().length + " คำ" },
       { label: "ฉายาที่ปลดล็อก", val: state.unlockedBadges.length + " / " + (ASSISTANT.badges || []).length, sub: "ชุดที่สะสม: " + state.ownedItems.length + " ชิ้น" }

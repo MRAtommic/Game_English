@@ -4,7 +4,33 @@
   var TELEMETRY_KEY = "baklae_admin_telemetry_v1";
   var GUEST_KEY = "baklae_guest_profile_v1";
   var ADMIN_SESSION_KEY = "baklae_admin_authed_v1";
-  var ADMIN_PIN = "1234";
+  var ADMIN_SALT = "baklae-admin-salt:";
+  var ADMIN_SHA256 = "fa879d7036aa6bd78cdf8ce86460b1a1ac306dc51583128114dfb2aa840270b7";
+  var ADMIN_FNV_FALLBACK = "7b010200";
+
+  function fnv1aHex(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+
+  function verifyAdminPin(pin) {
+    var salted = ADMIN_SALT + String(pin || "").trim();
+    if (window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") {
+      var bytes = new TextEncoder().encode(salted);
+      return window.crypto.subtle.digest("SHA-256", bytes).then(function (buf) {
+        var arr = Array.prototype.slice.call(new Uint8Array(buf));
+        var hex = arr.map(function (b) { return ("00" + b.toString(16)).slice(-2); }).join("");
+        return hex === ADMIN_SHA256;
+      }).catch(function () {
+        return fnv1aHex(salted) === ADMIN_FNV_FALLBACK;
+      });
+    }
+    return Promise.resolve(fnv1aHex(salted) === ADMIN_FNV_FALLBACK);
+  }
 
   function nowIso() {
     return new Date().toISOString();
@@ -634,20 +660,22 @@
         var input = document.getElementById("adminPinInput");
         var err = document.getElementById("adminPinError");
         var pin = input ? input.value.trim() : "";
-        if (pin === ADMIN_PIN) {
-          setAdminAuthed(true);
-          closeAdminModal();
-          if (typeof window.__baklaeSwitchView === "function") {
-            window.__baklaeSwitchView("admin");
+        verifyAdminPin(pin).then(function (ok) {
+          if (ok) {
+            setAdminAuthed(true);
+            closeAdminModal();
+            if (typeof window.__baklaeSwitchView === "function") {
+              window.__baklaeSwitchView("admin");
+            }
+            renderAdminDashboard();
+          } else {
+            if (err) err.hidden = false;
+            if (input) {
+              input.value = "";
+              input.focus();
+            }
           }
-          renderAdminDashboard();
-        } else {
-          if (err) err.hidden = false;
-          if (input) {
-            input.value = "";
-            input.focus();
-          }
-        }
+        });
       });
     }
 

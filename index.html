@@ -246,6 +246,10 @@
                       <button class="seg-btn" data-speech-speed="fast" type="button">เร็ว</button>
                     </div>
                   </div>
+                  <div class="voice-speed-row">
+                    <span>คำอ่านภาษาไทย:</span>
+                    <button class="btn btn-outline btn-sm" id="btnTogglePhonetics" type="button">คำอ่านไทย: แสดง</button>
+                  </div>
                   <div class="voice-settings-row" id="voiceSettingsRow">
                     <label for="thaiVoiceSelect">เสียงที่ใช้:</label>
                     <select id="thaiVoiceSelect" class="voice-select" aria-label="เลือกเสียงพูดของบักแหล่"></select>
@@ -261,7 +265,10 @@
                 <h2 class="units-section-title">หมวดหมู่คำศัพท์ทั้งหมด</h2>
                 <p class="units-section-sub">เลือกหมวดที่สนใจเพื่อเริ่มฝึกคำศัพท์ หรือกด "ท่องศัพท์" เพื่อดูคำอ่านก่อน</p>
               </div>
-              <span class="units-section-pill">16 หมวด • คำศัพท์ &amp; ไวยากรณ์</span>
+              <div class="units-head-actions">
+                <button class="btn btn-outline btn-sm" id="btnOpenPlacement" type="button">วัดระดับ 1 นาที</button>
+                <span class="units-section-pill">16 หมวด • คำศัพท์ &amp; ไวยากรณ์</span>
+              </div>
             </div>
             <div class="units-container" id="unitsContainer"></div>
           </div>
@@ -333,8 +340,8 @@
               </div>
               <div class="mini-feature-card">
                 <div>
-                  <strong>เจาะจุดอ่อน 3 นาที</strong>
-                  <p class="muted" id="weakDrillLabel">ฝึกเฉพาะคำที่พลาดบ่อย &amp; ใกล้ลืม</p>
+                  <strong>ทบทวนอัจฉริยะ (Smart Review)</strong>
+                  <p class="muted" id="weakDrillLabel">รวมคำผิดบ่อย + ถึงรอบทวน SRS ในจุดเดียว</p>
                 </div>
                 <button class="btn btn-primary btn-sm" id="btnStartWeakDrill" type="button">
                   ฝึกเลย
@@ -435,8 +442,11 @@
       <section class="view" id="viewStory">
         <div class="story-hub">
           <div class="story-hub-header">
-            <h1 class="story-hub-title">จำลองสถานการณ์จริง</h1>
-            <p class="story-hub-sub">เรียนภาษาอังกฤษผ่านเรื่องราวสมจริง ช่วยเหลือชาวต่างชาติ สัมภาษณ์งาน และอีกมากมาย</p>
+            <div>
+              <h1 class="story-hub-title">จำลองสถานการณ์จริง</h1>
+              <p class="story-hub-sub">เรียนภาษาอังกฤษผ่านเรื่องราวสมจริง ช่วยเหลือชาวต่างชาติ สัมภาษณ์งาน และอีกมากมาย</p>
+            </div>
+            <button class="btn btn-outline btn-sm mobile-shortcut-btn" id="btnMobileToSurvival" type="button">เปิดประโยคเอาตัวรอด</button>
           </div>
           <div class="campaign-strip" id="storyCampaignStrip"></div>
           <div class="story-cards-grid" id="storyCardsGrid"></div>
@@ -618,6 +628,7 @@
         <div class="data-backup-bar">
           <span class="muted">จัดการข้อมูลความคืบหน้าในเครื่อง:</span>
           <div class="data-backup-actions">
+            <button class="btn btn-secondary btn-sm mobile-shortcut-btn" id="btnMobileToStats" type="button">ดูสถิติการเรียน</button>
             <button class="btn btn-outline btn-sm" id="btnExportProgress" type="button">สำรองข้อมูล (.json)</button>
             <button class="btn btn-ghost btn-sm" id="btnResetProgress" type="button">เริ่มใหม่ทั้งหมด</button>
           </div>
@@ -808,7 +819,7 @@
             <div>
               <span class="badge-pill">Admin Mode</span>
               <h1>แดชบอร์ด KPI และสถิติผู้เล่น</h1>
-              <p class="muted">ติดตามจำนวนผู้เล่น ด่านที่เล่น และความคืบหน้าแบบไม่ต้องสมัครสมาชิก (ระบุตัวตนด้วย Guest ID)</p>
+              <p class="muted">ติดตามจำนวนผู้เล่น ด่านที่เล่น และความคืบหน้าแบบไม่ต้องสมัครสมาชิก (ระบุตัวตนด้วย Guest ID • โหมด Static บน GitHub Pages ใช้การยืนยันตัวตนฝั่งเบราว์เซอร์ หากใช้จริงระดับองค์กรแนะนำเชื่อมต่อ Backend/Supabase)</p>
             </div>
             <div class="admin-header-actions">
               <button class="btn btn-outline btn-sm" id="btnAdminRefresh" type="button">รีเฟรชข้อมูล</button>
@@ -949,7 +960,7 @@
   </aside>
 
   <!-- หน้าต่างสรุปผลเมื่อจบด่าน -->
-  <div class="modal-backdrop" id="completeModal" hidden>
+  <div class="modal-backdrop" id="completeModal" role="dialog" aria-modal="true" aria-labelledby="completeTitle" hidden>
     <div class="modal-card">
       <div class="modal-avatar" id="completeAvatar"></div>
       <h2 id="completeTitle">ผ่านด่านเรียบร้อยแล้ว!</h2>
@@ -981,8 +992,20 @@
     </div>
   </div>
 
+  <!-- หน้าต่างแบบทดสอบวัดระดับ 1 นาที -->
+  <div class="modal-backdrop" id="placementModal" role="dialog" aria-modal="true" aria-labelledby="placementTitle" hidden>
+    <div class="modal-card placement-card">
+      <h2 id="placementTitle">วัดระดับภาษาอังกฤษ (1 นาที)</h2>
+      <p class="muted">ตอบ 5 ข้อเพื่อดูว่าคุณควรเริ่มจากระดับไหน พร้อมรับโบนัส +10 XP</p>
+      <div id="placementBody"></div>
+      <div class="modal-actions" style="margin-top:12px;">
+        <button class="btn btn-outline btn-block" id="btnClosePlacement" type="button">ปิด</button>
+      </div>
+    </div>
+  </div>
+
   <!-- หน้าต่างแสดงประโยคตัวใหญ่ให้ชาวต่างชาติอ่าน -->
-  <div class="modal-backdrop" id="survivalBigModal" hidden>
+  <div class="modal-backdrop" id="survivalBigModal" role="dialog" aria-modal="true" aria-labelledby="survivalBigEn" hidden>
     <div class="modal-card survival-big-card">
       <p class="muted" id="survivalBigTh"></p>
       <h2 class="survival-big-en" id="survivalBigEn"></h2>
@@ -995,9 +1018,9 @@
   </div>
 
   <!-- หน้าต่างเข้าสู่ระบบ Admin -->
-  <div class="modal-backdrop" id="adminLoginModal" hidden>
+  <div class="modal-backdrop" id="adminLoginModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" hidden>
     <div class="modal-card admin-login-card">
-      <h2>เข้าสู่ระบบผู้ดูแล (Admin)</h2>
+      <h2 id="adminModalTitle">เข้าสู่ระบบผู้ดูแล (Admin)</h2>
       <p class="muted">กรอกรหัสผ่านเพื่อดูแดชบอร์ด KPI และสถิติผู้เล่น</p>
       <form id="adminLoginForm" class="admin-login-form">
         <input type="password" id="adminPinInput" class="admin-pin-input" inputmode="numeric"
