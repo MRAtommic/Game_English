@@ -21,6 +21,7 @@
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Prompt:wght@500;600;700&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 
 <body>
@@ -171,8 +172,9 @@
           <span id="themeLabel">โหมดมืด</span>
         </button>
         <button class="sound-pill-btn guest-pill-btn" id="btnGuestRename" type="button"
-          title="คลิกเพื่อตั้งชื่อเล่นของคุณ (ไม่ต้องสมัครสมาชิก)">
-          <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          title="บัญชีผู้เล่น / เข้าสู่ระบบด้วย Google">
+          <img class="guest-avatar-img" id="guestAvatarImg" alt="" hidden />
+          <svg class="ui-icon-sm" id="guestAvatarSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
             <circle cx="12" cy="7" r="4" />
@@ -1013,6 +1015,39 @@
       <div class="modal-actions">
         <button class="btn btn-secondary btn-block" id="btnSurvivalBigSpeak" type="button">ฟังเสียงดังชัด</button>
         <button class="btn btn-outline btn-block" id="btnCloseSurvivalBig" type="button">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- หน้าต่างบัญชีผู้เล่น (ล็อกอิน Google หรือตั้งชื่อเล่น) -->
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" hidden>
+    <div class="modal-card auth-modal-card">
+      <h2 id="authModalTitle">บัญชีผู้เล่น</h2>
+      <p class="muted">ล็อกอินด้วย Google เพื่อบันทึกชื่อและสถิติผู้เล่นของคุณ หรือเล่นต่อแบบ Guest ได้ทันที</p>
+
+      <div id="authSignedInBox" class="auth-signed-in-box" hidden>
+        <img id="authGooglePic" class="auth-google-pic" alt="" />
+        <div>
+          <strong id="authGoogleName"></strong>
+          <p class="muted" id="authGoogleEmail"></p>
+        </div>
+        <button class="btn btn-outline btn-sm" id="btnGoogleSignOut" type="button">ออกจากระบบ Google</button>
+      </div>
+
+      <div id="authSignedOutBox" class="auth-signed-out-box">
+        <div id="gSignInBtnWrap" class="google-btn-wrap"></div>
+        <p class="muted auth-origin-hint" id="gSignInFallbackHint" hidden>
+          หากปุ่ม Google ไม่แสดง กรุณาเพิ่มโดเมนนี้ใน Authorized JavaScript origins ของ Google Cloud Console
+        </p>
+        <div class="auth-divider"><span>หรือตั้งชื่อเล่น (ไม่ต้องสมัครสมาชิก)</span></div>
+        <form id="guestNicknameForm" class="auth-nick-form">
+          <input type="text" id="guestNickInput" class="admin-search-input" maxlength="24" placeholder="พิมพ์ชื่อเล่นของคุณ..." />
+          <button class="btn btn-primary btn-sm" type="submit">บันทึกชื่อ</button>
+        </form>
+      </div>
+
+      <div class="modal-actions" style="margin-top:14px;">
+        <button class="btn btn-outline btn-block" id="btnCloseAuthModal" type="button">ปิด</button>
       </div>
     </div>
   </div>

@@ -3,7 +3,9 @@
 
   var TELEMETRY_KEY = "baklae_admin_telemetry_v1";
   var GUEST_KEY = "baklae_guest_profile_v1";
+  var GOOGLE_USER_KEY = "baklae_google_user_v1";
   var ADMIN_SESSION_KEY = "baklae_admin_authed_v1";
+  var GOOGLE_CLIENT_ID = "38422568920-1ahu4gj5v17jehljgjdcted7ajerhsnr.apps.googleusercontent.com";
   var ADMIN_SALT = "baklae-admin-salt:";
   var ADMIN_SHA256 = "fa879d7036aa6bd78cdf8ce86460b1a1ac306dc51583128114dfb2aa840270b7";
   var ADMIN_FNV_FALLBACK = "7b010200";
@@ -131,19 +133,65 @@
     } catch (e) {}
   }
 
+  function loadGoogleUser() {
+    try {
+      var raw = localStorage.getItem(GOOGLE_USER_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.sub) return parsed;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function saveGoogleUser(user) {
+    try {
+      if (user) localStorage.setItem(GOOGLE_USER_KEY, JSON.stringify(user));
+      else localStorage.removeItem(GOOGLE_USER_KEY);
+    } catch (e) {}
+  }
+
+  function parseJwtPayload(token) {
+    try {
+      var parts = String(token || "").split(".");
+      if (parts.length < 2) return null;
+      var base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (base64.length % 4) base64 += "=";
+      var bin = atob(base64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var json = new TextDecoder("utf-8").decode(bytes);
+      return JSON.parse(json);
+    } catch (e) {
+      return null;
+    }
+  }
+
   var guestProfile = loadGuestProfile();
+  var googleUser = loadGoogleUser();
   var sessionRecorded = false;
   var activeStageFilter = "all";
   var selectedUserId = "";
   var userSearchQuery = "";
 
+  function getActiveUserId() {
+    return googleUser && googleUser.sub ? "google-" + googleUser.sub : guestProfile.guestId;
+  }
+
+  function getActiveDisplayName() {
+    return googleUser && googleUser.name ? googleUser.name : guestProfile.displayName;
+  }
+
   function ensureUserRecord(tel, extraState) {
-    var gid = guestProfile.guestId;
+    var gid = getActiveUserId();
     var u = tel.users[gid];
     if (!u) {
       u = {
         guestId: gid,
-        displayName: guestProfile.displayName,
+        displayName: getActiveDisplayName(),
+        email: googleUser && googleUser.email ? googleUser.email : "",
+        picture: googleUser && googleUser.picture ? googleUser.picture : "",
+        authProvider: googleUser ? "google" : "guest",
         firstSeen: nowIso(),
         lastSeen: nowIso(),
         sessionsCount: 0,
@@ -155,7 +203,12 @@
       };
       tel.users[gid] = u;
     }
-    u.displayName = guestProfile.displayName;
+    u.displayName = getActiveDisplayName();
+    if (googleUser) {
+      u.email = googleUser.email || u.email || "";
+      u.picture = googleUser.picture || u.picture || "";
+      u.authProvider = "google";
+    }
     u.lastSeen = nowIso();
     u.deviceType = detectDeviceType();
     if (extraState) {
@@ -308,11 +361,121 @@
   function renderGuestBadge() {
     var labelEl = document.getElementById("guestProfileLabel");
     if (labelEl) {
-      labelEl.textContent = guestProfile.displayName;
+      labelEl.textContent = getActiveDisplayName();
     }
     var idEl = document.getElementById("guestProfileId");
     if (idEl) {
-      idEl.textContent = guestProfile.guestId;
+      idEl.textContent = googleUser ? googleUser.email : guestProfile.guestId;
+    }
+    var imgEl = document.getElementById("guestAvatarImg");
+    var svgEl = document.getElementById("guestAvatarSvg");
+    if (imgEl && svgEl) {
+      if (googleUser && googleUser.picture) {
+        imgEl.src = googleUser.picture;
+        imgEl.hidden = false;
+        svgEl.style.display = "none";
+      } else {
+        imgEl.hidden = true;
+        svgEl.style.display = "";
+      }
+    }
+  }
+
+  function renderAuthModalState() {
+    var inBox = document.getElementById("authSignedInBox");
+    var outBox = document.getElementById("authSignedOutBox");
+    var pic = document.getElementById("authGooglePic");
+    var nameEl = document.getElementById("authGoogleName");
+    var emailEl = document.getElementById("authGoogleEmail");
+    var nickInput = document.getElementById("guestNickInput");
+    if (inBox && outBox) {
+      if (googleUser) {
+        inBox.hidden = false;
+        outBox.hidden = true;
+        if (pic) pic.src = googleUser.picture || "";
+        if (nameEl) nameEl.textContent = googleUser.name || "";
+        if (emailEl) emailEl.textContent = googleUser.email || "";
+      } else {
+        inBox.hidden = true;
+        outBox.hidden = false;
+        if (nickInput) nickInput.value = guestProfile.displayName || "";
+        renderGoogleSignInButton();
+      }
+    }
+  }
+
+  function handleGoogleCredentialResponse(response) {
+    var payload = parseJwtPayload(response && response.credential);
+    if (!payload || !payload.sub) return;
+    var oldGuestId = guestProfile.guestId;
+    googleUser = {
+      sub: payload.sub,
+      name: payload.name || payload.email || "Google User",
+      email: payload.email || "",
+      picture: payload.picture || "",
+      signedInAt: nowIso()
+    };
+    saveGoogleUser(googleUser);
+
+    var tel = loadTelemetry();
+    var newId = getActiveUserId();
+    var oldRec = tel.users[oldGuestId];
+    if (oldRec && !tel.users[newId]) {
+      oldRec.guestId = newId;
+      oldRec.displayName = googleUser.name;
+      oldRec.email = googleUser.email;
+      oldRec.picture = googleUser.picture;
+      oldRec.authProvider = "google";
+      tel.users[newId] = oldRec;
+      delete tel.users[oldGuestId];
+    }
+    var u = ensureUserRecord(tel);
+    var evt = {
+      id: "ev-" + Date.now(),
+      guestId: u.guestId,
+      displayName: u.displayName,
+      eventType: "visit",
+      stageId: "",
+      stageTitle: "เข้าสู่ระบบด้วย Google (" + (googleUser.email || "") + ")",
+      passed: true,
+      accuracy: null,
+      xp: 0,
+      timestamp: nowIso()
+    };
+    tel.events.unshift(evt);
+    saveTelemetry(tel);
+    pushToCloudIfConfigured(tel, evt, u);
+
+    renderGuestBadge();
+    renderAuthModalState();
+    var modal = document.getElementById("authModal");
+    if (modal) modal.hidden = true;
+  }
+
+  var gisInitialized = false;
+  function renderGoogleSignInButton() {
+    var wrap = document.getElementById("gSignInBtnWrap");
+    var hint = document.getElementById("gSignInFallbackHint");
+    if (!wrap) return;
+    if (window.google && window.google.accounts && window.google.accounts.id) {
+      if (!gisInitialized) {
+        gisInitialized = true;
+        window.google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleGoogleCredentialResponse
+        });
+      }
+      wrap.innerHTML = "";
+      window.google.accounts.id.renderButton(wrap, {
+        theme: "outline",
+        size: "large",
+        text: "signin_with",
+        shape: "pill",
+        width: 280
+      });
+      if (hint) hint.hidden = true;
+    } else if (hint) {
+      hint.hidden = false;
     }
   }
 
@@ -534,6 +697,7 @@
         if (!q) return true;
         return (
           (u.displayName || "").toLowerCase().indexOf(q) !== -1 ||
+          (u.email || "").toLowerCase().indexOf(q) !== -1 ||
           (u.guestId || "").toLowerCase().indexOf(q) !== -1
         );
       });
@@ -543,9 +707,13 @@
         userTableBody.innerHTML = filteredUsers.map(function (u) {
           var stageCount = Object.keys(u.completedStages || {}).length;
           var isSelected = selectedUserId === u.guestId;
+          var providerBadge = u.authProvider === "google"
+            ? '<span class="admin-google-badge">Google</span> '
+            : "";
+          var subId = u.email ? u.email : u.guestId;
           return (
             '<tr class="admin-user-row' + (isSelected ? " is-selected" : "") + '" data-uid="' + escapeHtml(u.guestId) + '">' +
-              '<td><strong>' + escapeHtml(u.displayName) + '</strong><br><small class="muted">' + escapeHtml(u.guestId) + '</small></td>' +
+              '<td>' + providerBadge + '<strong>' + escapeHtml(u.displayName) + '</strong><br><small class="muted">' + escapeHtml(subId) + '</small></td>' +
               '<td>' + escapeHtml(u.deviceType || "-") + '</td>' +
               '<td>' + (u.sessionsCount || 0) + ' ครั้ง</td>' +
               '<td>' + stageCount + ' ด่าน</td>' +
@@ -648,8 +816,9 @@
     }
 
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && adminLoginModal && !adminLoginModal.hidden) {
-        closeAdminModal();
+      if (e.key === "Escape") {
+        if (adminLoginModal && !adminLoginModal.hidden) closeAdminModal();
+        if (authModal && !authModal.hidden) authModal.hidden = true;
       }
     });
 
@@ -819,14 +988,49 @@
       });
     }
 
-    // Guest quick rename
+    // Account / Google Sign-In modal
+    var authModal = document.getElementById("authModal");
     var btnGuestRename = document.getElementById("btnGuestRename");
     if (btnGuestRename) {
       btnGuestRename.addEventListener("click", function () {
-        var name = prompt("ตั้งชื่อเล่นของคุณ (ไม่ต้องสมัครสมาชิก):", guestProfile.displayName);
-        if (name !== null && name.trim()) {
-          setGuestName(name);
+        if (authModal) {
+          renderAuthModalState();
+          authModal.hidden = false;
         }
+      });
+    }
+    var btnCloseAuthModal = document.getElementById("btnCloseAuthModal");
+    if (btnCloseAuthModal && authModal) {
+      btnCloseAuthModal.addEventListener("click", function () {
+        authModal.hidden = true;
+      });
+    }
+    if (authModal) {
+      authModal.addEventListener("click", function (e) {
+        if (e.target === authModal) authModal.hidden = true;
+      });
+    }
+    var nickForm = document.getElementById("guestNicknameForm");
+    if (nickForm) {
+      nickForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var nickInput = document.getElementById("guestNickInput");
+        if (nickInput && nickInput.value.trim()) {
+          setGuestName(nickInput.value);
+          if (authModal) authModal.hidden = true;
+        }
+      });
+    }
+    var btnGoogleSignOut = document.getElementById("btnGoogleSignOut");
+    if (btnGoogleSignOut) {
+      btnGoogleSignOut.addEventListener("click", function () {
+        googleUser = null;
+        saveGoogleUser(null);
+        if (window.google && window.google.accounts && window.google.accounts.id) {
+          try { window.google.accounts.id.disableAutoSelect(); } catch (e) {}
+        }
+        renderGuestBadge();
+        renderAuthModalState();
       });
     }
 
