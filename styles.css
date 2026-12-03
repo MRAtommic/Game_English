@@ -5227,11 +5227,11 @@ html[data-theme="dark"] .admin-event-item {
     bottom: 0;
     width: 100%;
     z-index: 60;
-    background: var(--bg-card);
+    background: #ffffff;
     border-top: 1px solid var(--border);
     border-radius: 16px 16px 0 0;
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.12);
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -5239,6 +5239,10 @@ html[data-theme="dark"] .admin-event-item {
     gap: 2px;
     overflow-x: auto;
     scrollbar-width: none;
+  }
+
+  body.theme-dark .nav-tabs {
+    background: #0f172a;
   }
 
   .nav-tabs::-webkit-scrollbar {
