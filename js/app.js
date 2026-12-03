@@ -473,9 +473,9 @@
     if ($("weakDrillLabel")) {
       if (state.mistakeIds.length > 0 || dueWords.length > 0) {
         $("weakDrillLabel").textContent =
-          "คำผิด " + state.mistakeIds.length + " • ถึงรอบทวน " + dueWords.length + " (จบแล้วเติมหัวใจฟรี)";
+          "คำผิด " + state.mistakeIds.length + " • รอทวน " + dueWords.length + " คำ";
       } else {
-        $("weakDrillLabel").textContent = "สุ่มฝึก 6 คำสำคัญ • จบแล้วเติมหัวใจเต็มฟรี";
+        $("weakDrillLabel").textContent = "ทวน 6 คำสำคัญ • เติมหัวใจฟรี";
       }
     }
 
@@ -696,9 +696,10 @@
       tab.classList.toggle("is-active", isActive);
     });
 
-    var showFab = viewName === "learn" || viewName === "unit" || viewName === "vocab" || viewName === "grammar" || viewName === "shop" || viewName === "story" || viewName === "stats" || viewName === "survival";
+    var showFab = viewName === "unit" || viewName === "vocab" || viewName === "grammar" || viewName === "shop" || viewName === "story" || viewName === "stats" || viewName === "survival";
     $("btnOpenChatFab").hidden = !showFab;
     document.body.classList.toggle("is-immersive", !showFab);
+    document.body.classList.toggle("is-learn-view", viewName === "learn");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -4630,6 +4631,8 @@
     renderVocabBook();
     bindEvents();
     startBaklaeCompanionLoop();
+    document.body.classList.add("is-learn-view");
+    if ($("btnOpenChatFab")) $("btnOpenChatFab").hidden = true;
     if (window.BAKLAE_ADMIN) {
       window.BAKLAE_ADMIN.recordVisit(state);
     }

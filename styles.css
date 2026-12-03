@@ -97,7 +97,7 @@ button {
 }
 
 .left-rail {
-  width: 220px;
+  width: 232px;
   flex-shrink: 0;
   position: sticky;
   top: 18px;
@@ -163,14 +163,15 @@ button {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 11px 14px;
+  gap: 10px;
+  padding: 10px 12px;
   border-radius: 14px;
   border: 2px solid transparent;
   background: transparent;
   color: var(--text-muted);
   font-weight: 700;
-  font-size: 0.94rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
   text-align: left;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
@@ -2617,12 +2618,16 @@ button {
 /* Responsive Laptop, Tablet & Mobile UX/UI */
 @media (max-width: 1180px) and (min-width: 981px) {
   .left-rail {
-    width: 204px;
+    width: 218px;
   }
 
   .learn-grid {
-    grid-template-columns: minmax(0, 1fr) 256px;
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr) 264px;
+    gap: 18px;
+  }
+
+  .units-container {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -5006,4 +5011,28 @@ html[data-theme="dark"] .admin-event-item {
   background: rgba(28, 176, 246, 0.14);
   color: var(--indigo-text);
   vertical-align: middle;
+}
+
+/* ============================================
+   Desktop Visual Breathing Room & Declutter
+   ============================================ */
+.mini-feature-card .btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.unit-summary-card .unit-level-pills {
+  display: none;
+}
+
+.unit-summary-actions .btn {
+  white-space: nowrap;
+  font-size: 0.84rem;
+  padding: 9px 10px;
+}
+
+@media (min-width: 761px) {
+  body.is-learn-view .left-rail-bottom .lang-menu-wrap {
+    display: none;
+  }
 }
