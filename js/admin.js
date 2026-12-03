@@ -388,6 +388,7 @@
     var nameEl = document.getElementById("authGoogleName");
     var emailEl = document.getElementById("authGoogleEmail");
     var nickInput = document.getElementById("guestNickInput");
+    var closeBtn = document.getElementById("btnCloseAuthModal");
     if (inBox && outBox) {
       if (googleUser) {
         inBox.hidden = false;
@@ -395,10 +396,12 @@
         if (pic) pic.src = googleUser.picture || "";
         if (nameEl) nameEl.textContent = googleUser.name || "";
         if (emailEl) emailEl.textContent = googleUser.email || "";
+        if (closeBtn) closeBtn.textContent = "ปิด";
       } else {
         inBox.hidden = true;
         outBox.hidden = false;
         if (nickInput) nickInput.value = guestProfile.displayName || "";
+        if (closeBtn) closeBtn.textContent = "ข้าม / เล่นต่อโดยไม่ต้องล็อกอิน";
         renderGoogleSignInButton();
       }
     }
