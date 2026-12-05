@@ -347,8 +347,7 @@
     $("drawerAvatar").innerHTML = ASSISTANT.getAvatarSvg("happy", eq);
     $("completeAvatar").innerHTML = ASSISTANT.getAvatarSvg("cheer", eq);
     if ($("shopPreviewAvatar")) {
-      var shopMood = (eq && (eq.avatarStyle || "3d") === "3d") ? "fullbody" : "cheer";
-      $("shopPreviewAvatar").innerHTML = ASSISTANT.getAvatarSvg(shopMood, eq);
+      $("shopPreviewAvatar").innerHTML = ASSISTANT.getAvatarSvg("cheer", eq);
     }
   }
 
@@ -1530,34 +1529,11 @@
   };
 
   function renderPersonalizeControls() {
-    var styleRow = $("avatarStyleRow");
     var genderRow = $("genderToggleRow");
     var skinRow = $("skinToneRow");
     var hairColorRow = $("hairColorRow");
     var hairStyleRow = $("hairStyleRow");
     if (!skinRow || !hairColorRow || !hairStyleRow) return;
-
-    if (styleRow) {
-      styleRow.innerHTML = "";
-      var activeStyle = state.equippedOutfit.avatarStyle || "3d";
-      [
-        { id: "3d", label: "3D สมจริง (แนะนำ)" },
-        { id: "custom", label: "แต่งตัวอิสระ (เปลี่ยนชุด/หน้า)" }
-      ].forEach(function (st) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "hair-pill-btn" + (activeStyle === st.id ? " is-active" : "");
-        btn.textContent = st.label;
-        btn.addEventListener("click", function () {
-          state.equippedOutfit.avatarStyle = st.id;
-          AUDIO.playPop();
-          saveState();
-          renderAvatars("happy");
-          renderWardrobeShop();
-        });
-        styleRow.appendChild(btn);
-      });
-    }
 
     if (genderRow) {
       genderRow.innerHTML = "";
@@ -1570,7 +1546,6 @@
         btn.className = "hair-pill-btn" + ((state.equippedOutfit.gender || "male") === g.id ? " is-active" : "");
         btn.textContent = g.label;
         btn.addEventListener("click", function () {
-          state.equippedOutfit.avatarStyle = "custom";
           state.equippedOutfit.gender = g.id;
           if (g.id === "female" && state.equippedOutfit.hairStyle === "comma") {
             state.equippedOutfit.hairStyle = "longwave";
@@ -1595,7 +1570,6 @@
       btn.title = tone.name;
       btn.setAttribute("aria-label", "สีผิว " + tone.name);
       btn.addEventListener("click", function () {
-        state.equippedOutfit.avatarStyle = "custom";
         state.equippedOutfit.skin = tone.id;
         AUDIO.playPop();
         saveState();
@@ -1614,7 +1588,6 @@
       btn.title = hc.name;
       btn.setAttribute("aria-label", "สีผม " + hc.name);
       btn.addEventListener("click", function () {
-        state.equippedOutfit.avatarStyle = "custom";
         state.equippedOutfit.hairColor = hc.id;
         AUDIO.playPop();
         saveState();
@@ -1631,7 +1604,6 @@
       btn.className = "hair-pill-btn" + (state.equippedOutfit.hairStyle === hs.id ? " is-active" : "");
       btn.textContent = hs.name;
       btn.addEventListener("click", function () {
-        state.equippedOutfit.avatarStyle = "custom";
         state.equippedOutfit.hairStyle = hs.id;
         AUDIO.playPop();
         saveState();
@@ -1646,8 +1618,7 @@
     if ($("shopXpBalance")) $("shopXpBalance").textContent = state.xp + " XP";
     if ($("shopTotalXp")) $("shopTotalXp").textContent = state.totalXp + " XP";
     if ($("shopPreviewAvatar")) {
-      var shopMood = (state.equippedOutfit.avatarStyle || "3d") === "3d" ? "fullbody" : "cheer";
-      $("shopPreviewAvatar").innerHTML = ASSISTANT.getAvatarSvg(shopMood, state.equippedOutfit);
+      $("shopPreviewAvatar").innerHTML = ASSISTANT.getAvatarSvg("cheer", state.equippedOutfit);
     }
     renderPersonalizeControls();
 
@@ -1663,7 +1634,7 @@
       var owned = state.ownedItems.indexOf(item.id) !== -1;
       var equipped = state.equippedOutfit[item.slot] === item.id;
 
-      var previewOutfit = Object.assign({}, state.equippedOutfit, { avatarStyle: "custom" });
+      var previewOutfit = Object.assign({}, state.equippedOutfit);
       previewOutfit[item.slot] = item.id;
 
       var card = document.createElement("div");
@@ -1782,7 +1753,6 @@
       if (state.xp < item.price) return;
       state.xp -= item.price;
       state.ownedItems.push(item.id);
-      state.equippedOutfit.avatarStyle = "custom";
       state.equippedOutfit[item.slot] = item.id;
       AUDIO.playComplete();
       reaction = tDialect({
@@ -1792,7 +1762,6 @@
         south: "หล่อจังหู! ขอบคุณมากนะที่แลก " + item.name + " ให้บักแหล่!"
       });
     } else {
-      state.equippedOutfit.avatarStyle = "custom";
       state.equippedOutfit[item.slot] = item.id;
       AUDIO.playPop();
       reaction = tDialect({
