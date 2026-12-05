@@ -415,8 +415,7 @@
 
   function renderHeartTimerElements() {
     var isLow = state.hearts < MAX_HEARTS;
-    var cd = isLow ? formatHeartCountdown() : "";
-    var badgeText = isLow ? "+1 " + cd : "";
+    var badgeText = isLow ? formatHeartCountdown() : "";
 
     var timerEl = $("heartRegenTimer");
     if (timerEl) {
@@ -427,13 +426,6 @@
     if (lessonTimerEl) {
       lessonTimerEl.textContent = badgeText;
       lessonTimerEl.hidden = !isLow;
-    }
-    var noteEl = $("heartRegenNote");
-    if (noteEl) {
-      noteEl.classList.toggle("is-counting", isLow);
-      noteEl.textContent = isLow
-        ? "หัวใจเพิ่ม +1 ดวงในอีก " + cd + " นาที (สูงสุด " + MAX_HEARTS + " ดวง)"
-        : "หัวใจเต็ม " + MAX_HEARTS + "/" + MAX_HEARTS + " ดวง • เติม +1 ดวงทุก 3 นาที";
     }
   }
 
