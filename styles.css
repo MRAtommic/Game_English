@@ -2701,8 +2701,13 @@ button {
     justify-content: flex-start;
   }
 
-  .daily-goal-card {
+  .daily-plan-card {
     order: 3;
+    margin-bottom: 0;
+  }
+
+  .daily-goal-card {
+    order: 4;
     padding: 10px 14px;
   }
 
@@ -2715,18 +2720,23 @@ button {
   }
 
   .units-section-head {
-    order: 3;
+    order: 5;
     margin: 6px 0 2px;
   }
 
+  .units-filter-bar {
+    order: 6;
+    margin-bottom: 4px;
+  }
+
   .units-container {
-    order: 4;
+    order: 7;
     grid-template-columns: 1fr;
     gap: 10px;
   }
 
   .special-modes-grid {
-    order: 5;
+    order: 8;
     width: 100%;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -2734,7 +2744,7 @@ button {
   }
 
   .quests-card {
-    order: 6;
+    order: 9;
     width: 100%;
   }
 
