@@ -413,22 +413,37 @@
     return mins + ":" + (secs < 10 ? "0" : "") + secs;
   }
 
+  function renderHeartTimerElements() {
+    var isLow = state.hearts < MAX_HEARTS;
+    var cd = isLow ? formatHeartCountdown() : "";
+    var badgeText = isLow ? "+1 " + cd : "";
+
+    var timerEl = $("heartRegenTimer");
+    if (timerEl) {
+      timerEl.textContent = badgeText;
+      timerEl.hidden = !isLow;
+    }
+    var lessonTimerEl = $("lessonHeartTimer");
+    if (lessonTimerEl) {
+      lessonTimerEl.textContent = badgeText;
+      lessonTimerEl.hidden = !isLow;
+    }
+    var noteEl = $("heartRegenNote");
+    if (noteEl) {
+      noteEl.classList.toggle("is-counting", isLow);
+      noteEl.textContent = isLow
+        ? "หัวใจเพิ่ม +1 ดวงในอีก " + cd + " นาที (สูงสุด " + MAX_HEARTS + " ดวง)"
+        : "หัวใจเต็ม " + MAX_HEARTS + "/" + MAX_HEARTS + " ดวง • เติม +1 ดวงทุก 3 นาที";
+    }
+  }
+
   function updateHeartTimerUi() {
     var changed = syncHeartRegen(false);
     if (changed) {
       updateHud();
       return;
     }
-    var timerEl = $("heartRegenTimer");
-    if (timerEl) {
-      if (state.hearts < MAX_HEARTS) {
-        timerEl.textContent = "+1 " + formatHeartCountdown();
-        timerEl.hidden = false;
-      } else {
-        timerEl.textContent = "";
-        timerEl.hidden = true;
-      }
-    }
+    renderHeartTimerElements();
   }
 
   function startHeartRegenLoop() {
@@ -448,16 +463,7 @@
     $("statXp").textContent = state.xp;
     $("statHearts").textContent = state.hearts;
     $("lessonHearts").textContent = state.hearts;
-    var timerEl = $("heartRegenTimer");
-    if (timerEl) {
-      if (state.hearts < MAX_HEARTS) {
-        timerEl.textContent = "+1 " + formatHeartCountdown();
-        timerEl.hidden = false;
-      } else {
-        timerEl.textContent = "";
-        timerEl.hidden = true;
-      }
-    }
+    renderHeartTimerElements();
 
     var pct = Math.min(100, Math.round((state.dailyXp / DAILY_GOAL_XP) * 100));
     $("dailyGoalCount").textContent = state.dailyXp + " / " + DAILY_GOAL_XP + " XP";
