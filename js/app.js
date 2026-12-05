@@ -2355,10 +2355,17 @@
   function renderIntroExercise(stage, ex) {
     var w = ex.word;
     var isIsan = state.assistantLang === "isan";
+    var alreadyMastered = state.masteredIds.indexOf(w.id) !== -1;
 
     stage.innerHTML =
-      '<div class="exercise-prompt-label">คำศัพท์ใหม่ในบทนี้</div>' +
-      '<h2 class="exercise-title">ลองฟังเสียงและจำความหมายของคำนี้</h2>' +
+      '<div class="exercise-prompt-label">' +
+      (alreadyMastered ? "คำศัพท์ที่เคยจำได้แล้ว • ทบทวนบริบทใหม่" : "คำศัพท์ใหม่ในบทนี้") +
+      "</div>" +
+      '<h2 class="exercise-title">' +
+      (alreadyMastered
+        ? "คำนี้คุณเคยจำได้แล้ว ลองดูตัวอย่างการใช้ในหมวดนี้"
+        : "ลองฟังเสียงและจำความหมายของคำนี้") +
+      "</h2>" +
       '<div class="word-showcase">' +
       '<div class="word-showcase-en">' + w.word + "</div>" +
       '<div class="word-showcase-phonetic">' +
