@@ -229,8 +229,15 @@
     return html;
   }
 
+  function emitReact(mood, eventKey) {
+    if (activeCtx && typeof activeCtx.onReact === "function") {
+      activeCtx.onReact(mood, eventKey);
+    }
+  }
+
   function renderResult(opts) {
     clearRuntime();
+    emitReact(opts.passed ? "fire" : "cry", opts.passed ? "minigameWin" : "minigameFail");
     var audio = getAudio();
     if (opts.passed) {
       if (typeof audio.playComplete === "function") audio.playComplete();
@@ -324,6 +331,8 @@
     var matchedPairIds = {};
     var matchedCount = 0;
     var moves = 0;
+    var matchStreak = 0;
+    var missStreak = 0;
     var elapsedSec = 0;
     var locked = false;
 
@@ -390,7 +399,10 @@
           if (first.card.pairId === second.card.pairId && first.card.kind !== second.card.kind) {
             matchedPairIds[first.card.pairId] = true;
             matchedCount += 1;
+            matchStreak += 1;
+            missStreak = 0;
             audio.playCorrect();
+            emitReact(matchStreak >= 3 ? "fire" : (matchStreak === 2 ? "smug" : "cheer"), matchStreak >= 3 ? "combo" : "minigameHit");
             first.el.classList.add("is-matched");
             second.el.classList.add("is-matched");
             flipped = [];
@@ -420,7 +432,10 @@
             }
           } else {
             locked = true;
+            matchStreak = 0;
+            missStreak += 1;
             audio.playWrong();
+            emitReact(missStreak >= 2 ? "facepalm" : "shock", missStreak >= 2 ? "wrongStreak" : "wrongFirst");
             first.el.classList.add("is-wrong");
             second.el.classList.add("is-wrong");
             addTimeout(function () {
@@ -558,6 +573,7 @@
             btn.classList.add("is-correct");
             if (drop) drop.classList.add("is-caught");
             flashSky("+" + pts + " เยี่ยม!", true);
+            emitReact(combo >= 3 ? "fire" : "smug", combo >= 3 ? "combo" : "minigameHit");
             roundIdx += 1;
             updateRainHud();
             addTimeout(spawnWord, 380);
@@ -568,6 +584,7 @@
             btn.classList.add("is-wrong");
             if (drop) drop.classList.add("is-missed");
             flashSky("เฉลย: " + currentWord.word + " = " + currentWord.meaningTh, false);
+            emitReact(lives <= 0 ? "cry" : (lives === 1 ? "shock" : "facepalm"), lives === 1 ? "lowHearts" : "wrongFirst");
             roundIdx += 1;
             updateRainHud();
             addTimeout(spawnWord, 800);
@@ -595,6 +612,7 @@
         lives -= 1;
         if (drop) drop.classList.add("is-missed");
         flashSky("ไม่ทัน! " + currentWord.word + " = " + currentWord.meaningTh, false);
+        emitReact(lives <= 0 ? "cry" : (lives === 1 ? "shock" : "facepalm"), lives === 1 ? "lowHearts" : "wrongStreak");
         roundIdx += 1;
         updateRainHud();
         addTimeout(spawnWord, 850);
@@ -765,6 +783,7 @@
           solvedCount += 1;
           audio.playCorrect();
           audio.speakEnglish(w.word, false);
+          emitReact(triesLeft === maxTries ? "fire" : "cheer", triesLeft === maxTries ? "combo" : "minigameHit");
           showHmNext(true, "ถูกต้อง! " + w.word + " = " + w.meaningTh);
         }
       } else {
@@ -780,8 +799,11 @@
           livesHtml: renderLivesHtml(triesLeft, maxTries),
           timerText: "คำที่ " + (idx + 1) + " / " + totalWords
         });
+        if (triesLeft === 2) emitReact("shock", "lowHearts");
+        else if (triesLeft > 0) emitReact("oops", "wrongFirst");
         if (triesLeft <= 0) {
           roundOver = true;
+          emitReact("facepalm", "wrongStreak");
           for (var j = 0; j < targetUpper.length; j++) {
             var sl = document.querySelector('#mgHmSlots [data-pos="' + j + '"]');
             if (sl && !sl.classList.contains("is-revealed")) {
@@ -955,6 +977,7 @@
           fb.className = "mg-tf-feedback is-ok";
           fb.textContent = "ถูกต้อง! " + shownWord.word + " = " + shownWord.meaningTh;
         }
+        emitReact(streak >= 3 ? "fire" : "smug", streak >= 3 ? "combo" : "minigameHit");
         roundIdx += 1;
         updateTfHud();
         addTimeout(nextTfRound, 520);
@@ -968,6 +991,7 @@
           fb.className = "mg-tf-feedback is-bad";
           fb.textContent = (timedOut ? "หมดเวลา! " : "ผิดคู่! ") + shownWord.word + " แปลว่า " + shownWord.meaningTh;
         }
+        emitReact(lives <= 0 ? "cry" : (lives === 1 ? "shock" : "facepalm"), lives === 1 ? "lowHearts" : "wrongFirst");
         roundIdx += 1;
         updateTfHud();
         addTimeout(nextTfRound, 1050);
@@ -1107,11 +1131,13 @@
             combo += 1;
             correctCount += 1;
             score += 10 + Math.min(10, (combo - 1) * 2);
+            emitReact(combo >= 3 ? "fire" : "cheer", combo >= 3 ? "combo" : "minigameHit");
             roundIdx += 1;
             addTimeout(renderSnapRound, 820);
           } else {
             audio.playWrong();
             combo = 0;
+            emitReact("shock", "wrongFirst");
             card.classList.add("is-wrong");
             var ownRev = card.querySelector(".mg-snap-reveal");
             if (ownRev) ownRev.hidden = false;
@@ -1158,6 +1184,7 @@
     if ($("btnRestartMiniGame")) {
       $("btnRestartMiniGame").onclick = function () { start(gameId, ctx); };
     }
+    emitReact("wave", "minigameStart");
 
     if (gameId === "memory") {
       runMemoryGame(ctx);

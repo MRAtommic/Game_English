@@ -6679,3 +6679,296 @@ html[data-theme="dark"] .admin-event-item {
     font-size: 0.88rem;
   }
 }
+
+/* ===== Duolingo-Style Funny Baklae Cartoon Reactions ===== */
+.is-pokeable {
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.is-pokeable:hover {
+  transform: scale(1.05);
+}
+
+.is-poked,
+.is-react-pop {
+  animation: baklaeSquishPop 0.36s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+@keyframes baklaeSquishPop {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.14, 0.88); }
+  65% { transform: scale(0.94, 1.07); }
+  100% { transform: scale(1); }
+}
+
+.baklae-svg.mood-fire .baklae-rig {
+  transform-origin: center bottom;
+  animation: baklaeFireJump 0.55s ease-in-out infinite;
+}
+
+.baklae-svg.mood-fire .baklae-fx-fire {
+  transform-origin: center center;
+  animation: baklaeSparkTwinkle 0.65s ease-in-out infinite alternate;
+}
+
+.baklae-svg.mood-smug .baklae-head-group {
+  animation: baklaeSmugTilt 1.8s ease-in-out infinite;
+}
+
+.baklae-svg.mood-smug .baklae-fx-spark,
+.baklae-svg.mood-tease .baklae-fx-spark {
+  animation: baklaeSparkTwinkle 0.7s ease-in-out infinite alternate;
+}
+
+.baklae-svg.mood-shock .baklae-rig {
+  transform-origin: center center;
+  animation: baklaeShockShake 0.42s ease-in-out infinite;
+}
+
+.baklae-svg.mood-facepalm .baklae-head-group {
+  animation: baklaeFacepalmShake 1.3s ease-in-out infinite;
+}
+
+.baklae-svg.mood-tease .baklae-head-group {
+  animation: baklaeTeaseWiggle 0.9s ease-in-out infinite;
+}
+
+.baklae-svg.mood-cry .baklae-rig {
+  transform-origin: center bottom;
+  animation: baklaeCrySob 0.45s ease-in-out infinite;
+}
+
+.baklae-svg.mood-sleep .baklae-head-group {
+  animation: baklaeSleepNod 2.6s ease-in-out infinite;
+}
+
+.baklae-svg.mood-sleep .baklae-fx-zzz {
+  animation: baklaeZzzFloat 2s ease-in-out infinite;
+}
+
+@keyframes baklaeFireJump {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.04); }
+}
+
+@keyframes baklaeSparkTwinkle {
+  0% { opacity: 0.55; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes baklaeSmugTilt {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(3deg) translateY(-1.5px); }
+}
+
+@keyframes baklaeShockShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2.2px) rotate(-1.5deg); }
+  75% { transform: translateX(2.2px) rotate(1.5deg); }
+}
+
+@keyframes baklaeFacepalmShake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-4.5deg); }
+  75% { transform: rotate(4.5deg); }
+}
+
+@keyframes baklaeTeaseWiggle {
+  0%, 100% { transform: rotate(-5deg) translateY(0); }
+  50% { transform: rotate(5deg) translateY(-2px); }
+}
+
+@keyframes baklaeCrySob {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(1.8px) scaleY(0.97); }
+}
+
+@keyframes baklaeSleepNod {
+  0%, 100% { transform: rotate(4deg) translateY(0); }
+  55% { transform: rotate(10deg) translateY(2.5px); }
+}
+
+@keyframes baklaeZzzFloat {
+  0% { opacity: 0.35; transform: translate(0, 2px); }
+  60% { opacity: 1; transform: translate(2px, -4px); }
+  100% { opacity: 0.25; transform: translate(4px, -7px); }
+}
+
+/* ===== Mini-Game Baklae Sidekick Reaction Strip ===== */
+.mg-companion-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-light);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.mg-companion-avatar {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+}
+
+.mg-companion-bubble {
+  flex: 1;
+  min-width: 0;
+}
+
+.mg-companion-bubble strong {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--green-text);
+  background: var(--bg-green-soft);
+  padding: 1px 9px;
+  border-radius: 999px;
+  margin-bottom: 3px;
+}
+
+.mg-companion-bubble p {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.35;
+}
+
+/* ===== Smart 5-Minute Daily Plan Card ===== */
+.daily-plan-card {
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
+  border: 2px solid #86efac;
+  box-shadow: 0 6px 18px rgba(22, 163, 74, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.daily-plan-card.is-done {
+  background: linear-gradient(135deg, #f0fdf4 0%, #f8fafc 100%);
+  border-color: #bbf7d0;
+}
+
+.daily-plan-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.daily-plan-title-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.daily-plan-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: #16a34a;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25);
+}
+
+.daily-plan-title {
+  margin: 0;
+  font-size: 1.04rem;
+  font-weight: 900;
+  color: var(--text-main);
+}
+
+.daily-plan-sub {
+  margin: 2px 0 0;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.daily-plan-status {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #b45309;
+  font-size: 0.78rem;
+  font-weight: 900;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.daily-plan-card.is-done .daily-plan-status {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.daily-plan-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.daily-plan-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(22, 163, 74, 0.24);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.daily-plan-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.daily-plan-note {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.daily-plan-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .daily-plan-card {
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.18) 0%, rgba(59, 130, 246, 0.14) 100%);
+  border-color: rgba(74, 222, 128, 0.4);
+}
+
+[data-theme="dark"] .daily-plan-pill {
+  background: rgba(15, 23, 42, 0.65);
+  border-color: rgba(74, 222, 128, 0.3);
+}
+
+@media (max-width: 560px) {
+  .daily-plan-top {
+    flex-direction: column;
+  }
+
+  .daily-plan-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .daily-plan-btn {
+    width: 100%;
+  }
+}

@@ -20,7 +20,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Prompt:wght@500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=44" />
+  <link rel="stylesheet" href="styles.css?v=45" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 
@@ -202,7 +202,7 @@
           <div class="learn-center">
             <div class="assistant-hero-card">
               <div class="hero-avatar-col">
-                <div class="baklae-avatar-box" id="heroAvatarBox"></div>
+                <div class="baklae-avatar-box is-pokeable" id="heroAvatarBox" role="button" tabindex="0" title="ลองจิ้มบักแหล่ดูสิ!" aria-label="แตะตัวบักแหล่"></div>
                 <span class="baklae-nametag" id="heroCharName">บักแหล่</span>
                 <span class="baklae-title-tag" id="heroTitleTag">มือใหม่ใจสู้</span>
               </div>
@@ -258,6 +258,36 @@
                     <span class="voice-quality-hint" id="voiceQualityHint"></span>
                   </div>
                 </details>
+              </div>
+            </div>
+
+            <!-- แผนฝึกประจำวัน 5 นาที (ปุ่มเดียวจบ) -->
+            <div class="daily-plan-card" id="dailyPlanCard">
+              <div class="daily-plan-top">
+                <div class="daily-plan-title-wrap">
+                  <span class="daily-plan-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="9"></circle>
+                      <polyline points="12 7 12 12 15.5 14"></polyline>
+                    </svg>
+                  </span>
+                  <div>
+                    <h3 class="daily-plan-title">แผนฝึกประจำวัน 5 นาที (ปุ่มเดียวจบ)</h3>
+                    <p class="daily-plan-sub" id="dailyPlanSub">จัดชุดคำศัพท์อัตโนมัติตามความจำของคุณ: ทวนคำกำลังลืม + ศัพท์ใหม่ + ฝึกพูดใช้จริง</p>
+                  </div>
+                </div>
+                <span class="daily-plan-status" id="dailyPlanStatus">โบนัส +15 XP</span>
+              </div>
+              <div class="daily-plan-steps" id="dailyPlanSteps">
+                <span class="daily-plan-pill" id="dpStepReview">1. ทวนความจำ 3 คำ</span>
+                <span class="daily-plan-pill" id="dpStepNew">2. ศัพท์ใหม่ 4 คำ</span>
+                <span class="daily-plan-pill" id="dpStepUse">3. จับคู่รูป + พูดจริง</span>
+              </div>
+              <div class="daily-plan-footer">
+                <span class="daily-plan-note" id="dailyPlanNote">ไม่เสียหัวใจหลัก • ใช้เวลาประมาณ 3–5 นาที</span>
+                <button class="btn btn-primary daily-plan-btn" id="btnStartDailyPlan" type="button">
+                  เริ่มฝึก 5 นาทีตอนนี้
+                </button>
               </div>
             </div>
 
@@ -440,6 +470,13 @@
             <span class="mg-hud-pill mg-hud-score" id="miniGameScore"></span>
             <span class="mg-hud-lives" id="miniGameLives" hidden></span>
             <span class="mg-hud-pill mg-hud-timer" id="miniGameTimer" hidden></span>
+          </div>
+          <div class="mg-companion-bar" id="miniGameCompanion">
+            <div class="mg-companion-avatar is-pokeable" id="mgCompanionAvatar" role="button" tabindex="0" title="ลองจิ้มบักแหล่ดูสิ!"></div>
+            <div class="mg-companion-bubble">
+              <strong id="mgCompanionName">บักแหล่</strong>
+              <p id="mgCompanionMsg">มาเลยครับ! บักแหล่เชียร์อยู่ข้างสนาม!</p>
+            </div>
           </div>
           <div class="mg-stage" id="miniGameStage"></div>
         </div>

@@ -74,6 +74,7 @@
         maxComboToday: 0,
         audioToday: 0,
         speedRunsToday: 0,
+        dailyPlanRunsToday: 0,
         freeHeartRefillsToday: 0,
         claimedQuests: []
       },
@@ -141,7 +142,7 @@
         merged.dailyXp = 0;
         merged.hearts = MAX_HEARTS;
         merged.lastHeartRegenAt = 0;
-        merged.dailyMetrics = { lessonsToday: 0, maxComboToday: 0, audioToday: 0, speedRunsToday: 0, freeHeartRefillsToday: 0, claimedQuests: [] };
+        merged.dailyMetrics = { lessonsToday: 0, maxComboToday: 0, audioToday: 0, speedRunsToday: 0, dailyPlanRunsToday: 0, freeHeartRefillsToday: 0, claimedQuests: [] };
         merged.lastDate = todayKey();
       }
       return merged;
@@ -352,11 +353,64 @@
   }
 
   function setHeroMood(mood) {
-    $("heroAvatarBox").innerHTML = ASSISTANT.getAvatarSvg(mood || "happy", state.equippedOutfit);
+    var box = $("heroAvatarBox");
+    if (!box) return;
+    box.innerHTML = ASSISTANT.getAvatarSvg(mood || "happy", state.equippedOutfit);
   }
 
   function setLessonMood(mood) {
-    $("lessonAvatarBox").innerHTML = ASSISTANT.getAvatarSvg(mood || "happy", state.equippedOutfit);
+    var box = $("lessonAvatarBox");
+    if (!box) return;
+    box.innerHTML = ASSISTANT.getAvatarSvg(mood || "happy", state.equippedOutfit);
+  }
+
+  function setMiniGameCompanion(mood, msgText) {
+    var av = $("mgCompanionAvatar");
+    var msg = $("mgCompanionMsg");
+    var nm = $("mgCompanionName");
+    if (nm) nm.textContent = getCharName();
+    if (av) {
+      av.innerHTML = ASSISTANT.getAvatarSvg(mood || "happy", state.equippedOutfit);
+      av.classList.remove("is-react-pop");
+      void av.offsetWidth;
+      av.classList.add("is-react-pop");
+    }
+    if (msg && msgText) {
+      msg.textContent = withCharName(msgText);
+    }
+  }
+
+  function pokeBaklae(zone) {
+    var pokeMoods = ["tease", "smug", "shock", "cheer"];
+    var mood = pokeMoods[Math.floor(Math.random() * pokeMoods.length)];
+    var line = ASSISTANT.getReaction ? ASSISTANT.getReaction("poke", state.assistantLang) : "แฮร่! จิ้มบักแหล่ทำไมครับ!";
+    AUDIO.playPop();
+
+    if (zone === "hero") {
+      setHeroMood(mood);
+      if ($("heroSpeechText")) $("heroSpeechText").textContent = withCharName(line);
+      var hb = $("heroAvatarBox");
+      if (hb) {
+        hb.classList.remove("is-poked");
+        void hb.offsetWidth;
+        hb.classList.add("is-poked");
+      }
+      if (companionActionTimer) clearTimeout(companionActionTimer);
+      companionActionTimer = setTimeout(function () {
+        if (currentView === "learn") setHeroMood("happy");
+      }, 3200);
+    } else if (zone === "lesson") {
+      setLessonMood(mood);
+      if ($("lessonAssistantMsg")) $("lessonAssistantMsg").textContent = withCharName(line);
+      var lb = $("lessonAvatarBox");
+      if (lb) {
+        lb.classList.remove("is-poked");
+        void lb.offsetWidth;
+        lb.classList.add("is-poked");
+      }
+    } else if (zone === "minigame") {
+      setMiniGameCompanion(mood, line);
+    }
   }
 
   function consumeHeart() {
@@ -964,7 +1018,149 @@
   }
 
   // Render Compact Category Cards on Home
+  function renderDailyPlanCard() {
+    var card = $("dailyPlanCard");
+    if (!card) return;
+    var doneRuns = (state.dailyMetrics && state.dailyMetrics.dailyPlanRunsToday) || 0;
+    var dueCount = getDueSrsWords().length;
+    var mistakeCount = (state.mistakeIds || []).length;
+    var revCount = Math.min(3, dueCount + mistakeCount);
+
+    var statusEl = $("dailyPlanStatus");
+    var btnEl = $("btnStartDailyPlan");
+    var revPill = $("dpStepReview");
+    var noteEl = $("dailyPlanNote");
+
+    if (revPill) {
+      revPill.textContent = revCount > 0
+        ? "1. ทวนคำกำลังลืม " + revCount + " คำ"
+        : "1. วอร์มสมอง 2 คำ";
+    }
+    if (doneRuns > 0) {
+      card.classList.add("is-done");
+      if (statusEl) statusEl.textContent = "ครบแล้ววันนี้ ✓ (รอบที่ " + doneRuns + ")";
+      if (btnEl) btnEl.textContent = "ฝึกต่ออีกรอบ (+5 XP)";
+      if (noteEl) noteEl.textContent = "ยอดเยี่ยมมาก! ทำแผนวันนี้ครบแล้ว จะฝึกเสริมรอบพิเศษต่อก็ได้";
+    } else {
+      card.classList.remove("is-done");
+      if (statusEl) statusEl.textContent = "โบนัส +15 XP";
+      if (btnEl) btnEl.textContent = "เริ่มฝึก 5 นาทีตอนนี้";
+      if (noteEl) noteEl.textContent = "ไม่เสียหัวใจหลัก • ใช้เวลาประมาณ 3–5 นาที • จบครบในปุ่มเดียว";
+    }
+  }
+
+  function startDailyPlan() {
+    var cats = DATA.categories || [];
+    var allWords = getAllWords();
+    if (!allWords.length) return;
+
+    // 1. Pick up to 3 due SRS / mistake words for memory warm-up
+    var due = getDueSrsWords();
+    var mistakes = allWords.filter(function (w) {
+      return (state.mistakeIds || []).indexOf(w.id) !== -1;
+    });
+    var reviewSeen = {};
+    var reviewWords = [];
+    due.concat(mistakes).forEach(function (w) {
+      if (w && !reviewSeen[w.id] && reviewWords.length < 3) {
+        reviewSeen[w.id] = true;
+        reviewWords.push(w);
+      }
+    });
+    if (reviewWords.length === 0) {
+      // Fall back to 2 mastered words if user has any
+      var mastered = allWords.filter(function (w) {
+        return state.masteredIds.indexOf(w.id) !== -1;
+      });
+      reviewWords = shuffle(mastered).slice(0, 2);
+    }
+
+    // 2. Pick 4 unmastered new words from active/earliest incomplete category & level
+    var targetCat = cats[currentUnitIndex] || cats[0];
+    var targetLevelId = currentLevelId || "beginner";
+    var catLevelWords = getCategoryLevelWords(targetCat, targetLevelId);
+    var unmastered = catLevelWords.filter(function (w) {
+      return state.masteredIds.indexOf(w.id) === -1 && !reviewSeen[w.id];
+    });
+    if (unmastered.length < 4) {
+      var anyUnmastered = allWords.filter(function (w) {
+        return state.masteredIds.indexOf(w.id) === -1 && !reviewSeen[w.id];
+      });
+      unmastered = unmastered.concat(anyUnmastered);
+    }
+    var newWords = unmastered.slice(0, 4);
+    if (newWords.length < 4) {
+      newWords = shuffle(catLevelWords.length >= 4 ? catLevelWords : allWords).slice(0, 4);
+    }
+
+    var pool = getLevelDistractorPool(targetCat, targetLevelId);
+    var exercises = [];
+
+    // Stage A: Warm-up review (words user already met)
+    reviewWords.forEach(function (w, idx) {
+      var opts = shuffle([w].concat(pickUniqueDistractors(pool, w, 3, targetCat.id)));
+      exercises.push({
+        type: idx % 2 === 0 ? "mc-en-to-th" : "listen",
+        word: w,
+        options: opts
+      });
+    });
+
+    // Stage B: Teach 2 new words -> test 2 -> teach 2 new words -> test 2 (zero surprise!)
+    if (newWords[0]) exercises.push({ type: "intro", word: newWords[0] });
+    if (newWords[1]) exercises.push({ type: "intro", word: newWords[1] });
+    if (newWords[0]) {
+      exercises.push({
+        type: "mc-en-to-th",
+        word: newWords[0],
+        options: shuffle([newWords[0]].concat(pickUniqueDistractors(pool, newWords[0], 3, targetCat.id)))
+      });
+    }
+    if (newWords[1]) {
+      exercises.push({
+        type: "listen",
+        word: newWords[1],
+        options: shuffle([newWords[1]].concat(pickUniqueDistractors(pool, newWords[1], 3, targetCat.id)))
+      });
+    }
+    if (newWords[2]) exercises.push({ type: "intro", word: newWords[2] });
+    if (newWords[3]) exercises.push({ type: "intro", word: newWords[3] });
+    if (newWords[2]) {
+      exercises.push({
+        type: "mc-th-to-en",
+        word: newWords[2],
+        options: shuffle([newWords[2]].concat(pickUniqueDistractors(pool, newWords[2], 3, targetCat.id)))
+      });
+    }
+    if (newWords[3]) {
+      exercises.push({ type: "speak", word: newWords[3] });
+    }
+
+    // Stage C: Picture-Word Match all 4 taught words + 1 practical sentence
+    if (newWords.length >= 4) {
+      exercises.push({
+        type: PICCARDS ? "pic-match" : "match",
+        pairs: shuffle(newWords.slice(0, 4)),
+        catId: targetCat.id
+      });
+    }
+    var planSent = pickLessonSentence(targetCat, newWords, { levelId: targetLevelId });
+    if (planSent) {
+      exercises.push({ type: "sentence", sentence: planSent });
+    }
+
+    startLesson(targetCat, {
+      id: "daily-plan-" + todayKey(),
+      num: "5 นาที",
+      label: "แผนฝึกประจำวัน 5 นาที",
+      levelId: targetLevelId,
+      isDailyPlan: true,
+      customExercises: exercises
+    });
+  }
+
   function renderLearningPath() {
+    renderDailyPlanCard();
     var container = $("unitsContainer");
     container.innerHTML = "";
     var levels = getLevels();
@@ -1986,7 +2182,7 @@
 
   // Exercise Generator (scaffolding: always introduce every new word BEFORE testing it)
   function buildExercises(unit, meta) {
-    if (meta && (meta.isGrammarStage || meta.isPicMatchGame) && Array.isArray(meta.customExercises)) {
+    if (meta && (meta.isGrammarStage || meta.isPicMatchGame || meta.isDailyPlan) && Array.isArray(meta.customExercises)) {
       return meta.customExercises.slice();
     }
     var targetWords = meta.words || [];
@@ -2155,7 +2351,7 @@
 
   function startLesson(unit, meta) {
     syncHeartRegen(true);
-    var isPractice = Boolean(meta && (meta.isMistakeReview || meta.isSrsReview || meta.isPicMatchGame));
+    var isPractice = Boolean(meta && (meta.isMistakeReview || meta.isSrsReview || meta.isPicMatchGame || meta.isDailyPlan));
     if (state.hearts <= 0 && !isPractice) {
       var dlg = ASSISTANT.dialogue[state.assistantLang];
       $("heroSpeechText").textContent = withCharName(dlg.noHearts);
@@ -2181,6 +2377,8 @@
       gradableCount: 0,
       combo: 0,
       maxCombo: 0,
+      wrongStreak: 0,
+      idleTicks: 0,
       selection: null,
       spellPlaced: [],
       spellBank: [],
@@ -2307,6 +2505,7 @@
 
     currentLesson.checked = false;
     currentLesson.selection = null;
+    currentLesson.idleTicks = 0;
     $("feedbackBanner").hidden = true;
     $("lessonFooter").className = "lesson-footer";
     $("lessonFooter").hidden = ex.type !== "intro" && ex.type !== "grammar-teach";
@@ -2612,6 +2811,10 @@
       level: activeLvl,
       words: pool,
       allCatWords: allCatWords,
+      onReact: function (mood, eventKey) {
+        var line = ASSISTANT.getReaction ? ASSISTANT.getReaction(eventKey, state.assistantLang) : "";
+        setMiniGameCompanion(mood, line);
+      },
       onComplete: function (res) {
         var earned = res && res.xp ? res.xp : 0;
         if (earned > 0) {
@@ -2780,6 +2983,11 @@
       if ($("picMatchCounter")) {
         $("picMatchCounter").textContent = "จับคู่แล้ว " + ms.matchedIds.length + " / " + ex.pairs.length + " คู่";
       }
+      if (ms.matchedIds.length < ex.pairs.length) {
+        setLessonMood(ms.matchedIds.length >= 3 ? "fire" : "smug");
+        var hitQ = ASSISTANT.getReaction ? ASSISTANT.getReaction("minigameHit", state.assistantLang) : "";
+        if (hitQ) $("lessonAssistantMsg").textContent = withCharName(hitQ);
+      }
 
       if (ms.matchedIds.length === ex.pairs.length) {
         currentLesson.checked = true;
@@ -2811,7 +3019,7 @@
               north: "จับคู่ครบแล้วเน้อ พลาดไป " + ms.mistakes + " กำ บ่เป๋นหยัง สู้ต่อ!",
               south: "จับคู่ครบแล้วนะ พลาดไป " + ms.mistakes + " ที ไม่พรือ สู้ต่อ!"
             });
-        setLessonMood(ms.mistakes === 0 ? "cheer" : "happy");
+        setLessonMood(ms.mistakes === 0 ? "fire" : "cheer");
         $("lessonAssistantMsg").textContent = praise;
         $("lessonFooter").hidden = false;
         $("lessonFooter").className = "lesson-footer " + (ms.mistakes === 0 ? "is-correct" : "is-wrong");
@@ -2842,10 +3050,15 @@
       if (state.mistakeIds.indexOf(ms.selectedLeft) === -1) {
         state.mistakeIds.push(ms.selectedLeft);
       }
-      var isPracticeMatch = Boolean(currentLesson.meta.isMistakeReview || currentLesson.meta.isSrsReview || currentLesson.meta.isPicMatchGame);
+      var isPracticeMatch = Boolean(currentLesson.meta.isMistakeReview || currentLesson.meta.isSrsReview || currentLesson.meta.isPicMatchGame || currentLesson.meta.isDailyPlan);
       if (!isPracticeMatch) {
         consumeHeart();
       }
+      setLessonMood(ms.mistakes >= 2 ? "facepalm" : "shock");
+      var matchMissQ = ASSISTANT.getReaction
+        ? ASSISTANT.getReaction(ms.mistakes >= 2 ? "wrongStreak" : "wrongFirst", state.assistantLang)
+        : "";
+      if (matchMissQ) $("lessonAssistantMsg").textContent = withCharName(matchMissQ);
       saveState();
       updateHud();
 
@@ -2867,7 +3080,7 @@
         var outMsg = state.assistantLang === "isan"
           ? "หัวใจเบิดแล้วเด้อ! ออกไปเติมหัวใจก่อนแล้วค่อยมาลุยใหม่"
           : "หัวใจหมดแล้วครับ! ออกไปเติมหัวใจก่อนแล้วค่อยมาลุยใหม่นะ";
-        setLessonMood("oops");
+        setLessonMood("cry");
         $("lessonAssistantMsg").textContent = outMsg;
         $("lessonFooter").hidden = false;
         $("lessonFooter").className = "lesson-footer is-wrong";
@@ -3268,12 +3481,16 @@
           state.mistakeIds.splice(mIdx, 1);
         }
       }
+      currentLesson.wrongStreak = 0;
       saveState();
       updateComboUi();
       AUDIO.playCorrect();
-      setLessonMood("cheer");
-      var correctLine = ASSISTANT.pickRandom(dlg.correct);
-      $("lessonAssistantMsg").textContent = correctLine;
+      var correctMood = currentLesson.combo >= 3 ? "fire" : (currentLesson.combo === 2 ? "smug" : "cheer");
+      setLessonMood(correctMood);
+      var correctLine = (currentLesson.combo >= 3 && ASSISTANT.getReaction)
+        ? ASSISTANT.getReaction("combo", state.assistantLang)
+        : ASSISTANT.pickRandom(dlg.correct);
+      $("lessonAssistantMsg").textContent = withCharName(correctLine);
       $("lessonFooter").className = "lesson-footer is-correct";
       $("feedbackIcon").textContent = "✓";
       $("feedbackTitle").textContent = tDialect({
@@ -3291,6 +3508,7 @@
       }
     } else {
       currentLesson.combo = 0;
+      currentLesson.wrongStreak = (currentLesson.wrongStreak || 0) + 1;
       updateComboUi();
       if (ex.word && state.mistakeIds.indexOf(ex.word.id) === -1) {
         state.mistakeIds.push(ex.word.id);
@@ -3298,25 +3516,33 @@
       if (ex.word) {
         recordSrsReview(ex.word.id, false);
       }
-      var isPracticeEx = Boolean(currentLesson.meta.isMistakeReview || currentLesson.meta.isSrsReview);
+      var isPracticeEx = Boolean(currentLesson.meta.isMistakeReview || currentLesson.meta.isSrsReview || currentLesson.meta.isDailyPlan);
       if (!isPracticeEx) {
         consumeHeart();
       }
       saveState();
       updateHud();
       AUDIO.playWrong();
-      setLessonMood("oops");
-      var wrongLine = ASSISTANT.pickRandom(dlg.wrong);
+      var wrongMood = "shock";
+      var wrongLine = ASSISTANT.getReaction ? ASSISTANT.getReaction("wrongFirst", state.assistantLang) : ASSISTANT.pickRandom(dlg.wrong);
       if (!isPracticeEx && state.hearts <= 0) {
         currentLesson.outOfHearts = true;
+        wrongMood = "cry";
         wrongLine = tDialect({
-          th: "หัวใจหมดแล้วครับ! ออกไปเติมหัวใจก่อนแล้วค่อยมาลุยใหม่นะ",
-          isan: "หัวใจเบิดแล้วเด้อ! ออกไปเติมหัวใจก่อนแล้วค่อยมาลุยใหม่",
-          north: "หัวใจ๋หมดแล้วเน้อ! ออกไปเติมหัวใจ๋ก่อนแล้วก่อยมาลุยใหม่",
-          south: "หัวใจหมดแล้วนะ! ออกไปเติมหัวใจก่อนแล้วค่อยมาลุยใหม่"
+          th: "แง้! หัวใจหมดแล้วครับ ออกไปเติมหัวใจฟรีแล้วกลับมาล้างแค้นกันนะ!",
+          isan: "แง้! หัวใจเบิดแล้วเด้อ ออกไปเติมหัวใจฟรีแล้วกลับมาล้างแค้นกัน!",
+          north: "แง้! หัวใจ๋หมดแล้วเน้อ ออกไปเติมหัวใจ๋ฟรีแล้วกลับมาลุยใหม่!",
+          south: "แง้! หัวใจหมดแล้วนะ ออกไปเติมหัวใจฟรีแล้วกลับมาล้างแค้นกัน!"
         });
+      } else if (!isPracticeEx && state.hearts === 1 && ASSISTANT.getReaction) {
+        wrongMood = "shock";
+        wrongLine = ASSISTANT.getReaction("lowHearts", state.assistantLang);
+      } else if (currentLesson.wrongStreak >= 2 && ASSISTANT.getReaction) {
+        wrongMood = "facepalm";
+        wrongLine = ASSISTANT.getReaction("wrongStreak", state.assistantLang);
       }
-      $("lessonAssistantMsg").textContent = wrongLine;
+      setLessonMood(wrongMood);
+      $("lessonAssistantMsg").textContent = withCharName(wrongLine);
       $("lessonFooter").className = "lesson-footer is-wrong";
       $("feedbackIcon").textContent = "!";
       $("feedbackTitle").textContent = currentLesson.outOfHearts
@@ -3365,15 +3591,19 @@
     var isMistakeReview = Boolean(currentLesson.meta.isMistakeReview);
     var isSrsReview = Boolean(currentLesson.meta.isSrsReview);
     var isPicMatchGame = Boolean(currentLesson.meta.isPicMatchGame);
-    var isPractice = isMistakeReview || isSrsReview || isPicMatchGame;
+    var isDailyPlan = Boolean(currentLesson.meta.isDailyPlan);
+    var isPractice = isMistakeReview || isSrsReview || isPicMatchGame || isDailyPlan;
     var isReplay = !isPractice && state.completedLessons.indexOf(currentLesson.meta.id) !== -1;
     var isReview = currentLesson.meta.num === "ทวน";
     var passed = accuracy >= 60;
-    var earnedXp = isPicMatchGame
-      ? (passed ? 5 : 0)
-      : isPractice
-        ? (passed ? 3 : 0)
-        : calculateEarnedXp(accuracy, isReplay, isReview);
+    var dailyPlanFirstToday = isDailyPlan && ((state.dailyMetrics.dailyPlanRunsToday || 0) === 0);
+    var earnedXp = isDailyPlan
+      ? (passed ? (dailyPlanFirstToday ? 15 : 5) : 0)
+      : isPicMatchGame
+        ? (passed ? 5 : 0)
+        : isPractice
+          ? (passed ? 3 : 0)
+          : calculateEarnedXp(accuracy, isReplay, isReview);
 
     if (passed && currentLesson.maxCombo >= 3 && earnedXp > 0) {
       earnedXp += 1; // โบนัสคอมโบ
@@ -3382,6 +3612,10 @@
     state.xp += earnedXp;
     state.totalXp += earnedXp;
     state.dailyXp += earnedXp;
+    if (passed && isDailyPlan) {
+      state.dailyMetrics.dailyPlanRunsToday = (state.dailyMetrics.dailyPlanRunsToday || 0) + 1;
+      state.dailyMetrics.lessonsToday += 1;
+    }
     if (passed && (isMistakeReview || isSrsReview)) {
       refillHeartsFull();
     }
@@ -3405,7 +3639,7 @@
       window.BAKLAE_ADMIN.recordStagePlay({
         stageId: currentLesson.meta.id,
         stageTitle: stageTitle,
-        stageType: currentLesson.meta.isGrammarStage ? "grammar" : (isPicMatchGame ? "pic-match" : "lesson"),
+        stageType: currentLesson.meta.isGrammarStage ? "grammar" : (isDailyPlan ? "daily-plan" : (isPicMatchGame ? "pic-match" : "lesson")),
         passed: passed,
         accuracy: accuracy,
         xp: earnedXp
@@ -3419,6 +3653,13 @@
     var speechText = "";
     if (!passed) {
       speechText = dlg.completeZeroXp;
+    } else if (isDailyPlan) {
+      speechText = tDialect({
+        th: "สุดยอดมากครับ! ทำแผนฝึกประจำวัน 5 นาทีครบเรียบร้อย ได้โบนัส +" + earnedXp + " XP แบบนี้เก่งขึ้นทุกวันแน่นอน!",
+        isan: "สุดยอดคัก! เฮ็ดแผนฝึก 5 นาทีวันนี้ครบแล้ว รับโบนัส +" + earnedXp + " XP ไปโลด!",
+        north: "สุดยอดแต๊ๆ! ยะแผนฝึก 5 นาทีวันนี้ครบแล้ว รับโบนัส +" + earnedXp + " XP เลยเน้อ!",
+        south: "สุดยอดจังหู! ทำแผนฝึก 5 นาทีวันนี้ครบแล้ว รับโบนัส +" + earnedXp + " XP ไปเลยนะ!"
+      });
     } else if (isPicMatchGame) {
       speechText = tDialect({
         th: "เก่งมากครับ! จับคู่การ์ดรูปภาพกับคำศัพท์หมวดนี้ได้แม่นยำเลย รับโบนัส +" + earnedXp + " XP!",
@@ -3482,6 +3723,10 @@
       nextBtn.hidden = true;
     }
 
+    if ($("completeAvatar")) {
+      var completeMood = !passed ? "cry" : (accuracy === 100 ? "fire" : "cheer");
+      $("completeAvatar").innerHTML = ASSISTANT.getAvatarSvg(completeMood, state.equippedOutfit);
+    }
     $("rewardXp").textContent = "+" + earnedXp + " XP";
     $("rewardAccuracy").textContent = accuracy + "%";
     $("completeModal").hidden = false;
@@ -4642,12 +4887,25 @@
       openStudyMode(currentUnitIndex, currentLevelId);
     });
 
+    if ($("btnStartDailyPlan")) {
+      $("btnStartDailyPlan").addEventListener("click", startDailyPlan);
+    }
+    if ($("heroAvatarBox")) {
+      $("heroAvatarBox").addEventListener("click", function () { pokeBaklae("hero"); });
+    }
+    if ($("lessonAvatarBox")) {
+      $("lessonAvatarBox").addEventListener("click", function () { pokeBaklae("lesson"); });
+    }
+    if ($("mgCompanionAvatar")) {
+      $("mgCompanionAvatar").addEventListener("click", function () { pokeBaklae("minigame"); });
+    }
+
     // Lesson arena
     $("btnExitLesson").addEventListener("click", function () {
       if (currentLesson && currentLesson.meta && currentLesson.meta.isGrammarStage) {
         renderGrammarView();
         switchView("grammar");
-      } else if (currentLesson && !currentLesson.meta.isMistakeReview && !currentLesson.meta.isSrsReview) {
+      } else if (currentLesson && !currentLesson.meta.isMistakeReview && !currentLesson.meta.isSrsReview && !currentLesson.meta.isDailyPlan) {
         openUnitDetail(currentUnitIndex);
       } else {
         switchView("learn");
@@ -4969,6 +5227,14 @@
           }, 3600);
         }
       } else if (currentView === "lesson" && currentLesson && !currentLesson.checked) {
+        currentLesson.idleTicks = (currentLesson.idleTicks || 0) + 1;
+        if (currentLesson.idleTicks >= 2) {
+          setLessonMood("sleep");
+          if (ASSISTANT.getReaction && $("lessonAssistantMsg")) {
+            $("lessonAssistantMsg").textContent = withCharName(ASSISTANT.getReaction("idleSleep", state.assistantLang));
+          }
+          return;
+        }
         var lessonAction = Math.random() < 0.5 ? "drink" : "think";
         setLessonMood(lessonAction);
         if (companionActionTimer) clearTimeout(companionActionTimer);

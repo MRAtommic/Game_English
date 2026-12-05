@@ -572,6 +572,92 @@
       );
     }
 
+    if (mood === "fire") {
+      return (
+        '<g class="baklae-arm-left">' +
+        '<path d="M29 77 Q18 70 15 54" stroke="' + skin.face + '" stroke-width="5.2" fill="none" stroke-linecap="round"/>' +
+        '<path d="M29 77 Q22 74 19 67" stroke="' + sleeve + '" stroke-width="7.4" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="15" cy="52" r="4.3" fill="' + skin.face + '"/>' +
+        "</g>" +
+        '<g class="baklae-arm-right">' +
+        '<path d="M71 77 Q82 70 85 54" stroke="' + skin.face + '" stroke-width="5.2" fill="none" stroke-linecap="round"/>' +
+        '<path d="M71 77 Q78 74 81 67" stroke="' + sleeve + '" stroke-width="7.4" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="85" cy="52" r="4.3" fill="' + skin.face + '"/>' +
+        "</g>"
+      );
+    }
+
+    if (mood === "smug") {
+      return (
+        leftArm +
+        '<g class="baklae-arm-right">' +
+        '<path d="M72 78 L82 82" stroke="' + sleeve + '" stroke-width="7.2" stroke-linecap="round"/>' +
+        '<g class="baklae-forearm">' +
+        '<path d="M82 82 L78 64" stroke="' + skin.face + '" stroke-width="4.8" stroke-linecap="round"/>' +
+        '<circle cx="78" cy="63" r="4.1" fill="' + skin.face + '"/>' +
+        '<path d="M78 60 L78 53" stroke="' + skin.face + '" stroke-width="3.1" stroke-linecap="round"/>' +
+        "</g>" +
+        "</g>"
+      );
+    }
+
+    if (mood === "shock") {
+      return (
+        '<g class="baklae-arm-left">' +
+        '<path d="M29 78 L21 67 L32 54" stroke="' + skin.face + '" stroke-width="4.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M29 78 L23 70" stroke="' + sleeve + '" stroke-width="7.2" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="32.5" cy="52.5" rx="3.7" ry="4.4" fill="' + skin.face + '"/>' +
+        "</g>" +
+        '<g class="baklae-arm-right">' +
+        '<path d="M71 78 L79 67 L68 54" stroke="' + skin.face + '" stroke-width="4.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M71 78 L77 70" stroke="' + sleeve + '" stroke-width="7.2" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="67.5" cy="52.5" rx="3.7" ry="4.4" fill="' + skin.face + '"/>' +
+        "</g>"
+      );
+    }
+
+    if (mood === "facepalm") {
+      return (
+        leftArm +
+        '<g class="baklae-arm-right">' +
+        '<path d="M72 78 L80 68" stroke="' + sleeve + '" stroke-width="7.2" stroke-linecap="round"/>' +
+        '<g class="baklae-forearm">' +
+        '<path d="M80 68 L57 44" stroke="' + skin.face + '" stroke-width="5" stroke-linecap="round"/>' +
+        '<ellipse cx="54" cy="40" rx="6.2" ry="5.1" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.9"/>' +
+        "</g>" +
+        "</g>"
+      );
+    }
+
+    if (mood === "tease") {
+      return (
+        leftArm +
+        '<g class="baklae-arm-right">' +
+        '<path d="M71 77 Q81 74 83 62" stroke="' + skin.face + '" stroke-width="4.9" fill="none" stroke-linecap="round"/>' +
+        '<path d="M71 77 Q78 75 80 70" stroke="' + sleeve + '" stroke-width="7.4" fill="none" stroke-linecap="round"/>' +
+        '<g class="baklae-forearm">' +
+        '<circle cx="83" cy="60" r="3.9" fill="' + skin.face + '"/>' +
+        '<path d="M81 58 L78.5 51.5 M84.5 58 L86.5 51.5" stroke="' + skin.face + '" stroke-width="2.4" stroke-linecap="round"/>' +
+        "</g>" +
+        "</g>"
+      );
+    }
+
+    if (mood === "cry") {
+      return (
+        '<g class="baklae-arm-left">' +
+        '<path d="M29 78 L22 65 L35 55" stroke="' + skin.face + '" stroke-width="4.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M29 78 L24 69" stroke="' + sleeve + '" stroke-width="7.2" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="36" cy="54" r="3.8" fill="' + skin.face + '"/>' +
+        "</g>" +
+        '<g class="baklae-arm-right">' +
+        '<path d="M71 78 L78 65 L65 55" stroke="' + skin.face + '" stroke-width="4.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M71 78 L76 69" stroke="' + sleeve + '" stroke-width="7.2" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="64" cy="54" r="3.8" fill="' + skin.face + '"/>' +
+        "</g>"
+      );
+    }
+
     var rightArm =
       '<g class="baklae-arm-right">' +
       '<path d="M72 77 L78 92" stroke="' + sleeve + '" stroke-width="7.5" stroke-linecap="round"/>' +
@@ -579,6 +665,58 @@
       "</g>";
 
     return leftArm + rightArm;
+  }
+
+  function renderMoodFxSvg(mood) {
+    if (mood === "fire") {
+      return (
+        '<g class="baklae-fx baklae-fx-fire">' +
+        '<path d="M15 24 L17.5 18 L20 24 L26 26.5 L20 29 L17.5 35 L15 29 L9 26.5 Z" fill="#F59E0B"/>' +
+        '<path d="M82 18 L84 13 L86 18 L91 20 L86 22 L84 27 L82 22 L77 20 Z" fill="#FBBF24"/>' +
+        '<circle cx="22" cy="14" r="2.2" fill="#F97316"/>' +
+        '<circle cx="84" cy="34" r="2" fill="#F59E0B"/>' +
+        "</g>"
+      );
+    }
+    if (mood === "smug") {
+      return (
+        '<g class="baklae-fx baklae-fx-spark">' +
+        '<path d="M81 20 L83 14 L85 20 L91 22 L85 24 L83 30 L81 24 L75 22 Z" fill="#38BDF8"/>' +
+        "</g>"
+      );
+    }
+    if (mood === "shock") {
+      return (
+        '<g class="baklae-fx baklae-fx-shock">' +
+        '<path d="M81 23 C81 23 85.5 29 85.5 32 A4.5 4.5 0 0 1 76.5 32 C76.5 29 81 23 81 23 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="1"/>' +
+        '<rect x="14.5" y="15" width="3.5" height="11" rx="1.7" fill="#EF4444"/>' +
+        '<circle cx="16.2" cy="30" r="2" fill="#EF4444"/>' +
+        "</g>"
+      );
+    }
+    if (mood === "facepalm") {
+      return (
+        '<g class="baklae-fx baklae-fx-sweat">' +
+        '<path d="M77 25 C77 25 81 30 81 32.8 A4 4 0 0 1 73 32.8 C73 30 77 25 77 25 Z" fill="#60A5FA" stroke="#2563EB" stroke-width="0.9"/>' +
+        "</g>"
+      );
+    }
+    if (mood === "tease") {
+      return (
+        '<g class="baklae-fx baklae-fx-spark">' +
+        '<path d="M16 20 L18 15 L20 20 L25 22 L20 24 L18 29 L16 24 L11 22 Z" fill="#EC4899"/>' +
+        "</g>"
+      );
+    }
+    if (mood === "sleep") {
+      return (
+        '<g class="baklae-fx baklae-fx-zzz">' +
+        '<text x="72" y="29" font-size="11" font-weight="900" fill="#6366F1" font-family="Nunito,sans-serif">Z</text>' +
+        '<text x="81" y="20" font-size="8.5" font-weight="900" fill="#818CF8" font-family="Nunito,sans-serif">z</text>' +
+        "</g>"
+      );
+    }
+    return "";
   }
 
   function getBakLaeSvg(mood, equipped) {
@@ -590,18 +728,54 @@
     var shirtId = eq.shirt || "shirt-default";
 
     var brows =
-      mood === "oops"
+      mood === "oops" || mood === "cry"
         ? '<path d="M35 38 Q40 37 45 39.5" stroke="' + hairColor.main + '" stroke-width="' + (isFemale ? "1.7" : "2.1") + '" fill="none" stroke-linecap="round"/><path d="M55 39.5 Q60 37 65 38" stroke="' + hairColor.main + '" stroke-width="' + (isFemale ? "1.7" : "2.1") + '" fill="none" stroke-linecap="round"/>'
+        : mood === "shock"
+        ? '<path d="M35 35.5 Q40.5 32 46 35.5" stroke="' + hairColor.main + '" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M54 35.5 Q59.5 32 65 35.5" stroke="' + hairColor.main + '" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+        : mood === "smug"
+        ? '<path d="M35 39 Q40 38 45.5 39" stroke="' + hairColor.main + '" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M54 37.5 Q59.5 32.5 65.5 36.2" stroke="' + hairColor.main + '" stroke-width="2.3" fill="none" stroke-linecap="round"/>'
+        : mood === "facepalm"
+        ? '<path d="M35 37.5 L45 40" stroke="' + hairColor.main + '" stroke-width="2.2" stroke-linecap="round"/><path d="M65 37.5 L55 40" stroke="' + hairColor.main + '" stroke-width="2.2" stroke-linecap="round"/>'
+        : mood === "sleep"
+        ? '<path d="M36 39 Q41 37.8 45.5 39" stroke="' + hairColor.main + '" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M54.5 39 Q59 37.8 64 39" stroke="' + hairColor.main + '" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
         : '<path d="M35 38.5 Q40 36.2 45.5 38.2" stroke="' + hairColor.main + '" stroke-width="' + (isFemale ? "1.7" : "2.2") + '" fill="none" stroke-linecap="round"/><path d="M54.5 38.2 Q60 36.2 65 38.5" stroke="' + hairColor.main + '" stroke-width="' + (isFemale ? "1.7" : "2.2") + '" fill="none" stroke-linecap="round"/>';
 
     var lashes = isFemale
       ? '<path d="M36 42.6 L33.8 40.6 M64 42.6 L66.2 40.6" stroke="#1E1815" stroke-width="1.5" stroke-linecap="round"/>'
       : "";
 
-    // ดวงตาเรียวคม + ตาดำขยับมองซ้ายขวาได้เป็นธรรมชาติ
+    // ดวงตาเรียวคม + อารมณ์การ์ตูนกวนๆ สไตล์ Duolingo
     var eyes =
       mood === "cheer"
         ? '<path d="M36 44.5 Q41 40 46 44.5" stroke="#1E1815" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M54 44.5 Q59 40 64 44.5" stroke="#1E1815" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+        : mood === "fire"
+        ? '<path d="M41 39.5 L42.5 42.8 L46 43.2 L43.3 45.4 L44.1 48.8 L41 47 L37.9 48.8 L38.7 45.4 L36 43.2 L39.5 42.8 Z" fill="#F59E0B" stroke="#B45309" stroke-width="0.7"/>' +
+          '<path d="M59 39.5 L60.5 42.8 L64 43.2 L61.3 45.4 L62.1 48.8 L59 47 L55.9 48.8 L56.7 45.4 L54 43.2 L57.5 42.8 Z" fill="#F59E0B" stroke="#B45309" stroke-width="0.7"/>'
+        : mood === "shock"
+        ? '<circle cx="41" cy="44" r="4.9" fill="#FFFDFB" stroke="#1E1815" stroke-width="1.8"/>' +
+          '<circle cx="59" cy="44" r="4.9" fill="#FFFDFB" stroke="#1E1815" stroke-width="1.8"/>' +
+          '<circle cx="41" cy="44" r="1.4" fill="#1E1815"/><circle cx="59" cy="44" r="1.4" fill="#1E1815"/>'
+        : mood === "facepalm"
+        ? '<path d="M36.5 42 L44.5 44.5 L36.5 47" stroke="#1E1815" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<path d="M63.5 42 L55.5 44.5 L63.5 47" stroke="#1E1815" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+        : mood === "cry"
+        ? '<path d="M38 46 L38 61" stroke="#38BDF8" stroke-width="3.6" stroke-linecap="round" opacity="0.82"/>' +
+          '<path d="M62 46 L62 61" stroke="#38BDF8" stroke-width="3.6" stroke-linecap="round" opacity="0.82"/>' +
+          '<path d="M36.5 42.5 L44.5 44.8 L36.5 47" stroke="#1E1815" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<path d="M63.5 42.5 L55.5 44.8 L63.5 47" stroke="#1E1815" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+        : mood === "tease"
+        ? '<path d="M36.5 42 L44.5 44.5 L36.5 47" stroke="#1E1815" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<ellipse cx="59" cy="44.3" rx="4.2" ry="3.5" fill="#FFFDFB"/>' +
+          '<circle cx="58.5" cy="44.2" r="2.7" fill="#231915"/><circle cx="59.5" cy="43.1" r="1.1" fill="#FFF"/>'
+        : mood === "smug"
+        ? '<path d="M36 43.2 L46 43.2" stroke="#1E1815" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<path d="M54 42.8 L64 42.8" stroke="#1E1815" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<path d="M36.8 43.4 A4.2 3.1 0 0 0 45.2 43.4 Z" fill="#FFFDFB"/>' +
+          '<path d="M54.8 43 A4.2 3.1 0 0 0 63.2 43 Z" fill="#FFFDFB"/>' +
+          '<circle cx="42" cy="44.6" r="2.1" fill="#231915"/><circle cx="60" cy="44.2" r="2.1" fill="#231915"/>'
+        : mood === "sleep"
+        ? '<path d="M36 44.5 Q41 47.5 46 44.5" stroke="#1E1815" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+          '<path d="M54 44.5 Q59 47.5 64 44.5" stroke="#1E1815" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
         : '<path d="M36.5 43.2 Q41 40.5 45.5 43.2" stroke="#1E1815" stroke-width="1.9" fill="none" stroke-linecap="round"/>' +
           '<path d="M54.5 43.2 Q59 40.5 63.5 43.2" stroke="#1E1815" stroke-width="1.9" fill="none" stroke-linecap="round"/>' +
           lashes +
@@ -614,10 +788,23 @@
           '<circle cx="60" cy="43.1" r="1.05" fill="#FFF"/>' +
           "</g>";
 
-    // รอยยิ้มหล่อละมุน / เคี้ยว / จิบน้ำ
+    // รอยยิ้มหล่อละมุน + ปากกวนๆ ตามอารมณ์
     var mouth =
-      mood === "cheer"
-        ? '<path d="M42 55.5 Q50 63.5 58 55.5 Z" fill="#D85B5B" stroke="#8E3535" stroke-width="1.4"/><path d="M44 56.5 Q50 58 56 56.5" stroke="#FFF" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+      mood === "cheer" || mood === "fire"
+        ? '<path d="M41.5 55 Q50 64 58.5 55 Z" fill="#D85B5B" stroke="#8E3535" stroke-width="1.4"/><path d="M43.5 56.2 Q50 58 56.5 56.2" stroke="#FFF" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
+        : mood === "smug"
+        ? '<path d="M43.5 56.5 Q51.5 58.8 58 53.2" stroke="#8E3535" stroke-width="2.3" fill="none" stroke-linecap="round"/>'
+        : mood === "shock"
+        ? '<ellipse cx="50" cy="57.5" rx="4.2" ry="5.1" fill="#8E3535" stroke="#5C1D1D" stroke-width="1.4"/><ellipse cx="50" cy="59.5" rx="2.4" ry="1.8" fill="#F87171"/>'
+        : mood === "facepalm"
+        ? '<path d="M44 57 Q47 55 50 57 Q53 59 56 57" stroke="#8E3535" stroke-width="2.1" fill="none" stroke-linecap="round"/>'
+        : mood === "tease"
+        ? '<path d="M43 55.2 Q50 59.5 57 54.8" stroke="#8E3535" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+          '<path d="M48 57 Q51.5 64 55 57 Z" fill="#FB7185" stroke="#BE123C" stroke-width="1.1"/>'
+        : mood === "cry"
+        ? '<path d="M44 59 Q50 53.5 56 59 Q50 61.5 44 59 Z" fill="#D85B5B" stroke="#8E3535" stroke-width="1.4"/>'
+        : mood === "sleep"
+        ? '<circle cx="50" cy="57.2" r="2.6" fill="#C9645B" stroke="#8E3535" stroke-width="1.2"/>'
         : mood === "snack"
         ? '<ellipse cx="50" cy="56.5" rx="4.2" ry="3.1" fill="#D85B5B" stroke="#8E3535" stroke-width="1.3"/>'
         : mood === "drink"
@@ -666,8 +853,9 @@
       "</g>" +
       renderArmsSvg(mood || "happy", shirtId, skin) +
       "</g>" +
+      renderMoodFxSvg(mood || "happy") +
       "</g>" +
-      '<circle cx="50" cy="50" r="47" fill="none" stroke="#58CC02" stroke-width="3"/>' +
+      '<circle cx="50" cy="50" r="47" fill="none" stroke="' + (mood === "fire" ? "#F59E0B" : mood === "shock" || mood === "cry" ? "#EF4444" : mood === "smug" || mood === "tease" ? "#6366F1" : "#58CC02") + '" stroke-width="3"/>' +
       "</svg>"
     );
   }
@@ -1137,6 +1325,222 @@
     );
   }
 
+  var REACTIONS = {
+    combo: {
+      th: [
+        "โห ไฟลุกแล้ว! กินข้าวกับพจนานุกรมมาเหรอครับเนี่ย!",
+        "ตอบถูกรัวขนาดนี้ บักแหล่ยอมแพ้แล้วครับจารย์!",
+        "คมกริบ! คอมโบติดไฟแล้ว อย่าเพิ่งหยุดนะ!",
+        "แหม แอบไปติวกับฝรั่งมาใช่ไหมครับ ตอบแม่นเกิน!"
+      ],
+      isan: [
+        "ป๊าดโท๊ะ! ไฟลุกแล้วเด้อ กินข้าวกับดิกชันนารีมาติ!",
+        "แม่นคักปานจับวาง บักแหล่ยกนิ้วให้เลยเด้อ!",
+        "ฮ้อนวิชาคัก! ตอบถืกรัวปานเปิดสูตรโกงเลย!"
+      ],
+      north: [
+        "ป๊าดโท๊ะ! ไฟลุกแล้วเน้อ กิ๋นข้าวกับพจนานุกรมมาก๋า!",
+        "แม่นแต๊ๆ เลย บักแหล่ขอคารวะอาจารย์เลยเน้อ!",
+        "ฮ้อนวิชาขนาด! ตอบถูกติดกั๋นรัวเลย!"
+      ],
+      south: [
+        "อัยย๊ะ! ไฟลุกแล้วนะ กินข้าวกับดิกชันนารีมาเหอ!",
+        "แม่นจังหู! ตอบถูกรัวแบบนี้ บักแหล่ยอมเลย!",
+        "โหดแรง! คอมโบติดไฟแล้ว ไปต่อเลยเหอ!"
+      ]
+    },
+    wrongFirst: {
+      th: [
+        "อุ๊ย! มือลั่นใช่ไหมครับ บักแหล่เห็นนะ... ดูเฉลยแล้วเอาใหม่!",
+        "อ้าว! เกือบแล้วนะ สะดุดยอดหญ้านิดเดียว ลุกขึ้นมาสู้ต่อ!",
+        "แฮ่ๆ ผิดนิดหน่อยไม่เป็นไรครับ คนหล่อคนสวยก็เคยกดพลาดกันทั้งนั้น!"
+      ],
+      isan: [
+        "เอ๊า! นิ้วมันลื่นแม่นบ่ครับ บักแหล่เห็นเด้อ เอาใหม่ๆ!",
+        "อุ๊ย! พลาดนิดเดียวเอง เบิ่งเฉลยแล้วซัดต่อโลด!",
+        "บ่เป็นหยังเด้อ ผิดจักหน่อยจั่งสิจำแม่น!"
+      ],
+      north: [
+        "เอ๊า! มือลั่นก๋าครับ บักแหล่หันเน้อ ผ่อเฉลยแล้วเอาใหม่!",
+        "อุ๊ย! เกือบถูกแล้วเน้อ ลุกขึ้นมาสู้ต่อเลย!",
+        "บ่เป๋นหยังเน้อ ผิดหน้อยเดียวเดี๋ยวก็จำได้!"
+      ],
+      south: [
+        "อ้าว! มือลั่นใช่หม้าย บักแหล่แลเห็นนะ เอาใหม่ๆ!",
+        "อุ๊ย! พลาดไปหิดเดียวเอง แลเฉลยแล้วลุยต่อเลย!",
+        "ไม่พรือนะ คนเก่งก็เคยกดพลาดกันทั้งนั้นแหละ!"
+      ]
+    },
+    wrongStreak: {
+      th: [
+        "โอ๊ย กุมขมับแป๊บ... ใจเย็นๆ หายใจลึกๆ อ่านคำอ่านก่อนค่อยกดนะ!",
+        "เดี๋ยวๆ อย่าเพิ่งรีบจิ้มครับ กดฟังเสียงซ้ำก่อน เดี๋ยวบักแหล่ช่วยลุ้น!",
+        "ฮั่นแน่ กดเดาหรือเปล่าครับเนี่ย! ลองอ่านความหมายช้าๆ อีกทีนะ"
+      ],
+      isan: [
+        "โอ๊ย บักแหล่กุมหัวแล้วเด้อ! ค่อยๆ อ่านคำอ่านก่อนค่อยจิ้มเด้อ!",
+        "ใจเย็นๆ พี่น้อง อย่าฟ้าวจิ้ม กดฟังเสียงอีกเทื่อก่อน!",
+        "แอบสุ่มเดาแม่นบ่นี่! ค่อยๆ เบิ่งความหมายก่อนเด้อ!"
+      ],
+      north: [
+        "โอ๊ย กุมขมับแป๊บเน้อ! ก้อยๆ อ่านคำอ่านก่อนก้อยกดเน้อ!",
+        "ใจ๋เย็นๆ เน้อ อย่าฟ้าวกด ลองฟังเสียงแหมกำก่อน!",
+        "แอบเดาก๋าเนี่ย! ก้อยๆ ผ่อความหมายก่อนเน้อ!"
+      ],
+      south: [
+        "โอ๊ย กุมขมับแป๊บนะ! ใจเย็นๆ ค่อยๆ อ่านคำอ่านก่อนค่อยกด!",
+        "อย่าเพิ่งรีบจิ้มเหอ กดฟังเสียงซ้ำอีกทีก่อนนะ!",
+        "แอบสุ่มเดาใช่หม้ายเนี่ย! ค่อยๆ แลความหมายก่อนนะ!"
+      ]
+    },
+    lowHearts: {
+      th: [
+        "หัวใจเหลือดวงเดียวแล้วนะ! บักแหล่ลุ้นจนเหงื่อแตกแล้ว!",
+        "ดวงสุดท้ายแล้วครับ! ตั้งสติให้มั่น เราต้องรอดไปด้วยกัน!"
+      ],
+      isan: [
+        "หัวใจเหลือดวงเดียวแล้วเด้อ! บักแหล่ลุ้นจนเหงื่อแตกแล้ว!",
+        "ดวงสุดท้ายแล้วพี่น้อง! ตั้งสติดีๆ เฮาต้องรอดเด้อ!"
+      ],
+      north: [
+        "หัวใจ๋เหลือดวงเดียวแล้วเน้อ! บักแหล่ลุ้นจนเหงื่อแตกแล้ว!",
+        "ดวงสุดท้ายแล้วเน้อ! ตั้งสติหื้อดี เฮาต้องรอดเน้อ!"
+      ],
+      south: [
+        "หัวใจเหลือดวงเดียวแล้วนะ! บักแหล่ลุ้นจนเหงื่อแตกแล้ว!",
+        "ดวงสุดท้ายแล้วเหอ! ตั้งสติดีๆ เราต้องรอดนะ!"
+      ]
+    },
+    poke: {
+      th: [
+        "เฮ้ย! จิ้มแก้มบักแหล่ทำไมครับ ไปจิ้มคำตอบนู่น!",
+        "จั๊กจี้นะครับ! กดเริ่มฝึกดีกว่า เดี๋ยวบักแหล่แจก XP!",
+        "แฮร่! แอบอู้ใช่ไหม บักแหล่จับตาดูอยู่นะ!",
+        "จิ้มอีกทีบักแหล่จะให้ท่องศัพท์ 10 คำรวดเลยนะ!",
+        "รู้แล้วว่าบักแหล่หล่อ ไม่ต้องจิ้มบ่อยก็ได้ครับ เขิน!"
+      ],
+      isan: [
+        "เฮ้ย! มาจิ้มแก้มบักแหล่เฮ็ดหยัง ไปกดเริ่มเรียนพู่น!",
+        "จั๊กจี้เด้อ! มาฝึกศัพท์ดีกว่า เดี๋ยวแจก XP ให้!",
+        "แฮร่! แอบอู้แม่นบ่ บักแหล่จับตาเบิ่งอยู่เด้อ!",
+        "ฮู้แล้วว่าบักแหล่หล่อ บ่ต้องจิ้มดุหลายกะได้ เขินเด้!"
+      ],
+      north: [
+        "เฮ้ย! มาจิ้มแก้มบักแหล่ยะหยัง ไปกดเริ่มเรียนปู้น!",
+        "จั๊กจี้เน้อ! มาฝึกศัพท์ดีกว่า เดี๋ยวแจก XP หื้อ!",
+        "แฮร่! แอบอู้ก๋า บักแหล่ผ่ออยู่เน้อ!",
+        "ฮู้แล้วว่าบักแหล่หล่อ บ่ต้องจิ้มบ่อยกะได้ เขินเน้อ!"
+      ],
+      south: [
+        "เฮ้ย! มาจิ้มแก้มบักแหล่ทำพรือ ไปกดเริ่มเรียนนู่น!",
+        "จั๊กจี้นะ! มาฝึกศัพท์ดีกว่า เดี๋ยวแจก XP ให้!",
+        "แฮร่! แอบอู้อยู่ใช่หม้าย บักแหล่แลอยู่นะ!",
+        "รู้แล้วว่าบักแหล่หล่อ ไม่ต้องจิ้มบ่อยกะได้ เขินนะ!"
+      ]
+    },
+    idleSleep: {
+      th: [
+        "คร่อก... ฟี้... บักแหล่หลับรอแล้วนะ กดตอบหรือกดขอคำใบ้ได้เลยครับ!",
+        "ฮัลโหล~ ยังอยู่ไหมครับ? ถ้างงกดปุ่ม 'ขอคำใบ้' ให้บักแหล่ช่วยได้นะ!"
+      ],
+      isan: [
+        "คร่อก... ฟี้... บักแหล่หลับรอแล้วเด้อ คั่นงงกด 'ขอคำใบ้' โลด!",
+        "ฮัลโหล~ ยังอยู่บ่นี่? กดปุ่ม 'ขอคำใบ้' ให้บักแหล่ซ่อยได้เด้อ!"
+      ],
+      north: [
+        "คร่อก... ฟี้... บักแหล่หลับรอแล้วเน้อ ถ้าบ่ฮู้กด 'ขอคำใบ้' ได้เลย!",
+        "ฮัลโหล~ ยังอยู่ก๋า? กด 'ขอคำใบ้' หื้อบักแหล่จ้วยได้เน้อ!"
+      ],
+      south: [
+        "คร่อก... ฟี้... บักแหล่หลับรอแล้วนะ ถ้างงกด 'ขอคำใบ้' ได้เลย!",
+        "ฮัลโหล~ ยังอยู่หม้าย? กด 'ขอคำใบ้' ให้บักแหล่ช่วยได้นะ!"
+      ]
+    },
+    minigameStart: {
+      th: [
+        "มาเลยครับ! มาดูกันว่าจะไวกว่าบักแหล่ไหม!",
+        "วอร์มนิ้วให้พร้อมนะ รอบนี้บักแหล่เชียร์ข้างสนาม!"
+      ],
+      isan: [
+        "มาโลดพี่น้อง! มาเบิ่งกันว่าสิไวกว่าบักแหล่บ่!",
+        "วอร์มนิ้วไว้เด้อ รอบนี้บักแหล่เชียร์ข้างสนาม!"
+      ],
+      north: [
+        "มาเลยเน้อ! มาผ่อกั๋นว่าจะไวกว่าบักแหล่ก๋า!",
+        "วอร์มนิ้วไว้เน้อ รอบนี้บักแหล่เชียร์ข้างสนาม!"
+      ],
+      south: [
+        "มาเลยเหอ! มาแลกันว่าจะไวกว่าบักแหล่หม้าย!",
+        "วอร์มนิ้วไว้เลย รอบนี้บักแหล่เชียร์ข้างสนาม!"
+      ]
+    },
+    minigameHit: {
+      th: [
+        "ปัง! โคตรไวเลยครับ!",
+        "แม่นเป๊ะ! อย่าหยุดมือนะ!",
+        "สวยงาม! เอาอีกๆ!"
+      ],
+      isan: [
+        "ปัง! ไวคักเลยพี่น้อง!",
+        "แม่นเป๊ะ! ซัดต่อโลด!",
+        "งามหลาย! เอาอีกๆ!"
+      ],
+      north: [
+        "ปัง! ไวขนาดเลยเน้อ!",
+        "แม่นเป๊ะ! ไปต่อเลย!",
+        "งามแต๊ๆ! เอาแหม!"
+      ],
+      south: [
+        "ปัง! ไวจังหูเลยนะ!",
+        "แม่นเป๊ะ! ลุยต่อเลย!",
+        "หรอยแรง! เอาอีกๆ!"
+      ]
+    },
+    minigameWin: {
+      th: [
+        "โอ้โห ตัวตึงประจำหมวดนี้มาเอง! รับ XP ไปเลยครับ!",
+        "ชนะใสๆ! เก่งจนบักแหล่ต้องขอลายเซ็นแล้ว!"
+      ],
+      isan: [
+        "โอ้โห ตัวตึงประจำหมวดมาเองเลยเด้อ! รับ XP ไปโลด!",
+        "ซนะใสๆ! เก่งจนบักแหล่ต้องขอลายเซ็นแล้วเด้อ!"
+      ],
+      north: [
+        "โอ้โห ตัวตึงประจำหมวดมาเองเลยเน้อ! รับ XP ไปเลย!",
+        "ชนะใสๆ! เก่งจนบักแหล่ต้องขอลายเซ็นแล้วเน้อ!"
+      ],
+      south: [
+        "โอ้โห ตัวตึงประจำหมวดมาเองเลยนะ! รับ XP ไปเลย!",
+        "ชนะใสๆ! เก่งจนบักแหล่ต้องขอลายเซ็นแล้วนะ!"
+      ]
+    },
+    minigameFail: {
+      th: [
+        "แง้! เกือบได้แล้วแท้ๆ กดเริ่มใหม่มาล้างแค้นกันครับ!",
+        "ไม่เป็นไรครับ วอร์มเครื่องเสร็จแล้ว รอบหน้าเอาให้ยับ!"
+      ],
+      isan: [
+        "แง้! เกือบได้แล้วแท้ๆ กดเริ่มใหม่มาล้างแค้นกันเด้อ!",
+        "บ่เป็นหยังเด้อ วอร์มเครื่องแล้ว รอบหน้าเอาให้ยับ!"
+      ],
+      north: [
+        "แง้! เกือบได้แล้วแต๊ๆ กดเริ่มใหม่มาแก้มือกั๋นเน้อ!",
+        "บ่เป๋นหยังเน้อ วอร์มเครื่องแล้ว รอบหน้าเอาหื้อชนะ!"
+      ],
+      south: [
+        "แง้! เกือบได้แล้วแท้ๆ กดเริ่มใหม่มาล้างแค้นกันนะ!",
+        "ไม่พรือนะ วอร์มเครื่องเสร็จแล้ว รอบหน้าเอาให้ชนะเลย!"
+      ]
+    }
+  };
+
+  function getReaction(key, lang) {
+    var bucket = REACTIONS[key];
+    if (!bucket) return "";
+    var list = bucket[lang] || bucket.th || [];
+    return list.length ? pickRandom(list) : "";
+  }
+
   window.LINGO_DATA.assistant = {
     wardrobeItems: WARDROBE_ITEMS,
     skinTones: SKIN_TONES,
@@ -1147,6 +1551,8 @@
     getAvatarSvg: getBakLaeSvg,
     getFullBodySvg: getBakLaeFullBodySvg,
     dialogue: DIALOGUE,
+    reactions: REACTIONS,
+    getReaction: getReaction,
     pickRandom: pickRandom,
     replyToUser: replyToUser,
     buildExerciseHint: buildExerciseHint
