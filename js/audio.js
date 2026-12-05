@@ -81,25 +81,55 @@
     try {
       stopAudioElement();
       var audio = getCachedAudio(src);
+      var settled = false;
+      var started = false;
+      var startTimer = null;
+
+      function clearStartTimer() {
+        if (startTimer) {
+          clearTimeout(startTimer);
+          startTimer = null;
+        }
+      }
+
+      function failOnce() {
+        if (settled) return;
+        settled = true;
+        clearStartTimer();
+        if (activeAudioEl === audio) {
+          try { audio.pause(); } catch (e) {}
+          activeAudioEl = null;
+        }
+        if (onFail) onFail();
+      }
+
       try {
         audio.currentTime = 0;
       } catch (e) {}
       audio.playbackRate = rate || 1.0;
       activeAudioEl = audio;
+
+      audio.onplaying = function () {
+        started = true;
+        clearStartTimer();
+      };
       audio.onended = function () {
+        clearStartTimer();
+        if (settled) return;
+        settled = true;
         if (activeAudioEl === audio) activeAudioEl = null;
         if (onEnd) onEnd();
       };
-      audio.onerror = function () {
-        if (activeAudioEl === audio) activeAudioEl = null;
-        if (onFail) onFail();
-      };
+      audio.onerror = failOnce;
+
+      // Fast-fail if MP3 does not start within 300ms so user never waits
+      startTimer = setTimeout(function () {
+        if (!started) failOnce();
+      }, 300);
+
       var playPromise = audio.play();
       if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(function () {
-          if (activeAudioEl === audio) activeAudioEl = null;
-          if (onFail) onFail();
-        });
+        playPromise.catch(failOnce);
       }
       return true;
     } catch (e) {
@@ -252,11 +282,12 @@
     var lang = (voice.lang || "").toLowerCase();
     var name = (voice.name || "").toLowerCase();
     var score = 0;
-    if (lang === "en-us") score += 30;
-    if (name.indexOf("natural") !== -1 || name.indexOf("neural") !== -1) score += 220;
-    if (name.indexOf("google") !== -1) score += 180;
-    if (name.indexOf("online") !== -1) score += 80;
-    if (!voice.localService) score += 40;
+    // Strongly prioritize instant local OS voices (0ms network latency) over slow cloud TTS
+    if (voice.localService) score += 350;
+    if (lang === "en-us") score += 40;
+    else if (lang === "en-gb") score += 20;
+    if (name.indexOf("natural") !== -1 || name.indexOf("neural") !== -1) score += 60;
+    if (name.indexOf("google") !== -1) score += 30;
     if (voiceGender === "male") {
       if (isMaleVoiceName(name)) score += 90;
       if (isFemaleVoiceName(name)) score -= 30;
@@ -333,10 +364,10 @@
       .filter(Boolean);
   }
 
-  function speakEnglishWithSynth(text, slow) {
+  function speakEnglishWithSynth(text, slow, skipCancel) {
     if (!("speechSynthesis" in window) || !text) return;
     try {
-      cancelSynthIfBusy();
+      if (!skipCancel) cancelSynthIfBusy();
       if (window.speechSynthesis.paused) window.speechSynthesis.resume();
       var utter = new SpeechSynthesisUtterance(text);
       utter.lang = "en-US";
@@ -414,12 +445,13 @@
       return;
     }
 
-    // 2) Instant play if human MP3 already cached; otherwise play synth immediately & prefetch in background
+    // 2) Instant play ONLY if human MP3 is already fully buffered in memory (readyState >= 3); otherwise instant local synth
     if (/^[a-zA-Z][a-zA-Z'-]{0,30}$/.test(cleanText)) {
       var cached = enAudioUrlCache[lowerKey];
-      if (cached && cached !== "none" && cached !== "pending") {
+      var cachedEl = cached && cached !== "none" && cached !== "pending" ? audioElCache[cached] : null;
+      if (cachedEl && cachedEl.readyState >= 3) {
         playAudioFile(cached, rate, null, function () {
-          speakEnglishWithSynth(cleanText, slow);
+          speakEnglishWithSynth(cleanText, slow, true);
         });
         return;
       }
@@ -428,8 +460,8 @@
       }
     }
 
-    // 3) Instant Web Speech Synthesis (0ms network wait)
-    speakEnglishWithSynth(cleanText, slow);
+    // 3) Instant Web Speech Synthesis (local voice, 0ms network wait)
+    speakEnglishWithSynth(cleanText, slow, true);
   }
 
   function speakThaiWithSynth(cleaned) {
