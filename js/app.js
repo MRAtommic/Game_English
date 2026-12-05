@@ -1028,24 +1028,21 @@
 
     var statusEl = $("dailyPlanStatus");
     var btnEl = $("btnStartDailyPlan");
-    var revPill = $("dpStepReview");
-    var noteEl = $("dailyPlanNote");
+    var subEl = $("dailyPlanSub");
 
-    if (revPill) {
-      revPill.textContent = revCount > 0
-        ? "1. ทวนคำกำลังลืม " + revCount + " คำ"
-        : "1. วอร์มสมอง 2 คำ";
+    if (subEl) {
+      subEl.textContent = revCount > 0
+        ? "ทวนคำกำลังลืม " + revCount + " คำ • ศัพท์ใหม่ 4 คำ • จับคู่รูปและฝึกพูด (ไม่เสียหัวใจ)"
+        : "วอร์มสมอง 2 คำ • ศัพท์ใหม่ 4 คำ • จับคู่รูปและฝึกพูด (ไม่เสียหัวใจ)";
     }
     if (doneRuns > 0) {
       card.classList.add("is-done");
-      if (statusEl) statusEl.textContent = "ครบแล้ววันนี้ ✓ (รอบที่ " + doneRuns + ")";
-      if (btnEl) btnEl.textContent = "ฝึกต่ออีกรอบ (+5 XP)";
-      if (noteEl) noteEl.textContent = "ยอดเยี่ยมมาก! ทำแผนวันนี้ครบแล้ว จะฝึกเสริมรอบพิเศษต่อก็ได้";
+      if (statusEl) statusEl.textContent = "ครบแล้ววันนี้ ✓";
+      if (btnEl) btnEl.textContent = "ฝึกต่อ (+5 XP)";
     } else {
       card.classList.remove("is-done");
-      if (statusEl) statusEl.textContent = "โบนัส +15 XP";
-      if (btnEl) btnEl.textContent = "เริ่มฝึก 5 นาทีตอนนี้";
-      if (noteEl) noteEl.textContent = "ไม่เสียหัวใจหลัก • ใช้เวลาประมาณ 3–5 นาที • จบครบในปุ่มเดียว";
+      if (statusEl) statusEl.textContent = "+15 XP";
+      if (btnEl) btnEl.textContent = "เริ่มเลย";
     }
   }
 
