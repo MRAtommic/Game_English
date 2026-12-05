@@ -18,7 +18,7 @@
   var currentShopSlot = "all";
   var currentUnitFilter = "all";
   var unitSearchTimer = null;
-  var speedState = { active: false, timerId: null, timeLeft: 60, score: 0, question: null };
+  var speedState = { active: false, timerId: null, timeLeft: 60, score: 0, question: null, queue: [], lastWordId: "" };
   var chatHistory = [];
 
   // Story Mode State
@@ -492,6 +492,13 @@
     if (voiceBtn) {
       voiceBtn.textContent =
         "เสียงพูดอัตโนมัติ: " + (state.baklaeVoiceEnabled ? "เปิด" : "ปิด");
+    }
+
+    var placeBtn = $("btnOpenPlacement");
+    if (placeBtn) {
+      placeBtn.textContent = state.placementLevel
+        ? "ระดับแนะนำ: " + getLevelMeta(state.placementLevel).name + " (วัดใหม่)"
+        : "วัดระดับ 1 นาที";
     }
 
     renderHomeWidgets();
@@ -1006,6 +1013,13 @@
       var pct = totalStages ? Math.round((doneCount / totalStages) * 100) : 0;
       var catDone = totalStages > 0 && doneCount === totalStages;
 
+      if (doneCount === 0 && state.placementLevel) {
+        var placedMeta = getLevelMeta(state.placementLevel);
+        if (placedMeta && placedMeta.id) {
+          firstIncompleteLevel = placedMeta.id;
+        }
+      }
+
       if (currentUnitFilter === "done" && !catDone) return;
       if (currentUnitFilter === "in_progress" && (doneCount === 0 || catDone)) return;
       if (currentUnitFilter === "not_started" && doneCount > 0) return;
@@ -1084,12 +1098,16 @@
         openUnitDetail(catIdx, firstIncompleteLevel);
       });
 
+      var targetStudyCh = findDefaultChapterNum(cat, firstIncompleteLevel);
+      var studyChObj = getLevelChapters(cat, firstIncompleteLevel)[targetStudyCh - 1];
+      var studyWordsCount = studyChObj ? studyChObj.words.length : 8;
+
       var studyBtn = document.createElement("button");
       studyBtn.type = "button";
       studyBtn.className = "btn btn-outline btn-sm";
-      studyBtn.textContent = "ท่องศัพท์ (" + totalWords + " คำ)";
+      studyBtn.textContent = "ท่องบทที่ " + targetStudyCh + " (" + studyWordsCount + " คำ)";
       studyBtn.addEventListener("click", function () {
-        openStudyMode(catIdx, "all", 0);
+        openStudyMode(catIdx, firstIncompleteLevel, targetStudyCh);
       });
 
       actions.appendChild(enterBtn);
@@ -1849,7 +1867,7 @@
       currentStudy.wordIndex === total - 1 ? "เริ่มทำแบบฝึกหัด" : "คำถัดไป";
   }
 
-  function pickUniqueDistractors(pool, target, count) {
+  function pickUniqueDistractors(pool, target, count, preferredUnitId) {
     var usedWords = {};
     var usedMeanings = {};
     var targetWord = (target && target.word ? target.word : "").toLowerCase().trim();
@@ -1860,7 +1878,7 @@
       usedMeanings[(target.meaningTh || "").trim()] = true;
     }
 
-    // Score candidates by Part-of-Speech & length similarity so distractors aren't trivial random guesses
+    // Score candidates by Part-of-Speech, same category, & length similarity so distractors fit the learner's level
     var scored = shuffle(pool).map(function (p) {
       var score = Math.random();
       if (!p) return { item: null, score: -1 };
@@ -1868,6 +1886,7 @@
       var pMainPos = pPos.split("/")[0].trim();
       if (targetPos && pPos === targetPos) score += 10;
       else if (targetMainPos && pMainPos === targetMainPos) score += 5;
+      if (preferredUnitId && p.unitId === preferredUnitId) score += 4;
       if (targetWord && p.word && Math.abs(p.word.length - targetWord.length) <= 3) score += 2;
       return { item: p, score: score };
     });
@@ -1887,18 +1906,92 @@
     return picked;
   }
 
-  // Exercise Generator (mixed modes: intro, MC, listening, match, sentence, spell, speaking)
+  function getLevelDistractorPool(unit, levelId) {
+    var all = getAllWords();
+    if (!levelId) return all;
+    var sameLvl = all.filter(function (w) { return w.levelId === levelId; });
+    return sameLvl.length >= 8 ? sameLvl : all;
+  }
+
+  function pickLessonSentence(unit, targetWords, meta) {
+    var unitSentences = (DATA.sentences || []).filter(function (s) {
+      return (s.catId || s.unitId) === (unit && unit.id);
+    });
+    var wordSet = {};
+    (targetWords || []).forEach(function (tw) {
+      if (tw && tw.word) {
+        tw.word.toLowerCase().split(/\s+/).forEach(function (part) {
+          var clean = part.replace(/[^a-z'-]/g, "");
+          if (clean.length >= 2) wordSet[clean] = true;
+        });
+      }
+    });
+
+    // 1. Prefer a curated sentence that actually uses one of the lesson's words
+    var matchingCurated = unitSentences.filter(function (s) {
+      return (s.words || []).some(function (tok) {
+        return wordSet[String(tok).toLowerCase().replace(/[^a-z'-]/g, "")];
+      });
+    });
+    if (matchingCurated.length > 0) {
+      var chOffset = ((meta && meta.chapterNum) || 1) - 1;
+      return matchingCurated[chOffset % matchingCurated.length];
+    }
+
+    // 2. Otherwise build from the lesson word's own exampleEn so it directly reinforces what was just taught
+    var exCandidates = (targetWords || []).filter(function (tw) {
+      if (!tw || !tw.exampleEn || !tw.exampleTh) return false;
+      var tokens = tw.exampleEn.replace(/[.!?]+$/, "").trim().split(/\s+/).filter(Boolean);
+      return tokens.length >= 3 && tokens.length <= 7;
+    });
+    if (exCandidates.length > 0) {
+      var stageSeed = ((meta && meta.chapterNum) || 1) + (meta && meta.num === "2" ? 1 : 0);
+      var chosen = exCandidates[stageSeed % exCandidates.length];
+      var tokens = chosen.exampleEn.replace(/[.!?]+$/, "").trim().split(/\s+/).filter(Boolean);
+      var lowerTokens = tokens.map(function (t) { return t.toLowerCase(); });
+      var distractors = [];
+      (targetWords || []).forEach(function (tw) {
+        if (distractors.length >= 2 || !tw || !tw.word) return;
+        var candidate = tw.word.split(/\s+/)[0].toLowerCase().replace(/[^a-z'-]/g, "");
+        if (candidate && lowerTokens.indexOf(candidate) === -1 && distractors.indexOf(candidate) === -1) {
+          distractors.push(candidate);
+        }
+      });
+      return {
+        catId: unit ? unit.id : "",
+        th: chosen.exampleTh,
+        words: tokens,
+        distractors: distractors
+      };
+    }
+
+    // 3. Fallback to rotated curated sentence
+    if (unitSentences.length > 0) {
+      var lvlOrder = meta && meta.levelId === "advanced" ? 2 : meta && meta.levelId === "intermediate" ? 1 : 0;
+      var chNum = (meta && meta.chapterNum) || 1;
+      var stageOffset = meta && meta.num === "2" ? 1 : meta && meta.num === "ทวน" ? 2 : 0;
+      var sentIdx = ((chNum - 1) * 3 + lvlOrder * 7 + stageOffset) % unitSentences.length;
+      return unitSentences[sentIdx];
+    }
+    return null;
+  }
+
+  // Exercise Generator (scaffolding: always introduce every new word BEFORE testing it)
   function buildExercises(unit, meta) {
     if (meta && meta.isGrammarStage && Array.isArray(meta.customExercises)) {
       return meta.customExercises.slice();
     }
-    var pool = getAllWords();
     var targetWords = meta.words || [];
     var exercises = [];
+    var unitId = unit ? unit.id : "";
 
     if (meta.isMistakeReview || meta.isSrsReview) {
       targetWords.forEach(function (w, idx) {
-        var distractors = pickUniqueDistractors(pool, w, 3);
+        var lvlPool = getLevelDistractorPool(unit, w.levelId);
+        if (meta.needsIntro) {
+          exercises.push({ type: "intro", word: w });
+        }
+        var distractors = pickUniqueDistractors(lvlPool, w, 3, unitId);
         var opts = shuffle([w].concat(distractors));
         exercises.push({
           type: idx % 2 === 0 ? "mc-en-to-th" : "listen",
@@ -1909,83 +2002,117 @@
       return exercises;
     }
 
-    // 1. Intro flashcards
-    var introCount = meta.num === "ทวน" ? 1 : 2;
-    for (var i = 0; i < Math.min(introCount, targetWords.length); i++) {
-      exercises.push({ type: "intro", word: targetWords[i] });
+    var pool = getLevelDistractorPool(unit, meta.levelId);
+
+    // Review stage ("ทวน", 8 words): words were already taught in L1 + L2 -> test all 8 words thoroughly
+    if (meta.num === "ทวน") {
+      if (targetWords.length >= 4) {
+        exercises.push({ type: "match", pairs: shuffle(targetWords.slice(0, 4)) });
+      }
+      if (targetWords[0]) {
+        exercises.push({
+          type: "mc-en-to-th",
+          word: targetWords[0],
+          options: shuffle([targetWords[0]].concat(pickUniqueDistractors(pool, targetWords[0], 3, unitId)))
+        });
+      }
+      if (targetWords[1]) {
+        exercises.push({
+          type: "listen",
+          word: targetWords[1],
+          options: shuffle([targetWords[1]].concat(pickUniqueDistractors(pool, targetWords[1], 3, unitId)))
+        });
+      }
+      if (targetWords[2]) {
+        exercises.push({
+          type: "mc-th-to-en",
+          word: targetWords[2],
+          options: shuffle([targetWords[2]].concat(pickUniqueDistractors(pool, targetWords[2], 3, unitId)))
+        });
+      }
+      if (targetWords[3]) {
+        exercises.push({
+          type: "mc-en-to-th",
+          word: targetWords[3],
+          options: shuffle([targetWords[3]].concat(pickUniqueDistractors(pool, targetWords[3], 3, unitId)))
+        });
+      }
+      if (targetWords.length >= 8) {
+        exercises.push({ type: "match", pairs: shuffle(targetWords.slice(4, 8)) });
+      }
+      if (targetWords[4]) {
+        exercises.push({
+          type: "mc-th-to-en",
+          word: targetWords[4],
+          options: shuffle([targetWords[4]].concat(pickUniqueDistractors(pool, targetWords[4], 3, unitId)))
+        });
+      }
+      if (targetWords[5]) {
+        exercises.push({
+          type: "listen",
+          word: targetWords[5],
+          options: shuffle([targetWords[5]].concat(pickUniqueDistractors(pool, targetWords[5], 3, unitId)))
+        });
+      }
+      var revSent = pickLessonSentence(unit, targetWords, meta);
+      if (revSent) {
+        exercises.push({ type: "sentence", sentence: revSent });
+      }
+      var revSpeak = targetWords[7] || targetWords[6] || targetWords[0];
+      if (revSpeak) {
+        exercises.push({ type: "speak", word: revSpeak });
+      }
+      return exercises;
     }
 
-    // 2. Multiple choice EN -> TH
+    // Standard new-word stages (L1 / L2, 4 words): teach 2 + test 2, teach 2 + test 2, then combine all 4
+    // Chunk 1: Teach w0 & w1, then test w0 & w1
+    if (targetWords[0]) exercises.push({ type: "intro", word: targetWords[0] });
+    if (targetWords[1]) exercises.push({ type: "intro", word: targetWords[1] });
     if (targetWords[0]) {
       exercises.push({
         type: "mc-en-to-th",
         word: targetWords[0],
-        options: shuffle([targetWords[0]].concat(pickUniqueDistractors(pool, targetWords[0], 3)))
+        options: shuffle([targetWords[0]].concat(pickUniqueDistractors(pool, targetWords[0], 3, unitId)))
       });
     }
-
-    // 3. Listening Quiz (audio-only challenge!)
-    var listenWord = targetWords[1] || targetWords[0];
-    if (listenWord) {
+    if (targetWords[1]) {
       exercises.push({
         type: "listen",
-        word: listenWord,
-        options: shuffle([listenWord].concat(pickUniqueDistractors(pool, listenWord, 3)))
+        word: targetWords[1],
+        options: shuffle([targetWords[1]].concat(pickUniqueDistractors(pool, targetWords[1], 3, unitId)))
       });
     }
 
-    // 4. Match pairs
-    var matchWords = shuffle(targetWords).slice(0, Math.min(4, targetWords.length));
-    exercises.push({ type: "match", pairs: matchWords });
-
-    // 5. Multiple choice TH -> EN
-    var thToEnWord = targetWords[2] || targetWords[0];
-    if (thToEnWord) {
+    // Chunk 2: Teach w2 & w3, then test w2 & w3
+    if (targetWords[2]) exercises.push({ type: "intro", word: targetWords[2] });
+    if (targetWords[3]) exercises.push({ type: "intro", word: targetWords[3] });
+    if (targetWords[2]) {
       exercises.push({
         type: "mc-th-to-en",
-        word: thToEnWord,
-        options: shuffle([thToEnWord].concat(pickUniqueDistractors(pool, thToEnWord, 3)))
-      });
-    }
-
-    // 6. Sentence Builder (rotate through all sentences for this category)
-    var unitSentences = (DATA.sentences || []).filter(function (s) {
-      return (s.catId || s.unitId) === unit.id;
-    });
-    if (unitSentences.length > 0) {
-      var lvlOrder = meta.levelId === "advanced" ? 2 : meta.levelId === "intermediate" ? 1 : 0;
-      var chNum = meta.chapterNum || 1;
-      var stageOffset = meta.num === "2" ? 1 : meta.num === "ทวน" ? 2 : 0;
-      var sentIdx = ((chNum - 1) * 3 + lvlOrder * 7 + stageOffset) % unitSentences.length;
-      exercises.push({ type: "sentence", sentence: unitSentences[sentIdx] });
-    }
-
-    // 7. Extra coverage for review / 4th word + Spelling or Speaking Check
-    if (meta.num === "ทวน" && targetWords[4]) {
-      exercises.push({
-        type: "mc-en-to-th",
-        word: targetWords[4],
-        options: shuffle([targetWords[4]].concat(pickUniqueDistractors(pool, targetWords[4], 3)))
+        word: targetWords[2],
+        options: shuffle([targetWords[2]].concat(pickUniqueDistractors(pool, targetWords[2], 3, unitId)))
       });
     }
 
     var fourthWord = targetWords[3];
+    var isCleanSpell = function (w) {
+      return w && /^[A-Za-z]{2,8}$/.test(w.word);
+    };
     var spellCandidate =
-      (fourthWord && fourthWord.word.indexOf(" ") === -1 && fourthWord.word.length <= 8 ? fourthWord : null) ||
-      targetWords.find(function (w) {
-        return w.word.indexOf(" ") === -1 && w.word.length <= 8;
-      }) ||
-      targetWords[0];
+      (isCleanSpell(fourthWord) ? fourthWord : null) ||
+      targetWords.find(isCleanSpell) ||
+      null;
 
-    if (meta.num === "2" || meta.num === "ทวน") {
-      var speakWord = targetWords[targetWords.length - 1] || targetWords[0];
-      exercises.push({ type: "speak", word: speakWord });
-    } else if (spellCandidate && spellCandidate.word.indexOf(" ") === -1) {
+    if (meta.num === "2") {
+      var speakWord = fourthWord || targetWords[targetWords.length - 1] || targetWords[0];
+      if (speakWord) exercises.push({ type: "speak", word: speakWord });
+    } else if (spellCandidate) {
       if (fourthWord && spellCandidate.id !== fourthWord.id) {
         exercises.push({
           type: "mc-en-to-th",
           word: fourthWord,
-          options: shuffle([fourthWord].concat(pickUniqueDistractors(pool, fourthWord, 3)))
+          options: shuffle([fourthWord].concat(pickUniqueDistractors(pool, fourthWord, 3, unitId)))
         });
       }
       exercises.push({ type: "spell", word: spellCandidate });
@@ -1993,8 +2120,17 @@
       exercises.push({
         type: "mc-en-to-th",
         word: fourthWord,
-        options: shuffle([fourthWord].concat(pickUniqueDistractors(pool, fourthWord, 3)))
+        options: shuffle([fourthWord].concat(pickUniqueDistractors(pool, fourthWord, 3, unitId)))
       });
+    }
+
+    // Combine all 4 taught words: Match pairs + Sentence Builder
+    if (targetWords.length >= 2) {
+      exercises.push({ type: "match", pairs: shuffle(targetWords.slice(0, Math.min(4, targetWords.length))) });
+    }
+    var stageSent = pickLessonSentence(unit, targetWords, meta);
+    if (stageSent) {
+      exercises.push({ type: "sentence", sentence: stageSent });
     }
 
     return exercises;
@@ -2062,6 +2198,24 @@
     );
   }
 
+  function getLearnedWords() {
+    var all = getAllWords();
+    var learnedIds = {};
+    state.masteredIds.forEach(function (id) { learnedIds[id] = true; });
+    (DATA.categories || []).forEach(function (cat) {
+      getLevels().forEach(function (lvl) {
+        getUnitLessonsMeta(cat, lvl.id).forEach(function (m) {
+          if (state.completedLessons.indexOf(m.id) !== -1) {
+            (m.words || []).forEach(function (w) {
+              if (w && w.id) learnedIds[w.id] = true;
+            });
+          }
+        });
+      });
+    });
+    return all.filter(function (w) { return learnedIds[w.id]; });
+  }
+
   function startWeakSpotDrill() {
     var all = getAllWords();
     var seen = {};
@@ -2083,10 +2237,22 @@
       }
     });
 
-    // 3. Fallback: unmastered words so user can always do a 3-min drill
+    // 3. Previously learned/mastered words (so we test what they actually studied)
+    getLearnedWords().forEach(function (w) {
+      if (!seen[w.id] && picked.length < 6) {
+        seen[w.id] = true;
+        picked.push(w);
+      }
+    });
+
+    // 4. Brand-new user with < 4 learned words: pull basic beginner words AND introduce them first
+    var needsIntro = false;
     if (picked.length < 4) {
-      all.forEach(function (w) {
-        if (!seen[w.id] && state.masteredIds.indexOf(w.id) === -1 && picked.length < 6) {
+      needsIntro = true;
+      var starterCat = (DATA.categories || [])[0];
+      var starterWords = starterCat ? getCategoryLevelWords(starterCat, "beginner") : all;
+      starterWords.forEach(function (w) {
+        if (!seen[w.id] && picked.length < 6) {
           seen[w.id] = true;
           picked.push(w);
         }
@@ -2096,7 +2262,7 @@
     if (!picked.length) picked = all.slice(0, 6);
     startLesson(
       { id: "weak-spot-drill", title: "เจาะจุดอ่อน 3 นาที" },
-      { id: "weak-spot-drill", num: "เจาะจุดอ่อน", label: "ฝึกคำที่พลาดบ่อย & ใกล้ลืม", words: picked, isSrsReview: true }
+      { id: "weak-spot-drill", num: "เจาะจุดอ่อน", label: "ฝึกคำที่พลาดบ่อย & ใกล้ลืม", words: picked, isSrsReview: true, needsIntro: needsIntro }
     );
   }
 
@@ -2168,10 +2334,16 @@
       actionBtn.hidden = true;
     } else if (ex.type === "sentence") {
       renderSentenceExercise(stage, ex);
-      actionBtn.hidden = true;
+      $("lessonFooter").hidden = false;
+      actionBtn.textContent = "ตรวจคำตอบ";
+      actionBtn.disabled = true;
+      actionBtn.hidden = false;
     } else if (ex.type === "spell") {
       renderSpellExercise(stage, ex);
-      actionBtn.hidden = true;
+      $("lessonFooter").hidden = false;
+      actionBtn.textContent = "ตรวจคำตอบ";
+      actionBtn.disabled = true;
+      actionBtn.hidden = false;
       AUDIO.speakEnglish(ex.word.word, false);
     } else if (ex.type === "speak") {
       renderSpeakExercise(stage, ex);
@@ -2538,12 +2710,14 @@
         tileObj.used = true;
         currentLesson.spellPlaced.push(tileObj);
         renderSpellTiles();
-        if (currentLesson.spellPlaced.length === currentLesson.spellBank.length) {
-          checkExerciseAnswer(currentLesson.exercises[currentLesson.index]);
-        }
       });
       bank.appendChild(btn);
     });
+
+    var actionBtn = $("btnLessonAction");
+    if (actionBtn && !currentLesson.checked) {
+      actionBtn.disabled = currentLesson.spellPlaced.length !== currentLesson.spellBank.length;
+    }
   }
 
   function renderListenExercise(stage, ex) {
@@ -2655,12 +2829,14 @@
         tileObj.used = true;
         currentLesson.sentencePlaced.push(tileObj);
         renderSentenceTiles(ex);
-        if (currentLesson.sentencePlaced.length === ex.sentence.words.length) {
-          checkExerciseAnswer(ex);
-        }
       });
       bank.appendChild(btn);
     });
+
+    var actionBtn = $("btnLessonAction");
+    if (actionBtn && !currentLesson.checked) {
+      actionBtn.disabled = currentLesson.sentencePlaced.length === 0;
+    }
   }
 
   function renderSpeakExercise(stage, ex) {
@@ -2712,7 +2888,10 @@
             var spoken = alts[0] || "";
             var matched = alts.some(function (a) {
               var clean = a.toLowerCase().replace(/[^a-z\s]/g, "").trim();
-              return clean === targetClean || clean.indexOf(targetClean) !== -1 || targetClean.indexOf(clean) !== -1;
+              if (!clean) return false;
+              if (clean === targetClean) return true;
+              if (clean.split(/\s+/).indexOf(targetClean) !== -1) return true;
+              return clean.length >= Math.ceil(targetClean.length * 0.7) && scoreSpokenWords(targetClean, clean).pct >= 75;
             });
             speakAttempts += 1;
             if (!matched && speakAttempts < 2) {
@@ -3079,6 +3258,8 @@
     speedState.active = true;
     speedState.timeLeft = 60;
     speedState.score = 0;
+    speedState.queue = shuffle(getSpeedWordPool());
+    speedState.lastWordId = "";
     $("speedTimer").textContent = "60";
     $("speedScore").textContent = "0";
     switchView("speed");
@@ -3094,21 +3275,31 @@
   }
 
   function getSpeedWordPool() {
-    var all = getAllWords();
-    if (state.completedLessons.length >= 30) return all;
-    var allowedLevels = state.completedLessons.length >= 10 || state.masteredIds.length >= 30
-      ? ["beginner", "intermediate"]
-      : ["beginner"];
-    var filtered = all.filter(function (w) {
-      return allowedLevels.indexOf(w.levelId) !== -1;
+    var learned = getLearnedWords();
+    if (learned.length >= 12) {
+      return learned;
+    }
+    // Starter pool: Ch1 beginner words across categories so new learners aren't hit by obscure C1/C2 words
+    var starter = [];
+    (DATA.categories || []).forEach(function (cat) {
+      starter = starter.concat(getCategoryLevelWords(cat, "beginner").slice(0, 8));
     });
-    return filtered.length >= 10 ? filtered : all;
+    return starter.length >= 10 ? starter : getAllWords();
   }
 
   function renderSpeedQuestion() {
     var pool = getSpeedWordPool();
-    var target = pool[Math.floor(Math.random() * pool.length)];
-    var distractors = pickUniqueDistractors(pool, target, 3);
+    if (!speedState.queue || speedState.queue.length === 0) {
+      speedState.queue = shuffle(pool);
+    }
+    var target = speedState.queue.pop();
+    if (target && target.id === speedState.lastWordId && speedState.queue.length > 0) {
+      speedState.queue.unshift(target);
+      target = speedState.queue.pop();
+    }
+    speedState.lastWordId = target ? target.id : "";
+    var lvlPool = getLevelDistractorPool(null, target.levelId);
+    var distractors = pickUniqueDistractors(lvlPool, target, 3, target.unitId);
     var opts = shuffle([target].concat(distractors));
     speedState.question = target;
     var answered = false;
@@ -3116,9 +3307,18 @@
     var stage = $("speedStage");
     stage.innerHTML =
       '<div class="exercise-prompt-label">โหมดจับเวลา 60 วินาที • ตอบให้ไวที่สุด!</div>' +
-      '<h2 class="exercise-title">"' + target.word + '" แปลว่าอะไร?</h2>' +
-      '<div class="word-showcase-phonetic" style="margin-bottom:14px;">คำอ่าน: ' + target.phoneticTh + "</div>" +
+      '<h2 class="exercise-title">"' + escapeHtml(target.word) + '" แปลว่าอะไร?</h2>' +
+      '<div class="word-showcase-phonetic" style="margin-bottom:10px;">' +
+        (state.hidePhonetics ? "คำอ่าน: (ซ่อนเพื่อฝึกอ่านจริง)" : "คำอ่าน: " + escapeHtml(target.phoneticTh)) +
+      "</div>" +
+      '<div class="word-showcase-audio" style="margin-bottom:12px;"><button type="button" class="btn btn-outline btn-xs" id="btnSpeedListen">ฟังเสียงคำนี้</button></div>' +
       '<div class="options-grid" id="speedOptionsGrid"></div>';
+
+    if ($("btnSpeedListen")) {
+      $("btnSpeedListen").addEventListener("click", function () {
+        AUDIO.speakEnglish(target.word, false);
+      });
+    }
 
     var grid = $("speedOptionsGrid");
     opts.forEach(function (opt, idx) {
@@ -3504,6 +3704,11 @@
     $("storyNpcLineTh").textContent = scene.npcLineTh;
     $("storyTaskLabel").textContent = scene.task;
     $("storyFeedbackPanel").hidden = true;
+    var speakNpcBtn = $("btnSpeakNpcLine");
+    if (speakNpcBtn) {
+      var isStageNote = /^\(.*\)$/.test((scene.npcLine || "").trim());
+      speakNpcBtn.hidden = isStageNote;
+    }
 
     // Vocab chips
     var vocabRow = $("storyVocabRow");
@@ -3895,7 +4100,12 @@
       var story = getCurrentStory();
       if (!story) return;
       var scene = story.scenes[currentSceneIdx];
-      if (scene) AUDIO.speakEnglish(scene.npcLine, false);
+      if (!scene || !scene.npcLine) return;
+      if (/[\u0E00-\u0E7F]/.test(scene.npcLine)) {
+        AUDIO.speakThai(scene.npcLine, 0, true);
+      } else {
+        AUDIO.speakEnglish(scene.npcLine, false);
+      }
     });
 
     $("btnNextScene").addEventListener("click", function () {
