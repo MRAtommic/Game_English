@@ -5338,3 +5338,173 @@ html[data-theme="dark"] .admin-event-item {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* ===== Picture-Word Matching Card Game ===== */
+.unit-picmatch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 14px 0 16px;
+  padding: 14px 16px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.unit-picmatch-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.unit-picmatch-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--bg-green-soft);
+  color: var(--green-text);
+}
+
+.unit-picmatch-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.unit-picmatch-text strong {
+  font-size: 0.98rem;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+.unit-picmatch-text span {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.unit-picmatch-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.pic-match-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.pic-match-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pic-card-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 10px 11px;
+  min-height: 108px;
+  text-align: center;
+}
+
+.pic-card-svg {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.pic-card-svg svg {
+  width: 64px;
+  height: 64px;
+  display: block;
+}
+
+.pic-card-caption {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+.pic-word-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 108px;
+  padding: 12px 10px;
+  text-align: center;
+}
+
+.pic-word-main {
+  font-family: var(--font-en);
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+.pic-word-phonetic {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .unit-picmatch-bar {
+  background: var(--bg-surface);
+  border-color: var(--border-light);
+}
+
+[data-theme="dark"] .pic-card-svg {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+@media (max-width: 560px) {
+  .unit-picmatch-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .unit-picmatch-btn {
+    width: 100%;
+  }
+
+  .pic-match-columns {
+    gap: 10px;
+  }
+
+  .pic-card-btn,
+  .pic-word-btn {
+    min-height: 98px;
+    padding: 8px;
+  }
+
+  .pic-card-svg,
+  .pic-card-svg svg {
+    width: 54px;
+    height: 54px;
+  }
+
+  .pic-word-main {
+    font-size: 0.98rem;
+  }
+}

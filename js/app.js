@@ -6,6 +6,7 @@
 
   var DATA = window.LINGO_DATA;
   var AUDIO = window.LINGO_AUDIO;
+  var PICCARDS = window.LINGO_PICCARDS || null;
   var ASSISTANT = DATA.assistant;
 
   var state = loadState();
@@ -1200,6 +1201,10 @@
       cat.subtitle + " • " + activeLvl.badge + ": " + activeLvl.name + " (" + chapters.length + " บท / " + levelTotalStages + " ด่าน)";
     $("unitDetailProgress").textContent =
       "ผ่านรวม " + totalDone + " / " + totalStages + " ด่าน (ระดับนี้ " + levelDoneChapters + "/" + chapters.length + " บท)";
+    if ($("unitPicMatchSub")) {
+      $("unitPicMatchSub").textContent =
+        "หมวด " + cat.title + " • ระดับ" + activeLvl.name + " (จับคู่การ์ดรูปภาพ 2 รอบ • ไม่เสียหัวใจ • +5 XP)";
+    }
 
     var tabsBar = $("unitLevelTabs");
     if (tabsBar) {
@@ -1978,7 +1983,7 @@
 
   // Exercise Generator (scaffolding: always introduce every new word BEFORE testing it)
   function buildExercises(unit, meta) {
-    if (meta && meta.isGrammarStage && Array.isArray(meta.customExercises)) {
+    if (meta && (meta.isGrammarStage || meta.isPicMatchGame) && Array.isArray(meta.customExercises)) {
       return meta.customExercises.slice();
     }
     var targetWords = meta.words || [];
@@ -2038,7 +2043,11 @@
         });
       }
       if (targetWords.length >= 8) {
-        exercises.push({ type: "match", pairs: shuffle(targetWords.slice(4, 8)) });
+        exercises.push({
+          type: PICCARDS ? "pic-match" : "match",
+          pairs: shuffle(targetWords.slice(4, 8)),
+          catId: unitId
+        });
       }
       if (targetWords[4]) {
         exercises.push({
@@ -2124,9 +2133,14 @@
       });
     }
 
-    // Combine all 4 taught words: Match pairs + Sentence Builder
+    // Combine all 4 taught words: Match pairs (Stage 2 uses Picture-Word Match) + Sentence Builder
     if (targetWords.length >= 2) {
-      exercises.push({ type: "match", pairs: shuffle(targetWords.slice(0, Math.min(4, targetWords.length))) });
+      var matchType = (meta.num === "2" && PICCARDS) ? "pic-match" : "match";
+      exercises.push({
+        type: matchType,
+        pairs: shuffle(targetWords.slice(0, Math.min(4, targetWords.length))),
+        catId: unitId
+      });
     }
     var stageSent = pickLessonSentence(unit, targetWords, meta);
     if (stageSent) {
@@ -2138,7 +2152,7 @@
 
   function startLesson(unit, meta) {
     syncHeartRegen(true);
-    var isPractice = Boolean(meta && (meta.isMistakeReview || meta.isSrsReview));
+    var isPractice = Boolean(meta && (meta.isMistakeReview || meta.isSrsReview || meta.isPicMatchGame));
     if (state.hearts <= 0 && !isPractice) {
       var dlg = ASSISTANT.dialogue[state.assistantLang];
       $("heroSpeechText").textContent = withCharName(dlg.noHearts);
@@ -2331,6 +2345,9 @@
       actionBtn.hidden = true;
     } else if (ex.type === "match") {
       renderMatchExercise(stage, ex);
+      actionBtn.hidden = true;
+    } else if (ex.type === "pic-match") {
+      renderPicMatchExercise(stage, ex);
       actionBtn.hidden = true;
     } else if (ex.type === "sentence") {
       renderSentenceExercise(stage, ex);
@@ -2535,6 +2552,108 @@
     });
   }
 
+  function startCategoryPicMatch(unitIdx, levelId) {
+    var cat = (DATA.categories || [])[unitIdx];
+    if (!cat) return;
+    var activeLvl = getLevelMeta(levelId || currentLevelId);
+    var levelWords = getCategoryLevelWords(cat, activeLvl.id);
+    var pool = levelWords.length >= 4 ? levelWords : getCategoryAllWords(cat);
+    if (pool.length < 2) return;
+
+    var picked = PICCARDS && typeof PICCARDS.pickVisualPairs === "function"
+      ? PICCARDS.pickVisualPairs(pool, Math.min(8, pool.length), cat.id)
+      : shuffle(pool).slice(0, Math.min(8, pool.length));
+
+    var rounds = [];
+    if (picked.length >= 8) {
+      rounds.push({ type: "pic-match", pairs: shuffle(picked.slice(0, 4)), catId: cat.id, roundNum: 1, totalRounds: 2 });
+      rounds.push({ type: "pic-match", pairs: shuffle(picked.slice(4, 8)), catId: cat.id, roundNum: 2, totalRounds: 2 });
+    } else {
+      rounds.push({ type: "pic-match", pairs: shuffle(picked.slice(0, Math.min(4, picked.length))), catId: cat.id, roundNum: 1, totalRounds: 1 });
+    }
+
+    startLesson(cat, {
+      id: cat.id + "-" + activeLvl.id + "-picmatch",
+      num: "จับคู่รูป",
+      label: "เกมการ์ดจับคู่รูปกับคำศัพท์ (" + activeLvl.name + ")",
+      levelId: activeLvl.id,
+      isPicMatchGame: true,
+      customExercises: rounds
+    });
+  }
+
+  function renderPicMatchExercise(stage, ex) {
+    var leftItems = shuffle(ex.pairs);
+    var rightItems = shuffle(ex.pairs);
+    var catId = ex.catId || (currentLesson && currentLesson.unit ? currentLesson.unit.id : "");
+    var roundBadge = ex.totalRounds && ex.totalRounds > 1
+      ? " (รอบที่ " + ex.roundNum + "/" + ex.totalRounds + ")"
+      : "";
+
+    currentLesson.matchState = {
+      selectedLeft: null,
+      selectedRight: null,
+      matchedIds: [],
+      mistakes: 0
+    };
+
+    stage.innerHTML =
+      '<div class="exercise-prompt-label">เกมการ์ดจับคู่รูปภาพกับคำศัพท์ภาษาอังกฤษ' + roundBadge + "</div>" +
+      '<h2 class="exercise-title">แตะการ์ดรูปภาพแล้วจับคู่กับคำศัพท์ให้ครบ ' + ex.pairs.length + " คู่</h2>" +
+      '<div class="pic-match-columns">' +
+      '<div class="pic-match-col" id="matchLeftCol"></div>' +
+      '<div class="pic-match-col" id="matchRightCol"></div>' +
+      "</div>";
+
+    var leftCol = $("matchLeftCol");
+    var rightCol = $("matchRightCol");
+
+    leftItems.forEach(function (item) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "match-item pic-card-btn";
+      btn.setAttribute("data-id", item.id);
+      btn.setAttribute("aria-label", item.meaningTh || item.word);
+      var svgHtml = PICCARDS && typeof PICCARDS.getCardSvg === "function"
+        ? PICCARDS.getCardSvg(item, catId)
+        : "";
+      btn.innerHTML =
+        '<div class="pic-card-svg">' + svgHtml + "</div>" +
+        '<div class="pic-card-caption">' + escapeHtml(item.meaningTh || "") + "</div>";
+      btn.addEventListener("click", function () {
+        if (currentLesson.matchState.matchedIds.indexOf(item.id) !== -1) return;
+        leftCol.querySelectorAll(".match-item").forEach(function (b) {
+          b.classList.remove("is-selected");
+        });
+        btn.classList.add("is-selected");
+        currentLesson.matchState.selectedLeft = item.id;
+        checkMatchPair(ex);
+      });
+      leftCol.appendChild(btn);
+    });
+
+    rightItems.forEach(function (item) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "match-item pic-word-btn";
+      btn.setAttribute("data-id", item.id);
+      btn.innerHTML =
+        '<span class="pic-word-main">' + escapeHtml(item.word) + "</span>" +
+        (item.phoneticTh ? '<span class="pic-word-phonetic">' + escapeHtml(item.phoneticTh) + "</span>" : "");
+      btn.addEventListener("click", function () {
+        if (currentLesson.matchState.matchedIds.indexOf(item.id) !== -1) return;
+        AUDIO.speakEnglish(item.word, false);
+        rightCol.querySelectorAll(".match-item").forEach(function (b) {
+          b.classList.remove("is-selected");
+        });
+        btn.classList.add("is-selected");
+        currentLesson.matchState.selectedRight = item.id;
+        checkMatchPair(ex);
+      });
+      rightCol.appendChild(btn);
+    });
+  }
+
   function checkMatchPair(ex) {
     var ms = currentLesson.matchState;
     if (!ms.selectedLeft || !ms.selectedRight) return;
@@ -2613,7 +2732,7 @@
       if (state.mistakeIds.indexOf(ms.selectedLeft) === -1) {
         state.mistakeIds.push(ms.selectedLeft);
       }
-      var isPracticeMatch = Boolean(currentLesson.meta.isMistakeReview || currentLesson.meta.isSrsReview);
+      var isPracticeMatch = Boolean(currentLesson.meta.isMistakeReview || currentLesson.meta.isSrsReview || currentLesson.meta.isPicMatchGame);
       if (!isPracticeMatch) {
         consumeHeart();
       }
@@ -3132,13 +3251,16 @@
         : 100;
     var isMistakeReview = Boolean(currentLesson.meta.isMistakeReview);
     var isSrsReview = Boolean(currentLesson.meta.isSrsReview);
-    var isPractice = isMistakeReview || isSrsReview;
+    var isPicMatchGame = Boolean(currentLesson.meta.isPicMatchGame);
+    var isPractice = isMistakeReview || isSrsReview || isPicMatchGame;
     var isReplay = !isPractice && state.completedLessons.indexOf(currentLesson.meta.id) !== -1;
     var isReview = currentLesson.meta.num === "ทวน";
     var passed = accuracy >= 60;
-    var earnedXp = isPractice
-      ? (passed ? 3 : 0)
-      : calculateEarnedXp(accuracy, isReplay, isReview);
+    var earnedXp = isPicMatchGame
+      ? (passed ? 5 : 0)
+      : isPractice
+        ? (passed ? 3 : 0)
+        : calculateEarnedXp(accuracy, isReplay, isReview);
 
     if (passed && currentLesson.maxCombo >= 3 && earnedXp > 0) {
       earnedXp += 1; // โบนัสคอมโบ
@@ -3147,7 +3269,7 @@
     state.xp += earnedXp;
     state.totalXp += earnedXp;
     state.dailyXp += earnedXp;
-    if (passed && isPractice) {
+    if (passed && (isMistakeReview || isSrsReview)) {
       refillHeartsFull();
     }
     if (passed && !isPractice) {
@@ -3170,7 +3292,7 @@
       window.BAKLAE_ADMIN.recordStagePlay({
         stageId: currentLesson.meta.id,
         stageTitle: stageTitle,
-        stageType: currentLesson.meta.isGrammarStage ? "grammar" : "lesson",
+        stageType: currentLesson.meta.isGrammarStage ? "grammar" : (isPicMatchGame ? "pic-match" : "lesson"),
         passed: passed,
         accuracy: accuracy,
         xp: earnedXp
@@ -3184,6 +3306,13 @@
     var speechText = "";
     if (!passed) {
       speechText = dlg.completeZeroXp;
+    } else if (isPicMatchGame) {
+      speechText = tDialect({
+        th: "เก่งมากครับ! จับคู่การ์ดรูปภาพกับคำศัพท์หมวดนี้ได้แม่นยำเลย รับโบนัส +" + earnedXp + " XP!",
+        isan: "เก่งคัก! จับคู่การ์ดรูปกับคำศัพท์หมวดนี้แม่นหลาย รับโบนัส +" + earnedXp + " XP เด้อ!",
+        north: "เก่งขนาด! จับคู่การ์ดฮูปกับคำศัพท์หมวดนี้แม่นแต๊ รับโบนัส +" + earnedXp + " XP เน้อ!",
+        south: "เก่งจังหู! จับคู่การ์ดรูปกับคำศัพท์หมวดนี้แม่นมาก รับโบนัส +" + earnedXp + " XP นะ!"
+      });
     } else if (isSrsReview) {
       speechText = tDialect({
         th: "เยี่ยมมากครับ ทบทวนคำศัพท์ตามเวลา (SRS) เรียบร้อยและเติมหัวใจให้แล้ว!",
@@ -4399,6 +4528,12 @@
     $("btnUnitDetailStudy").addEventListener("click", function () {
       openStudyMode(currentUnitIndex, currentLevelId);
     });
+
+    if ($("btnUnitPicMatch")) {
+      $("btnUnitPicMatch").addEventListener("click", function () {
+        startCategoryPicMatch(currentUnitIndex, currentLevelId);
+      });
+    }
 
     // Lesson arena
     $("btnExitLesson").addEventListener("click", function () {
