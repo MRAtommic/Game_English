@@ -581,8 +581,25 @@
     return leftArm + rightArm;
   }
 
+  function getBakLae3dHtml(mood) {
+    var m = mood || "happy";
+    var src = "assets/mascot/baklae-3d-happy.jpg";
+    if (m === "cheer") src = "assets/mascot/baklae-3d-cheer.jpg";
+    else if (m === "oops" || m === "think") src = "assets/mascot/baklae-3d-oops.jpg";
+    else if (m === "fullbody") src = "assets/mascot/baklae-3d-fullbody.jpg";
+    var cls = "baklae-3d-frame mood-" + m + (m === "fullbody" ? " is-fullbody" : "");
+    return (
+      '<span class="' + cls + '">' +
+      '<img class="baklae-3d-img" src="' + src + '" alt="บักแหล่ 3D" decoding="async" />' +
+      "</span>"
+    );
+  }
+
   function getBakLaeSvg(mood, equipped) {
     var eq = equipped || {};
+    if ((eq.avatarStyle || "3d") === "3d") {
+      return getBakLae3dHtml(mood);
+    }
     var isFemale = eq.gender === "female";
     var skin = findById(SKIN_TONES, eq.skin || "fair");
     var hairColor = findById(HAIR_COLORS, eq.hairColor || "black");
@@ -1054,6 +1071,13 @@
 
   function getBakLaeFullBodySvg(mood, equipped) {
     var eq = equipped || {};
+    if ((eq.avatarStyle || "3d") === "3d") {
+      return (
+        '<div class="baklae-3d-fullbody">' +
+        '<img class="baklae-3d-fullbody-img" src="assets/mascot/baklae-3d-fullbody.jpg" alt="บักแหล่ 3D" decoding="async" />' +
+        "</div>"
+      );
+    }
     var isFemale = eq.gender === "female";
     var skin = findById(SKIN_TONES, eq.skin || "fair");
     var hairColor = findById(HAIR_COLORS, eq.hairColor || "black");
