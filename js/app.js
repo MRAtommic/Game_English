@@ -2,6 +2,7 @@
   var STORAGE_KEY = "baklae_english_v1";
   var DAILY_GOAL_XP = 20;
   var MAX_HEARTS = 5;
+  var HEART_REGEN_MS = 3 * 60 * 1000; // +1 หัวใจทุกๆ 3 นาที (สูงสุด 5 ดวง)
 
   var DATA = window.LINGO_DATA;
   var AUDIO = window.LINGO_AUDIO;
@@ -58,6 +59,7 @@
       dailyXp: 0,
       streak: 1,
       hearts: MAX_HEARTS,
+      lastHeartRegenAt: 0,
       completedLessons: [],
       mistakeIds: [],
       masteredIds: [],
@@ -116,6 +118,13 @@
       merged.equippedOutfit = Object.assign({}, fallback.equippedOutfit, parsed.equippedOutfit || {});
       merged.dailyMetrics = Object.assign({}, fallback.dailyMetrics, parsed.dailyMetrics || {});
       if (!Array.isArray(merged.dailyMetrics.claimedQuests)) merged.dailyMetrics.claimedQuests = [];
+      merged.hearts = Math.min(MAX_HEARTS, Math.max(0, typeof merged.hearts === "number" ? merged.hearts : MAX_HEARTS));
+      merged.lastHeartRegenAt = typeof merged.lastHeartRegenAt === "number" ? merged.lastHeartRegenAt : 0;
+      if (merged.hearts >= MAX_HEARTS) {
+        merged.lastHeartRegenAt = 0;
+      } else if (!merged.lastHeartRegenAt) {
+        merged.lastHeartRegenAt = Date.now();
+      }
       if (merged.lastDate !== todayKey()) {
         var prevDt = parseDateKey(merged.lastDate);
         var todayDt = parseDateKey(todayKey());
@@ -129,6 +138,7 @@
         }
         merged.dailyXp = 0;
         merged.hearts = MAX_HEARTS;
+        merged.lastHeartRegenAt = 0;
         merged.dailyMetrics = { lessonsToday: 0, maxComboToday: 0, audioToday: 0, speedRunsToday: 0, freeHeartRefillsToday: 0, claimedQuests: [] };
         merged.lastDate = todayKey();
       }
@@ -347,11 +357,107 @@
     $("lessonAvatarBox").innerHTML = ASSISTANT.getAvatarSvg(mood || "happy", state.equippedOutfit);
   }
 
+  function consumeHeart() {
+    var wasFull = state.hearts >= MAX_HEARTS;
+    state.hearts = Math.max(0, state.hearts - 1);
+    if (state.hearts < MAX_HEARTS && (wasFull || !state.lastHeartRegenAt)) {
+      state.lastHeartRegenAt = Date.now();
+    }
+  }
+
+  function refillHeartsFull() {
+    state.hearts = MAX_HEARTS;
+    state.lastHeartRegenAt = 0;
+  }
+
+  function syncHeartRegen(silent) {
+    if (state.hearts >= MAX_HEARTS) {
+      state.hearts = MAX_HEARTS;
+      if (state.lastHeartRegenAt) {
+        state.lastHeartRegenAt = 0;
+        saveState();
+      }
+      return false;
+    }
+    var now = Date.now();
+    if (!state.lastHeartRegenAt || state.lastHeartRegenAt > now) {
+      state.lastHeartRegenAt = now;
+      saveState();
+      return false;
+    }
+    var elapsed = now - state.lastHeartRegenAt;
+    if (elapsed < HEART_REGEN_MS) return false;
+
+    var gained = Math.floor(elapsed / HEART_REGEN_MS);
+    var prevHearts = state.hearts;
+    state.hearts = Math.min(MAX_HEARTS, state.hearts + gained);
+    var actualGained = state.hearts - prevHearts;
+    if (state.hearts >= MAX_HEARTS) {
+      state.lastHeartRegenAt = 0;
+    } else {
+      state.lastHeartRegenAt += gained * HEART_REGEN_MS;
+    }
+    saveState();
+    if (!silent && actualGained > 0 && hasInitialized) {
+      showToast("เติมหัวใจ +" + actualGained + " ดวง", "หัวใจปัจจุบัน " + state.hearts + " / " + MAX_HEARTS + " ดวง");
+    }
+    return actualGained > 0;
+  }
+
+  function formatHeartCountdown() {
+    if (state.hearts >= MAX_HEARTS || !state.lastHeartRegenAt) return "";
+    var remainMs = Math.max(0, HEART_REGEN_MS - (Date.now() - state.lastHeartRegenAt));
+    var totalSec = Math.ceil(remainMs / 1000);
+    var mins = Math.floor(totalSec / 60);
+    var secs = totalSec % 60;
+    return mins + ":" + (secs < 10 ? "0" : "") + secs;
+  }
+
+  function updateHeartTimerUi() {
+    var changed = syncHeartRegen(false);
+    if (changed) {
+      updateHud();
+      return;
+    }
+    var timerEl = $("heartRegenTimer");
+    if (timerEl) {
+      if (state.hearts < MAX_HEARTS) {
+        timerEl.textContent = "+1 " + formatHeartCountdown();
+        timerEl.hidden = false;
+      } else {
+        timerEl.textContent = "";
+        timerEl.hidden = true;
+      }
+    }
+  }
+
+  function startHeartRegenLoop() {
+    syncHeartRegen(true);
+    updateHeartTimerUi();
+    setInterval(updateHeartTimerUi, 1000);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) {
+        updateHeartTimerUi();
+      }
+    });
+  }
+
   function updateHud() {
+    syncHeartRegen(true);
     $("statStreak").textContent = state.streak;
     $("statXp").textContent = state.xp;
     $("statHearts").textContent = state.hearts;
     $("lessonHearts").textContent = state.hearts;
+    var timerEl = $("heartRegenTimer");
+    if (timerEl) {
+      if (state.hearts < MAX_HEARTS) {
+        timerEl.textContent = "+1 " + formatHeartCountdown();
+        timerEl.hidden = false;
+      } else {
+        timerEl.textContent = "";
+        timerEl.hidden = true;
+      }
+    }
 
     var pct = Math.min(100, Math.round((state.dailyXp / DAILY_GOAL_XP) * 100));
     $("dailyGoalCount").textContent = state.dailyXp + " / " + DAILY_GOAL_XP + " XP";
@@ -1897,6 +2003,7 @@
   }
 
   function startLesson(unit, meta) {
+    syncHeartRegen(true);
     var isPractice = Boolean(meta && (meta.isMistakeReview || meta.isSrsReview));
     if (state.hearts <= 0 && !isPractice) {
       var dlg = ASSISTANT.dialogue[state.assistantLang];
@@ -2331,7 +2438,7 @@
       }
       var isPracticeMatch = Boolean(currentLesson.meta.isMistakeReview || currentLesson.meta.isSrsReview);
       if (!isPracticeMatch) {
-        state.hearts = Math.max(0, state.hearts - 1);
+        consumeHeart();
       }
       saveState();
       updateHud();
@@ -2777,7 +2884,7 @@
       }
       var isPracticeEx = Boolean(currentLesson.meta.isMistakeReview || currentLesson.meta.isSrsReview);
       if (!isPracticeEx) {
-        state.hearts = Math.max(0, state.hearts - 1);
+        consumeHeart();
       }
       saveState();
       updateHud();
@@ -2857,7 +2964,7 @@
     state.totalXp += earnedXp;
     state.dailyXp += earnedXp;
     if (passed && isPractice) {
-      state.hearts = MAX_HEARTS;
+      refillHeartsFull();
     }
     if (passed && !isPractice) {
       state.dailyMetrics.lessonsToday += 1;
@@ -4747,6 +4854,7 @@
     renderLearningPath();
     renderVocabBook();
     bindEvents();
+    startHeartRegenLoop();
     startBaklaeCompanionLoop();
     document.body.classList.add("is-learn-view");
     if ($("btnOpenChatFab")) $("btnOpenChatFab").hidden = true;

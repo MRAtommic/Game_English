@@ -5327,3 +5327,12 @@ html[data-theme="dark"] .admin-event-item {
   border: 1.5px dashed var(--border-light);
   border-radius: var(--radius-lg);
 }
+
+.heart-regen-timer {
+  font-size: 0.72rem;
+  font-weight: 800;
+  opacity: 0.85;
+  margin-left: 3px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
