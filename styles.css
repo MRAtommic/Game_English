@@ -3278,6 +3278,53 @@ button {
 .story-choice-row .story-choice-btn {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.story-choice-en {
+  display: block;
+}
+
+.story-choice-th,
+.story-quiz-opt-th {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  line-height: 1.45;
+  padding-top: 4px;
+  border-top: 1px dashed var(--border-light);
+  width: 100%;
+}
+
+.story-choice-btn.is-correct .story-choice-th,
+.story-quiz-opt.is-correct .story-quiz-opt-th {
+  color: var(--green-text);
+  border-top-color: rgba(15, 118, 110, 0.25);
+  opacity: 0.92;
+}
+
+.story-choice-btn.is-wrong .story-choice-th,
+.story-quiz-opt.is-wrong .story-quiz-opt-th {
+  color: #B71C1C;
+  border-top-color: rgba(183, 28, 28, 0.22);
+  opacity: 0.92;
+}
+
+[data-theme="dark"] .story-choice-btn.is-wrong .story-choice-th,
+[data-theme="dark"] .story-quiz-opt.is-wrong .story-quiz-opt-th {
+  color: #FCA5A5;
+}
+
+.story-mic-th {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  font-weight: 500;
 }
 
 .story-choice-speak {

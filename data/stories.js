@@ -30,9 +30,9 @@
           npcLineTh: "ขอโทษนะ! ผมหลงทาง ป้ายแท็กซี่อยู่ที่ไหนครับ?",
           task: "เลือกประโยคตอบที่ถูกต้องและสุภาพที่สุด",
           choices: [
-            { text: "It's on Level 1, Exit 4. Follow the signs for 'Public Taxi'.", isCorrect: true, feedbackTh: "ถูกต้องมาก! ตอบชัดเจนและเป็นประโยชน์" },
-            { text: "You can go to Level 4, Departure Hall, and ask the airline counter.", isCorrect: false, feedbackTh: "ชั้น 4 เป็นผู้โดยสารขาออก แท็กซี่สาธารณะอยู่ที่ชั้น 1 ครับ" },
-            { text: "Please take the Airport Rail Link on the top floor to get a taxi.", isCorrect: false, feedbackTh: "Airport Rail Link อยู่ชั้นใต้ดิน B1 และไม่ใช่จุดจอดแท็กซี่ครับ" }
+            { text: "It's on Level 1, Exit 4. Follow the signs for 'Public Taxi'.", textTh: "อยู่ที่ชั้น 1 ประตู 4 ครับ เดินตามป้าย 'Public Taxi' (แท็กซี่สาธารณะ) ไปได้เลย", isCorrect: true, feedbackTh: "ตอบชัดเจนและเป็นประโยชน์มากครับ" },
+            { text: "You can go to Level 4, Departure Hall, and ask the airline counter.", textTh: "คุณสามารถไปที่ชั้น 4 โถงผู้โดยสารขาออก แล้วถามที่เคาน์เตอร์สายการบินได้ครับ", isCorrect: false, feedbackTh: "ชั้น 4 เป็นผู้โดยสารขาออก แท็กซี่สาธารณะอยู่ที่ชั้น 1 ครับ" },
+            { text: "Please take the Airport Rail Link on the top floor to get a taxi.", textTh: "กรุณานั่งรถไฟฟ้าแอร์พอร์ตเรลลิงก์ที่ชั้นบนสุดเพื่อไปขึ้นแท็กซี่ครับ", isCorrect: false, feedbackTh: "Airport Rail Link อยู่ชั้นใต้ดิน B1 และไม่ใช่จุดจอดแท็กซี่ครับ" }
           ],
           vocab: [
             { word: "Excuse me", meaningTh: "ขอโทษ / ขอโทษรบกวน", phoneticTh: "เอ็กซ์-คิวส์ มี" },
@@ -50,9 +50,9 @@
           npcLineTh: "ขอบคุณมากครับ! ค่าแท็กซี่ไปสุขุมวิทเท่าไรครับ?",
           task: "เลือกประโยคที่ให้ข้อมูลได้ดีที่สุด",
           choices: [
-            { text: "About 300–400 baht, plus the expressway toll.", isCorrect: true, feedbackTh: "ให้ข้อมูลครบ บอกทั้งราคาและค่าทางด่วน" },
-            { text: "It's usually free if you show your international boarding pass.", isCorrect: false, feedbackTh: "แท็กซี่ไม่ฟรีนะครับ ต้องจ่ายตามมิเตอร์และค่าทางด่วน" },
-            { text: "The driver will charge a flat rate of 2,000 baht for every trip.", isCorrect: false, feedbackTh: "ไม่ถูกต้อง! ค่าแท็กซี่ไปสุขุมวิทไม่ได้เหมาจ่าย 2,000 บาท" }
+            { text: "About 300–400 baht, plus the expressway toll.", textTh: "ประมาณ 300–400 บาท บวกค่าทางด่วนเพิ่มครับ", isCorrect: true, feedbackTh: "ให้ข้อมูลครบ บอกทั้งราคาและค่าทางด่วน" },
+            { text: "It's usually free if you show your international boarding pass.", textTh: "ปกติจะฟรีครับ ถ้าคุณแสดงบัตรขึ้นเครื่องระหว่างประเทศให้ดู", isCorrect: false, feedbackTh: "แท็กซี่ไม่ฟรีนะครับ ต้องจ่ายตามมิเตอร์และค่าทางด่วน" },
+            { text: "The driver will charge a flat rate of 2,000 baht for every trip.", textTh: "คนขับจะคิดราคาเหมาจ่าย 2,000 บาทสำหรับทุกเที่ยวครับ", isCorrect: false, feedbackTh: "ค่าแท็กซี่ไปสุขุมวิทไม่ได้เหมาจ่าย 2,000 บาทครับ" }
           ],
           vocab: [
             { word: "Cost", meaningTh: "ราคา / ค่าใช้จ่าย", phoneticTh: "คอสท์" },
@@ -70,9 +70,9 @@
           npcLineTh: "(ไมค์กำลังเดินไป โดยที่หนังสือเดินทางอยู่บนพื้น)",
           task: "คุณจะพูดอะไรเพื่อหยุดเขา?",
           choices: [
-            { text: "Excuse me, sir! You just dropped your passport on the floor!", isCorrect: true, feedbackTh: "ถูกต้องและเร่งด่วน ได้ผลชัวร์!" },
-            { text: "Excuse me, sir! I think you forgot to pay for your taxi ticket!", isCorrect: false, feedbackTh: "ไม่ตรงสถานการณ์! เขาทำพาสปอร์ตหล่น ไม่ใช่ลืมจ่ายค่าตั๋ว" },
-            { text: "Have a wonderful trip to Thailand, and enjoy your stay here!", isCorrect: false, feedbackTh: "ลืมบอกเรื่องพาสปอร์ต! เขาจะเดือดร้อนมาก" }
+            { text: "Excuse me, sir! You just dropped your passport on the floor!", textTh: "ขอโทษครับคุณ! คุณเพิ่งทำหนังสือเดินทางหล่นบนพื้นครับ!", isCorrect: true, feedbackTh: "สุภาพและเร่งด่วน ได้ผลชัวร์!" },
+            { text: "Excuse me, sir! I think you forgot to pay for your taxi ticket!", textTh: "ขอโทษครับคุณ! ผมคิดว่าคุณลืมจ่ายค่าตั๋วแท็กซี่นะครับ!", isCorrect: false, feedbackTh: "ไม่ตรงสถานการณ์! เขาทำพาสปอร์ตหล่น ไม่ใช่ลืมจ่ายค่าตั๋ว" },
+            { text: "Have a wonderful trip to Thailand, and enjoy your stay here!", textTh: "ขอให้เที่ยวเมืองไทยให้สนุก และมีความสุขกับการพักผ่อนที่นี่นะครับ!", isCorrect: false, feedbackTh: "ลืมบอกเรื่องพาสปอร์ต! เขาจะเดือดร้อนมาก" }
           ],
           vocab: [
             { word: "Drop", meaningTh: "ทำหล่น", phoneticTh: "ดรอพ" },
@@ -84,7 +84,7 @@
       ],
       quiz: [
         { q: "คำว่า 'Excuse me' ใช้ในสถานการณ์ใด?", options: ["สั่งอาหาร", "ขอโทษหรือขอความสนใจ", "ร้องเพลง", "นอนหลับ"], answer: 1 },
-        { q: "ถ้าเพื่อนทำของหล่น เราพูดว่า?", options: ["You lost it!", "You dropped it!", "You broke it!", "You left it!"], answer: 1 },
+        { q: "ถ้าเพื่อนทำของหล่น เราพูดว่า?", options: ["You lost it!", "You dropped it!", "You broke it!", "You left it!"], optionsTh: ["คุณทำมันหาย!", "คุณทำมันหล่น!", "คุณทำมันพัง!", "คุณลืมมันทิ้งไว้!"], answer: 1 },
         { q: "คำว่า 'About' ในประโยค 'About 300 baht' แปลว่า?", options: ["เกือบ 300 บาท", "ประมาณ 300 บาท", "เกิน 300 บาท", "ต่ำกว่า 300 บาท"], answer: 1 },
         { q: "คำว่า 'Toll' หมายความว่า?", options: ["ค่าทางด่วน", "ระฆัง", "รถบัส", "สถานีรถไฟ"], answer: 0 }
       ]
@@ -112,9 +112,9 @@
           npcLineTh: "สวัสดีค่ะ! อยากลองกินอาหารพื้นเมืองค่ะ มีอะไรแนะนำบ้าง?",
           task: "แนะนำอาหารไทยได้อย่างไรในภาษาอังกฤษ?",
           choices: [
-            { text: "I recommend Pad Thai and Tom Yum soup. They're very popular!", isCorrect: true, feedbackTh: "แนะนำได้ดีมาก ระบุชื่อเมนูชัดเจน" },
-            { text: "We only serve Italian pasta and pizza here, not Thai dishes.", isCorrect: false, feedbackTh: "ไม่ตรงกับร้านอาหารไทยและไม่ได้แนะนำอาหารพื้นเมืองเลย" },
-            { text: "Everything on the menu is spicy, so you should just order rice.", isCorrect: false, feedbackTh: "ไม่ใช่ทุกเมนูจะเผ็ดนะครับ ลองแนะนำเมนูขึ้นชื่อดีกว่า" }
+            { text: "I recommend Pad Thai and Tom Yum soup. They're very popular!", textTh: "ผมขอแนะนำผัดไทยกับต้มยำครับ สองอย่างนี้ยอดนิยมมากเลย!", isCorrect: true, feedbackTh: "แนะนำได้ดีมาก ระบุชื่อเมนูชัดเจน" },
+            { text: "We only serve Italian pasta and pizza here, not Thai dishes.", textTh: "ที่นี่เราเสิร์ฟแค่พาสต้ากับพิซซ่าอิตาเลียนครับ ไม่มีอาหารไทย", isCorrect: false, feedbackTh: "ไม่ตรงกับร้านอาหารไทยและไม่ได้แนะนำอาหารพื้นเมืองเลย" },
+            { text: "Everything on the menu is spicy, so you should just order rice.", textTh: "ทุกอย่างในเมนูเผ็ดหมดเลยครับ เพราะฉะนั้นสั่งแค่ข้าวเปล่าดีกว่า", isCorrect: false, feedbackTh: "ไม่ใช่ทุกเมนูจะเผ็ดนะครับ ลองแนะนำเมนูขึ้นชื่อดีกว่า" }
           ],
           vocab: [
             { word: "Recommend", meaningTh: "แนะนำ", phoneticTh: "เรค-คอม-เมนด์" },
@@ -132,9 +132,9 @@
           npcLineTh: "ฉันแพ้ถั่วลิสงค่ะ ผัดไทยมีถั่วลิสงไหม?",
           task: "ตอบและช่วยเหลือลูกค้าที่แพ้อาหาร",
           choices: [
-            { text: "Yes, it usually comes with peanuts, but we can leave them out for you.", isCorrect: true, feedbackTh: "ตอบซื่อสัตย์และแก้ปัญหาให้ได้ด้วย" },
-            { text: "No, Pad Thai never uses peanuts, so you can eat it without worry.", isCorrect: false, feedbackTh: "ไม่จริง! ผัดไทยมีถั่วลิสงโดยปกติ อันตรายมากสำหรับคนแพ้อาหาร" },
-            { text: "Yes, it has peanuts, and our chef cannot remove them from the dish.", isCorrect: false, feedbackTh: "จริงๆ สามารถแจ้งครัวไม่ใส่ถั่วลิสงได้ เพื่อช่วยลูกค้าที่แพ้อาหาร" }
+            { text: "Yes, it usually comes with peanuts, but we can leave them out for you.", textTh: "ใช่ครับ ปกติจะใส่ถั่วลิสงด้วย แต่เราสามารถไม่ใส่ให้คุณได้ครับ", isCorrect: true, feedbackTh: "ตอบซื่อสัตย์และแก้ปัญหาให้ได้ด้วย" },
+            { text: "No, Pad Thai never uses peanuts, so you can eat it without worry.", textTh: "ไม่ครับ ผัดไทยไม่เคยใส่ถั่วลิสงเลย เพราะฉะนั้นทานได้ไม่ต้องห่วง", isCorrect: false, feedbackTh: "ไม่จริง! ผัดไทยมีถั่วลิสงโดยปกติ อันตรายมากสำหรับคนแพ้อาหาร" },
+            { text: "Yes, it has peanuts, and our chef cannot remove them from the dish.", textTh: "ใช่ครับ มีถั่วลิสง และเชฟของเราไม่สามารถเอาออกจากจานได้ครับ", isCorrect: false, feedbackTh: "จริงๆ สามารถแจ้งครัวไม่ใส่ถั่วลิสงได้ เพื่อช่วยลูกค้าที่แพ้อาหาร" }
           ],
           vocab: [
             { word: "Allergic", meaningTh: "แพ้ (อาหาร/สิ่งของ)", phoneticTh: "อะ-เลอร์-จิค" },
@@ -152,9 +152,9 @@
           npcLineTh: "จ่ายด้วยบัตรเครดิตได้ไหมคะ หรือต้องเป็นเงินสดเท่านั้น?",
           task: "ตอบเรื่องวิธีชำระเงินของร้าน",
           choices: [
-            { text: "We accept both credit cards and cash, with no minimum charge.", isCorrect: true, feedbackTh: "ให้ข้อมูลครบสมบูรณ์มาก" },
-            { text: "Sorry, you have to exchange your money at the airport first.", isCorrect: false, feedbackTh: "ไม่สะดวกเลยและไม่ได้ตอบเรื่องการรับบัตรเครดิตหรือเงินสด" },
-            { text: "We only accept bank transfers from local accounts, no cards or cash.", isCorrect: false, feedbackTh: "นักท่องเที่ยวต่างชาติมักไม่มีบัญชีธนาคารไทย จึงไม่สมเหตุสมผล" }
+            { text: "We accept both credit cards and cash, with no minimum charge.", textTh: "เรารับทั้งบัตรเครดิตและเงินสดครับ ไม่มีขั้นต่ำในการรูดบัตร", isCorrect: true, feedbackTh: "ให้ข้อมูลครบสมบูรณ์มาก" },
+            { text: "Sorry, you have to exchange your money at the airport first.", textTh: "ขอโทษครับ คุณต้องไปแลกเงินที่สนามบินมาก่อน", isCorrect: false, feedbackTh: "ไม่สะดวกเลยและไม่ได้ตอบเรื่องการรับบัตรเครดิตหรือเงินสด" },
+            { text: "We only accept bank transfers from local accounts, no cards or cash.", textTh: "เรารับเฉพาะโอนเงินจากบัญชีธนาคารในไทยครับ ไม่รับบัตรและเงินสด", isCorrect: false, feedbackTh: "นักท่องเที่ยวต่างชาติมักไม่มีบัญชีธนาคารไทย จึงไม่สมเหตุสมผล" }
           ],
           vocab: [
             { word: "Credit card", meaningTh: "บัตรเครดิต", phoneticTh: "เครด-ดิท การ์ด" },
@@ -194,9 +194,9 @@
           npcLineTh: "ช่วยด้วย! ผมปวดท้องมากและคิดว่ามีไข้ ผมพูดภาษาไทยไม่ได้!",
           task: "คุณจะช่วยแปลให้เจ้าหน้าที่โรงพยาบาลอย่างไร?",
           choices: [
-            { text: "He has a stomachache and a fever. He needs to see a doctor urgently.", isCorrect: true, feedbackTh: "สรุปอาการได้ครบถ้วนและเร่งด่วน" },
-            { text: "He has a slight headache from the sun and only needs a bottle of water.", isCorrect: false, feedbackTh: "ไม่ตรงกับอาการ! เขาปวดท้องรุนแรงและมีไข้ ไม่ใช่แค่ปวดหัวเล็กน้อย" },
-            { text: "He hurt his ankle outside and would like to borrow a wheelchair for a moment.", isCorrect: false, feedbackTh: "ไม่ตรงกับอาการ! เขาไม่ได้เจ็บข้อเท้า แต่ปวดท้องและมีไข้" }
+            { text: "He has a stomachache and a fever. He needs to see a doctor urgently.", textTh: "เขามีอาการปวดท้องและมีไข้ครับ จำเป็นต้องพบแพทย์โดยด่วน", isCorrect: true, feedbackTh: "สรุปอาการได้ครบถ้วนและเร่งด่วน" },
+            { text: "He has a slight headache from the sun and only needs a bottle of water.", textTh: "เขาแค่ปวดหัวนิดหน่อยจากแดด และต้องการแค่น้ำเปล่าหนึ่งขวดครับ", isCorrect: false, feedbackTh: "ไม่ตรงกับอาการ! เขาปวดท้องรุนแรงและมีไข้ ไม่ใช่แค่ปวดหัวเล็กน้อย" },
+            { text: "He hurt his ankle outside and would like to borrow a wheelchair for a moment.", textTh: "เขาข้อเท้าแพลงข้างนอก และอยากขอยืมรถเข็นสักครู่ครับ", isCorrect: false, feedbackTh: "ไม่ตรงกับอาการ! เขาไม่ได้เจ็บข้อเท้า แต่ปวดท้องและมีไข้" }
           ],
           vocab: [
             { word: "Stomachache", meaningTh: "ปวดท้อง", phoneticTh: "สตัม-มัค-เอค" },
@@ -214,9 +214,9 @@
           npcLineTh: "คุณแพ้ยาอะไรไหมครับ? มีโรคประจำตัวไหม?",
           task: "แปลคำถามพยาบาลเป็นภาษาอังกฤษให้เดวิด",
           choices: [
-            { text: "Are you allergic to any medicine? Do you have any chronic conditions?", isCorrect: true, feedbackTh: "แปลถูกต้องสมบูรณ์ สองคำถามครบ" },
-            { text: "Did you bring your own medicine? Do you work as a doctor?", isCorrect: false, feedbackTh: "แปลความหมายผิด! พยาบาลถามเรื่องแพ้ยากับโรคประจำตัว" },
-            { text: "Which medicine do you prefer, and how long will you stay in Bangkok?", isCorrect: false, feedbackTh: "ไม่ตรงกับคำถามของพยาบาลเลยครับ" }
+            { text: "Are you allergic to any medicine? Do you have any chronic conditions?", textTh: "คุณแพ้ยาอะไรไหมครับ? แล้วมีโรคประจำตัวอะไรบ้างไหม?", isCorrect: true, feedbackTh: "แปลถูกต้องสมบูรณ์ สองคำถามครบ" },
+            { text: "Did you bring your own medicine? Do you work as a doctor?", textTh: "คุณพกยามาเองไหมครับ? แล้วคุณทำงานเป็นหมอหรือเปล่า?", isCorrect: false, feedbackTh: "แปลความหมายผิด! พยาบาลถามเรื่องแพ้ยากับโรคประจำตัว" },
+            { text: "Which medicine do you prefer, and how long will you stay in Bangkok?", textTh: "คุณชอบยาตัวไหนมากกว่าครับ แล้วจะพักอยู่ในกรุงเทพนานแค่ไหน?", isCorrect: false, feedbackTh: "ไม่ตรงกับคำถามของพยาบาลเลยครับ" }
           ],
           vocab: [
             { word: "Allergic to medicine", meaningTh: "แพ้ยา", phoneticTh: "อะ-เลอร์-จิค ทู เมด-ดิ-ซิน" },
@@ -234,9 +234,9 @@
           npcLineTh: "ขอบคุณมากที่ช่วย! คุณช่วยผมได้มาก จะจ่ายค่ารักษาพยาบาลได้อย่างไรครับ?",
           task: "แนะนำวิธีจ่ายค่ารักษาพยาบาล",
           choices: [
-            { text: "You can pay at the cashier on the first floor. Keep your receipt for insurance.", isCorrect: true, feedbackTh: "ให้ข้อมูลครบ บอกสถานที่จ่ายและแนะนำเก็บใบเสร็จด้วย" },
-            { text: "You can pay the nurse directly here, and throw away the paper slip afterward.", isCorrect: false, feedbackTh: "ไม่ถูกต้อง! โรงพยาบาลต้องจ่ายที่แคชเชียร์และควรเก็บใบเสร็จไว้เคลมประกัน" },
-            { text: "All hospital treatments in Thailand are free for tourists, so you can leave now.", isCorrect: false, feedbackTh: "ไม่จริงครับ นักท่องเที่ยวต้องชำระค่ารักษาพยาบาลตามปกติ" }
+            { text: "You can pay at the cashier on the first floor. Keep your receipt for insurance.", textTh: "คุณสามารถจ่ายเงินที่แคชเชียร์ชั้น 1 ได้ครับ เก็บใบเสร็จไว้เบิกประกันด้วยนะ", isCorrect: true, feedbackTh: "ให้ข้อมูลครบ บอกสถานที่จ่ายและแนะนำเก็บใบเสร็จด้วย" },
+            { text: "You can pay the nurse directly here, and throw away the paper slip afterward.", textTh: "คุณจ่ายให้พยาบาลตรงนี้ได้เลย แล้วค่อยทิ้งใบเสร็จทีหลังครับ", isCorrect: false, feedbackTh: "โรงพยาบาลต้องจ่ายที่แคชเชียร์และควรเก็บใบเสร็จไว้เคลมประกันครับ" },
+            { text: "All hospital treatments in Thailand are free for tourists, so you can leave now.", textTh: "การรักษาพยาบาลทั้งหมดในไทยฟรีสำหรับนักท่องเที่ยว คุณกลับได้เลยครับ", isCorrect: false, feedbackTh: "ไม่จริงครับ นักท่องเที่ยวต้องชำระค่ารักษาพยาบาลตามปกติ" }
           ],
           vocab: [
             { word: "Cashier", meaningTh: "แคชเชียร์ / จุดชำระเงิน", phoneticTh: "แคช-เชีย" },
@@ -250,7 +250,7 @@
         { q: "คำว่า 'Stomachache' แปลว่า?", options: ["ปวดหัว", "ปวดท้อง", "ปวดขา", "ปวดหลัง"], answer: 1 },
         { q: "คำว่า 'Chronic condition' หมายความว่า?", options: ["โรคติดต่อ", "โรคประจำตัว", "อาการเฉียบพลัน", "โรคหายได้เร็ว"], answer: 1 },
         { q: "คำว่า 'Receipt' แปลว่า?", options: ["ใบสั่งยา", "ใบเสร็จ", "นามบัตร", "ตั๋ว"], answer: 1 },
-        { q: "เมื่อเพื่อนช่วยชีวิตเรา เราพูดว่า?", options: ["You saved me!", "You found me!", "You saw me!", "You left me!"], answer: 0 }
+        { q: "เมื่อเพื่อนช่วยชีวิตเรา เราพูดว่า?", options: ["You saved me!", "You found me!", "You saw me!", "You left me!"], optionsTh: ["คุณช่วยชีวิตผมไว้เลย!", "คุณหาผมเจอแล้ว!", "คุณเห็นผมแล้ว!", "คุณทิ้งผมไปแล้ว!"], answer: 0 }
       ]
     },
 
@@ -276,9 +276,9 @@
           npcLineTh: "ฉันจองห้องดับเบิ้ลสำหรับ 3 คืนแล้ว แต่พวกเขาบอกว่าไม่มีการจองในระบบ!",
           task: "คุณจะช่วยพูดกับพนักงานโรงแรมอย่างไร?",
           choices: [
-            { text: "She has a reservation for a double room, 3 nights. Could you check under the name Yuki?", isCorrect: true, feedbackTh: "สุภาพ ให้ข้อมูลครบ และระบุชื่อที่จะค้นหา" },
-            { text: "She wants to cancel her single room and book a conference hall for three days instead.", isCorrect: false, feedbackTh: "ไม่ตรงกับที่ลูกค้าบอก! เธอจองห้องดับเบิ้ล 3 คืนและต้องการเช็คอิน" },
-            { text: "She says the hotel is too noisy and would like to move to another hotel nearby.", isCorrect: false, feedbackTh: "ไม่ใช่ครับ เธอแค่มีปัญหาหาชื่อจองในระบบไม่เจอ" }
+            { text: "She has a reservation for a double room, 3 nights. Could you check under the name Yuki?", textTh: "เธอจองห้องเตียงคู่ไว้ 3 คืนครับ ช่วยเช็กภายใต้ชื่อ Yuki ให้หน่อยได้ไหม?", isCorrect: true, feedbackTh: "สุภาพ ให้ข้อมูลครบ และระบุชื่อที่จะค้นหา" },
+            { text: "She wants to cancel her single room and book a conference hall for three days instead.", textTh: "เธอต้องการยกเลิกห้องเตียงเดี่ยว แล้วจองห้องประชุม 3 วันแทนครับ", isCorrect: false, feedbackTh: "ไม่ตรงกับที่ลูกค้าบอก! เธอจองห้องดับเบิ้ล 3 คืนและต้องการเช็คอิน" },
+            { text: "She says the hotel is too noisy and would like to move to another hotel nearby.", textTh: "เธอบอกว่าโรงแรมนี้เสียงดังเกินไป และอยากย้ายไปโรงแรมอื่นใกล้ๆ ครับ", isCorrect: false, feedbackTh: "ไม่ใช่ครับ เธอแค่มีปัญหาหาชื่อจองในระบบไม่เจอ" }
           ],
           vocab: [
             { word: "Reservation", meaningTh: "การจอง", phoneticTh: "เรส-เซอร์-เว-ชัน" },
@@ -296,9 +296,9 @@
           npcLineTh: "เราพบการจองภายใต้ชื่อ 'Y. Tanaka' สำหรับ 2 คืน ไม่ใช่ 3 คืน ใช่ท่านไหม?",
           task: "แปลข้อมูลให้ยูกิเข้าใจ",
           choices: [
-            { text: "They found a booking for Y. Tanaka for 2 nights, not 3. Is that your name?", isCorrect: true, feedbackTh: "แปลถูกต้องครบถ้วน และถามยืนยันตัวตนด้วย" },
-            { text: "They confirmed your 3-night booking under Yuki, and your room key is ready.", isCorrect: false, feedbackTh: "แปลผิด! พนักงานเจอแค่ 2 คืนภายใต้ชื่อ Y. Tanaka" },
-            { text: "They said the hotel is completely full tonight and cannot accept any guests.", isCorrect: false, feedbackTh: "ไม่ตรงกับที่พนักงานพูดเลยครับ" }
+            { text: "They found a booking for Y. Tanaka for 2 nights, not 3. Is that your name?", textTh: "พวกเขาเจอชื่อจอง Y. Tanaka สำหรับ 2 คืน ไม่ใช่ 3 คืน นั่นชื่อคุณหรือเปล่าครับ?", isCorrect: true, feedbackTh: "แปลถูกต้องครบถ้วน และถามยืนยันตัวตนด้วย" },
+            { text: "They confirmed your 3-night booking under Yuki, and your room key is ready.", textTh: "พวกเขายืนยันการจอง 3 คืนในชื่อ Yuki แล้ว และกุญแจห้องพร้อมแล้วครับ", isCorrect: false, feedbackTh: "แปลผิด! พนักงานเจอแค่ 2 คืนภายใต้ชื่อ Y. Tanaka" },
+            { text: "They said the hotel is completely full tonight and cannot accept any guests.", textTh: "พวกเขาบอกว่าคืนนี้โรงแรมเต็มหมดแล้ว รับแขกเพิ่มไม่ได้ครับ", isCorrect: false, feedbackTh: "ไม่ตรงกับที่พนักงานพูดเลยครับ" }
           ],
           vocab: [
             { word: "Under the name", meaningTh: "ภายใต้ชื่อ", phoneticTh: "อัน-เดอะ เนม" },
@@ -316,9 +316,9 @@
           npcLineTh: "ฉันต้องการ 3 คืนค่ะ พวกเขาสามารถเพิ่มอีกหนึ่งคืนให้การจองได้ไหม?",
           task: "ขอให้พนักงานเพิ่มจำนวนคืนอย่างสุภาพ",
           choices: [
-            { text: "Could you please extend her stay by one more night? She'd like 3 nights total.", isCorrect: true, feedbackTh: "สุภาพและชัดเจน ระบุสิ่งที่ต้องการครบ" },
-            { text: "Could you please shorten her stay to just one night and refund the rest?", isCorrect: false, feedbackTh: "ตรงข้ามเลย! เธอต้องการเพิ่มอีก 1 คืนเป็น 3 คืน ไม่ใช่ลดวันพัก" },
-            { text: "Could you please give her an extra night for free as a hotel apology gift?", isCorrect: false, feedbackTh: "เธอไม่ได้ขอพักฟรี แค่ขอเพิ่มจำนวนคืนในระบบการจอง" }
+            { text: "Could you please extend her stay by one more night? She'd like 3 nights total.", textTh: "ช่วยขยายเวลาเข้าพักให้เธอเพิ่มอีก 1 คืนได้ไหมครับ? เธอต้องการพักรวม 3 คืน", isCorrect: true, feedbackTh: "สุภาพและชัดเจน ระบุสิ่งที่ต้องการครบ" },
+            { text: "Could you please shorten her stay to just one night and refund the rest?", textTh: "ช่วยลดวันเข้าพักของเธอเหลือแค่ 1 คืน แล้วคืนเงินส่วนที่เหลือได้ไหมครับ?", isCorrect: false, feedbackTh: "ตรงข้ามเลย! เธอต้องการเพิ่มอีก 1 คืนเป็น 3 คืน ไม่ใช่ลดวันพัก" },
+            { text: "Could you please give her an extra night for free as a hotel apology gift?", textTh: "ช่วยแถมห้องพักฟรีให้เธออีก 1 คืนเป็นของขอโทษจากทางโรงแรมได้ไหมครับ?", isCorrect: false, feedbackTh: "เธอไม่ได้ขอพักฟรี แค่ขอเพิ่มจำนวนคืนในระบบการจอง" }
           ],
           vocab: [
             { word: "Extend the stay", meaningTh: "ต่อการเข้าพัก", phoneticTh: "เอ็กซ์-เทนด์ เดอะ สเตย์" },
@@ -330,7 +330,7 @@
       ],
       quiz: [
         { q: "คำว่า 'Reservation' หมายความว่า?", options: ["การเช็คเอาท์", "การจอง", "การร้องเรียน", "การอัพเกรดห้อง"], answer: 1 },
-        { q: "เมื่อต้องการต่อการเข้าพักโรงแรมอีก 1 คืน เราพูดว่า?", options: ["Extend my stay by one night", "Add more beds please", "Give me a new room", "Cancel my booking"], answer: 0 },
+        { q: "เมื่อต้องการต่อการเข้าพักโรงแรมอีก 1 คืน เราพูดว่า?", options: ["Extend my stay by one night", "Add more beds please", "Give me a new room", "Cancel my booking"], optionsTh: ["ขอต่อการเข้าพักอีก 1 คืน", "ขอเพิ่มเตียงหน่อยครับ", "ขอเปลี่ยนห้องใหม่", "ขอยกเลิกการจอง"], answer: 0 },
         { q: "'Available' แปลว่า?", options: ["เต็มแล้ว", "ว่าง / มีให้", "ราคาแพง", "จองไว้แล้ว"], answer: 1 },
         { q: "คำว่า 'Under the name' ใช้ในสถานการณ์ใด?", options: ["ค้นหาในใต้โต๊ะ", "ค้นหาชื่อในระบบจอง", "ชื่อใต้หมวก", "ชื่อที่ไม่มีใครรู้จัก"], answer: 1 }
       ]
@@ -358,9 +358,9 @@
           npcLineTh: "เล่าให้ฟังหน่อยได้ไหมว่าคุณเป็นใคร และทำไมถึงสนใจตำแหน่งนี้?",
           task: "เลือกคำตอบที่ดีที่สุดสำหรับคำถามแนะนำตัว",
           choices: [
-            { text: "I'm a marketing graduate with 2 years of experience in digital campaigns. I admire your company's innovative approach and believe I can contribute to your team.", isCorrect: true, feedbackTh: "ครบถ้วน ระบุประสบการณ์ เหตุผล และสิ่งที่จะมอบให้บริษัท" },
-            { text: "I actually prefer working in finance, but my friend told me your office has free coffee and a nice view of Bangkok.", isCorrect: false, feedbackTh: "ไม่ควรตอบแบบนี้! ไม่ได้แสดงความสนใจในตำแหน่ง Marketing เลย" },
-            { text: "I haven't worked in marketing before and I'm not sure what your company does, so I'm just trying my luck today.", isCorrect: false, feedbackTh: "ขาดการเตรียมตัวและความมั่นใจ ไม่เหมาะกับการสัมภาษณ์งาน" }
+            { text: "I'm a marketing graduate with 2 years of experience in digital campaigns. I admire your company's innovative approach and believe I can contribute to your team.", textTh: "ผมจบด้านการตลาดและมีประสบการณ์ 2 ปีในแคมเปญดิจิทัลครับ ผมชื่นชมแนวทางที่สร้างสรรค์ของบริษัทคุณ และเชื่อว่าจะช่วยสร้างคุณค่าให้ทีมได้", isCorrect: true, feedbackTh: "ครบถ้วน ระบุประสบการณ์ เหตุผล และสิ่งที่จะมอบให้บริษัท" },
+            { text: "I actually prefer working in finance, but my friend told me your office has free coffee and a nice view of Bangkok.", textTh: "จริงๆ ผมชอบงานการเงินมากกว่า แต่เพื่อนบอกว่าออฟฟิศคุณมีกาแฟฟรีและวิวกรุงเทพสวยดีครับ", isCorrect: false, feedbackTh: "ไม่ควรตอบแบบนี้! ไม่ได้แสดงความสนใจในตำแหน่ง Marketing เลย" },
+            { text: "I haven't worked in marketing before and I'm not sure what your company does, so I'm just trying my luck today.", textTh: "ผมไม่เคยทำงานการตลาดมาก่อน และไม่แน่ใจว่าบริษัทคุณทำอะไร วันนี้แค่มาลองเสี่ยงดวงดูครับ", isCorrect: false, feedbackTh: "ขาดการเตรียมตัวและความมั่นใจ ไม่เหมาะกับการสัมภาษณ์งาน" }
           ],
           vocab: [
             { word: "Position", meaningTh: "ตำแหน่งงาน", phoneticTh: "โพ-ซิ-ชัน" },
@@ -378,9 +378,9 @@
           npcLineTh: "คิดว่าจุดอ่อนที่ใหญ่ที่สุดของคุณคืออะไร?",
           task: "ตอบคำถามจุดอ่อนอย่างชาญฉลาด",
           choices: [
-            { text: "I tend to be a perfectionist, which sometimes slows me down, but I've been working on setting better time limits for myself.", isCorrect: true, feedbackTh: "ตอบได้ดีมาก: ระบุจุดอ่อนจริง แต่บอกว่ากำลังแก้ไข" },
-            { text: "I honestly don't have any weaknesses at all because every project I touch is always completed without any mistakes.", isCorrect: false, feedbackTh: "ไม่น่าเชื่อถือ ทุกคนย่อมมีจุดอ่อนและสิ่งที่พัฒนาได้" },
-            { text: "I usually miss deadlines and dislike working with teammates, so I prefer doing everything slowly on my own.", isCorrect: false, feedbackTh: "เป็นสัญญาณเตือนร้ายแรงสำหรับการทำงานเป็นทีม" }
+            { text: "I tend to be a perfectionist, which sometimes slows me down, but I've been working on setting better time limits for myself.", textTh: "ผมมักจะติดความสมบูรณ์แบบซึ่งบางครั้งทำให้งานช้าลง แต่ผมกำลังฝึกกำหนดกรอบเวลาให้ตัวเองได้ดีขึ้นครับ", isCorrect: true, feedbackTh: "ตอบได้ดีมาก: ระบุจุดอ่อนจริง แต่บอกว่ากำลังแก้ไข" },
+            { text: "I honestly don't have any weaknesses at all because every project I touch is always completed without any mistakes.", textTh: "พูดตรงๆ ผมไม่มีจุดอ่อนเลยครับ เพราะทุกโปรเจกต์ที่ผมทำเสร็จสมบูรณ์แบบไร้ที่ติเสมอ", isCorrect: false, feedbackTh: "ไม่น่าเชื่อถือ ทุกคนย่อมมีจุดอ่อนและสิ่งที่พัฒนาได้" },
+            { text: "I usually miss deadlines and dislike working with teammates, so I prefer doing everything slowly on my own.", textTh: "ปกติผมมักส่งงานเลยกำหนดและไม่ชอบทำงานร่วมกับเพื่อนร่วมทีม เลยชอบทำทุกอย่างช้าๆ คนเดียวครับ", isCorrect: false, feedbackTh: "เป็นสัญญาณเตือนร้ายแรงสำหรับการทำงานเป็นทีม" }
           ],
           vocab: [
             { word: "Weakness", meaningTh: "จุดอ่อน", phoneticTh: "วีค-เนส" },
@@ -398,9 +398,9 @@
           npcLineTh: "เยี่ยมมาก! คุณมีคำถามอะไรสำหรับเราบ้างไหม?",
           task: "เลือกคำถามที่เหมาะสมที่สุดสำหรับสถานการณ์นี้",
           choices: [
-            { text: "Could you tell me more about the team culture and opportunities for professional growth?", isCorrect: true, feedbackTh: "คำถามที่ดีมาก แสดงให้เห็นว่าสนใจงานจริงๆ" },
-            { text: "Could you tell me how many days of paid vacation I can take during my very first month?", isCorrect: false, feedbackTh: "ไม่ควรถามเรื่องวันลาพักร้อนตั้งแต่วันสัมภาษณ์รอบแรก" },
-            { text: "No, I don't have any questions because I already read the job title on your website.", isCorrect: false, feedbackTh: "ควรถามคำถามเสมอ เพื่อแสดงว่าคุณสนใจงานนี้จริงๆ" }
+            { text: "Could you tell me more about the team culture and opportunities for professional growth?", textTh: "ช่วยเล่าเพิ่มเติมเกี่ยวกับวัฒนธรรมของทีมและโอกาสในการเติบโตในสายงานได้ไหมครับ?", isCorrect: true, feedbackTh: "คำถามที่ดีมาก แสดงให้เห็นว่าสนใจงานจริงๆ" },
+            { text: "Could you tell me how many days of paid vacation I can take during my very first month?", textTh: "ช่วยบอกได้ไหมครับว่าเดือนแรกที่เข้าทำงานผมสามารถลาพักร้อนแบบได้เงินเดือนกี่วัน?", isCorrect: false, feedbackTh: "ไม่ควรถามเรื่องวันลาพักร้อนตั้งแต่วันสัมภาษณ์รอบแรก" },
+            { text: "No, I don't have any questions because I already read the job title on your website.", textTh: "ไม่ครับ ผมไม่มีคำถามอะไร เพราะอ่านชื่อตำแหน่งจากเว็บไซต์ของคุณมาแล้ว", isCorrect: false, feedbackTh: "ควรถามคำถามเสมอ เพื่อแสดงว่าคุณสนใจงานนี้จริงๆ" }
           ],
           vocab: [
             { word: "Team culture", meaningTh: "วัฒนธรรมทีม / บรรยากาศการทำงาน", phoneticTh: "ทีม คัล-เชอะ" },
@@ -440,9 +440,9 @@
           npcLineTh: "โอ้โห ทุกอย่างดูน่าทึ่งมาก! นั่นคืออะไร? อันที่เสียบไม้น่ะ?",
           task: "แนะนำอาหารไทยให้ปีแยร์",
           choices: [
-            { text: "That's grilled pork skewer. It's very popular here. Want to try one?", isCorrect: true, feedbackTh: "อธิบายได้ชัดเจนและเชิญชวนให้ลอง" },
-            { text: "That's steamed fish soup in a coconut shell. It's usually served cold.", isCorrect: false, feedbackTh: "ไม่ตรงกับอาหารที่ปิ้งอยู่บนไม้เสียบเลยครับ (grilled pork skewer = หมูปิ้ง)" },
-            { text: "That's raw beef salad with mint leaves, which is too spicy for most tourists.", isCorrect: false, feedbackTh: "ไม่ใช่ลาบดิบครับ อันนี้คือหมูปิ้งเสียบไม้" }
+            { text: "That's grilled pork skewer. It's very popular here. Want to try one?", textTh: "นั่นคือหมูปิ้งเสียบไม้ครับ เป็นที่นิยมมากที่นี่ อยากลองชิมสักไม้ไหม?", isCorrect: true, feedbackTh: "อธิบายได้ชัดเจนและเชิญชวนให้ลอง" },
+            { text: "That's steamed fish soup in a coconut shell. It's usually served cold.", textTh: "นั่นคือแกงปลานึ่งในกะลามะพร้าวครับ ปกติจะเสิร์ฟแบบเย็น", isCorrect: false, feedbackTh: "ไม่ตรงกับอาหารที่ปิ้งอยู่บนไม้เสียบเลยครับ (grilled pork skewer = หมูปิ้ง)" },
+            { text: "That's raw beef salad with mint leaves, which is too spicy for most tourists.", textTh: "นั่นคือลาบเนื้อดิบใส่ใบสะระแหน่ครับ เผ็ดเกินไปสำหรับนักท่องเที่ยวส่วนใหญ่", isCorrect: false, feedbackTh: "ไม่ใช่ลาบดิบครับ อันนี้คือหมูปิ้งเสียบไม้" }
           ],
           vocab: [
             { word: "Skewer", meaningTh: "ไม้เสียบ", phoneticTh: "สคิว-เวอะ" },
@@ -460,9 +460,9 @@
           npcLineTh: "ฉันชอบกระเป๋าใบนี้! ราคา 500 บาท ฉันลองต่อราคาได้ไหม?",
           task: "แนะนำวิธีต่อราคาในภาษาอังกฤษ",
           choices: [
-            { text: "Sure! You can say: 'That's a bit expensive. Could you give me a better price?'", isCorrect: true, feedbackTh: "สุภาพและมีประสิทธิภาพในการต่อราคา" },
-            { text: "Sure! You can say: 'This bag is terrible quality, so I will only pay 50 baht.'", isCorrect: false, feedbackTh: "การตำหนิสินค้าและกดราคาเกินไปไม่สุภาพและอาจทำให้แม่ค้าไม่ขายให้" },
-            { text: "Actually, bargaining is illegal at Chiang Mai markets, so you must pay 500 baht.", isCorrect: false, feedbackTh: "ไม่จริงครับ ในตลาดนัดไทยสามารถต่อรองราคาอย่างสุภาพได้" }
+            { text: "Sure! You can say: 'That's a bit expensive. Could you give me a better price?'", textTh: "ได้เลย! คุณพูดได้ว่า: 'อันนี้แพงไปนิดนึง ช่วยลดราคาให้หน่อยได้ไหมครับ?'", isCorrect: true, feedbackTh: "สุภาพและมีประสิทธิภาพในการต่อราคา" },
+            { text: "Sure! You can say: 'This bag is terrible quality, so I will only pay 50 baht.'", textTh: "ได้เลย! คุณพูดได้ว่า: 'กระเป๋าใบนี้คุณภาพแย่มาก เพราะฉะนั้นผมจะจ่ายแค่ 50 บาท'", isCorrect: false, feedbackTh: "การตำหนิสินค้าและกดราคาเกินไปไม่สุภาพและอาจทำให้แม่ค้าไม่ขายให้" },
+            { text: "Actually, bargaining is illegal at Chiang Mai markets, so you must pay 500 baht.", textTh: "จริงๆ การต่อราคาผิดกฎหมายที่ตลาดเชียงใหม่ครับ เพราะฉะนั้นคุณต้องจ่าย 500 บาท", isCorrect: false, feedbackTh: "ไม่จริงครับ ในตลาดนัดไทยสามารถต่อรองราคาอย่างสุภาพได้" }
           ],
           vocab: [
             { word: "Negotiate", meaningTh: "เจรจา / ต่อราคา", phoneticTh: "นิ-โก-ชิ-เอท" },
@@ -480,9 +480,9 @@
           npcLineTh: "นี่เป็นคืนที่ดีที่สุดของทริปฉันเลย! คุณเป็นไกด์ที่ยอดเยี่ยมมาก พรุ่งนี้ไปอีกได้ไหม?",
           task: "ตอบรับคำขอบคุณอย่างเป็นธรรมชาติ",
           choices: [
-            { text: "Thank you! I had a great time too. Tomorrow we can visit the Sunday Walking Street!", isCorrect: true, feedbackTh: "ตอบรับอย่างอบอุ่นและแนะนำสถานที่ต่อด้วย" },
-            { text: "Thank you, but the Sunday Walking Street is closed all month for road repairs.", isCorrect: false, feedbackTh: "ข้อมูลไม่ถูกต้อง และไม่ช่วยชวนเพื่อนไปเที่ยวต่อ" },
-            { text: "You're welcome, though I think this market was pretty boring compared to malls.", isCorrect: false, feedbackTh: "ตอบไม่เข้ากับบรรยากาศที่เพื่อนกำลังประทับใจเลย" }
+            { text: "Thank you! I had a great time too. Tomorrow we can visit the Sunday Walking Street!", textTh: "ขอบคุณครับ! ผมก็สนุกมากเหมือนกัน พรุ่งนี้เราไปเดินถนนคนเดินวันอาทิตย์กันได้นะ!", isCorrect: true, feedbackTh: "ตอบรับอย่างอบอุ่นและแนะนำสถานที่ต่อด้วย" },
+            { text: "Thank you, but the Sunday Walking Street is closed all month for road repairs.", textTh: "ขอบคุณครับ แต่ถนนคนเดินวันอาทิตย์ปิดทั้งเดือนเพื่อซ่อมถนน", isCorrect: false, feedbackTh: "ข้อมูลไม่ถูกต้อง และไม่ช่วยชวนเพื่อนไปเที่ยวต่อ" },
+            { text: "You're welcome, though I think this market was pretty boring compared to malls.", textTh: "ยินดีครับ แต่ผมว่าตลาดนี้น่าเบื่อพอสมควรเมื่อเทียบกับห้างสรรพสินค้า", isCorrect: false, feedbackTh: "ตอบไม่เข้ากับบรรยากาศที่เพื่อนกำลังประทับใจเลย" }
           ],
           vocab: [
             { word: "Great time", meaningTh: "เวลาที่สนุก / ช่วงเวลาดีๆ", phoneticTh: "เกรท ไทม์" },
@@ -494,7 +494,7 @@
       ],
       quiz: [
         { q: "คำว่า 'Skewer' หมายความว่า?", options: ["กระทะ", "ไม้เสียบ", "ถุงใส่อาหาร", "ตะเกียบ"], answer: 1 },
-        { q: "เมื่อต้องการต่อราคา เราพูดว่า?", options: ["That's perfect!", "Could you give me a better price?", "I'll take 10 of these!", "No thank you."], answer: 1 },
+        { q: "เมื่อต้องการต่อราคา เราพูดว่า?", options: ["That's perfect!", "Could you give me a better price?", "I'll take 10 of these!", "No thank you."], optionsTh: ["ยอดเยี่ยมเลย!", "ช่วยลดราคาให้หน่อยได้ไหมครับ?", "ผมขอเอาอันนี้ 10 ชิ้น!", "ไม่เป็นไร ขอบคุณครับ"], answer: 1 },
         { q: "คำว่า 'Negotiate' แปลว่า?", options: ["ปฏิเสธ", "เจรจา / ต่อราคา", "สั่งอาหาร", "จ่ายเงิน"], answer: 1 },
         { q: "ประโยค 'I had a great time' แปลว่า?", options: ["ฉันมีเวลาน้อยมาก", "ฉันสนุกมาก / ฉันมีช่วงเวลาที่ดีมาก", "ฉันมีนาฬิกาดี", "ฉันมาถึงตรงเวลา"], answer: 1 }
       ]
@@ -522,9 +522,9 @@
           npcLineTh: "สวัสดีค่ะ! ขอไอซ์ลาเต้แก้วนึงได้ไหมคะ ที่นี่มีนมข้าวโอ๊ตไหม?",
           task: "ตอบรับออเดอร์และแจ้งเรื่องนมข้าวโอ๊ต",
           choices: [
-            { text: "Sure! We do have oat milk. Would you like it less sweet or normal sweet?", isCorrect: true, feedbackTh: "ตอบรับสุภาพและถามระดับความหวานต่อทันที" },
-            { text: "Sorry, we ran out of all milk today, so we only serve black herbal tea now.", isCorrect: false, feedbackTh: "ไม่ตรงกับบริการคาเฟ่และไม่ได้ตอบเรื่องไอซ์ลาเต้กับนมข้าวโอ๊ต" },
-            { text: "Sure, we can make a hot espresso for you, because we never serve iced drinks.", isCorrect: false, feedbackTh: "ลูกค้าสั่งไอซ์ลาเต้ (iced latte) ไม่ใช่เอสเพรสโซ่ร้อนครับ" }
+            { text: "Sure! We do have oat milk. Would you like it less sweet or normal sweet?", textTh: "ได้เลยครับ! เรามีนมข้าวโอ๊ตครับ ไม่ทราบว่าจะรับหวานน้อยหรือหวานปกติ?", isCorrect: true, feedbackTh: "ตอบรับสุภาพและถามระดับความหวานต่อทันที" },
+            { text: "Sorry, we ran out of all milk today, so we only serve black herbal tea now.", textTh: "ขอโทษครับ วันนี้นมหมดทุกชนิดเลย ตอนนี้เรามีเสิร์ฟแค่ชาสมุนไพรดำครับ", isCorrect: false, feedbackTh: "ไม่ตรงกับบริการคาเฟ่และไม่ได้ตอบเรื่องไอซ์ลาเต้กับนมข้าวโอ๊ต" },
+            { text: "Sure, we can make a hot espresso for you, because we never serve iced drinks.", textTh: "ได้ครับ เดี๋ยวทำเอสเพรสโซ่ร้อนให้นะ เพราะเราไม่เคยเสิร์ฟเครื่องดื่มเย็นเลย", isCorrect: false, feedbackTh: "ลูกค้าสั่งไอซ์ลาเต้ (iced latte) ไม่ใช่เอสเพรสโซ่ร้อนครับ" }
           ],
           vocab: [
             { word: "Iced latte", meaningTh: "ลาเต้เย็น", phoneticTh: "ไอซ์ ลา-เต้" },
@@ -541,9 +541,9 @@
           npcLineTh: "ขอหวานน้อยค่ะ! แล้วจ่ายด้วยบัตรเครดิตได้ไหมคะ หรือรับเฉพาะเงินสด?",
           task: "แจ้งวิธีชำระเงินและบอกเวลาที่จะได้เครื่องดื่ม",
           choices: [
-            { text: "We accept credit cards! That's 120 baht. Your drink will be ready in 3 minutes.", isCorrect: true, feedbackTh: "แจ้งชัดเจนทั้งการรับบัตร ราคา และเวลารอ" },
-            { text: "We only accept US dollars in cash, and your drink will take about 45 minutes.", isCorrect: false, feedbackTh: "ร้านในไทยรับเงินบาท/บัตร ไม่ใช่ดอลลาร์ และกาแฟไม่รอนาน 45 นาที" },
-            { text: "Credit cards have a 500-baht extra fee here, so you should leave the drink.", isCorrect: false, feedbackTh: "ข้อมูลไม่สมเหตุสมผลและไล่ลูกค้าเลยครับ" }
+            { text: "We accept credit cards! That's 120 baht. Your drink will be ready in 3 minutes.", textTh: "เรารับบัตรเครดิตครับ! ทั้งหมด 120 บาท เครื่องดื่มของคุณจะเสร็จในอีก 3 นาทีครับ", isCorrect: true, feedbackTh: "แจ้งชัดเจนทั้งการรับบัตร ราคา และเวลารอ" },
+            { text: "We only accept US dollars in cash, and your drink will take about 45 minutes.", textTh: "เรารับเฉพาะเงินสดดอลลาร์สหรัฐ และเครื่องดื่มจะใช้เวลารอประมาณ 45 นาทีครับ", isCorrect: false, feedbackTh: "ร้านในไทยรับเงินบาท/บัตร ไม่ใช่ดอลลาร์ และกาแฟไม่รอนาน 45 นาที" },
+            { text: "Credit cards have a 500-baht extra fee here, so you should leave the drink.", textTh: "บัตรเครดิตที่นี่มีค่าธรรมเนียมเพิ่ม 500 บาท เพราะฉะนั้นไม่ต้องเอาเครื่องดื่มดีกว่าครับ", isCorrect: false, feedbackTh: "ข้อมูลไม่สมเหตุสมผลและไล่ลูกค้าเลยครับ" }
           ],
           vocab: [
             { word: "Credit card", meaningTh: "บัตรเครดิต", phoneticTh: "เคร-ดิต คาร์ด" },
@@ -553,7 +553,7 @@
         }
       ],
       quiz: [
-        { q: "ถ้าอยากสั่งกาแฟ 'หวานน้อย' ภาษาอังกฤษพูดว่า?", options: ["More sugar", "Less sweet", "Very sour", "No ice"], answer: 1 },
+        { q: "ถ้าอยากสั่งกาแฟ 'หวานน้อย' ภาษาอังกฤษพูดว่า?", options: ["More sugar", "Less sweet", "Very sour", "No ice"], optionsTh: ["เพิ่มน้ำตาล", "หวานน้อย", "เปรี้ยวมาก", "ไม่ใส่น้ำแข็ง"], answer: 1 },
         { q: "คำว่า 'Oat milk' แปลว่า?", options: ["นมถั่วเหลือง", "นมอัลมอนด์", "นมข้าวโอ๊ต", "นมข้นหวาน"], answer: 2 },
         { q: "ประโยค 'We accept credit cards' แปลว่า?", options: ["เราไม่รับบัตร", "เรารับบัตรเครดิต", "บัตรเสีย", "จ่ายเงินสดเท่านั้น"], answer: 1 }
       ]
@@ -581,9 +581,9 @@
           npcLineTh: "ขอโทษครับ! ผมต้องซื้อตั๋วไปอโศกยังไงครับ แล้วต้องไปชานชาลาไหน?",
           task: "แนะนำวิธีซื้อตั๋วและบอกสายรถไฟฟ้า",
           choices: [
-            { text: "Tap 'Asok' on the screen and insert coins or bills. Then go to the Sukhumvit Line platform toward Kheha.", isCorrect: true, feedbackTh: "อธิบายครบทั้งวิธีซื้อตั๋วและทิศทางชานชาลา!" },
-            { text: "Tap 'Bang Wa' on the screen, pay at the exit gate, and take the Silom Line platform toward National Stadium.", isCorrect: false, feedbackTh: "สายสีลมไป National Stadium / Bang Wa ไม่ได้ผ่านอโศกครับ!" },
-            { text: "You don't need a ticket for BTS today; just walk onto the Silom Line platform and ask the train driver.", isCorrect: false, feedbackTh: "ต้องซื้อตั๋วก่อนเข้าประตูและต้องขึ้นสายสุขุมวิทครับ" }
+            { text: "Tap 'Asok' on the screen and insert coins or bills. Then go to the Sukhumvit Line platform toward Kheha.", textTh: "แตะคำว่า 'Asok' บนหน้าจอแล้วหยอดเหรียญหรือธนบัตร จากนั้นเดินไปชานชาลาสายสุขุมวิท มุ่งหน้าไปเคหะฯ ครับ", isCorrect: true, feedbackTh: "อธิบายครบทั้งวิธีซื้อตั๋วและทิศทางชานชาลา!" },
+            { text: "Tap 'Bang Wa' on the screen, pay at the exit gate, and take the Silom Line platform toward National Stadium.", textTh: "แตะ 'Bang Wa' บนหน้าจอ จ่ายเงินที่ประตูทางออก แล้วขึ้นชานชาลาสายสีลมไปสนามกีฬาแห่งชาติครับ", isCorrect: false, feedbackTh: "สายสีลมไป National Stadium / Bang Wa ไม่ได้ผ่านอโศกครับ!" },
+            { text: "You don't need a ticket for BTS today; just walk onto the Silom Line platform and ask the train driver.", textTh: "วันนี้ขึ้น BTS ไม่ต้องใช้ตั๋วครับ แค่เดินขึ้นชานชาลาสายสีลมแล้วถามคนขับรถไฟได้เลย", isCorrect: false, feedbackTh: "ต้องซื้อตั๋วก่อนเข้าประตูและต้องขึ้นสายสุขุมวิทครับ" }
           ],
           vocab: [
             { word: "Ticket machine", meaningTh: "ตู้ขายตั๋ว", phoneticTh: "ทิค-เก็ต มะ-ชีน" },
@@ -600,9 +600,9 @@
           npcLineTh: "ได้เลย ขอบคุณครับ! จากสยามไปอโศกต้องนั่งกี่สถานีครับ?",
           task: "บอกจำนวนสถานีและแนะนำทางออก",
           choices: [
-            { text: "It's only 4 stops! Get off at Asok Station and take Exit 3 for Terminal 21.", isCorrect: true, feedbackTh: "ข้อมูลแม่นยำและบอกทางออกให้ด้วย ยอดเยี่ยม!" },
-            { text: "It's about 25 stops past Mo Chit, so you should take a nap for an hour first.", isCorrect: false, feedbackTh: "Mo Chit อยู่คนละทิศกับอโศก และจากสยามไปอโศกแค่ 4 สถานีเองครับ" },
-            { text: "You have to change trains three times at Chatuchak before reaching Asok.", isCorrect: false, feedbackTh: "จากสยามไปอโศกนั่งตรงได้เลยไม่ต้องเปลี่ยนขบวนครับ" }
+            { text: "It's only 4 stops! Get off at Asok Station and take Exit 3 for Terminal 21.", textTh: "แค่ 4 สถานีเองครับ! ลงที่สถานีอโศกแล้วออกทางออกที่ 3 เพื่อไปเทอร์มินอล 21", isCorrect: true, feedbackTh: "ข้อมูลแม่นยำและบอกทางออกให้ด้วย ยอดเยี่ยม!" },
+            { text: "It's about 25 stops past Mo Chit, so you should take a nap for an hour first.", textTh: "ประมาณ 25 สถานีเลยหมอชิตไปอีกครับ งีบหลับสักชั่วโมงก่อนได้เลย", isCorrect: false, feedbackTh: "Mo Chit อยู่คนละทิศกับอโศก และจากสยามไปอโศกแค่ 4 สถานีเองครับ" },
+            { text: "You have to change trains three times at Chatuchak before reaching Asok.", textTh: "คุณต้องเปลี่ยนขบวน 3 ครั้งที่จตุจักรก่อนจะถึงอโศกครับ", isCorrect: false, feedbackTh: "จากสยามไปอโศกนั่งตรงได้เลยไม่ต้องเปลี่ยนขบวนครับ" }
           ],
           vocab: [
             { word: "Stops", meaningTh: "จำนวนสถานี / ป้าย", phoneticTh: "สต็อปส์" },
@@ -614,7 +614,7 @@
       quiz: [
         { q: "คำว่า 'Platform' ในสถานีรถไฟฟ้าหมายถึง?", options: ["บันไดเลื่อน", "ชานชาลา", "ห้องน้ำ", "ร้านกาแฟ"], answer: 1 },
         { q: "คำว่า 'Get off' แปลว่า?", options: ["ขึ้นรถ", "ลงจากรถ", "ซื้อตั๋ว", "รอรถ"], answer: 1 },
-        { q: "ถ้าต้องการบอกทางออกที่ 3 พูดว่า?", options: ["Take Exit 3", "Go to Platform 3", "Buy 3 tickets", "Wait 3 minutes"], answer: 0 }
+        { q: "ถ้าต้องการบอกทางออกที่ 3 พูดว่า?", options: ["Take Exit 3", "Go to Platform 3", "Buy 3 tickets", "Wait 3 minutes"], optionsTh: ["ออกทางออกที่ 3", "ไปที่ชานชาลาที่ 3", "ซื้อตั๋ว 3 ใบ", "รอ 3 นาที"], answer: 0 }
       ]
     },
 
@@ -640,9 +640,9 @@
           npcLineTh: "ขอโทษค่ะ พนักงานช่วยอุ่นแซนด์วิชอันนี้ให้ได้ไหมคะ?",
           task: "ช่วยบอกนักท่องเที่ยวเรื่องการอุ่นอาหาร",
           choices: [
-            { text: "Yes, of course! Just hand it to the cashier and say 'Heat it up, please.'", isCorrect: true, feedbackTh: "ชัดเจนและสอนประโยคสั้นๆ ที่ใช้ได้จริงด้วย!" },
-            { text: "No, customers are not allowed to heat food here; you have to take it home raw.", isCorrect: false, feedbackTh: "ไม่จริงครับ พนักงานเซเว่นอุ่นแซนด์วิชให้ลูกค้าได้" },
-            { text: "Yes, just put the wrapped sandwich directly into the coffee machine yourself.", isCorrect: false, feedbackTh: "ผิดเครื่องแล้วครับ! ต้องให้พนักงานอุ่นที่เคาน์เตอร์" }
+            { text: "Yes, of course! Just hand it to the cashier and say 'Heat it up, please.'", textTh: "ได้แน่นอนครับ! แค่ยื่นให้พนักงานคิดเงินแล้วพูดว่า 'Heat it up, please.' (ช่วยอุ่นให้หน่อยครับ)", isCorrect: true, feedbackTh: "ชัดเจนและสอนประโยคสั้นๆ ที่ใช้ได้จริงด้วย!" },
+            { text: "No, customers are not allowed to heat food here; you have to take it home raw.", textTh: "ไม่ได้ครับ ลูกค้าไม่ได้รับอนุญาตให้อุ่นอาหารที่นี่ คุณต้องเอากลับไปกินดิบๆ ที่บ้าน", isCorrect: false, feedbackTh: "ไม่จริงครับ พนักงานเซเว่นอุ่นแซนด์วิชให้ลูกค้าได้" },
+            { text: "Yes, just put the wrapped sandwich directly into the coffee machine yourself.", textTh: "ได้ครับ แค่เอาแซนด์วิชที่ห่ออยู่ใส่เข้าไปในเครื่องชงกาแฟด้วยตัวเองเลย", isCorrect: false, feedbackTh: "ผิดเครื่องแล้วครับ! ต้องให้พนักงานอุ่นที่เคาน์เตอร์" }
           ],
           vocab: [
             { word: "Heat it up", meaningTh: "อุ่นให้ร้อน", phoneticTh: "ฮีท อิท อัพ" },
@@ -659,9 +659,9 @@
           npcLineTh: "พนักงานถามอะไรเป็นภาษาไทยเมื่อกี้คะ เธอหมายความว่ายังไง?",
           task: "แปลความหมายให้มีอาเข้าใจ",
           choices: [
-            { text: "She asked if you need a bag and a receipt. You can say 'No bag, thank you.'", isCorrect: true, feedbackTh: "ช่วยแปลได้อย่างถูกต้องและสุภาพ!" },
-            { text: "She asked if you want to buy ten extra sandwiches for half price tonight.", isCorrect: false, feedbackTh: "แปลผิดครับ พนักงานถามเรื่องรับถุงกับใบเสร็จ" },
-            { text: "She told you the store is closing in two minutes, so you have to leave now.", isCorrect: false, feedbackTh: "7-Eleven เปิด 24 ชั่วโมงและพนักงานไม่ได้ไล่ลูกค้าครับ" }
+            { text: "She asked if you need a bag and a receipt. You can say 'No bag, thank you.'", textTh: "เธอถามว่าคุณต้องการถุงกับใบเสร็จไหมครับ คุณตอบได้ว่า 'No bag, thank you.' (ไม่รับถุง ขอบคุณครับ)", isCorrect: true, feedbackTh: "ช่วยแปลได้อย่างถูกต้องและสุภาพ!" },
+            { text: "She asked if you want to buy ten extra sandwiches for half price tonight.", textTh: "เธอถามว่าคืนนี้คุณอยากซื้อแซนด์วิชเพิ่มอีก 10 ชิ้นในราคาลดครึ่งหนึ่งไหมครับ", isCorrect: false, feedbackTh: "แปลผิดครับ พนักงานถามเรื่องรับถุงกับใบเสร็จ" },
+            { text: "She told you the store is closing in two minutes, so you have to leave now.", textTh: "เธอบอกคุณว่าร้านกำลังจะปิดในอีก 2 นาที เพราะฉะนั้นคุณต้องออกเดี๋ยวนี้ครับ", isCorrect: false, feedbackTh: "7-Eleven เปิด 24 ชั่วโมงและพนักงานไม่ได้ไล่ลูกค้าครับ" }
           ],
           vocab: [
             { word: "Plastic bag", meaningTh: "ถุงพลาสติก", phoneticTh: "พลาส-ทิค แบ็ก" },
@@ -671,7 +671,7 @@
         }
       ],
       quiz: [
-        { q: "ถ้าอยากให้พนักงาน 'อุ่นอาหาร' พูดว่า?", options: ["Freeze it, please", "Heat it up, please", "Throw it away", "Pack it cold"], answer: 1 },
+        { q: "ถ้าอยากให้พนักงาน 'อุ่นอาหาร' พูดว่า?", options: ["Freeze it, please", "Heat it up, please", "Throw it away", "Pack it cold"], optionsTh: ["ช่วยแช่แข็งให้หน่อย", "ช่วยอุ่นให้ร้อนหน่อย", "ทิ้งมันไปเลย", "ห่อแบบเย็นๆ เลย"], answer: 1 },
         { q: "คำว่า 'Receipt' แปลว่า?", options: ["ถุงผ้า", "ใบเสร็จรับเงิน", "เงินทอน", "คูปอง"], answer: 1 },
         { q: "คำว่า 'Cashier' หมายถึง?", options: ["ลูกค้า", "พนักงานคิดเงิน", "คนส่งของ", "ผู้จัดการ"], answer: 1 }
       ]

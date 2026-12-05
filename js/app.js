@@ -3425,7 +3425,10 @@
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "story-choice-btn";
-      btn.textContent = ch.text;
+      var enSpan = document.createElement("span");
+      enSpan.className = "story-choice-en";
+      enSpan.textContent = ch.text;
+      btn.appendChild(enSpan);
       btn.addEventListener("click", function () { handleStoryChoice(idx); });
 
       var speakBtn = document.createElement("button");
@@ -3501,13 +3504,23 @@
       } else if (i === idx && !ch.isCorrect) {
         b.classList.add("is-wrong");
       }
+      if (item && item.textTh && !b.querySelector(".story-choice-th")) {
+        var thSpan = document.createElement("span");
+        thSpan.className = "story-choice-th";
+        thSpan.textContent = "แปลว่า: " + item.textTh;
+        b.appendChild(thSpan);
+      }
     });
     if (ch.isCorrect) storySceneScore += 1;
     renderStoryVisualStage(story, currentSceneIdx, ch.isCorrect ? "cheer" : "oops");
 
     var fb = $("storyFeedbackInner");
     fb.className = "story-feedback-inner " + (ch.isCorrect ? "is-correct" : "is-wrong");
-    fb.textContent = (ch.isCorrect ? "ถูกต้อง! " : "ไม่ถูก... ") + (ch.feedbackTh || "");
+    var rawFb = (ch.feedbackTh || "").trim();
+    var fbPrefix = ch.isCorrect
+      ? (/^ถูกต้อง/.test(rawFb) ? "" : "ถูกต้อง! ")
+      : (/^ไม่ถูก/.test(rawFb) ? "" : "ยังไม่ถูกนะ — ");
+    fb.textContent = fbPrefix + rawFb;
 
     // Setup Speaking Coach for the correct reply
     var coachEl = $("storyMicCoach");
@@ -3515,7 +3528,11 @@
     var resEl = $("storyMicResult");
     if (coachEl && targetEl && correctChoice && correctChoice.text) {
       currentMicTargetText = correctChoice.text;
-      targetEl.textContent = 'ลองพูดประโยคนี้: "' + currentMicTargetText + '"';
+      targetEl.innerHTML =
+        'ลองพูดประโยคนี้: <strong>"' + escapeHtml(currentMicTargetText) + '"</strong>' +
+        (correctChoice.textTh
+          ? '<span class="story-mic-th">แปลว่า: ' + escapeHtml(correctChoice.textTh) + "</span>"
+          : "");
       if (resEl) {
         resEl.hidden = true;
         resEl.textContent = "";
@@ -3581,11 +3598,20 @@
       b.disabled = true;
       if (i === q.answer) b.classList.add("is-correct");
       else if (i === idx && !correct) b.classList.add("is-wrong");
+      if (q.optionsTh && q.optionsTh[i] && !b.querySelector(".story-quiz-opt-th")) {
+        var thEl = document.createElement("span");
+        thEl.className = "story-quiz-opt-th";
+        thEl.textContent = "แปลว่า: " + q.optionsTh[i];
+        b.appendChild(thEl);
+      }
     });
     var fb = $("storyQuizFeedback");
     if (fb) {
+      var ansTh = q.optionsTh && q.optionsTh[q.answer] ? " (" + q.optionsTh[q.answer] + ")" : "";
       fb.className = "story-quiz-feedback " + (correct ? "is-correct" : "is-wrong");
-      fb.textContent = correct ? "ถูกต้อง!" : "ไม่ถูก คำตอบที่ถูกคือ: " + q.options[q.answer];
+      fb.textContent = correct
+        ? "ถูกต้อง!" + (ansTh ? " " + q.options[q.answer] + ansTh : "")
+        : "ไม่ถูก คำตอบที่ถูกคือ: " + q.options[q.answer] + ansTh;
       fb.hidden = false;
     }
     var nextBtn = $("btnNextQuiz");
