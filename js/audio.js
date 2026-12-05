@@ -355,6 +355,12 @@
 
   function prefetchDictionaryAudio(lowerKey) {
     if (!lowerKey || enAudioUrlCache[lowerKey] || typeof fetch !== "function") return;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+    if (typeof location !== "undefined" && location.protocol === "file:") return;
+    var cacheKeys = Object.keys(enAudioUrlCache);
+    if (cacheKeys.length > 200) {
+      delete enAudioUrlCache[cacheKeys[0]];
+    }
     enAudioUrlCache[lowerKey] = "pending";
     fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(lowerKey))
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -426,8 +432,46 @@
     speakEnglishWithSynth(cleanText, slow);
   }
 
+  function speakThaiWithSynth(cleaned) {
+    if (!("speechSynthesis" in window) || !cleaned) {
+      notifySpeaking(false);
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      var voice = pickBestThaiVoice();
+      var natural = isVoiceNatural(voice);
+      var utter = new SpeechSynthesisUtterance(cleaned);
+      utter.lang = "th-TH";
+      utter.volume = 1;
+      if (voice) utter.voice = voice;
+      utter.rate = getSpeechRate();
+      utter.pitch = voiceGender === "male" && (!voice || !isMaleVoiceName(voice.name))
+        ? 0.86
+        : (natural ? 1.0 : 0.98);
+      utter.onstart = function () {
+        notifySpeaking(true);
+      };
+      utter.onend = function () {
+        notifySpeaking(false);
+      };
+      utter.onerror = function () {
+        notifySpeaking(false);
+      };
+      activeUtterance = utter;
+      notifySpeaking(true);
+      speakingResetTimer = setTimeout(function () {
+        notifySpeaking(false);
+      }, Math.min(9000, Math.max(2200, cleaned.length * 85)));
+      window.speechSynthesis.speak(utter);
+    } catch (e) {
+      notifySpeaking(false);
+    }
+  }
+
   function speakThai(text, delayMs, force) {
-    if (!("speechSynthesis" in window) || !text) return;
+    if (!text) return;
     if (!force && (!soundEnabled || !baklaeVoiceEnabled)) return;
     if (speakTimer) {
       clearTimeout(speakTimer);
@@ -448,41 +492,11 @@
           thPackSrc,
           getSpeechRate(),
           function () { notifySpeaking(false); },
-          function () { notifySpeaking(false); }
+          function () { speakThaiWithSynth(cleaned); }
         );
         return;
       }
-      try {
-        window.speechSynthesis.cancel();
-        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-        var voice = pickBestThaiVoice();
-        var natural = isVoiceNatural(voice);
-        var utter = new SpeechSynthesisUtterance(cleaned);
-        utter.lang = "th-TH";
-        utter.volume = 1;
-        if (voice) utter.voice = voice;
-        utter.rate = getSpeechRate();
-        utter.pitch = voiceGender === "male" && (!voice || !isMaleVoiceName(voice.name))
-          ? 0.86
-          : (natural ? 1.0 : 0.98);
-        utter.onstart = function () {
-          notifySpeaking(true);
-        };
-        utter.onend = function () {
-          notifySpeaking(false);
-        };
-        utter.onerror = function () {
-          notifySpeaking(false);
-        };
-        activeUtterance = utter;
-        notifySpeaking(true);
-        speakingResetTimer = setTimeout(function () {
-          notifySpeaking(false);
-        }, Math.min(9000, Math.max(2200, cleaned.length * 85)));
-        window.speechSynthesis.speak(utter);
-      } catch (e) {
-        notifySpeaking(false);
-      }
+      speakThaiWithSynth(cleaned);
     }
 
     if (typeof delayMs === "number" && delayMs > 0) {

@@ -1,8 +1,8 @@
-const CACHE_NAME = "baklae-english-v30";
+const CACHE_NAME = "baklae-english-v31";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css",
+  "./styles.css?v=31",
   "./manifest.json",
   "./icon.svg",
   "./js/audio.js",
@@ -28,16 +28,7 @@ const PRECACHE_ASSETS = [
   "./data/grammar-stages.js",
   "./data/stories.js",
   "./data/survival.js",
-  "./data/assistant.js",
-  "./assets/stories/airport.jpg",
-  "./assets/stories/restaurant.jpg",
-  "./assets/stories/hospital.jpg",
-  "./assets/stories/hotel.jpg",
-  "./assets/stories/office.jpg",
-  "./assets/stories/market.jpg",
-  "./assets/stories/cafe.jpg",
-  "./assets/stories/bts.jpg",
-  "./assets/stories/convenience.jpg"
+  "./data/assistant.js"
 ];
 
 self.addEventListener("install", function (event) {
@@ -72,17 +63,22 @@ self.addEventListener("fetch", function (event) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Cache-first for heavy story illustrations
-  if (url.pathname.indexOf("/assets/stories/") !== -1) {
+  // Cache-first for on-demand media (story illustrations & audio pack)
+  if (
+    url.pathname.indexOf("/assets/stories/") !== -1 ||
+    url.pathname.indexOf("/assets/audio/") !== -1
+  ) {
     event.respondWith(
       caches.match(req).then(function (cached) {
         return (
           cached ||
           fetch(req).then(function (res) {
-            var copy = res.clone();
-            caches.open(CACHE_NAME).then(function (cache) {
-              cache.put(req, copy);
-            });
+            if (res && res.status === 200) {
+              var copy = res.clone();
+              caches.open(CACHE_NAME).then(function (cache) {
+                cache.put(req, copy);
+              });
+            }
             return res;
           })
         );
@@ -104,8 +100,12 @@ self.addEventListener("fetch", function (event) {
         return res;
       })
       .catch(function () {
-        return caches.match(req).then(function (cached) {
-          return cached || caches.match("./index.html");
+        return caches.match(req, { ignoreSearch: true }).then(function (cached) {
+          if (cached) return cached;
+          if (req.mode === "navigate") {
+            return caches.match("./index.html");
+          }
+          return new Response("Offline", { status: 503, statusText: "Offline" });
         });
       })
   );

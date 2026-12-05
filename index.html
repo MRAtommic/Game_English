@@ -20,7 +20,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Prompt:wght@500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=29" />
+  <link rel="stylesheet" href="styles.css?v=31" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 
@@ -269,6 +269,17 @@
               </div>
               <div class="units-head-actions">
                 <button class="btn btn-outline btn-sm" id="btnOpenPlacement" type="button">วัดระดับ 1 นาที</button>
+              </div>
+            </div>
+            <div class="units-filter-bar">
+              <div class="units-search-wrap">
+                <input type="search" id="unitSearchInput" class="units-search-input" placeholder="ค้นหาหมวดหมู่ เช่น ท่องเที่ยว อาหาร งาน..." aria-label="ค้นหาหมวดหมู่คำศัพท์" />
+              </div>
+              <div class="unit-filter-pills" role="tablist" aria-label="กรองสถานะหมวดหมู่">
+                <button type="button" class="unit-filter-pill is-active" data-unit-filter="all">ทั้งหมด</button>
+                <button type="button" class="unit-filter-pill" data-unit-filter="in_progress">กำลังเรียน</button>
+                <button type="button" class="unit-filter-pill" data-unit-filter="not_started">ยังไม่เริ่ม</button>
+                <button type="button" class="unit-filter-pill" data-unit-filter="done">ผ่านครบแล้ว</button>
               </div>
             </div>
             <div class="units-container" id="unitsContainer"></div>
@@ -631,6 +642,10 @@
           <div class="data-backup-actions">
             <button class="btn btn-secondary btn-sm mobile-shortcut-btn" id="btnMobileToStats" type="button">ดูสถิติการเรียน</button>
             <button class="btn btn-outline btn-sm" id="btnExportProgress" type="button">สำรองข้อมูล (.json)</button>
+            <label class="btn btn-outline btn-sm admin-import-label" for="importProgressFile">
+              นำเข้าข้อมูล (.json)
+              <input type="file" id="importProgressFile" accept=".json,application/json" hidden />
+            </label>
             <button class="btn btn-ghost btn-sm" id="btnResetProgress" type="button">เริ่มใหม่ทั้งหมด</button>
           </div>
         </div>
@@ -887,7 +902,7 @@
             <div class="admin-card-head">
               <div>
                 <h2>จัดการข้อมูลและซิงค์ข้ามอุปกรณ์</h2>
-                <p class="muted">ค่าเริ่มต้นเก็บข้อมูลในเบราว์เซอร์เครื่องนี้ (Local) และสามารถส่งออก/นำเข้า JSON หรือเชื่อมต่อ Firebase Realtime DB (.json) เพื่อรวมสถิติจากทุกเครื่องได้</p>
+                <p class="muted">เก็บสถิติไว้ในเบราว์เซอร์เครื่องนี้ (Local Telemetry) สามารถส่งออก/นำเข้า JSON เพื่อรวมสถิติ หรือใส่ Firebase Realtime DB (.json) เพื่อดึง/ซิงค์ในเครื่องที่ตั้งค่าไว้</p>
               </div>
             </div>
             <div class="admin-tools-row">
@@ -1022,7 +1037,7 @@
   <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" hidden>
     <div class="modal-card auth-modal-card">
       <h2 id="authModalTitle">บัญชีผู้เล่น</h2>
-      <p class="muted">ล็อกอินด้วย Google เพื่อบันทึกชื่อและสถิติผู้เล่นของคุณ หรือเล่นต่อแบบ Guest ได้ทันที</p>
+      <p class="muted">ใช้บัญชี Google เพื่อตั้งชื่อและรูปโปรไฟล์ในเครื่องนี้ หรือเล่นต่อแบบ Guest ได้ทันที (ย้ายความคืบหน้าข้ามเครื่องด้วยปุ่ม สำรอง/นำเข้าข้อมูล ในหน้าแต่งตัว)</p>
 
       <div id="authSignedInBox" class="auth-signed-in-box" hidden>
         <img id="authGooglePic" class="auth-google-pic" alt="" referrerpolicy="no-referrer" />
@@ -1054,8 +1069,8 @@
   <!-- หน้าต่างเข้าสู่ระบบ Admin -->
   <div class="modal-backdrop" id="adminLoginModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" hidden>
     <div class="modal-card admin-login-card">
-      <h2 id="adminModalTitle">เข้าสู่ระบบผู้ดูแล (Admin)</h2>
-      <p class="muted">กรอกรหัสผ่านเพื่อดูแดชบอร์ด KPI และสถิติผู้เล่น</p>
+      <h2 id="adminModalTitle">เปิดหน้าสถิติผู้ดูแล (Local Lock)</h2>
+      <p class="muted">กรอกรหัสผ่านเพื่อดูแดชบอร์ด KPI และสถิติในเครื่องนี้</p>
       <form id="adminLoginForm" class="admin-login-form">
         <input type="password" id="adminPinInput" class="admin-pin-input" inputmode="numeric"
           placeholder="กรอกรหัสผ่านผู้ดูแล" autocomplete="off" required />

@@ -15,6 +15,8 @@
   var currentStudy = { unitIndex: 0, levelId: "all", chapterNum: 0, wordIndex: 0 };
   var currentLesson = null;
   var currentShopSlot = "all";
+  var currentUnitFilter = "all";
+  var unitSearchTimer = null;
   var speedState = { active: false, timerId: null, timeLeft: 60, score: 0, question: null };
   var chatHistory = [];
 
@@ -194,12 +196,56 @@
     return list;
   }
 
-  function getAllWords() {
+  var _allWordsCache = null;
+  var _wordByIdCache = null;
+  var _wordsByLowerCache = null;
+  var _uniqueWordCountCache = null;
+
+  function ensureWordCaches() {
+    if (_allWordsCache) return;
     var list = [];
+    var byId = {};
+    var byLower = {};
+    var uniqueSeen = {};
+    var uniqueCount = 0;
+
     (DATA.categories || []).forEach(function (cat) {
-      list = list.concat(getCategoryAllWords(cat));
+      getLevels().forEach(function (lvl) {
+        getCategoryLevelWords(cat, lvl.id).forEach(function (w) {
+          var item = Object.assign(
+            {
+              unitId: cat.id,
+              unitTitle: cat.title,
+              levelId: lvl.id,
+              levelName: lvl.name,
+              levelBadge: lvl.badge
+            },
+            w
+          );
+          list.push(item);
+          if (item.id) byId[item.id] = item;
+          var key = (item.word || "").toLowerCase().trim();
+          if (key) {
+            if (!byLower[key]) byLower[key] = [];
+            byLower[key].push(item);
+            if (!uniqueSeen[key]) {
+              uniqueSeen[key] = true;
+              uniqueCount += 1;
+            }
+          }
+        });
+      });
     });
-    return list;
+
+    _allWordsCache = list;
+    _wordByIdCache = byId;
+    _wordsByLowerCache = byLower;
+    _uniqueWordCountCache = uniqueCount;
+  }
+
+  function getAllWords() {
+    ensureWordCaches();
+    return _allWordsCache;
   }
 
   function escapeHtml(str) {
@@ -211,27 +257,17 @@
   }
 
   function getUniqueWordCount() {
-    var seen = {};
-    var count = 0;
-    getAllWords().forEach(function (w) {
-      var k = (w.word || "").toLowerCase().trim();
-      if (k && !seen[k]) {
-        seen[k] = true;
-        count += 1;
-      }
-    });
-    return count;
+    ensureWordCaches();
+    return _uniqueWordCountCache;
   }
 
   function getUniqueMasteredCount() {
-    var byId = {};
-    getAllWords().forEach(function (w) {
-      byId[w.id] = (w.word || "").toLowerCase().trim();
-    });
+    ensureWordCaches();
     var seen = {};
     var count = 0;
     state.masteredIds.forEach(function (id) {
-      var k = byId[id] || id;
+      var item = _wordByIdCache[id];
+      var k = item ? (item.word || "").toLowerCase().trim() : id;
       if (k && !seen[k]) {
         seen[k] = true;
         count += 1;
@@ -247,9 +283,10 @@
     }
     var targetText = (wordObj.word || "").toLowerCase().trim();
     if (!targetText) return;
-    // Deduplicate across categories: mastering a word marks identical spellings in other categories too
-    getAllWords().forEach(function (w) {
-      if ((w.word || "").toLowerCase().trim() === targetText && state.masteredIds.indexOf(w.id) === -1) {
+    ensureWordCaches();
+    // Deduplicate across categories in O(1) lookup
+    (_wordsByLowerCache[targetText] || []).forEach(function (w) {
+      if (state.masteredIds.indexOf(w.id) === -1) {
         state.masteredIds.push(w.id);
       }
     });
@@ -372,11 +409,14 @@
     if (!box) return;
     var el = document.createElement("div");
     el.className = "toast-item";
+    var iconSvg = icon === "trophy"
+      ? '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>'
+      : '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
     el.innerHTML =
-      '<span class="toast-icon">' + (icon || "🎉") + "</span>" +
+      '<span class="toast-icon">' + iconSvg + "</span>" +
       '<div class="toast-body">' +
-        "<strong>" + title + "</strong>" +
-        (subtitle ? "<small>" + subtitle + "</small>" : "") +
+        "<strong>" + escapeHtml(title) + "</strong>" +
+        (subtitle ? "<small>" + escapeHtml(subtitle) + "</small>" : "") +
       "</div>";
     box.appendChild(el);
     requestAnimationFrame(function () {
@@ -412,7 +452,7 @@
           var badgeObj = (ASSISTANT.badges || []).find(function (b) { return b.id === id; });
           if (badgeObj) {
             AUDIO.playComplete();
-            showToast("ปลดล็อกฉายาใหม่!", badgeObj.name + " — " + badgeObj.desc, "🏆");
+            showToast("ปลดล็อกฉายาใหม่!", badgeObj.name + " — " + badgeObj.desc, "trophy");
           }
         }
       }
@@ -696,9 +736,23 @@
       tab.classList.toggle("is-active", isActive);
     });
 
-    var showFab = viewName === "unit" || viewName === "vocab" || viewName === "grammar" || viewName === "shop" || viewName === "story" || viewName === "stats" || viewName === "survival";
-    $("btnOpenChatFab").hidden = !showFab;
-    document.body.classList.toggle("is-immersive", !showFab);
+    var isImmersive =
+      viewName === "lesson" ||
+      viewName === "study" ||
+      viewName === "speed" ||
+      viewName === "storyscene" ||
+      viewName === "storyquiz" ||
+      viewName === "storycomplete";
+    var showFab =
+      viewName === "unit" ||
+      viewName === "vocab" ||
+      viewName === "grammar" ||
+      viewName === "shop" ||
+      viewName === "story" ||
+      viewName === "stats" ||
+      viewName === "survival";
+    if ($("btnOpenChatFab")) $("btnOpenChatFab").hidden = !showFab;
+    document.body.classList.toggle("is-immersive", isImmersive);
     document.body.classList.toggle("is-learn-view", viewName === "learn");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -796,11 +850,14 @@
     var container = $("unitsContainer");
     container.innerHTML = "";
     var levels = getLevels();
+    var searchQ = ($("unitSearchInput") ? $("unitSearchInput").value : "").trim().toLowerCase();
+    var renderedCount = 0;
 
     (DATA.categories || []).forEach(function (cat, catIdx) {
       var doneCount = 0;
       var totalStages = 0;
       var totalWords = 0;
+      var totalCh = 0;
       var firstIncompleteLevel = levels[0] ? levels[0].id : "beginner";
       var foundIncomplete = false;
 
@@ -828,6 +885,7 @@
         doneCount += lvlDoneStages;
         totalStages += lvlTotalStages;
         totalWords += lvlWords.length;
+        totalCh += chapters.length;
         if (!foundIncomplete && lvlDoneStages < lvlTotalStages) {
           firstIncompleteLevel = lvl.id;
           foundIncomplete = true;
@@ -844,6 +902,15 @@
       var pct = totalStages ? Math.round((doneCount / totalStages) * 100) : 0;
       var catDone = totalStages > 0 && doneCount === totalStages;
 
+      if (currentUnitFilter === "done" && !catDone) return;
+      if (currentUnitFilter === "in_progress" && (doneCount === 0 || catDone)) return;
+      if (currentUnitFilter === "not_started" && doneCount > 0) return;
+
+      if (searchQ) {
+        var hay = (cat.title + " " + cat.subtitle + " " + cat.order).toLowerCase();
+        if (hay.indexOf(searchQ) === -1) return;
+      }
+
       var statusText = "";
       var statusClass = "";
       if (catDone) {
@@ -853,7 +920,11 @@
         statusText = "ผ่านแล้ว " + doneCount + " / " + totalStages + " ด่าน";
         statusClass = "is-active";
       } else {
-        statusText = "ระดับละ 7 บท • " + totalWords + " คำ";
+        var firstChCount = levelStats[0] ? levelStats[0].totalChapters : 0;
+        var allEqualCh = levelStats.length > 0 && levelStats.every(function (st) {
+          return st.totalChapters === firstChCount;
+        });
+        statusText = (allEqualCh ? "ระดับละ " + firstChCount + " บท" : "ทั้งหมด " + totalCh + " บท") + " • " + totalWords + " คำ";
         statusClass = "is-active";
       }
 
@@ -883,24 +954,6 @@
       var sub = document.createElement("p");
       sub.className = "unit-summary-sub";
       sub.textContent = cat.subtitle;
-
-      var levelPills = document.createElement("div");
-      levelPills.className = "unit-level-pills";
-      levelStats.forEach(function (st) {
-        var pillBtn = document.createElement("button");
-        pillBtn.type = "button";
-        pillBtn.className = "mini-level-pill";
-        if (st.doneStages === st.totalStages && st.totalStages > 0) {
-          pillBtn.classList.add("is-done");
-        } else if (st.doneStages > 0) {
-          pillBtn.classList.add("is-partial");
-        }
-        pillBtn.textContent = st.lvl.name + " " + st.doneChapters + "/" + st.totalChapters + " บท";
-        pillBtn.addEventListener("click", function () {
-          openUnitDetail(catIdx, st.lvl.id);
-        });
-        levelPills.appendChild(pillBtn);
-      });
 
       var progRow = document.createElement("div");
       progRow.className = "unit-summary-progress";
@@ -941,11 +994,18 @@
       card.appendChild(topRow);
       card.appendChild(title);
       card.appendChild(sub);
-      card.appendChild(levelPills);
       card.appendChild(progRow);
       card.appendChild(actions);
       container.appendChild(card);
+      renderedCount += 1;
     });
+
+    if (renderedCount === 0) {
+      var emptyMsg = document.createElement("p");
+      emptyMsg.className = "muted units-empty-msg";
+      emptyMsg.textContent = "ไม่พบหมวดหมู่ที่ตรงกับเงื่อนไข ลองล้างคำค้นหาหรือเลือก \"ทั้งหมด\" ดูนะครับ";
+      container.appendChild(emptyMsg);
+    }
 
     if (currentView === "unit") {
       renderUnitDetail(currentUnitIndex, currentLevelId);
@@ -2806,17 +2866,20 @@
       }
       if (accuracy === 100 && state.unlockedBadges.indexOf("perfectionist") === -1) {
         state.unlockedBadges.push("perfectionist");
-        showToast("ปลดล็อกฉายาใหม่!", "แม่นเป๊ะ 100% — ผ่านด่านด้วยความแม่นยำ 100%", "🏆");
+        showToast("ปลดล็อกฉายาใหม่!", "แม่นเป๊ะ 100% — ผ่านด่านด้วยความแม่นยำ 100%", "trophy");
       }
     }
     saveState();
     updateHud();
     renderLearningPath();
     if (window.BAKLAE_ADMIN) {
+      var stageTitle =
+        (currentLesson.unit && currentLesson.unit.title ? currentLesson.unit.title + " • " : "") +
+        (currentLesson.meta.label || currentLesson.meta.title || currentLesson.meta.id);
       window.BAKLAE_ADMIN.recordStagePlay({
         stageId: currentLesson.meta.id,
-        stageTitle: currentLesson.meta.title || currentLesson.meta.id,
-        stageType: currentLesson.meta.isGrammar ? "grammar" : "lesson",
+        stageTitle: stageTitle,
+        stageType: currentLesson.meta.isGrammarStage ? "grammar" : "lesson",
         passed: passed,
         accuracy: accuracy,
         xp: earnedXp
@@ -3198,7 +3261,7 @@
         state.totalXp += ch.rewardXp;
         state.dailyXp += ch.rewardXp;
         unlockedChanged = true;
-        showToast("สำเร็จภารกิจผจญภัย!", ch.title + " รับโบนัส +" + ch.rewardXp + " XP", "🏆");
+        showToast("สำเร็จภารกิจผจญภัย!", ch.title + " รับโบนัส +" + ch.rewardXp + " XP", "trophy");
       }
       var pct = Math.round((doneCount / total) * 100);
       html +=
@@ -3298,11 +3361,11 @@
       '<div class="story-stage-actors">' +
         '<div class="story-actor story-actor-player' + (isEntrance ? " is-walking" : "") + '">' +
           '<div class="story-actor-full">' + playerSvg + "</div>" +
-          '<span class="story-actor-tag">' + getCharName() + "</span>" +
+          '<span class="story-actor-tag">' + escapeHtml(getCharName()) + "</span>" +
         "</div>" +
         '<div class="story-actor story-actor-npc' + (isEntrance ? " is-walking-npc" : "") + '">' +
           '<div class="story-actor-full">' + npcSvg + "</div>" +
-          '<span class="story-actor-tag is-npc">' + npcLabel + "</span>" +
+          '<span class="story-actor-tag is-npc">' + escapeHtml(npcLabel) + "</span>" +
         "</div>" +
       "</div>";
 
@@ -3356,37 +3419,28 @@
     var choicesEl = $("storyChoices");
     choicesEl.innerHTML = "";
     currentSceneChoices.forEach(function (ch, idx) {
+      var row = document.createElement("div");
+      row.className = "story-choice-row";
+
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "story-choice-btn";
+      btn.textContent = ch.text;
+      btn.addEventListener("click", function () { handleStoryChoice(idx); });
 
-      var textSpan = document.createElement("span");
-      textSpan.className = "story-choice-text";
-      textSpan.textContent = ch.text;
-
-      var speakBtn = document.createElement("span");
+      var speakBtn = document.createElement("button");
+      speakBtn.type = "button";
       speakBtn.className = "story-choice-speak";
-      speakBtn.setAttribute("role", "button");
-      speakBtn.setAttribute("tabindex", "0");
       speakBtn.setAttribute("aria-label", "ฟังเสียงประโยคนี้");
       speakBtn.title = "ฟังเสียงประโยคนี้";
       speakBtn.innerHTML = '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
-      speakBtn.addEventListener("click", function (e) {
-        e.stopPropagation();
+      speakBtn.addEventListener("click", function () {
         AUDIO.speakEnglish(ch.text, false);
       });
-      speakBtn.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          e.stopPropagation();
-          AUDIO.speakEnglish(ch.text, false);
-        }
-      });
 
-      btn.appendChild(textSpan);
-      btn.appendChild(speakBtn);
-      btn.addEventListener("click", function () { handleStoryChoice(idx); });
-      choicesEl.appendChild(btn);
+      row.appendChild(btn);
+      row.appendChild(speakBtn);
+      choicesEl.appendChild(row);
     });
 
     var isLast = currentSceneIdx >= story.scenes.length - 1;
@@ -3564,7 +3618,7 @@
     var pctScene = totalScenes > 0 ? Math.round((storySceneScore / totalScenes) * 100) : 100;
     var pctQuiz = totalQuiz > 0 ? Math.round((storyQuizScore / totalQuiz) * 100) : 100;
     var overallPct = Math.round((pctScene + pctQuiz) / 2);
-    var stars = overallPct >= 90 ? 3 : overallPct >= 60 ? 2 : 1;
+    var stars = overallPct >= 90 ? 3 : overallPct >= 70 ? 2 : overallPct >= 50 ? 1 : 0;
     var isStoryReplay = state.completedLessons.indexOf("story-" + story.id) !== -1;
     var storyPassed = overallPct >= 50;
     var xpEarned = isStoryReplay
@@ -3572,8 +3626,8 @@
       : (storyPassed ? Math.round(story.xpReward * (overallPct / 100)) : 0);
 
     var avatarEl = $("storyCompleteAvatar");
-    if (avatarEl && window.ASSISTANT) {
-      avatarEl.innerHTML = ASSISTANT.getAvatarSvg("cheer", state.equippedOutfit);
+    if (avatarEl && ASSISTANT) {
+      avatarEl.innerHTML = ASSISTANT.getAvatarSvg(storyPassed ? "cheer" : "oops", state.equippedOutfit);
     }
 
     var titleEl = $("storyCompleteTitle");
@@ -3649,20 +3703,22 @@
       });
     }
 
-    if ($("btnGrammarNext")) {
-      $("btnGrammarNext").addEventListener("click", function () {
-        grammarQuizIdx += 1;
-        renderGrammarQuiz();
+    if ($("unitSearchInput")) {
+      $("unitSearchInput").addEventListener("input", function () {
+        if (unitSearchTimer) clearTimeout(unitSearchTimer);
+        unitSearchTimer = setTimeout(renderLearningPath, 120);
       });
     }
 
-    if ($("btnGrammarReset")) {
-      $("btnGrammarReset").addEventListener("click", function () {
-        grammarQuizIdx = 0;
-        grammarQuizScore = 0;
-        renderGrammarQuiz();
+    document.querySelectorAll("[data-unit-filter]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        currentUnitFilter = btn.getAttribute("data-unit-filter") || "all";
+        document.querySelectorAll("[data-unit-filter]").forEach(function (b) {
+          b.classList.toggle("is-active", b === btn);
+        });
+        renderLearningPath();
       });
-    }
+    });
 
     $("tabShop").addEventListener("click", function () {
       renderWardrobeShop();
@@ -3751,8 +3807,7 @@
         saveState();
         AUDIO.playPop();
         syncCharacterNameUI();
-        syncCharacterNameUI();
-    syncLanguageUI(false);
+        syncLanguageUI(false);
         if ($("shopMessage")) {
           $("shopMessage").textContent = "เปลี่ยนชื่อตัวละครเป็น \"" + val + "\" เรียบร้อยแล้ว!";
         }
@@ -4152,6 +4207,41 @@
       URL.revokeObjectURL(url);
     });
 
+    if ($("importProgressFile")) {
+      $("importProgressFile").addEventListener("change", function () {
+        var file = this.files && this.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var incoming = JSON.parse(String(reader.result || "{}"));
+            if (!incoming || typeof incoming !== "object" || typeof incoming.xp !== "number" || !Array.isArray(incoming.completedLessons)) {
+              window.alert("ไฟล์สำรองไม่ถูกต้อง หรือไม่ใช่ไฟล์ความคืบหน้าของบักแหล่");
+              return;
+            }
+            if (!window.confirm("ต้องการนำเข้าข้อมูลจากไฟล์นี้แทนที่ความคืบหน้าปัจจุบันในเครื่องใช่ไหมครับ?")) {
+              return;
+            }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(incoming));
+            state = loadState();
+            saveState();
+            applyTheme(state.theme || "light");
+            renderAvatars("happy");
+            updateHud();
+            renderLearningPath();
+            renderWardrobeShop();
+            syncCharacterNameUI();
+            syncLanguageUI(false);
+            showToast("นำเข้าข้อมูลสำเร็จ!", "กู้คืนความคืบหน้าเรียบร้อยแล้ว", "trophy");
+          } catch (err) {
+            window.alert("ไม่สามารถอ่านไฟล์ JSON นี้ได้");
+          }
+        };
+        reader.readAsText(file);
+        this.value = "";
+      });
+    }
+
     $("btnResetProgress").addEventListener("click", function () {
       if (!window.confirm("ต้องการล้างคะแนนและเริ่มฝึกใหม่ทั้งหมดใช่ไหมครับ?")) return;
       localStorage.removeItem(STORAGE_KEY);
@@ -4527,6 +4617,7 @@
     var levelBox = $("statsLevelBreakdown");
     var catBox = $("statsCategoryList");
     if (!summaryGrid || !levelBox || !catBox) return;
+    var allWords = getAllWords();
 
     var uniqueTotal = getUniqueWordCount();
     var masteredCount = getUniqueMasteredCount();
