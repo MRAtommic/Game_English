@@ -7,6 +7,7 @@
   var DATA = window.LINGO_DATA;
   var AUDIO = window.LINGO_AUDIO;
   var PICCARDS = window.LINGO_PICCARDS || null;
+  var MINIGAMES = window.LINGO_MINIGAMES || null;
   var ASSISTANT = DATA.assistant;
 
   var state = loadState();
@@ -812,6 +813,7 @@
   var VIEW_IDS = {
     learn: "viewLearn",
     unit: "viewUnit",
+    minigame: "viewMiniGame",
     vocab: "viewVocab",
     grammar: "viewGrammar",
     shop: "viewShop",
@@ -833,6 +835,9 @@
     if (currentView === "speed" && viewName !== "speed") {
       stopSpeedTimer();
     }
+    if (currentView === "minigame" && viewName !== "minigame" && MINIGAMES) {
+      MINIGAMES.stop();
+    }
     currentView = viewName;
     Object.keys(VIEW_IDS).forEach(function (v) {
       var el = $(VIEW_IDS[v]);
@@ -852,6 +857,7 @@
       viewName === "lesson" ||
       viewName === "study" ||
       viewName === "speed" ||
+      viewName === "minigame" ||
       viewName === "storyscene" ||
       viewName === "storyquiz" ||
       viewName === "storycomplete";
@@ -1201,10 +1207,7 @@
       cat.subtitle + " • " + activeLvl.badge + ": " + activeLvl.name + " (" + chapters.length + " บท / " + levelTotalStages + " ด่าน)";
     $("unitDetailProgress").textContent =
       "ผ่านรวม " + totalDone + " / " + totalStages + " ด่าน (ระดับนี้ " + levelDoneChapters + "/" + chapters.length + " บท)";
-    if ($("unitPicMatchSub")) {
-      $("unitPicMatchSub").textContent =
-        "หมวด " + cat.title + " • ระดับ" + activeLvl.name + " (จับคู่การ์ดรูปภาพ 2 รอบ • ไม่เสียหัวใจ • +5 XP)";
-    }
+    renderUnitGamesArcade(cat, activeLvl);
 
     var tabsBar = $("unitLevelTabs");
     if (tabsBar) {
@@ -2549,6 +2552,89 @@
         checkMatchPair(ex);
       });
       rightCol.appendChild(btn);
+    });
+  }
+
+  function renderUnitGamesArcade(cat, activeLvl) {
+    var grid = $("unitGamesGrid");
+    if (!grid || !MINIGAMES || !Array.isArray(MINIGAMES.GAMES)) return;
+    if ($("unitGamesSub")) {
+      $("unitGamesSub").textContent =
+        "ใช้คำศัพท์หมวด " + cat.title + " • ระดับ" + activeLvl.name + " (ไม่เสียหัวใจ • เลือกเล่นเกมไหนก็ได้)";
+    }
+    grid.innerHTML = "";
+    MINIGAMES.GAMES.forEach(function (g) {
+      var best = MINIGAMES.getBest(g.id, cat.id);
+      var bestLabel = "";
+      if (typeof best === "number") {
+        bestLabel = g.id === "memory"
+          ? "สถิติ: " + best + " ครั้ง"
+          : (g.id === "hangman" ? "สถิติ: " + best + " คำ" : "สูงสุด: " + best);
+      }
+
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "unit-game-card";
+      card.setAttribute("data-game-id", g.id);
+      card.innerHTML =
+        '<div class="unit-game-card-top">' +
+        '<span class="unit-game-icon" style="color:' + g.accent + ";background:" + g.accentBg + ';" aria-hidden="true">' + g.icon + "</span>" +
+        '<span class="unit-game-xp">' + escapeHtml(g.xpLabel) + "</span>" +
+        "</div>" +
+        '<strong class="unit-game-name">' + escapeHtml(g.title) + "</strong>" +
+        '<span class="unit-game-desc">' + escapeHtml(g.shortDesc) + "</span>" +
+        (bestLabel ? '<span class="unit-game-best">' + escapeHtml(bestLabel) + "</span>" : "");
+
+      card.addEventListener("click", function () {
+        if (g.id === "picmatch") {
+          startCategoryPicMatch(currentUnitIndex, currentLevelId);
+        } else {
+          startCategoryMiniGame(g.id, currentUnitIndex, currentLevelId);
+        }
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function startCategoryMiniGame(gameId, unitIdx, levelId) {
+    if (!MINIGAMES) return;
+    var cat = (DATA.categories || [])[unitIdx];
+    if (!cat) return;
+    var activeLvl = getLevelMeta(levelId || currentLevelId);
+    var levelWords = getCategoryLevelWords(cat, activeLvl.id);
+    var allCatWords = getCategoryAllWords(cat);
+    var pool = levelWords.length >= 6 ? levelWords : allCatWords;
+    if (pool.length < 4) return;
+
+    switchView("minigame");
+    MINIGAMES.start(gameId, {
+      cat: cat,
+      level: activeLvl,
+      words: pool,
+      allCatWords: allCatWords,
+      onComplete: function (res) {
+        var earned = res && res.xp ? res.xp : 0;
+        if (earned > 0) {
+          state.xp += earned;
+          state.totalXp += earned;
+          state.dailyXp += earned;
+          saveState();
+          updateHud();
+        }
+        if (window.BAKLAE_ADMIN) {
+          window.BAKLAE_ADMIN.recordStagePlay({
+            stageId: cat.id + "-" + activeLvl.id + "-" + gameId,
+            stageTitle: cat.title + " • " + (res.gameTitle || gameId) + " (" + activeLvl.name + ")",
+            stageType: "minigame",
+            passed: Boolean(res.passed),
+            accuracy: typeof res.accuracy === "number" ? res.accuracy : 100,
+            xp: earned
+          }, state);
+        }
+      },
+      onExit: function () {
+        openUnitDetail(currentUnitIndex);
+      }
     });
   }
 
@@ -4555,12 +4641,6 @@
     $("btnUnitDetailStudy").addEventListener("click", function () {
       openStudyMode(currentUnitIndex, currentLevelId);
     });
-
-    if ($("btnUnitPicMatch")) {
-      $("btnUnitPicMatch").addEventListener("click", function () {
-        startCategoryPicMatch(currentUnitIndex, currentLevelId);
-      });
-    }
 
     // Lesson arena
     $("btnExitLesson").addEventListener("click", function () {

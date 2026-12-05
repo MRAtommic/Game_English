@@ -20,7 +20,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Prompt:wght@500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=41" />
+  <link rel="stylesheet" href="styles.css?v=42" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 
@@ -410,28 +410,38 @@
               ท่องศัพท์ระดับนี้
             </button>
           </div>
-          <div class="unit-picmatch-bar" id="unitPicMatchBar">
-            <div class="unit-picmatch-info">
-              <span class="unit-picmatch-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="3" width="8" height="8" rx="2"></rect>
-                  <rect x="13" y="3" width="8" height="8" rx="2"></rect>
-                  <rect x="3" y="13" width="8" height="8" rx="2"></rect>
-                  <path d="M14 17h6"></path>
-                  <path d="M17 14v6"></path>
-                </svg>
-              </span>
-              <div class="unit-picmatch-text">
-                <strong>เกมการ์ดจับคู่รูปกับคำศัพท์</strong>
-                <span id="unitPicMatchSub">ฝึกจับคู่การ์ดรูปภาพกับคำศัพท์ภาษาอังกฤษของหมวดนี้ (+5 XP)</span>
+          <div class="unit-games-arcade" id="unitGamesArcade">
+            <div class="unit-games-head">
+              <div>
+                <h3 class="unit-games-title">มินิเกมสนุกๆ ประจำหมวดนี้</h3>
+                <p class="unit-games-sub" id="unitGamesSub">เลือกเกมที่อยากเล่นได้เลย ไม่เสียหัวใจและรับ XP เพิ่ม</p>
               </div>
+              <span class="unit-games-badge">6 เกมให้เลือก</span>
             </div>
-            <button class="btn btn-primary btn-sm unit-picmatch-btn" id="btnUnitPicMatch" type="button">
-              เล่นจับคู่รูป
-            </button>
+            <div class="unit-games-grid" id="unitGamesGrid"></div>
           </div>
           <div class="level-tabs-bar" id="unitLevelTabs" role="tablist" aria-label="เลือกระดับความยาก"></div>
           <div class="unit-path" id="unitDetailPath"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 1.6: Category Mini-Game Arena -->
+      <section class="view" id="viewMiniGame">
+        <div class="mg-arena-wrap">
+          <div class="mg-topbar">
+            <button class="btn btn-outline btn-sm" id="btnExitMiniGame" type="button">กลับด่านคำศัพท์</button>
+            <div class="mg-topbar-title">
+              <h2 id="miniGameTitle">มินิเกมคำศัพท์</h2>
+              <span id="miniGameSub"></span>
+            </div>
+            <button class="btn btn-outline btn-sm" id="btnRestartMiniGame" type="button">เริ่มใหม่</button>
+          </div>
+          <div class="mg-hud-bar">
+            <span class="mg-hud-pill mg-hud-score" id="miniGameScore"></span>
+            <span class="mg-hud-lives" id="miniGameLives" hidden></span>
+            <span class="mg-hud-pill mg-hud-timer" id="miniGameTimer" hidden></span>
+          </div>
+          <div class="mg-stage" id="miniGameStage"></div>
         </div>
       </section>
 
@@ -1131,6 +1141,7 @@
   <script defer src="js/audio.js"></script>
   <script defer src="js/admin.js"></script>
   <script defer src="js/piccards.js"></script>
+  <script defer src="js/minigames.js"></script>
   <script defer src="js/app.js"></script>
 </body>
 
