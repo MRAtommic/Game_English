@@ -2598,8 +2598,13 @@
     };
 
     stage.innerHTML =
+      '<div class="pic-match-head">' +
+      '<div>' +
       '<div class="exercise-prompt-label">เกมการ์ดจับคู่รูปภาพกับคำศัพท์ภาษาอังกฤษ' + roundBadge + "</div>" +
       '<h2 class="exercise-title">แตะการ์ดรูปภาพแล้วจับคู่กับคำศัพท์ให้ครบ ' + ex.pairs.length + " คู่</h2>" +
+      "</div>" +
+      '<span class="pic-match-counter" id="picMatchCounter">จับคู่แล้ว 0 / ' + ex.pairs.length + " คู่</span>" +
+      "</div>" +
       '<div class="pic-match-columns">' +
       '<div class="pic-match-col" id="matchLeftCol"></div>' +
       '<div class="pic-match-col" id="matchRightCol"></div>' +
@@ -2611,7 +2616,7 @@
     leftItems.forEach(function (item) {
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "match-item pic-card-btn";
+      btn.className = "match-tile pic-card-btn";
       btn.setAttribute("data-id", item.id);
       btn.setAttribute("aria-label", item.meaningTh || item.word);
       var svgHtml = PICCARDS && typeof PICCARDS.getCardSvg === "function"
@@ -2622,7 +2627,13 @@
         '<div class="pic-card-caption">' + escapeHtml(item.meaningTh || "") + "</div>";
       btn.addEventListener("click", function () {
         if (currentLesson.matchState.matchedIds.indexOf(item.id) !== -1) return;
-        leftCol.querySelectorAll(".match-item").forEach(function (b) {
+        AUDIO.playPop();
+        if (currentLesson.matchState.selectedLeft === item.id) {
+          btn.classList.remove("is-selected");
+          currentLesson.matchState.selectedLeft = null;
+          return;
+        }
+        leftCol.querySelectorAll(".match-tile").forEach(function (b) {
           b.classList.remove("is-selected");
         });
         btn.classList.add("is-selected");
@@ -2635,15 +2646,25 @@
     rightItems.forEach(function (item) {
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "match-item pic-word-btn";
+      btn.className = "match-tile pic-word-btn";
       btn.setAttribute("data-id", item.id);
       btn.innerHTML =
+        '<span class="pic-word-audio-badge" aria-hidden="true">' +
+        '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>' +
+        '<path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>' +
+        "</svg></span>" +
         '<span class="pic-word-main">' + escapeHtml(item.word) + "</span>" +
         (item.phoneticTh ? '<span class="pic-word-phonetic">' + escapeHtml(item.phoneticTh) + "</span>" : "");
       btn.addEventListener("click", function () {
         if (currentLesson.matchState.matchedIds.indexOf(item.id) !== -1) return;
         AUDIO.speakEnglish(item.word, false);
-        rightCol.querySelectorAll(".match-item").forEach(function (b) {
+        if (currentLesson.matchState.selectedRight === item.id) {
+          btn.classList.remove("is-selected");
+          currentLesson.matchState.selectedRight = null;
+          return;
+        }
+        rightCol.querySelectorAll(".match-tile").forEach(function (b) {
           b.classList.remove("is-selected");
         });
         btn.classList.add("is-selected");
@@ -2670,6 +2691,9 @@
       rightBtn.classList.add("is-matched");
       ms.selectedLeft = null;
       ms.selectedRight = null;
+      if ($("picMatchCounter")) {
+        $("picMatchCounter").textContent = "จับคู่แล้ว " + ms.matchedIds.length + " / " + ex.pairs.length + " คู่";
+      }
 
       if (ms.matchedIds.length === ex.pairs.length) {
         currentLesson.checked = true;
@@ -2743,6 +2767,9 @@
       rightBtn.classList.add("is-error");
       ms.selectedLeft = null;
       ms.selectedRight = null;
+      if ($("picMatchCounter")) {
+        $("picMatchCounter").textContent = "จับคู่แล้ว " + ms.matchedIds.length + " / " + ex.pairs.length + " คู่";
+      }
       setTimeout(function () {
         leftBtn.classList.remove("is-error", "is-selected");
         rightBtn.classList.remove("is-error", "is-selected");
