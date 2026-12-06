@@ -319,6 +319,9 @@
     var catId = ctx.cat.id;
     var pool = ctx.words.length >= 6 ? ctx.words : ctx.allCatWords;
     var pairs = pickVisualWords(pool, Math.min(6, pool.length), catId);
+    var roundSvgs = window.LINGO_PICCARDS && typeof window.LINGO_PICCARDS.buildRoundSvgs === "function"
+      ? window.LINGO_PICCARDS.buildRoundSvgs(pairs, catId)
+      : {};
 
     var deck = [];
     pairs.forEach(function (w) {
@@ -363,7 +366,7 @@
       btn.setAttribute("aria-label", "ไพ่ความจำ");
 
       var frontContent = card.kind === "pic"
-        ? '<div class="mg-flip-svg">' + getPicSvg(card.word, catId) + "</div>" +
+        ? '<div class="mg-flip-svg">' + (roundSvgs[card.word.id] || getPicSvg(card.word, catId)) + "</div>" +
           '<span class="mg-flip-caption">' + escapeHtml(card.word.meaningTh) + "</span>"
         : '<span class="mg-flip-word">' + escapeHtml(card.word.word) + "</span>" +
           (!ctx.hidePhonetics && card.word.phoneticTh ? '<span class="mg-flip-phonetic">' + escapeHtml(card.word.phoneticTh) + "</span>" : "");
@@ -1084,6 +1087,9 @@
       var target = targets[roundIdx];
       var distractors = pickUniqueDistractors(distPool, target, 3);
       var choices = shuffle([target].concat(distractors));
+      var roundSvgs = window.LINGO_PICCARDS && typeof window.LINGO_PICCARDS.buildRoundSvgs === "function"
+        ? window.LINGO_PICCARDS.buildRoundSvgs(choices, catId)
+        : {};
 
       setHud({
         scoreText: "คะแนน " + score + (combo >= 2 ? " • คอมโบ x" + combo : ""),
@@ -1119,7 +1125,7 @@
         card.className = "mg-snap-card";
         card.setAttribute("data-id", item.id);
         card.innerHTML =
-          '<div class="mg-snap-svg">' + getPicSvg(item, catId) + "</div>" +
+          '<div class="mg-snap-svg">' + (roundSvgs[item.id] || getPicSvg(item, catId)) + "</div>" +
           '<div class="mg-snap-th">' + escapeHtml(item.meaningTh) + "</div>" +
           '<div class="mg-snap-reveal" hidden>' +
             escapeHtml(item.word) +

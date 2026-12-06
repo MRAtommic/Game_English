@@ -246,127 +246,263 @@
     scale: {
       bg: "#E0E7FF",
       draw: '<line x1="40" y1="18" x2="40" y2="60" stroke="#3730A3" stroke-width="3.5"/><line x1="20" y1="26" x2="60" y2="26" stroke="#3730A3" stroke-width="3.5" stroke-linecap="round"/><path d="M20 26 L14 42 H26 Z M60 26 L54 42 H66 Z" fill="#6366F1"/><rect x="28" y="58" width="24" height="5" rx="2" fill="#3730A3"/>'
+    },
+    smile: {
+      bg: "#FEF3C7",
+      draw: '<circle cx="40" cy="40" r="22" fill="#FBBF24"/><circle cx="32" cy="35" r="2.8" fill="#78350F"/><circle cx="48" cy="35" r="2.8" fill="#78350F"/><path d="M30 45 Q40 55 50 45" stroke="#78350F" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
+    },
+    sad: {
+      bg: "#E0F2FE",
+      draw: '<circle cx="40" cy="40" r="22" fill="#93C5FD"/><circle cx="32" cy="36" r="2.6" fill="#1E3A8A"/><circle cx="48" cy="36" r="2.6" fill="#1E3A8A"/><path d="M31 50 Q40 42 49 50" stroke="#1E3A8A" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M51 42 C51 42 54 47 54 49 A3 3 0 0 1 48 49 C48 47 51 42 51 42 Z" fill="#0284C7"/>'
+    },
+    run: {
+      bg: "#DCFCE7",
+      draw: '<circle cx="46" cy="21" r="6" fill="#0F766E"/><path d="M43 28 L37 42 L26 56 M37 42 L49 48 L53 60 M32 34 L43 32 L54 37" stroke="#0F766E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+    },
+    hand: {
+      bg: "#FFEDD5",
+      draw: '<path d="M27 42 V27 A3 3 0 0 1 33 27 V38 M33 38 V21 A3 3 0 0 1 39 21 V38 M39 38 V23 A3 3 0 0 1 45 23 V38 M45 38 V27 A3 3 0 0 1 51 27 V46 C51 56 44 62 36 62 C29 62 24 56 24 48 V41" fill="#FB923C" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+    },
+    ear: {
+      bg: "#FCE7F3",
+      draw: '<path d="M33 26 C33 17 50 16 52 28 C54 38 45 43 44 51 C43 57 35 61 31 56" fill="none" stroke="#DB2777" stroke-width="4.5" stroke-linecap="round"/><path d="M37 29 C43 27 46 34 40 39" fill="none" stroke="#DB2777" stroke-width="3" stroke-linecap="round"/>'
+    },
+    megaphone: {
+      bg: "#FEF2F2",
+      draw: '<path d="M20 34 L49 22 V56 L20 44 Z" fill="#EF4444"/><rect x="16" y="34" width="6" height="10" rx="2" fill="#991B1B"/><path d="M26 46 L30 58" stroke="#991B1B" stroke-width="4.5" stroke-linecap="round"/><path d="M55 32 Q61 39 55 46" stroke="#F97316" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    },
+    gift: {
+      bg: "#FDF2F8",
+      draw: '<rect x="20" y="32" width="40" height="28" rx="4" fill="#EC4899"/><rect x="17" y="26" width="46" height="9" rx="3" fill="#DB2777"/><rect x="37" y="26" width="6" height="34" fill="#FDE047"/><path d="M40 26 C32 17 26 23 35 26 M40 26 C48 17 54 23 45 26" stroke="#FACC15" stroke-width="3" fill="none"/>'
+    },
+    calendar: {
+      bg: "#E0E7FF",
+      draw: '<rect x="18" y="22" width="44" height="40" rx="6" fill="#FFF" stroke="#4F46E5" stroke-width="2.5"/><rect x="18" y="22" width="44" height="12" rx="5" fill="#4F46E5"/><line x1="29" y1="17" x2="29" y2="26" stroke="#312E81" stroke-width="3.5" stroke-linecap="round"/><line x1="51" y1="17" x2="51" y2="26" stroke="#312E81" stroke-width="3.5" stroke-linecap="round"/><circle cx="31" cy="44" r="3" fill="#6366F1"/><circle cx="40" cy="44" r="3" fill="#6366F1"/><circle cx="49" cy="44" r="3" fill="#EF4444"/><circle cx="31" cy="53" r="3" fill="#6366F1"/><circle cx="40" cy="53" r="3" fill="#6366F1"/>'
+    },
+    compass: {
+      bg: "#ECFDF5",
+      draw: '<circle cx="40" cy="40" r="22" fill="#FFF" stroke="#059669" stroke-width="3"/><polygon points="40,23 46,40 40,37 34,40" fill="#EF4444"/><polygon points="40,57 46,40 40,43 34,40" fill="#059669"/>'
+    },
+    palette: {
+      bg: "#FEF9C3",
+      draw: '<path d="M40 18 C54 18 62 28 60 40 C58 47 50 47 47 50 C44 53 47 60 39 60 C25 60 18 50 18 39 C18 26 27 18 40 18 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2"/><circle cx="31" cy="31" r="3.5" fill="#EF4444"/><circle cx="43" cy="27" r="3.5" fill="#3B82F6"/><circle cx="51" cy="35" r="3.5" fill="#22C55E"/><circle cx="30" cy="44" r="3.5" fill="#A855F7"/>'
+    },
+    numbers: {
+      bg: "#DBEAFE",
+      draw: '<rect x="17" y="19" width="46" height="42" rx="8" fill="#2563EB"/><text x="40" y="47" text-anchor="middle" font-size="22" font-weight="900" fill="#FFF" font-family="Nunito,sans-serif">123</text>'
+    },
+    arrowUp: {
+      bg: "#DCFCE7",
+      draw: '<circle cx="40" cy="40" r="22" fill="#16A34A"/><path d="M40 24 L52 37 H44 V55 H36 V37 H28 Z" fill="#FFF"/>'
+    },
+    arrowDown: {
+      bg: "#FEE2E2",
+      draw: '<circle cx="40" cy="40" r="22" fill="#DC2626"/><path d="M40 56 L52 43 H44 V25 H36 V43 H28 Z" fill="#FFF"/>'
+    },
+    crown: {
+      bg: "#FEF3C7",
+      draw: '<path d="M18 54 L16 28 L29 38 L40 22 L51 38 L64 28 L62 54 Z" fill="#F59E0B" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/><rect x="18" y="54" width="44" height="6" rx="2" fill="#D97706"/>'
+    },
+    rocket: {
+      bg: "#EDE9FE",
+      draw: '<path d="M40 14 C50 24 52 38 48 50 H32 C28 38 30 24 40 14 Z" fill="#6366F1"/><circle cx="40" cy="33" r="5" fill="#E0F2FE"/><path d="M32 42 L22 50 L30 50 Z M48 42 L58 50 L50 50 Z" fill="#EF4444"/><path d="M36 52 L40 64 L44 52 Z" fill="#F97316"/>'
+    },
+    building: {
+      bg: "#E2E8F0",
+      draw: '<rect x="22" y="18" width="36" height="44" rx="3" fill="#475569"/><rect x="28" y="24" width="6" height="6" fill="#FDE047"/><rect x="37" y="24" width="6" height="6" fill="#FDE047"/><rect x="46" y="24" width="6" height="6" fill="#BAE6FD"/><rect x="28" y="34" width="6" height="6" fill="#BAE6FD"/><rect x="37" y="34" width="6" height="6" fill="#FDE047"/><rect x="46" y="34" width="6" height="6" fill="#BAE6FD"/><rect x="35" y="48" width="10" height="14" fill="#1E293B"/>'
+    },
+    check: {
+      bg: "#DCFCE7",
+      draw: '<circle cx="40" cy="40" r="22" fill="#22C55E"/><path d="M29 40 L37 48 L52 32" stroke="#FFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
     }
   };
 
-  // Keyword -> Shape mapping for instant specific picture matching
+  // Keyword -> Shape mapping (matches both English word AND Thai meaning!)
   var KEYWORD_RULES = [
-    ["water", /\b(water|drink|thirsty|bottle|ice)\b/i],
-    ["coffee", /\b(coffee|espresso|latte|cafe|caffeine)\b/i],
-    ["tea", /\b(tea|cup|mug)\b/i],
-    ["rice", /\b(rice|sticky rice|porridge|bowl|noodle|soup|curry)\b/i],
-    ["fruit", /\b(fruit|apple|mango|banana|orange|salad|vegetable|fresh)\b/i],
-    ["cake", /\b(cake|sweet|dessert|sugar|bakery|bread|cookie|snack)\b/i],
-    ["food", /\b(eat|food|meal|breakfast|lunch|dinner|delicious|hungry|menu|restaurant|kitchen|cook|chef|dish|plate)\b/i],
-    ["sun", /\b(sun|sunny|hot|warm|morning|day|bright|summer|solar)\b/i],
-    ["moon", /\b(moon|night|sleep|dark|evening|dream|midnight)\b/i],
-    ["star", /\b(star|galaxy|space|special|favorite|best)\b/i],
-    ["rain", /\b(rain|storm|flood|wet|umbrella|monsoon|drizzle)\b/i],
-    ["cloud", /\b(cloud|sky|weather|fog|mist|air|wind|climate)\b/i],
-    ["fire", /\b(fire|burn|spicy|heat|fever|smoke|energy)\b/i],
-    ["tree", /\b(tree|forest|plant|wood|park|garden|nature|green|leaf|eco)\b/i],
-    ["flower", /\b(flower|rose|jasmine|bloom|spring)\b/i],
-    ["mountain", /\b(mountain|hill|climb|hike|camp|peak)\b/i],
-    ["river", /\b(river|ocean|sea|beach|wave|swim|island|lake)\b/i],
-    ["dog", /\b(dog|puppy|pet)\b/i],
-    ["cat", /\b(cat|kitten)\b/i],
-    ["airplane", /\b(airplane|airport|flight|fly|boarding|departure|arrival|airline)\b/i],
-    ["car", /\b(car|taxi|drive|trunk|tire|highway|traffic|parking|road|street)\b/i],
-    ["bus", /\b(bus|van|station|stop|passenger|commute)\b/i],
-    ["train", /\b(train|subway|bts|mrt|skytrain|rail|platform)\b/i],
-    ["bicycle", /\b(bicycle|bike|cycle|ride|motorbike|helmet)\b/i],
-    ["boat", /\b(boat|ship|ferry|sail|port|harbor)\b/i],
-    ["map", /\b(map|location|direction|landmark|destination|route|gps|navigation|lost|way)\b/i],
-    ["ticket", /\b(ticket|passport|visa|boarding pass|coupon|voucher)\b/i],
-    ["house", /\b(house|home|room|hotel|building|city|town|village|roof|door|gate)\b/i],
-    ["bed", /\b(bed|bedroom|pillow|blanket|sleep|rest|nap|stay)\b/i],
-    ["chair", /\b(chair|sofa|desk|table|furniture|sit)\b/i],
-    ["clock", /\b(clock|time|hour|minute|schedule|early|late|deadline|delay|wait|watch)\b/i],
-    ["key", /\b(key|open|unlock)\b/i],
-    ["lock", /\b(lock|password|security|safe|private|protect)\b/i],
-    ["phone", /\b(phone|smartphone|call|app|mobile|screen|charger)\b/i],
-    ["laptop", /\b(computer|laptop|website|software|code|system|screen|keyboard|data)\b/i],
-    ["wifi", /\b(wifi|wi-fi|internet|online|network|signal|cloud)\b/i],
-    ["book", /\b(book|read|study|school|library|class|learn|lesson|exam|dictionary|paper)\b/i],
-    ["pen", /\b(pen|pencil|write|draw|sign|note|sketch)\b/i],
-    ["money", /\b(money|cash|baht|dollar|price|cost|salary|budget|profit|rich|save|pay|coin|bank)\b/i],
-    ["card", /\b(card|credit|debit|wallet|account|receipt|bill|invoice)\b/i],
-    ["bag", /\b(bag|luggage|suitcase|backpack|shop|shopping|buy|sell|store|mall|market|gift)\b/i],
-    ["shirt", /\b(shirt|t-shirt|clothes|dress|pants|coat|fashion|wear|outfit|hat|shoe)\b/i],
-    ["hospital", /\b(hospital|clinic|doctor|nurse|emergency|ambulance|patient)\b/i],
-    ["medicine", /\b(medicine|pill|drug|vitamin|vaccine|pharmacy|sick|pain|fever|health)\b/i],
-    ["heart", /\b(heart|love|care|caring|kind|friendly|happy|feel|emotion|pulse)\b/i],
-    ["music", /\b(music|song|sing|guitar|concert|band|dance|sound|audio)\b/i],
-    ["camera", /\b(camera|photo|photograph|picture|movie|film|video|cinema)\b/i],
-    ["sport", /\b(sport|game|soccer|football|basketball|tennis|ball|stadium|gym|exercise)\b/i],
-    ["trophy", /\b(win|champion|award|prize|trophy|medal|success|achieve|goal)\b/i],
-    ["chart", /\b(chart|graph|invest|stock|market|growth|economy|business|company|report|sales)\b/i],
-    ["people", /\b(family|friend|team|group|meeting|staff|boss|leader|tourist|guest|crowd|community)\b/i],
-    ["chat", /\b(hello|hi|sorry|please|thank|talk|speak|ask|answer|chat|message|comment|explain)\b/i],
-    ["shield", /\b(police|law|rule|safe|safety|danger|warning|protect|guard|help|rescue)\b/i],
-    ["globe", /\b(world|global|country|culture|international|earth|travel|language)\b/i],
-    ["eye", /\b(look|see|watch|view|appear|face|eye|glasses|mirror|observe)\b/i],
-    ["scale", /\b(law|vote|politics|policy|fair|equal|judge|balance|weight|heavy)\b/i],
-    ["bulb", /\b(idea|think|smart|clever|creative|plan|solve|solution|know|understand)\b/i],
-    ["gear", /\b(work|job|tool|machine|repair|fix|build|make|system|engine|mechanic)\b/i]
+    ["water", /\b(water|drink|thirsty|bottle|ice|soda|juice)\b|น้ำ|ดื่ม|กระหาย|ขวด/i],
+    ["coffee", /\b(coffee|espresso|latte|cafe|caffeine)\b|กาแฟ|คาเฟ่/i],
+    ["tea", /\b(tea|cup|mug|matcha)\b|ชา|แก้ว/i],
+    ["rice", /\b(rice|sticky rice|porridge|bowl|noodle|soup|curry)\b|ข้าว|ก๋วยเตี๋ยว|ซุป|แกง/i],
+    ["fruit", /\b(fruit|apple|mango|banana|orange|salad|vegetable|fresh)\b|ผลไม้|ผัก|สด|สลัด/i],
+    ["cake", /\b(cake|sweet|dessert|sugar|bakery|bread|cookie|snack)\b|เค้ก|ขนม|หวาน|น้ำตาล|ปัง/i],
+    ["food", /\b(eat|food|meal|breakfast|lunch|dinner|delicious|hungry|menu|restaurant|kitchen|cook|chef|dish|plate|meat|chicken|fish)\b|กิน|อาหาร|มื้อ|อร่อย|หิว|ครัว|ปรุง/i],
+    ["sun", /\b(sun|sunny|hot|warm|morning|day|bright|summer|solar)\b|แดด|อาทิตย์|ร้อน|อบอุ่น|เช้า|สว่าง/i],
+    ["moon", /\b(moon|night|sleep|dark|evening|dream|midnight)\b|คืน|หลับ|นอน|มืด|ฝัน|พระจันทร์/i],
+    ["star", /\b(star|galaxy|space|special|favorite|best|great|awesome)\b|ดาว|พิเศษ|ยอดเยี่ยม|โปรด/i],
+    ["rain", /\b(rain|storm|flood|wet|umbrella|monsoon|drizzle)\b|ฝน|พายุ|น้ำท่วม|เปียก|ร่ม/i],
+    ["cloud", /\b(cloud|sky|weather|fog|mist|air|wind|climate)\b|เมฆ|ฟ้า|อากาศ|หมอก|ลม/i],
+    ["fire", /\b(fire|burn|spicy|heat|fever|smoke|energy)\b|ไฟ|เผ็ด|ร้อน|พลังงาน|ควัน/i],
+    ["tree", /\b(tree|forest|plant|wood|park|garden|nature|green|leaf|eco)\b|ต้นไม้|ป่า|พืช|สวน|ธรรมชาติ|ใบไม้/i],
+    ["flower", /\b(flower|rose|jasmine|bloom|spring)\b|ดอกไม้|กุหลาบ|บาน/i],
+    ["mountain", /\b(mountain|hill|climb|hike|camp|peak)\b|ภูเขา|เขา|ปีน|แคมป์/i],
+    ["river", /\b(river|ocean|sea|beach|wave|swim|island|lake)\b|แม่น้ำ|ทะเล|ชายหาด|ว่ายน้ำ|เกาะ/i],
+    ["dog", /\b(dog|puppy|pet)\b|หมา|สุนัข|สัตว์เลี้ยง/i],
+    ["cat", /\b(cat|kitten)\b|แมว/i],
+    ["airplane", /\b(airplane|airport|flight|fly|boarding|departure|arrival|airline)\b|เครื่องบิน|สนามบิน|เที่ยวบิน|บิน/i],
+    ["car", /\b(car|taxi|drive|trunk|tire|highway|traffic|parking|road|street)\b|รถ|แท็กซี่|ขับ|ถนน|จราจร|จอด/i],
+    ["bus", /\b(bus|van|station|stop|passenger|commute)\b|รถเมล์|รถบัส|รถตู้|สถานี|ผู้โดยสาร/i],
+    ["train", /\b(train|subway|bts|mrt|skytrain|rail|platform)\b|รถไฟ|รถไฟฟ้า|ชานชาลา/i],
+    ["bicycle", /\b(bicycle|bike|cycle|ride|motorbike|helmet)\b|จักรยาน|มอเตอร์ไซค์|ขี่|หมวกกันน็อก/i],
+    ["boat", /\b(boat|ship|ferry|sail|port|harbor)\b|เรือ|ท่าเรือ/i],
+    ["map", /\b(map|location|direction|landmark|destination|route|gps|navigation|lost|way|north|south|east|west)\b|แผนที่|ทิศ|ทาง|ตำแหน่ง|หลงทาง/i],
+    ["compass", /\b(explore|adventure|guide|compass|tour|journey)\b|สำรวจ|ผจญภัย|นำทาง|ท่องเที่ยว/i],
+    ["ticket", /\b(ticket|passport|visa|boarding pass|coupon|voucher)\b|ตั๋ว|พาสปอร์ต|หนังสือเดินทาง|วีซ่า|คูปอง/i],
+    ["house", /\b(house|home|room|hotel|roof|door|gate)\b|บ้าน|ห้อง|โรงแรม|ประตู|หลังคา/i],
+    ["building", /\b(building|city|town|office|tower|mall|apartment|condo)\b|ตึก|อาคาร|เมือง|สำนักงาน|ห้าง|คอนโด/i],
+    ["bed", /\b(bed|bedroom|pillow|blanket|rest|nap|stay)\b|เตียง|หมอน|ผ้าห่ม|พักผ่อน|งีบ/i],
+    ["chair", /\b(chair|sofa|desk|table|furniture|sit)\b|เก้าอี้|โซฟา|โต๊ะ|เฟอร์นิเจอร์|นั่ง/i],
+    ["clock", /\b(clock|time|hour|minute|second|early|late|deadline|delay|wait|watch)\b|เวลา|นาฬิกา|ชั่วโมง|นาที|สาย|รอ/i],
+    ["calendar", /\b(calendar|date|day|week|month|year|today|tomorrow|yesterday|schedule|appointment|monday|sunday)\b|ปฏิทิน|วันที่|สัปดาห์|เดือน|ปี|วันนี้|พรุ่งนี้|นัดหมาย/i],
+    ["key", /\b(key|open|unlock)\b|กุญแจ|เปิด|ปลดล็อก/i],
+    ["lock", /\b(lock|password|security|safe|private|protect)\b|ล็อก|รหัสผ่าน|ความปลอดภัย|ส่วนตัว/i],
+    ["phone", /\b(phone|smartphone|call|app|mobile|charger)\b|โทรศัพท์|มือถือ|โทร|แอป|สายชาร์จ/i],
+    ["laptop", /\b(computer|laptop|website|software|code|system|screen|keyboard|data|email)\b|คอมพิวเตอร์|โน้ตบุ๊ก|เว็บไซต์|ซอฟต์แวร์|ข้อมูล|อีเมล/i],
+    ["wifi", /\b(wifi|wi-fi|internet|online|network|signal)\b|ไวไฟ|อินเทอร์เน็ต|ออนไลน์|เครือข่าย|สัญญาณ/i],
+    ["book", /\b(book|read|study|school|library|class|learn|lesson|exam|dictionary|paper)\b|หนังสือ|อ่าน|เรียน|โรงเรียน|สอบ|บทเรียน/i],
+    ["pen", /\b(pen|pencil|write|draw|sign|note|sketch)\b|ปากกา|ดินสอ|เขียน|จด|เซ็น/i],
+    ["money", /\b(money|cash|baht|dollar|price|cost|salary|budget|profit|rich|save|pay|coin|bank)\b|เงิน|สด|บาท|ราคา|เงินเดือน|กำไร|จ่าย|ธนาคาร/i],
+    ["card", /\b(card|credit|debit|wallet|account|receipt|bill|invoice)\b|บัตร|กระเป๋าเงิน|บัญชี|ใบเสร็จ|บิล/i],
+    ["bag", /\b(bag|luggage|suitcase|backpack|shop|shopping|buy|sell|store|market)\b|กระเป๋า|สัมภาระ|ซื้อ|ขาย|ตลาด|ร้าน/i],
+    ["gift", /\b(gift|present|surprise|reward|bonus|birthday|celebrate)\b|ของขวัญ|เซอร์ไพรส์|รางวัล|วันเกิด|ฉลอง/i],
+    ["shirt", /\b(shirt|t-shirt|clothes|dress|pants|coat|fashion|wear|outfit|hat|shoe)\b|เสื้อ|ผ้า|กางเกง|ชุด|สวม|หมวก|รองเท้า/i],
+    ["hospital", /\b(hospital|clinic|doctor|nurse|emergency|ambulance|patient)\b|โรงพยาบาล|คลินิก|หมอ|แพทย์|พยาบาล|ฉุกเฉิน/i],
+    ["medicine", /\b(medicine|pill|drug|vitamin|vaccine|pharmacy|sick|pain|health)\b|ยา|วิตามิน|วัคซีน|ป่วย|เจ็บ|สุขภาพ/i],
+    ["heart", /\b(heart|love|care|caring|kind|friendly|pulse)\b|หัวใจ|รัก|ห่วงใย|ใจดี/i],
+    ["smile", /\b(happy|smile|joy|laugh|glad|fun|cheerful|excited|hello|welcome)\b|ยิ้ม|สุข|ดีใจ|สนุก|หัวเราะ|สวัสดี/i],
+    ["sad", /\b(sad|cry|sorry|angry|upset|worry|nervous|tired|bored)\b|เศร้า|ร้องไห้|ขอโทษ|โกรธ|กังวล|เหนื่อย|เบื่อ/i],
+    ["music", /\b(music|song|sing|guitar|concert|band|dance|sound|audio)\b|เพลง|ดนตรี|ร้อง|เต้น|เสียง/i],
+    ["camera", /\b(camera|photo|photograph|picture|movie|film|video|cinema)\b|กล้อง|รูป|ภาพ|หนัง|วิดีโอ/i],
+    ["palette", /\b(color|red|blue|green|yellow|black|white|pink|art|paint|design)\b|สี|ศิลปะ|วาด|ออกแบบ/i],
+    ["sport", /\b(sport|game|soccer|football|basketball|tennis|ball|stadium|gym|exercise)\b|กีฬา|เกม|ฟุตบอล|ออกกำลังกาย|ยิม/i],
+    ["run", /\b(run|walk|jog|jump|fast|quick|hurry|move|go|come)\b|วิ่ง|เดิน|กระโดด|เร็ว|รีบ|ไป|มา/i],
+    ["trophy", /\b(win|champion|award|prize|trophy|medal|success|achieve|goal)\b|ชนะ|แชมป์|รางวัล|สำเร็จ|เป้าหมาย/i],
+    ["crown", /\b(king|queen|royal|vip|expert|master|pro|top|luxury)\b|ราชา|ยอด|ผู้เชี่ยวชาญ|หรูหรา/i],
+    ["chart", /\b(chart|graph|invest|stock|economy|business|company|report|sales)\b|กราฟ|ลงทุน|หุ้น|เศรษฐกิจ|ธุรกิจ|บริษัท|ขาย/i],
+    ["arrowUp", /\b(increase|grow|rise|up|high|improve|boost|more|plus|add)\b|เพิ่ม|ขึ้น|สูง|พัฒนา|เติบโต/i],
+    ["arrowDown", /\b(decrease|drop|fall|down|low|reduce|cheap|discount|less)\b|ลด|ลง|ต่ำ|ถูก|ส่วนลด/i],
+    ["people", /\b(family|friend|team|group|meeting|staff|boss|leader|tourist|guest|crowd|community|mother|father|sister|brother)\b|ครอบครัว|เพื่อน|ทีม|ประชุม|หัวหน้า|แขก|แม่|พ่อ/i],
+    ["chat", /\b(hi|please|thank|talk|speak|ask|answer|chat|message|comment|explain|say|tell)\b|พูด|คุย|ถาม|ตอบ|ขอบคุณ|ข้อความ|อธิบาย/i],
+    ["megaphone", /\b(announce|news|media|loud|shout|advert|broadcast|report)\b|ประกาศ|ข่าว|สื่อ|โฆษณา|ดัง/i],
+    ["ear", /\b(hear|listen|ear|quiet|noise|sound)\b|ฟัง|ได้ยิน|หู|เงียบ|เสียง/i],
+    ["hand", /\b(hand|give|take|help|hold|touch|shake|wave|clap)\b|มือ|ให้|รับ|ช่วย|จับ|โบก/i],
+    ["shield", /\b(police|law|rule|safe|safety|danger|warning|protect|guard|rescue)\b|ตำรวจ|ปลอดภัย|อันตราย|เตือน|ป้องกัน/i],
+    ["globe", /\b(world|global|country|culture|international|earth|travel|language)\b|โลก|ประเทศ|วัฒนธรรม|ภาษา|นานาชาติ/i],
+    ["eye", /\b(look|see|watch|view|appear|face|eye|glasses|mirror|observe)\b|ดู|มอง|เห็น|ตา|แว่น|กระจก/i],
+    ["scale", /\b(vote|politics|policy|fair|equal|judge|balance|weight|heavy)\b|การเมือง|นโยบาย|ยุติธรรม|เท่าเทียม|น้ำหนัก/i],
+    ["bulb", /\b(idea|think|smart|clever|creative|plan|solve|solution|know|understand)\b|คิด|ไอเดีย|ฉลาด|วางแผน|แก้ปัญหา|เข้าใจ/i],
+    ["rocket", /\b(start|launch|fast|future|innovation|tech|ai|robot|startup|modern)\b|เริ่ม|อนาคต|นวัตกรรม|เทคโนโลยี|หุ่นยนต์|ทันสมัย/i],
+    ["numbers", /\b(number|one|two|three|ten|hundred|thousand|percent|count|math|calculate)\b|ตัวเลข|จำนวน|นับ|ร้อย|พัน|เปอร์เซ็นต์/i],
+    ["check", /\b(yes|ok|okay|agree|correct|right|true|confirm|approve|done|finish|ready)\b|ใช่|ตกลง|ถูกต้อง|ยืนยัน|เสร็จ|พร้อม/i],
+    ["gear", /\b(work|job|tool|machine|repair|fix|build|make|system|engine|mechanic)\b|งาน|อาชีพ|เครื่องมือ|ซ่อม|สร้าง|ระบบ/i]
   ];
 
-  // Category -> Fallback shape when word itself is abstract
-  var CAT_DEFAULT_SHAPE = {
-    "cat-daily": "sun",
-    "cat-travel": "airplane",
-    "cat-work": "gear",
-    "cat-study": "book",
-    "cat-science": "bulb",
-    "cat-politics": "scale",
-    "cat-business": "chart",
-    "cat-invest": "money",
-    "cat-tech": "laptop",
-    "cat-health": "hospital",
-    "cat-food": "food",
-    "cat-social": "people",
-    "cat-media": "music",
-    "cat-nature": "tree",
-    "cat-grammar": "pen",
-    "cat-numbers": "clock",
-    "cat-phrasal": "chat",
-    "cat-shopping": "bag",
-    "cat-home": "house",
-    "cat-transport": "car",
-    "cat-weather": "rain",
-    "cat-sports": "sport",
-    "cat-fashion": "shirt",
-    "cat-appearance": "eye",
-    "cat-hobbies": "camera",
-    "cat-chat": "chat",
-    "cat-restaurant": "coffee",
-    "cat-emergency": "shield",
-    "cat-city": "map",
-    "cat-family": "heart",
-    "cat-verbs": "bulb",
-    "cat-adjectives": "star"
+  // Category -> Diverse pool of fallback shapes so unmatched words in the same category STILL look distinct!
+  var CAT_SHAPE_POOLS = {
+    "cat-daily": ["sun", "clock", "smile", "hand", "calendar", "house", "check"],
+    "cat-travel": ["airplane", "compass", "map", "ticket", "globe", "bag", "rocket"],
+    "cat-work": ["gear", "laptop", "chart", "building", "calendar", "check", "people"],
+    "cat-study": ["book", "pen", "bulb", "numbers", "calendar", "ear", "check"],
+    "cat-science": ["bulb", "rocket", "globe", "eye", "numbers", "gear", "star"],
+    "cat-politics": ["scale", "globe", "megaphone", "people", "shield", "building", "check"],
+    "cat-business": ["chart", "money", "building", "handshake" in SHAPES ? "handshake" : "people", "arrowUp", "crown", "card"],
+    "cat-invest": ["money", "chart", "arrowUp", "arrowDown", "card", "crown", "numbers"],
+    "cat-tech": ["laptop", "phone", "wifi", "rocket", "gear", "lock", "bulb"],
+    "cat-health": ["hospital", "medicine", "heart", "run", "water", "apple" in SHAPES ? "apple" : "fruit", "smile"],
+    "cat-food": ["food", "rice", "fruit", "cake", "coffee", "tea", "water"],
+    "cat-social": ["people", "chat", "smile", "hand", "heart", "gift", "ear"],
+    "cat-media": ["music", "camera", "megaphone", "palette", "star", "ear", "eye"],
+    "cat-nature": ["tree", "flower", "mountain", "river", "sun", "cloud", "rain"],
+    "cat-grammar": ["pen", "book", "chat", "bulb", "check", "numbers", "calendar"],
+    "cat-numbers": ["numbers", "clock", "calendar", "arrowUp", "arrowDown", "scale", "star"],
+    "cat-phrasal": ["chat", "run", "hand", "bulb", "arrowUp", "arrowDown", "check"],
+    "cat-shopping": ["bag", "money", "card", "gift", "shirt", "arrowDown", "check"],
+    "cat-home": ["house", "bed", "chair", "key", "clock", "smile", "heart"],
+    "cat-transport": ["car", "bus", "train", "bicycle", "boat", "airplane", "map"],
+    "cat-weather": ["rain", "cloud", "sun", "moon", "river", "tree", "mountain"],
+    "cat-sports": ["sport", "run", "trophy", "crown", "water", "arrowUp", "fire"],
+    "cat-fashion": ["shirt", "palette", "star", "crown", "bag", "eye", "smile"],
+    "cat-appearance": ["eye", "smile", "palette", "heart", "star", "shirt", "hand"],
+    "cat-hobbies": ["camera", "music", "palette", "book", "bicycle", "mountain", "gift"],
+    "cat-chat": ["chat", "smile", "ear", "megaphone", "hand", "phone", "heart"],
+    "cat-restaurant": ["coffee", "food", "tea", "rice", "cake", "card", "smile"],
+    "cat-emergency": ["shield", "hospital", "megaphone", "phone", "fire", "key", "lock"],
+    "cat-city": ["map", "building", "bus", "car", "compass", "people", "clock"],
+    "cat-family": ["heart", "people", "house", "gift", "smile", "camera", "hand"],
+    "cat-verbs": ["run", "hand", "chat", "eye", "ear", "bulb", "check"],
+    "cat-adjectives": ["star", "smile", "sad", "fire", "crown", "palette", "arrowUp"]
   };
 
-  function resolveShapeKey(wordObj, catId) {
+  var ALL_SHAPE_KEYS = Object.keys(SHAPES);
+
+  function hashWord(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0);
+  }
+
+  function resolveShapeKey(wordObj, catId, avoidMap) {
     var en = wordObj && wordObj.word ? String(wordObj.word) : "";
+    var th = wordObj && wordObj.meaningTh ? String(wordObj.meaningTh) : "";
+    var combined = en + " " + th;
+    var avoid = avoidMap || {};
+
+    // First pass: check all matching keyword rules, preferring one not yet used in this round
+    var firstMatch = null;
     for (var i = 0; i < KEYWORD_RULES.length; i++) {
-      if (KEYWORD_RULES[i][1].test(en)) {
-        return { key: KEYWORD_RULES[i][0], specific: true };
+      if (KEYWORD_RULES[i][1].test(combined)) {
+        var k = KEYWORD_RULES[i][0];
+        if (!firstMatch) firstMatch = k;
+        if (!avoid[k]) return { key: k, specific: true };
       }
     }
+    if (firstMatch && !avoidMap) {
+      return { key: firstMatch, specific: true };
+    }
+
+    // Fallback: pick deterministically from category's 7-icon pool, skipping any already used in this round
     var uid = (wordObj && wordObj.unitId) || catId || "";
-    var fallback = CAT_DEFAULT_SHAPE[uid] || "star";
-    return { key: fallback, specific: false };
+    var pool = CAT_SHAPE_POOLS[uid] || ALL_SHAPE_KEYS;
+    var h = hashWord((wordObj && (wordObj.id || wordObj.word)) || combined || "x");
+    for (var p = 0; p < pool.length; p++) {
+      var cand = pool[(h + p) % pool.length];
+      if (SHAPES[cand] && !avoid[cand]) {
+        return { key: cand, specific: Boolean(firstMatch) };
+      }
+    }
+    // Last resort: pick from all 75+ shapes so no two cards in the same round ever collide!
+    for (var g = 0; g < ALL_SHAPE_KEYS.length; g++) {
+      var gCand = ALL_SHAPE_KEYS[(h + g) % ALL_SHAPE_KEYS.length];
+      if (!avoid[gCand]) {
+        return { key: gCand, specific: false };
+      }
+    }
+    return { key: firstMatch || pool[0] || "star", specific: Boolean(firstMatch) };
   }
 
   function hasSpecificIcon(wordObj, catId) {
     return resolveShapeKey(wordObj, catId).specific;
   }
 
-  function getCardSvg(wordObj, catId) {
-    var res = resolveShapeKey(wordObj, catId);
+  function getCardSvg(wordObj, catId, avoidMap) {
+    var res = resolveShapeKey(wordObj, catId, avoidMap);
     var shape = SHAPES[res.key] || SHAPES.star;
     return svgWrap(shape.bg, shape.draw);
+  }
+
+  // Guarantees 0 duplicate picture shapes across all cards in a round!
+  function buildRoundSvgs(pairs, catId) {
+    var used = {};
+    var map = {};
+    (pairs || []).forEach(function (item) {
+      var res = resolveShapeKey(item, catId, used);
+      used[res.key] = true;
+      var shape = SHAPES[res.key] || SHAPES.star;
+      map[item.id] = svgWrap(shape.bg, shape.draw);
+    });
+    return map;
   }
 
   // Pick N words from a category/level prioritizing words that have distinct shapes so each picture card in a round looks unique!
@@ -406,6 +542,7 @@
 
   window.LINGO_PICCARDS = {
     getCardSvg: getCardSvg,
+    buildRoundSvgs: buildRoundSvgs,
     hasSpecificIcon: hasSpecificIcon,
     pickVisualPairs: pickVisualPairs
   };

@@ -3154,6 +3154,9 @@
 
     var leftCol = $("matchLeftCol");
     var rightCol = $("matchRightCol");
+    var roundSvgs = PICCARDS && typeof PICCARDS.buildRoundSvgs === "function"
+      ? PICCARDS.buildRoundSvgs(ex.pairs, catId)
+      : {};
 
     leftItems.forEach(function (item) {
       var btn = document.createElement("button");
@@ -3161,9 +3164,9 @@
       btn.className = "match-tile pic-card-btn";
       btn.setAttribute("data-id", item.id);
       btn.setAttribute("aria-label", item.meaningTh || item.word);
-      var svgHtml = PICCARDS && typeof PICCARDS.getCardSvg === "function"
+      var svgHtml = roundSvgs[item.id] || (PICCARDS && typeof PICCARDS.getCardSvg === "function"
         ? PICCARDS.getCardSvg(item, catId)
-        : "";
+        : "");
       btn.innerHTML =
         '<div class="pic-card-svg">' + svgHtml + "</div>" +
         '<div class="pic-card-caption">' + escapeHtml(item.meaningTh || "") + "</div>";
