@@ -1204,10 +1204,19 @@
     activeGameId = null;
   }
 
+  function importBests(map) {
+    if (!map || typeof map !== "object") return;
+    try {
+      localStorage.setItem(BEST_KEY, JSON.stringify(map));
+    } catch (e) {}
+  }
+
   window.LINGO_MINIGAMES = {
     GAMES: GAMES,
     start: start,
     stop: stop,
-    getBest: getBest
+    getBest: getBest,
+    exportBests: loadBests,
+    importBests: importBests
   };
 })();

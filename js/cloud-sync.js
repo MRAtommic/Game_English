@@ -1,0 +1,456 @@
+(function () {
+  var SCHEMA_VERSION = 1;
+  var COLLECTION = "users";
+  var DEBOUNCE_MS = 1500;
+
+  var fbApp = null;
+  var fbAuth = null;
+  var fbDb = null;
+  var currentUser = null;
+  var syncStatus = "guest"; // unconfigured | guest | offline | syncing | synced | error
+  var lastSyncedAt = 0;
+  var debounceTimer = null;
+  var pendingPayload = null;
+  var statusListeners = [];
+  var authListeners = [];
+  var initialized = false;
+
+  function hasValidConfig() {
+    var cfg = window.BAKLAE_FIREBASE_CONFIG;
+    return Boolean(
+      cfg &&
+      typeof cfg.apiKey === "string" && cfg.apiKey.trim().length > 8 &&
+      typeof cfg.projectId === "string" && cfg.projectId.trim().length > 2
+    );
+  }
+
+  function isSdkLoaded() {
+    return Boolean(window.firebase && typeof window.firebase.initializeApp === "function");
+  }
+
+  function setStatus(nextStatus, detail) {
+    syncStatus = nextStatus;
+    if (nextStatus === "synced") {
+      lastSyncedAt = Date.now();
+    }
+    updateStatusBadges(detail);
+    statusListeners.forEach(function (fn) {
+      try { fn(syncStatus, lastSyncedAt, detail); } catch (e) {}
+    });
+  }
+
+  function formatTimeShort(ts) {
+    if (!ts) return "";
+    var d = new Date(ts);
+    var hh = String(d.getHours()).padStart(2, "0");
+    var mm = String(d.getMinutes()).padStart(2, "0");
+    return hh + ":" + mm;
+  }
+
+  function getStatusLabel(detail) {
+    if (!hasValidConfig()) return "โหมดเก็บในเครื่อง (ยังไม่ได้ใส่ Firebase Config)";
+    if (!currentUser) return "โหมด Guest (ล็อกอิน Google เพื่อซิงก์ข้ามเครื่อง)";
+    if (syncStatus === "syncing") return "กำลังซิงก์ข้อมูลขึ้นคลาวด์...";
+    if (syncStatus === "synced") {
+      return "ซิงก์คลาวด์แล้ว ✓" + (lastSyncedAt ? " (" + formatTimeShort(lastSyncedAt) + ")" : "");
+    }
+    if (syncStatus === "offline") return "ออฟไลน์ — บันทึกในเครื่องแล้ว (รอซิงก์เมื่อต่อเน็ต)";
+    if (syncStatus === "error") return "ซิงก์ไม่สำเร็จ" + (detail ? " (" + detail + ")" : " — เก็บในเครื่องแล้ว");
+    return "พร้อมซิงก์คลาวด์";
+  }
+
+  function updateStatusBadges(detail) {
+    var badge = document.getElementById("cloudSyncStatusBadge");
+    if (badge) {
+      badge.textContent = getStatusLabel(detail);
+      badge.className = "cloud-sync-badge is-" + syncStatus;
+    }
+    var btnNow = document.getElementById("btnSyncNow");
+    if (btnNow) {
+      btnNow.hidden = !hasValidConfig() || !currentUser;
+      btnNow.disabled = syncStatus === "syncing";
+    }
+  }
+
+  function notifyAuthChanged(user) {
+    currentUser = user || null;
+    if (!hasValidConfig()) {
+      setStatus("unconfigured");
+    } else if (!currentUser) {
+      setStatus("guest");
+    } else if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setStatus("offline");
+    }
+    authListeners.forEach(function (fn) {
+      try { fn(currentUser); } catch (e) {}
+    });
+    try {
+      window.dispatchEvent(new CustomEvent("baklae:cloud-auth", { detail: { user: currentUser } }));
+    } catch (e) {}
+  }
+
+  function initFirebase() {
+    if (initialized) return Boolean(fbAuth && fbDb);
+    initialized = true;
+    if (!hasValidConfig()) {
+      setStatus("unconfigured");
+      return false;
+    }
+    if (!isSdkLoaded()) {
+      setStatus("offline");
+      return false;
+    }
+    try {
+      var cfg = window.BAKLAE_FIREBASE_CONFIG;
+      fbApp = window.firebase.apps && window.firebase.apps.length
+        ? window.firebase.app()
+        : window.firebase.initializeApp(cfg);
+      fbAuth = window.firebase.auth();
+      fbDb = window.firebase.firestore();
+      try {
+        fbDb.enablePersistence({ synchronizeTabs: true }).catch(function () {});
+      } catch (e) {}
+
+      fbAuth.onAuthStateChanged(function (user) {
+        if (user) {
+          notifyAuthChanged({
+            uid: user.uid,
+            sub: user.uid,
+            name: user.displayName || user.email || "Google User",
+            email: user.email || "",
+            picture: user.photoURL || "",
+            provider: "firebase-google"
+          });
+        } else {
+          notifyAuthChanged(null);
+        }
+      });
+
+      window.addEventListener("online", function () {
+        if (currentUser && pendingPayload) {
+          flushSave(pendingPayload.state, pendingPayload.minigameBests, pendingPayload.profile);
+        }
+      });
+      window.addEventListener("offline", function () {
+        if (currentUser) setStatus("offline");
+      });
+      return true;
+    } catch (e) {
+      setStatus("error", "init");
+      return false;
+    }
+  }
+
+  // =========================================================================
+  // CONFLICT-FREE SMART MERGE (Zero lost stages, words, or items!)
+  // =========================================================================
+  function unionStrings(a, b) {
+    var seen = {};
+    var out = [];
+    var add = function (list) {
+      if (!Array.isArray(list)) return;
+      for (var i = 0; i < list.length; i++) {
+        var v = list[i];
+        if (typeof v === "string" && v && !seen[v]) {
+          seen[v] = true;
+          out.push(v);
+        }
+      }
+    };
+    add(a);
+    add(b);
+    return out;
+  }
+
+  function mergeSrsMaps(localMap, cloudMap) {
+    var merged = {};
+    var apply = function (src) {
+      if (!src || typeof src !== "object") return;
+      Object.keys(src).forEach(function (wordId) {
+        var incoming = src[wordId];
+        if (!incoming || typeof incoming !== "object") return;
+        var existing = merged[wordId];
+        if (!existing) {
+          merged[wordId] = Object.assign({}, incoming);
+        } else {
+          var tIn = Number(incoming.lastReviewed || incoming.nextReview || 0);
+          var tEx = Number(existing.lastReviewed || existing.nextReview || 0);
+          if (tIn > tEx || (tIn === tEx && Number(incoming.reps || 0) > Number(existing.reps || 0))) {
+            merged[wordId] = Object.assign({}, incoming);
+          }
+        }
+      });
+    };
+    apply(localMap);
+    apply(cloudMap);
+    return merged;
+  }
+
+  function mergeDailyMetrics(localState, cloudState) {
+    var lDate = String((localState && localState.lastDate) || "");
+    var cDate = String((cloudState && cloudState.lastDate) || "");
+    var lm = (localState && localState.dailyMetrics) || {};
+    var cm = (cloudState && cloudState.dailyMetrics) || {};
+
+    if (lDate && cDate && lDate !== cDate) {
+      return lDate > cDate
+        ? Object.assign({}, lm, { claimedQuests: unionStrings(lm.claimedQuests, []) })
+        : Object.assign({}, cm, { claimedQuests: unionStrings(cm.claimedQuests, []) });
+    }
+    return {
+      lessonsToday: Math.max(Number(lm.lessonsToday || 0), Number(cm.lessonsToday || 0)),
+      maxComboToday: Math.max(Number(lm.maxComboToday || 0), Number(cm.maxComboToday || 0)),
+      audioToday: Math.max(Number(lm.audioToday || 0), Number(cm.audioToday || 0)),
+      speedRunsToday: Math.max(Number(lm.speedRunsToday || 0), Number(cm.speedRunsToday || 0)),
+      dailyPlanRunsToday: Math.max(Number(lm.dailyPlanRunsToday || 0), Number(cm.dailyPlanRunsToday || 0)),
+      freeHeartRefillsToday: Math.max(Number(lm.freeHeartRefillsToday || 0), Number(cm.freeHeartRefillsToday || 0)),
+      claimedQuests: unionStrings(lm.claimedQuests, cm.claimedQuests)
+    };
+  }
+
+  function mergeStates(localState, cloudState) {
+    if (!cloudState || typeof cloudState !== "object") return Object.assign({}, localState);
+    if (!localState || typeof localState !== "object") return Object.assign({}, cloudState);
+
+    var lUp = Number(localState.updatedAt || 0);
+    var cUp = Number(cloudState.updatedAt || 0);
+    var newer = cUp >= lUp ? cloudState : localState;
+    var older = cUp >= lUp ? localState : cloudState;
+
+    var mergedCompleted = unionStrings(localState.completedLessons, cloudState.completedLessons);
+    var mergedMastered = unionStrings(localState.masteredIds, cloudState.masteredIds);
+    var mergedOwned = unionStrings(localState.ownedItems, cloudState.ownedItems);
+    var mergedBadges = unionStrings(localState.unlockedBadges, cloudState.unlockedBadges);
+    var mergedMistakes = unionStrings(localState.mistakeIds, cloudState.mistakeIds);
+
+    var lDate = String(localState.lastDate || "");
+    var cDate = String(cloudState.lastDate || "");
+    var latestDate = lDate >= cDate ? lDate : cDate;
+    var sameDay = lDate === cDate;
+
+    var mergedTotalXp = Math.max(Number(localState.totalXp || 0), Number(cloudState.totalXp || 0));
+    var mergedXp = Number(newer.xp || 0);
+    // If local had progress as Guest before first cloud login, keep higher XP so player doesn't lose earned XP
+    if (mergedXp < Number(older.xp || 0) && mergedCompleted.length > (newer.completedLessons || []).length) {
+      mergedXp = Math.max(Number(localState.xp || 0), Number(cloudState.xp || 0));
+    }
+
+    return Object.assign({}, older, newer, {
+      xp: mergedXp,
+      totalXp: mergedTotalXp,
+      dailyXp: sameDay
+        ? Math.max(Number(localState.dailyXp || 0), Number(cloudState.dailyXp || 0))
+        : (lDate >= cDate ? Number(localState.dailyXp || 0) : Number(cloudState.dailyXp || 0)),
+      streak: Math.max(Number(localState.streak || 1), Number(cloudState.streak || 1)),
+      completedLessons: mergedCompleted,
+      masteredIds: mergedMastered,
+      mistakeIds: mergedMistakes,
+      ownedItems: mergedOwned,
+      unlockedBadges: mergedBadges,
+      srsMap: mergeSrsMaps(localState.srsMap, cloudState.srsMap),
+      dailyMetrics: mergeDailyMetrics(localState, cloudState),
+      equippedOutfit: Object.assign({}, older.equippedOutfit || {}, newer.equippedOutfit || {}),
+      lastDate: latestDate || newer.lastDate,
+      updatedAt: Math.max(lUp, cUp, Date.now())
+    });
+  }
+
+  function mergeMinigameBests(localBests, cloudBests) {
+    var out = {};
+    var l = localBests && typeof localBests === "object" ? localBests : {};
+    var c = cloudBests && typeof cloudBests === "object" ? cloudBests : {};
+    var keys = {};
+    Object.keys(l).forEach(function (k) { keys[k] = true; });
+    Object.keys(c).forEach(function (k) { keys[k] = true; });
+    Object.keys(keys).forEach(function (k) {
+      var lv = l[k];
+      var cv = c[k];
+      if (typeof lv === "number" && typeof cv === "number") {
+        // Memory game tracks fewest moves (lower is better); all other games track highest score
+        out[k] = k.indexOf("memory::") === 0 ? Math.min(lv, cv) : Math.max(lv, cv);
+      } else if (typeof lv === "number") {
+        out[k] = lv;
+      } else if (typeof cv === "number") {
+        out[k] = cv;
+      }
+    });
+    return out;
+  }
+
+  // =========================================================================
+  // AUTH & FIRESTORE OPERATIONS
+  // =========================================================================
+  function signInWithGooglePopup() {
+    if (!initFirebase() || !fbAuth) {
+      return Promise.reject(new Error("Firebase ยังไม่ได้ตั้งค่า"));
+    }
+    var provider = new window.firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    return fbAuth.signInWithPopup(provider).catch(function (err) {
+      if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
+        return fbAuth.signInWithRedirect(provider);
+      }
+      throw err;
+    });
+  }
+
+  function signInWithGoogleIdToken(idToken) {
+    if (!idToken || !initFirebase() || !fbAuth) {
+      return Promise.resolve(null);
+    }
+    var cred = window.firebase.auth.GoogleAuthProvider.credential(idToken);
+    return fbAuth.signInWithCredential(cred);
+  }
+
+  function signOut() {
+    if (debounceTimer) {
+      clearTimeout(debounceTimer);
+      debounceTimer = null;
+    }
+    pendingPayload = null;
+    if (fbAuth && fbAuth.currentUser) {
+      return fbAuth.signOut();
+    }
+    notifyAuthChanged(null);
+    return Promise.resolve();
+  }
+
+  function pullAndMerge(localState, localBests, profileMeta) {
+    if (!initFirebase() || !fbDb || !currentUser || !currentUser.uid) {
+      return Promise.resolve({
+        state: localState,
+        minigameBests: localBests,
+        synced: false
+      });
+    }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setStatus("offline");
+      return Promise.resolve({ state: localState, minigameBests: localBests, synced: false });
+    }
+
+    setStatus("syncing");
+    var docRef = fbDb.collection(COLLECTION).doc(currentUser.uid);
+    return docRef.get().then(function (snap) {
+      var cloudDoc = snap.exists ? snap.data() : null;
+      var cloudState = cloudDoc && cloudDoc.state ? cloudDoc.state : null;
+      var cloudBests = cloudDoc && cloudDoc.minigameBests ? cloudDoc.minigameBests : null;
+
+      var mergedState = mergeStates(localState, cloudState);
+      var mergedBests = mergeMinigameBests(localBests, cloudBests);
+
+      var payload = {
+        schemaVersion: SCHEMA_VERSION,
+        profile: Object.assign({
+          displayName: currentUser.name || "",
+          email: currentUser.email || "",
+          charName: mergedState.charName || "บักแหล่"
+        }, profileMeta || {}),
+        state: mergedState,
+        minigameBests: mergedBests,
+        updatedAt: Date.now()
+      };
+
+      return docRef.set(payload, { merge: true }).then(function () {
+        pendingPayload = null;
+        setStatus("synced");
+        return {
+          state: mergedState,
+          minigameBests: mergedBests,
+          synced: true,
+          hadCloudData: Boolean(cloudState)
+        };
+      });
+    }).catch(function (err) {
+      setStatus("error", err && err.code ? err.code : "");
+      return { state: localState, minigameBests: localBests, synced: false };
+    });
+  }
+
+  function flushSave(stateObj, minigameBests, profileMeta) {
+    if (debounceTimer) {
+      clearTimeout(debounceTimer);
+      debounceTimer = null;
+    }
+    if (!hasValidConfig() || !currentUser || !currentUser.uid) {
+      return Promise.resolve(false);
+    }
+    pendingPayload = {
+      state: stateObj,
+      minigameBests: minigameBests || {},
+      profile: profileMeta || {}
+    };
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setStatus("offline");
+      return Promise.resolve(false);
+    }
+    if (!initFirebase() || !fbDb) {
+      return Promise.resolve(false);
+    }
+
+    setStatus("syncing");
+    var docRef = fbDb.collection(COLLECTION).doc(currentUser.uid);
+    var payload = {
+      schemaVersion: SCHEMA_VERSION,
+      profile: Object.assign({
+        displayName: currentUser.name || "",
+        email: currentUser.email || "",
+        charName: (stateObj && stateObj.charName) || "บักแหล่"
+      }, profileMeta || {}),
+      state: Object.assign({}, stateObj, { updatedAt: Date.now() }),
+      minigameBests: minigameBests || {},
+      updatedAt: Date.now()
+    };
+
+    return docRef.set(payload, { merge: true }).then(function () {
+      pendingPayload = null;
+      setStatus("synced");
+      return true;
+    }).catch(function (err) {
+      setStatus("error", err && err.code ? err.code : "");
+      return false;
+    });
+  }
+
+  function scheduleSave(stateObj, minigameBests, profileMeta) {
+    if (!hasValidConfig() || !currentUser || !currentUser.uid) return;
+    pendingPayload = {
+      state: stateObj,
+      minigameBests: minigameBests || {},
+      profile: profileMeta || {}
+    };
+    if (debounceTimer) clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(function () {
+      debounceTimer = null;
+      if (pendingPayload) {
+        flushSave(pendingPayload.state, pendingPayload.minigameBests, pendingPayload.profile);
+      }
+    }, DEBOUNCE_MS);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      initFirebase();
+      updateStatusBadges();
+    });
+  } else {
+    initFirebase();
+    updateStatusBadges();
+  }
+
+  window.LINGO_CLOUD = {
+    isConfigured: hasValidConfig,
+    isReady: function () { return Boolean(fbAuth && fbDb); },
+    getCurrentUser: function () { return currentUser; },
+    getStatus: function () { return { status: syncStatus, lastSyncedAt: lastSyncedAt, label: getStatusLabel() }; },
+    onStatusChange: function (fn) { if (typeof fn === "function") statusListeners.push(fn); },
+    onAuthChange: function (fn) { if (typeof fn === "function") authListeners.push(fn); },
+    signInWithGooglePopup: signInWithGooglePopup,
+    signInWithGoogleIdToken: signInWithGoogleIdToken,
+    signOut: signOut,
+    pullAndMerge: pullAndMerge,
+    scheduleSave: scheduleSave,
+    flushSave: flushSave,
+    mergeStates: mergeStates,
+    mergeMinigameBests: mergeMinigameBests
+  };
+})();

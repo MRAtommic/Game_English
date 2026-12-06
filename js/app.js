@@ -8,6 +8,7 @@
   var AUDIO = window.LINGO_AUDIO;
   var PICCARDS = window.LINGO_PICCARDS || null;
   var MINIGAMES = window.LINGO_MINIGAMES || null;
+  var CLOUD = window.LINGO_CLOUD || null;
   var ASSISTANT = DATA.assistant;
 
   var state = loadState();
@@ -54,8 +55,27 @@
     return isNaN(dt.getTime()) ? null : dt;
   }
 
-  function loadState() {
-    var fallback = {
+  function getActiveAccountKey() {
+    if (CLOUD && typeof CLOUD.getCurrentUser === "function") {
+      var cu = CLOUD.getCurrentUser();
+      if (cu && cu.uid) return "google-" + cu.uid;
+    }
+    try {
+      var rawG = localStorage.getItem("baklae_google_user_v1");
+      if (rawG) {
+        var g = JSON.parse(rawG);
+        if (g && g.sub) return "google-" + g.sub;
+      }
+    } catch (e) {}
+    return "guest";
+  }
+
+  function getScopedStorageKey(accountKey) {
+    return STORAGE_KEY + "::" + (accountKey || getActiveAccountKey());
+  }
+
+  function buildDefaultState() {
+    return {
       xp: 0,
       totalXp: 0,
       dailyXp: 0,
@@ -99,63 +119,150 @@
       speechSpeed: "normal",
       hidePhonetics: false,
       placementLevel: "",
-      lastDate: todayKey()
+      lastDate: todayKey(),
+      updatedAt: 0
     };
+  }
 
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return fallback;
-      var parsed = JSON.parse(raw);
-      var merged = Object.assign({}, fallback, parsed);
-      if (typeof merged.totalXp !== "number") merged.totalXp = merged.xp || 0;
-      if (!Array.isArray(merged.ownedItems)) merged.ownedItems = fallback.ownedItems.slice();
-      if (merged.ownedItems.indexOf("bg-default") === -1) merged.ownedItems.push("bg-default");
-      if (!Array.isArray(merged.mistakeIds)) merged.mistakeIds = [];
-      if (!Array.isArray(merged.masteredIds)) merged.masteredIds = [];
-      if (!merged.srsMap || typeof merged.srsMap !== "object") merged.srsMap = {};
-      if (!Array.isArray(merged.unlockedBadges)) merged.unlockedBadges = ["starter"];
-      if (!Array.isArray(merged.completedLessons)) merged.completedLessons = [];
-      merged.completedLessons = merged.completedLessons.map(function (id) {
-        return id.replace(/^(cat-[a-z]+-(?:beginner|intermediate|advanced))-(L[123])$/, "$1-C1-$2");
-      });
-      merged.equippedOutfit = Object.assign({}, fallback.equippedOutfit, parsed.equippedOutfit || {});
-      merged.dailyMetrics = Object.assign({}, fallback.dailyMetrics, parsed.dailyMetrics || {});
-      if (!Array.isArray(merged.dailyMetrics.claimedQuests)) merged.dailyMetrics.claimedQuests = [];
-      merged.hearts = Math.min(MAX_HEARTS, Math.max(0, typeof merged.hearts === "number" ? merged.hearts : MAX_HEARTS));
-      merged.lastHeartRegenAt = typeof merged.lastHeartRegenAt === "number" ? merged.lastHeartRegenAt : 0;
-      if (merged.hearts >= MAX_HEARTS) {
-        merged.lastHeartRegenAt = 0;
-      } else if (!merged.lastHeartRegenAt) {
-        merged.lastHeartRegenAt = Date.now();
-      }
-      if (merged.lastDate !== todayKey()) {
-        var prevDt = parseDateKey(merged.lastDate);
-        var todayDt = parseDateKey(todayKey());
-        if (prevDt && todayDt) {
-          var dayDiff = Math.round((todayDt.getTime() - prevDt.getTime()) / 86400000);
-          if (dayDiff === 1) {
-            merged.streak = (typeof merged.streak === "number" ? merged.streak : 1) + 1;
-          } else if (dayDiff > 1) {
-            merged.streak = 1;
-          }
+  function normalizeLoadedState(parsed) {
+    var fallback = buildDefaultState();
+    var merged = Object.assign({}, fallback, parsed || {});
+    if (typeof merged.totalXp !== "number") merged.totalXp = merged.xp || 0;
+    if (!Array.isArray(merged.ownedItems)) merged.ownedItems = fallback.ownedItems.slice();
+    if (merged.ownedItems.indexOf("bg-default") === -1) merged.ownedItems.push("bg-default");
+    if (!Array.isArray(merged.mistakeIds)) merged.mistakeIds = [];
+    if (!Array.isArray(merged.masteredIds)) merged.masteredIds = [];
+    if (!merged.srsMap || typeof merged.srsMap !== "object") merged.srsMap = {};
+    if (!Array.isArray(merged.unlockedBadges)) merged.unlockedBadges = ["starter"];
+    if (!Array.isArray(merged.completedLessons)) merged.completedLessons = [];
+    merged.completedLessons = merged.completedLessons.map(function (id) {
+      return id.replace(/^(cat-[a-z]+-(?:beginner|intermediate|advanced))-(L[123])$/, "$1-C1-$2");
+    });
+    merged.equippedOutfit = Object.assign({}, fallback.equippedOutfit, (parsed && parsed.equippedOutfit) || {});
+    merged.dailyMetrics = Object.assign({}, fallback.dailyMetrics, (parsed && parsed.dailyMetrics) || {});
+    if (!Array.isArray(merged.dailyMetrics.claimedQuests)) merged.dailyMetrics.claimedQuests = [];
+    merged.hearts = Math.min(MAX_HEARTS, Math.max(0, typeof merged.hearts === "number" ? merged.hearts : MAX_HEARTS));
+    merged.lastHeartRegenAt = typeof merged.lastHeartRegenAt === "number" ? merged.lastHeartRegenAt : 0;
+    if (merged.hearts >= MAX_HEARTS) {
+      merged.lastHeartRegenAt = 0;
+    } else if (!merged.lastHeartRegenAt) {
+      merged.lastHeartRegenAt = Date.now();
+    }
+    if (merged.lastDate !== todayKey()) {
+      var prevDt = parseDateKey(merged.lastDate);
+      var todayDt = parseDateKey(todayKey());
+      if (prevDt && todayDt) {
+        var dayDiff = Math.round((todayDt.getTime() - prevDt.getTime()) / 86400000);
+        if (dayDiff === 1) {
+          merged.streak = (typeof merged.streak === "number" ? merged.streak : 1) + 1;
+        } else if (dayDiff > 1) {
+          merged.streak = 1;
         }
-        merged.dailyXp = 0;
-        merged.hearts = MAX_HEARTS;
-        merged.lastHeartRegenAt = 0;
-        merged.dailyMetrics = { lessonsToday: 0, maxComboToday: 0, audioToday: 0, speedRunsToday: 0, dailyPlanRunsToday: 0, freeHeartRefillsToday: 0, claimedQuests: [] };
-        merged.lastDate = todayKey();
       }
-      return merged;
+      merged.dailyXp = 0;
+      merged.hearts = MAX_HEARTS;
+      merged.lastHeartRegenAt = 0;
+      merged.dailyMetrics = { lessonsToday: 0, maxComboToday: 0, audioToday: 0, speedRunsToday: 0, dailyPlanRunsToday: 0, freeHeartRefillsToday: 0, claimedQuests: [] };
+      merged.lastDate = todayKey();
+    }
+    return merged;
+  }
+
+  function loadState(accountKey) {
+    try {
+      var scopedKey = getScopedStorageKey(accountKey);
+      var raw = localStorage.getItem(scopedKey);
+      if (!raw) {
+        var legacy = localStorage.getItem(STORAGE_KEY);
+        if (legacy) {
+          raw = legacy;
+          try { localStorage.setItem(scopedKey, legacy); } catch (e) {}
+        }
+      }
+      if (!raw) return buildDefaultState();
+      return normalizeLoadedState(JSON.parse(raw));
     } catch (e) {
-      return fallback;
+      return buildDefaultState();
     }
   }
 
-  function saveState() {
+  function saveState(immediateCloud) {
+    state.updatedAt = Date.now();
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      var json = JSON.stringify(state);
+      localStorage.setItem(getScopedStorageKey(), json);
+      if (getActiveAccountKey() === "guest") {
+        localStorage.setItem(STORAGE_KEY, json);
+      }
     } catch (e) {
       // Ignore storage quota errors
+    }
+    if (CLOUD) {
+      var bests = MINIGAMES && typeof MINIGAMES.exportBests === "function" ? MINIGAMES.exportBests() : {};
+      if (immediateCloud) {
+        CLOUD.flushSave(state, bests);
+      } else {
+        CLOUD.scheduleSave(state, bests);
+      }
+    }
+  }
+
+  function refreshAllAfterStateSwap() {
+    applyTheme(state.theme || "light");
+    syncCharacterNameUI();
+    syncLanguageUI(false);
+    updateHud();
+    renderAvatars("happy");
+    renderLearningPath();
+    if (currentView === "unit") renderUnitDetail(currentUnitIndex, currentLevelId);
+    if (currentView === "shop") renderWardrobeShop();
+    if (currentView === "stats") renderStatsView();
+  }
+
+  function syncAccountState(isManualTrigger) {
+    var accKey = getActiveAccountKey();
+    if (accKey === "guest") {
+      state = loadState("guest");
+      refreshAllAfterStateSwap();
+      return;
+    }
+
+    var localAccountState = loadState(accKey);
+    var guestRaw = localStorage.getItem(getScopedStorageKey("guest"));
+    var candidateState = localAccountState;
+    if (guestRaw && CLOUD && typeof CLOUD.mergeStates === "function") {
+      try {
+        var guestParsed = JSON.parse(guestRaw);
+        if (guestParsed && ((guestParsed.completedLessons && guestParsed.completedLessons.length) || guestParsed.totalXp > 0)) {
+          if (!localAccountState.completedLessons.length && localAccountState.totalXp === 0) {
+            candidateState = normalizeLoadedState(CLOUD.mergeStates(guestParsed, localAccountState));
+          }
+        }
+      } catch (e) {}
+    }
+
+    state = candidateState;
+    try {
+      localStorage.setItem(getScopedStorageKey(accKey), JSON.stringify(state));
+    } catch (e) {}
+    refreshAllAfterStateSwap();
+
+    if (CLOUD && CLOUD.isConfigured() && CLOUD.getCurrentUser()) {
+      var localBests = MINIGAMES && typeof MINIGAMES.exportBests === "function" ? MINIGAMES.exportBests() : {};
+      CLOUD.pullAndMerge(state, localBests).then(function (res) {
+        if (!res || !res.synced) return;
+        state = normalizeLoadedState(res.state);
+        try {
+          localStorage.setItem(getScopedStorageKey(accKey), JSON.stringify(state));
+        } catch (e) {}
+        if (res.minigameBests && MINIGAMES && typeof MINIGAMES.importBests === "function") {
+          MINIGAMES.importBests(res.minigameBests);
+        }
+        refreshAllAfterStateSwap();
+        if (res.hadCloudData || isManualTrigger) {
+          showToast("ซิงก์ข้อมูลคลาวด์สำเร็จ!", "ความคืบหน้าและด่านที่ผ่านทั้งหมดตรงกับบัญชี Google ของคุณแล้ว", "trophy");
+        }
+      });
     }
   }
 
@@ -2818,8 +2925,10 @@
           state.xp += earned;
           state.totalXp += earned;
           state.dailyXp += earned;
-          saveState();
+          saveState(true);
           updateHud();
+        } else {
+          saveState(true);
         }
         if (window.BAKLAE_ADMIN) {
           window.BAKLAE_ADMIN.recordStagePlay({
@@ -3626,7 +3735,7 @@
         showToast("ปลดล็อกฉายาใหม่!", "แม่นเป๊ะ 100% — ผ่านด่านด้วยความแม่นยำ 100%", "trophy");
       }
     }
-    saveState();
+    saveState(true);
     updateHud();
     renderLearningPath();
     if (window.BAKLAE_ADMIN) {
@@ -4882,6 +4991,13 @@
 
     $("btnUnitDetailStudy").addEventListener("click", function () {
       openStudyMode(currentUnitIndex, currentLevelId);
+    });
+
+    window.addEventListener("baklae:auth-changed", function () {
+      syncAccountState(false);
+    });
+    window.addEventListener("baklae:sync-now", function () {
+      syncAccountState(true);
     });
 
     if ($("btnStartDailyPlan")) {

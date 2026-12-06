@@ -20,7 +20,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Prompt:wght@500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=49" />
+  <link rel="stylesheet" href="styles.css?v=50" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 
@@ -1097,7 +1097,12 @@
   <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" hidden>
     <div class="modal-card auth-modal-card">
       <h2 id="authModalTitle">บัญชีผู้เล่น</h2>
-      <p class="muted">ใช้บัญชี Google เพื่อตั้งชื่อและรูปโปรไฟล์ในเครื่องนี้ หรือเล่นต่อแบบ Guest ได้ทันที (ย้ายความคืบหน้าข้ามเครื่องด้วยปุ่ม สำรอง/นำเข้าข้อมูล ในหน้าแต่งตัว)</p>
+      <p class="muted">ล็อกอินด้วยบัญชี Google เพื่อบันทึกด่านที่ผ่าน XP คำศัพท์ และชุดแต่งตัวข้ามเครื่อง (คอม / มือถือ) หรือเล่นต่อแบบ Guest ได้ทันที</p>
+
+      <div class="cloud-sync-row">
+        <span class="cloud-sync-badge is-guest" id="cloudSyncStatusBadge">โหมด Guest (ล็อกอิน Google เพื่อซิงก์ข้ามเครื่อง)</span>
+        <button class="btn btn-outline btn-sm" id="btnSyncNow" type="button" hidden>ซิงก์เดี๋ยวนี้</button>
+      </div>
 
       <div id="authSignedInBox" class="auth-signed-in-box" hidden>
         <img id="authGooglePic" class="auth-google-pic" alt="" referrerpolicy="no-referrer" />
@@ -1166,6 +1171,11 @@
   <script defer src="data/stories.js"></script>
   <script defer src="data/survival.js"></script>
   <script defer src="data/assistant.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script defer src="js/firebase-config.js"></script>
+  <script defer src="js/cloud-sync.js"></script>
   <script defer src="js/audio.js"></script>
   <script defer src="js/admin.js"></script>
   <script defer src="js/piccards.js"></script>

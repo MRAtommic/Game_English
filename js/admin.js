@@ -407,16 +407,24 @@
     }
   }
 
-  function handleGoogleCredentialResponse(response) {
-    var payload = parseJwtPayload(response && response.credential);
-    if (!payload || !payload.sub) return;
+  function dispatchAuthChanged() {
+    try {
+      window.dispatchEvent(new CustomEvent("baklae:auth-changed", {
+        detail: { user: googleUser ? Object.assign({}, googleUser) : null }
+      }));
+    } catch (e) {}
+  }
+
+  function applySignedInGoogleUser(userObj, idToken) {
+    if (!userObj || !userObj.sub) return;
     var oldGuestId = guestProfile.guestId;
+    var prevSub = googleUser ? googleUser.sub : "";
     googleUser = {
-      sub: payload.sub,
-      name: payload.name || payload.email || "Google User",
-      email: payload.email || "",
-      picture: payload.picture || "",
-      signedInAt: nowIso()
+      sub: userObj.sub,
+      name: userObj.name || userObj.email || "Google User",
+      email: userObj.email || "",
+      picture: userObj.picture || "",
+      signedInAt: userObj.signedInAt || nowIso()
     };
     saveGoogleUser(googleUser);
 
@@ -433,26 +441,44 @@
       delete tel.users[oldGuestId];
     }
     var u = ensureUserRecord(tel);
-    var evt = {
-      id: "ev-" + Date.now(),
-      guestId: u.guestId,
-      displayName: u.displayName,
-      eventType: "visit",
-      stageId: "",
-      stageTitle: "เข้าสู่ระบบด้วย Google (" + (googleUser.email || "") + ")",
-      passed: true,
-      accuracy: null,
-      xp: 0,
-      timestamp: nowIso()
-    };
-    tel.events.unshift(evt);
-    saveTelemetry(tel);
-    pushToCloudIfConfigured(tel, evt, u);
+    if (prevSub !== googleUser.sub) {
+      var evt = {
+        id: "ev-" + Date.now(),
+        guestId: u.guestId,
+        displayName: u.displayName,
+        eventType: "visit",
+        stageId: "",
+        stageTitle: "เข้าสู่ระบบด้วย Google (" + (googleUser.email || "") + ")",
+        passed: true,
+        accuracy: null,
+        xp: 0,
+        timestamp: nowIso()
+      };
+      tel.events.unshift(evt);
+      saveTelemetry(tel);
+      pushToCloudIfConfigured(tel, evt, u);
+    }
+
+    if (idToken && window.LINGO_CLOUD && window.LINGO_CLOUD.isConfigured()) {
+      window.LINGO_CLOUD.signInWithGoogleIdToken(idToken).catch(function () {});
+    }
 
     renderGuestBadge();
     renderAuthModalState();
     var modal = document.getElementById("authModal");
     if (modal) modal.hidden = true;
+    dispatchAuthChanged();
+  }
+
+  function handleGoogleCredentialResponse(response) {
+    var payload = parseJwtPayload(response && response.credential);
+    if (!payload || !payload.sub) return;
+    applySignedInGoogleUser({
+      sub: payload.sub,
+      name: payload.name || payload.email || "Google User",
+      email: payload.email || "",
+      picture: payload.picture || ""
+    }, response.credential);
   }
 
   var gisInitialized = false;
@@ -460,6 +486,30 @@
     var wrap = document.getElementById("gSignInBtnWrap");
     var hint = document.getElementById("gSignInFallbackHint");
     if (!wrap) return;
+    if (window.LINGO_CLOUD && window.LINGO_CLOUD.isConfigured()) {
+      wrap.innerHTML = "";
+      var fbBtn = document.createElement("button");
+      fbBtn.type = "button";
+      fbBtn.className = "btn btn-primary google-cloud-btn";
+      fbBtn.innerHTML =
+        '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">' +
+        '<path fill="#ffffff" d="M21.35 11.1H12v2.9h5.35c-.23 1.48-1.69 4.35-5.35 4.35-3.22 0-5.85-2.67-5.85-5.95s2.63-5.95 5.85-5.95c1.83 0 3.06.78 3.76 1.45l2.56-2.48C16.69 3.88 14.55 3 12 3 7.03 3 3 7.03 3 12s4.03 9 9 9c5.2 0 8.65-3.65 8.65-8.8 0-.59-.06-1.04-.15-1.1z"/>' +
+        "</svg>" +
+        "<span>เข้าสู่ระบบด้วย Google (ซิงก์คลาวด์)</span>";
+      fbBtn.addEventListener("click", function () {
+        fbBtn.disabled = true;
+        window.LINGO_CLOUD.signInWithGooglePopup().catch(function (err) {
+          fbBtn.disabled = false;
+          if (hint) {
+            hint.hidden = false;
+            hint.textContent = "ไม่สามารถเข้าสู่ระบบ Google ได้: " + ((err && err.message) || "กรุณาตรวจสอบการตั้งค่า Firebase");
+          }
+        });
+      });
+      wrap.appendChild(fbBtn);
+      if (hint) hint.hidden = true;
+      return;
+    }
     if (window.google && window.google.accounts && window.google.accounts.id) {
       if (!gisInitialized) {
         gisInitialized = true;
@@ -1029,11 +1079,37 @@
       btnGoogleSignOut.addEventListener("click", function () {
         googleUser = null;
         saveGoogleUser(null);
+        if (window.LINGO_CLOUD && typeof window.LINGO_CLOUD.signOut === "function") {
+          window.LINGO_CLOUD.signOut().catch(function () {});
+        }
         if (window.google && window.google.accounts && window.google.accounts.id) {
           try { window.google.accounts.id.disableAutoSelect(); } catch (e) {}
         }
         renderGuestBadge();
         renderAuthModalState();
+        dispatchAuthChanged();
+      });
+    }
+
+    var btnSyncNow = document.getElementById("btnSyncNow");
+    if (btnSyncNow) {
+      btnSyncNow.addEventListener("click", function () {
+        try {
+          window.dispatchEvent(new CustomEvent("baklae:sync-now"));
+        } catch (e) {}
+      });
+    }
+
+    if (window.LINGO_CLOUD && typeof window.LINGO_CLOUD.onAuthChange === "function") {
+      window.LINGO_CLOUD.onAuthChange(function (fbUser) {
+        if (fbUser && fbUser.uid) {
+          applySignedInGoogleUser({
+            sub: fbUser.uid,
+            name: fbUser.name,
+            email: fbUser.email,
+            picture: fbUser.picture
+          });
+        }
       });
     }
 
@@ -1056,6 +1132,7 @@
 
   window.BAKLAE_ADMIN = {
     getGuestProfile: function () { return guestProfile; },
+    getGoogleUser: function () { return googleUser; },
     setGuestName: setGuestName,
     recordVisit: recordVisit,
     recordStagePlay: recordStagePlay,

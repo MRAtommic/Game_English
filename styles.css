@@ -6975,3 +6975,55 @@ html[data-theme="dark"] .admin-event-item {
     width: 100%;
   }
 }
+
+/* ===== Cloud Sync Status Badge & Button ===== */
+.cloud-sync-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0 14px;
+}
+
+.cloud-sync-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: var(--bg-soft);
+  color: var(--text-muted);
+}
+
+.cloud-sync-badge.is-synced {
+  background: var(--bg-green-soft);
+  color: var(--green-text);
+}
+
+.cloud-sync-badge.is-syncing {
+  background: var(--bg-blue-soft);
+  color: var(--indigo-text);
+}
+
+.cloud-sync-badge.is-offline {
+  background: var(--bg-amber-soft);
+  color: #8A5300;
+}
+
+.cloud-sync-badge.is-error {
+  background: var(--bg-red-soft);
+  color: #b91c1c;
+}
+
+.google-cloud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 290px;
+  padding: 11px 16px;
+  border-radius: 999px;
+}
