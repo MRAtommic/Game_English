@@ -40,6 +40,8 @@ html,
 body {
   margin: 0;
   padding: 0;
+  max-width: 100%;
+  overflow-x: clip;
   background-color: var(--bg-page);
   color: var(--text-main);
   font-family: "Noto Sans Thai", "Prompt", sans-serif;
@@ -5116,12 +5118,33 @@ html[data-theme="dark"] .admin-event-item {
   .app-layout {
     flex-direction: column;
     align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
     padding: 0 12px 84px;
     gap: 10px;
   }
 
   .main-stage {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .learn-grid > *,
+  .learn-center > *,
+  .learn-right > * {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .hero-speech-col,
+  .hero-speech-top,
+  .hero-quick-switch,
+  .hero-actions {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
   }
 
   body.is-immersive .app-layout {
@@ -5136,11 +5159,12 @@ html[data-theme="dark"] .admin-event-item {
   .left-rail {
     position: sticky;
     top: 0;
-    width: calc(100% + 24px);
-    margin: 0 -12px 2px;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 0 2px;
     z-index: 65;
     background: var(--bg-surface);
-    border-radius: 0;
+    border-radius: 0 0 14px 14px;
     border-left: none;
     border-right: none;
     border-top: none;
