@@ -1,0 +1,264 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Baklae English
+// ===============================================================
+//
+// Collection: users
+// Document ID: {userId} (must match request.auth.uid)
+// Access:
+//   - get:    owner only (request.auth.uid == userId)
+//   - list:   denied (prevents user enumeration / PII exposure)
+//   - create: owner only + full schema validation
+//   - update: owner only + full schema validation + immutable schemaVersion
+//   - delete: denied
+//
+// Top-level Fields (strictly limited via hasOnly):
+//   - schemaVersion: int (required, must be 1, immutable on update)
+//   - profile: map (optional)
+//       - displayName: string (optional, <= 120 chars)
+//       - email: string (optional, <= 200 chars, empty or valid email format)
+//       - charName: string (optional, <= 60 chars)
+//   - state: map (required, user learning progress & UI preferences)
+//       Required progress fields:
+//         - xp: number (0..100000000)
+//         - totalXp: number (0..100000000)
+//         - dailyXp: number (0..10000000)
+//         - streak: number (0..100000)
+//         - hearts: number (0..10)
+//         - completedLessons: list (<= 2000 items)
+//         - masteredIds: list (<= 5000 items)
+//         - mistakeIds: list (<= 5000 items)
+//         - ownedItems: list (<= 500 items)
+//         - unlockedBadges: list (<= 200 items)
+//         - srsMap: map (<= 5000 entries)
+//         - equippedOutfit: map (allowed keys: gender, shirt, head, accessory, bg, skin, hairStyle, hairColor; strings <= 60 chars)
+//         - dailyMetrics: map (allowed keys: lessonsToday, maxComboToday, audioToday, speedRunsToday, dailyPlanRunsToday, freeHeartRefillsToday [numbers 0..100000], claimedQuests [list <= 50])
+//         - lastDate: string (<= 20 chars)
+//         - updatedAt: number (0..9999999999999)
+//       Optional UI preference & metadata fields:
+//         - lastHeartRegenAt: number (0..9999999999999)
+//         - speedBestScore: number (0..1000000)
+//         - activeBadge: string (<= 60 chars)
+//         - characterName: string (<= 60 chars)
+//         - charName: string (<= 60 chars)
+//         - assistantLang: string (<= 20 chars)
+//         - theme: string (<= 24 chars)
+//         - soundEnabled: bool
+//         - baklaeVoiceEnabled: bool
+//         - preferredThaiVoiceURI: string (<= 200 chars)
+//         - voiceGender: string (<= 24 chars)
+//         - speechSpeed: string (<= 24 chars) or number (0.25..4)
+//         - hidePhonetics: bool
+//         - placementLevel: string (<= 40 chars)
+//         - placementRewarded: bool
+//   - minigameBests: map (optional, <= 200 entries, maps "gameId::catId" to score number)
+//   - updatedAt: number (required, > 0 and <= 9999999999999, epoch ms)
+//
+// All other collections and paths are denied by default.
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isNumberInRange(val, minVal, maxVal) {
+      return val is number && val >= minVal && val <= maxVal;
+    }
+
+    function isOptionalString(mapData, field, maxLen) {
+      return !(field in mapData) ||
+        (mapData[field] is string && mapData[field].size() <= maxLen);
+    }
+
+    function isOptionalBool(mapData, field) {
+      return !(field in mapData) || (mapData[field] is bool);
+    }
+
+    function isOptionalNumberInRange(mapData, field, minVal, maxVal) {
+      return !(field in mapData) || isNumberInRange(mapData[field], minVal, maxVal);
+    }
+
+    function isOptionalList(mapData, field, maxSize) {
+      return !(field in mapData) ||
+        (mapData[field] is list && mapData[field].size() <= maxSize);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidProfile(profile) {
+      return profile is map &&
+        profile.keys().hasOnly(['displayName', 'email', 'charName']) &&
+        isOptionalString(profile, 'displayName', 120) &&
+        (!('email' in profile) ||
+          (profile.email is string &&
+           profile.email.size() <= 200 &&
+           (profile.email.size() == 0 || isValidEmail(profile.email)))) &&
+        isOptionalString(profile, 'charName', 60);
+    }
+
+    function isValidEquippedOutfit(outfit) {
+      return outfit is map &&
+        outfit.keys().hasOnly([
+          'gender', 'shirt', 'head', 'accessory',
+          'bg', 'skin', 'hairStyle', 'hairColor'
+        ]) &&
+        isOptionalString(outfit, 'gender', 60) &&
+        isOptionalString(outfit, 'shirt', 60) &&
+        isOptionalString(outfit, 'head', 60) &&
+        isOptionalString(outfit, 'accessory', 60) &&
+        isOptionalString(outfit, 'bg', 60) &&
+        isOptionalString(outfit, 'skin', 60) &&
+        isOptionalString(outfit, 'hairStyle', 60) &&
+        isOptionalString(outfit, 'hairColor', 60);
+    }
+
+    function isValidDailyMetrics(metrics) {
+      return metrics is map &&
+        metrics.keys().hasOnly([
+          'lessonsToday', 'maxComboToday', 'audioToday',
+          'speedRunsToday', 'dailyPlanRunsToday',
+          'freeHeartRefillsToday', 'claimedQuests'
+        ]) &&
+        isOptionalNumberInRange(metrics, 'lessonsToday', 0, 100000) &&
+        isOptionalNumberInRange(metrics, 'maxComboToday', 0, 100000) &&
+        isOptionalNumberInRange(metrics, 'audioToday', 0, 100000) &&
+        isOptionalNumberInRange(metrics, 'speedRunsToday', 0, 100000) &&
+        isOptionalNumberInRange(metrics, 'dailyPlanRunsToday', 0, 100000) &&
+        isOptionalNumberInRange(metrics, 'freeHeartRefillsToday', 0, 100000) &&
+        isOptionalList(metrics, 'claimedQuests', 50);
+    }
+
+    function isValidSpeechSpeed(s) {
+      return !('speechSpeed' in s) ||
+        (s.speechSpeed is string && s.speechSpeed.size() <= 24) ||
+        isNumberInRange(s.speechSpeed, 0.25, 4);
+    }
+
+    function isValidState(s) {
+      return s is map &&
+        s.keys().hasOnly([
+          'xp', 'totalXp', 'dailyXp', 'streak', 'hearts', 'lastHeartRegenAt',
+          'completedLessons', 'masteredIds', 'mistakeIds', 'ownedItems',
+          'unlockedBadges', 'activeBadge', 'srsMap', 'equippedOutfit',
+          'dailyMetrics', 'lastDate', 'updatedAt', 'speedBestScore',
+          'characterName', 'charName', 'assistantLang', 'theme',
+          'soundEnabled', 'baklaeVoiceEnabled', 'preferredThaiVoiceURI',
+          'voiceGender', 'speechSpeed', 'hidePhonetics',
+          'placementLevel', 'placementRewarded'
+        ]) &&
+        s.keys().hasAll([
+          'xp', 'totalXp', 'dailyXp', 'streak', 'hearts',
+          'completedLessons', 'masteredIds', 'mistakeIds', 'ownedItems',
+          'unlockedBadges', 'srsMap', 'equippedOutfit', 'dailyMetrics',
+          'lastDate', 'updatedAt'
+        ]) &&
+        // Core progress fields
+        isNumberInRange(s.xp, 0, 100000000) &&
+        isNumberInRange(s.totalXp, 0, 100000000) &&
+        isNumberInRange(s.dailyXp, 0, 10000000) &&
+        isNumberInRange(s.streak, 0, 100000) &&
+        isNumberInRange(s.hearts, 0, 10) &&
+        s.completedLessons is list && s.completedLessons.size() <= 2000 &&
+        s.masteredIds is list && s.masteredIds.size() <= 5000 &&
+        s.mistakeIds is list && s.mistakeIds.size() <= 5000 &&
+        s.ownedItems is list && s.ownedItems.size() <= 500 &&
+        s.unlockedBadges is list && s.unlockedBadges.size() <= 200 &&
+        s.srsMap is map && s.srsMap.size() <= 5000 &&
+        isValidEquippedOutfit(s.equippedOutfit) &&
+        isValidDailyMetrics(s.dailyMetrics) &&
+        s.lastDate is string && s.lastDate.size() <= 20 &&
+        isNumberInRange(s.updatedAt, 0, 9999999999999) &&
+        // Optional UI preferences & metadata
+        isOptionalNumberInRange(s, 'lastHeartRegenAt', 0, 9999999999999) &&
+        isOptionalNumberInRange(s, 'speedBestScore', 0, 1000000) &&
+        isOptionalString(s, 'activeBadge', 60) &&
+        isOptionalString(s, 'characterName', 60) &&
+        isOptionalString(s, 'charName', 60) &&
+        isOptionalString(s, 'assistantLang', 20) &&
+        isOptionalString(s, 'theme', 24) &&
+        isOptionalBool(s, 'soundEnabled') &&
+        isOptionalBool(s, 'baklaeVoiceEnabled') &&
+        isOptionalString(s, 'preferredThaiVoiceURI', 200) &&
+        isOptionalString(s, 'voiceGender', 24) &&
+        isValidSpeechSpeed(s) &&
+        isOptionalBool(s, 'hidePhonetics') &&
+        isOptionalString(s, 'placementLevel', 40) &&
+        isOptionalBool(s, 'placementRewarded');
+    }
+
+    function isValidMinigameBests(bests) {
+      return bests is map && bests.size() <= 200;
+    }
+
+    function isValidUserDoc(data) {
+      return hasOnlyAllowedFields([
+          'schemaVersion', 'profile', 'state', 'minigameBests', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['schemaVersion', 'state', 'updatedAt']) &&
+        data.schemaVersion is int && data.schemaVersion == 1 &&
+        (!('profile' in data) || isValidProfile(data.profile)) &&
+        isValidState(data.state) &&
+        (!('minigameBests' in data) || isValidMinigameBests(data.minigameBests)) &&
+        data.updatedAt is number &&
+        data.updatedAt > 0 &&
+        data.updatedAt <= 9999999999999;
+    }
+
+    function isValidUserDocUpdate() {
+      return request.resource.data.schemaVersion == resource.data.schemaVersion;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      // Strictly owner-only read of own document; no collection listing to protect PII
+      allow get: if isOwner(userId);
+      allow list: if false;
+
+      // Owner-only create & update with full schema validation (supports set(..., { merge: true }))
+      allow create: if isOwner(userId) && isValidUserDoc(request.resource.data);
+      allow update: if isOwner(userId) &&
+        isValidUserDoc(request.resource.data) &&
+        isValidUserDocUpdate();
+
+      // Prevent client-side deletion of user progress documents
+      allow delete: if false;
+    }
+
+    // ===============================================================
+    // Default Deny All Other Paths
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
