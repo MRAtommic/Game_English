@@ -2649,10 +2649,15 @@ button {
   }
 
   .lang-dropdown {
+    position: fixed;
+    top: 60px;
+    left: 12px;
+    right: 12px;
     bottom: auto;
-    top: calc(100% + 8px);
-    right: 0;
-    left: auto;
+    width: auto;
+    max-width: 340px;
+    margin: 0 auto;
+    z-index: 120;
   }
 }
 
