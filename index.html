@@ -20,7 +20,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Prompt:wght@500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=50" />
+  <link rel="stylesheet" href="styles.css?v=52" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 
@@ -399,6 +399,24 @@
                   ทวนเลย
                 </button>
               </div>
+              <div class="mini-feature-card mobile-only-card">
+                <div>
+                  <strong>ประโยคเอาตัวรอด</strong>
+                  <p class="muted">คลังประโยคใช้จริงเร่งด่วน</p>
+                </div>
+                <button class="btn btn-outline btn-sm" id="btnMobileHomeToSurvival" type="button">
+                  เปิดดู
+                </button>
+              </div>
+              <div class="mini-feature-card mobile-only-card">
+                <div>
+                  <strong>สถิติการเรียน</strong>
+                  <p class="muted">ดูความคืบหน้าและระดับของคุณ</p>
+                </div>
+                <button class="btn btn-outline btn-sm" id="btnMobileHomeToStats" type="button">
+                  ดูสถิติ
+                </button>
+              </div>
             </div>
 
             <!-- ภารกิจรายวัน -->
@@ -437,7 +455,10 @@
                 <h3 class="unit-games-title">มินิเกมสนุกๆ ประจำหมวดนี้</h3>
                 <p class="unit-games-sub" id="unitGamesSub">เลือกเกมที่อยากเล่นได้เลย ไม่เสียหัวใจและรับ XP เพิ่ม</p>
               </div>
-              <span class="unit-games-badge">6 เกมให้เลือก</span>
+              <div class="unit-games-scope-toggle" id="unitGamesScopeToggle" role="group" aria-label="เลือกชุดคำศัพท์มินิเกม">
+                <button type="button" class="scope-pill is-active" data-scope="learned">คำที่เรียนแล้ว</button>
+                <button type="button" class="scope-pill" data-scope="all">สุ่มทั้งหมวด</button>
+              </div>
             </div>
             <div class="unit-games-grid" id="unitGamesGrid"></div>
           </div>
@@ -576,7 +597,10 @@
 
           <!-- Task + choices -->
           <div class="story-task-card">
-            <p class="story-task-label" id="storyTaskLabel"></p>
+            <div class="story-task-head">
+              <p class="story-task-label" id="storyTaskLabel"></p>
+              <button class="btn btn-outline btn-xs story-hint-toggle-btn" id="btnStoryHintToggle" type="button">ดูคำแปลตัวเลือก</button>
+            </div>
             <div class="story-choices" id="storyChoices"></div>
           </div>
 

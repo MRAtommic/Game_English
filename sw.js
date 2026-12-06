@@ -1,8 +1,8 @@
-const CACHE_NAME = "baklae-english-v51";
+const CACHE_NAME = "baklae-english-v52";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=50",
+  "./styles.css?v=52",
   "./manifest.json",
   "./icon.svg",
   "./js/firebase-config.js",

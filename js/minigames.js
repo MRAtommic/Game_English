@@ -366,7 +366,7 @@
         ? '<div class="mg-flip-svg">' + getPicSvg(card.word, catId) + "</div>" +
           '<span class="mg-flip-caption">' + escapeHtml(card.word.meaningTh) + "</span>"
         : '<span class="mg-flip-word">' + escapeHtml(card.word.word) + "</span>" +
-          (card.word.phoneticTh ? '<span class="mg-flip-phonetic">' + escapeHtml(card.word.phoneticTh) + "</span>" : "");
+          (!ctx.hidePhonetics && card.word.phoneticTh ? '<span class="mg-flip-phonetic">' + escapeHtml(card.word.phoneticTh) + "</span>" : "");
 
       btn.innerHTML =
         '<div class="mg-flip-inner">' +
@@ -546,7 +546,7 @@
         drop.style.left = (lane === 0 ? "18%" : lane === 1 ? "50%" : "82%");
         drop.innerHTML =
           '<span class="mg-rain-word">' + escapeHtml(currentWord.word) + "</span>" +
-          (currentWord.phoneticTh ? '<span class="mg-rain-phon">' + escapeHtml(currentWord.phoneticTh) + "</span>" : "");
+          (!ctx.hidePhonetics && currentWord.phoneticTh ? '<span class="mg-rain-phon">' + escapeHtml(currentWord.phoneticTh) + "</span>" : "");
       }
       audio.speakEnglish(currentWord.word, false);
 
@@ -718,7 +718,7 @@
         '<div class="mg-hm-meaning">' +
         '<span class="mg-hm-label">ความหมายภาษาไทย</span>' +
         '<strong>' + escapeHtml(w.meaningTh) + "</strong>" +
-        (w.phoneticTh ? '<span class="mg-hm-phon">คำอ่าน: ' + escapeHtml(w.phoneticTh) + "</span>" : "") +
+        (!ctx.hidePhonetics && w.phoneticTh ? '<span class="mg-hm-phon">คำอ่าน: ' + escapeHtml(w.phoneticTh) + "</span>" : "") +
         "</div>" +
         '<button type="button" class="btn btn-outline btn-sm mg-hm-hint-btn" id="btnHmHint">ใบ้ 1 ตัว</button>' +
         "</div>" +
@@ -820,13 +820,21 @@
     function showHmNext(ok, msg) {
       var fb = $("mgHmFeedback");
       if (!fb) return;
+      var w = words[idx];
       fb.hidden = false;
       fb.className = "mg-hm-feedback " + (ok ? "is-ok" : "is-bad");
       fb.innerHTML =
         '<span>' + escapeHtml(msg) + "</span>" +
+        '<div class="mg-hm-fb-actions">' +
+        '<button type="button" class="btn btn-outline btn-xs" id="btnHmSpeak">ฟังเสียง</button>' +
         '<button type="button" class="btn btn-primary btn-sm" id="btnHmNext">' +
         (idx + 1 >= totalWords ? "ดูสรุปผล" : "คำถัดไป") +
-        "</button>";
+        "</button></div>";
+      if ($("btnHmSpeak") && w) {
+        $("btnHmSpeak").addEventListener("click", function () {
+          audio.speakEnglish(w.word, false);
+        });
+      }
       $("btnHmNext").addEventListener("click", function () {
         idx += 1;
         renderHangmanRound();
@@ -948,7 +956,7 @@
           '<div class="mg-tf-eq">=</div>' +
           '<div class="mg-tf-side mg-tf-word-side">' +
           '<strong class="mg-tf-en">' + escapeHtml(shownWord.word) + "</strong>" +
-          (shownWord.phoneticTh ? '<span class="mg-tf-phon">' + escapeHtml(shownWord.phoneticTh) + "</span>" : "") +
+          (!ctx.hidePhonetics && shownWord.phoneticTh ? '<span class="mg-tf-phon">' + escapeHtml(shownWord.phoneticTh) + "</span>" : "") +
           "</div>";
       }
       if ($("mgTfTimerBar")) {
@@ -1113,7 +1121,10 @@
         card.innerHTML =
           '<div class="mg-snap-svg">' + getPicSvg(item, catId) + "</div>" +
           '<div class="mg-snap-th">' + escapeHtml(item.meaningTh) + "</div>" +
-          '<div class="mg-snap-reveal" hidden>' + escapeHtml(item.word) + "</div>";
+          '<div class="mg-snap-reveal" hidden>' +
+            escapeHtml(item.word) +
+            (!ctx.hidePhonetics && item.phoneticTh ? " (" + escapeHtml(item.phoneticTh) + ")" : "") +
+          "</div>";
 
         card.addEventListener("click", function () {
           if (locked) return;
@@ -1126,6 +1137,14 @@
               if (rev) rev.hidden = false;
             }
           });
+          var autoTimer = null;
+          var advanceSnap = function () {
+            if (autoTimer) {
+              clearTimeout(autoTimer);
+              autoTimer = null;
+            }
+            renderSnapRound();
+          };
           if (ok) {
             audio.playCorrect();
             combo += 1;
@@ -1133,7 +1152,7 @@
             score += 10 + Math.min(10, (combo - 1) * 2);
             emitReact(combo >= 3 ? "fire" : "cheer", combo >= 3 ? "combo" : "minigameHit");
             roundIdx += 1;
-            addTimeout(renderSnapRound, 820);
+            autoTimer = addTimeout(advanceSnap, 1400);
           } else {
             audio.playWrong();
             combo = 0;
@@ -1142,7 +1161,17 @@
             var ownRev = card.querySelector(".mg-snap-reveal");
             if (ownRev) ownRev.hidden = false;
             roundIdx += 1;
-            addTimeout(renderSnapRound, 1150);
+            autoTimer = addTimeout(advanceSnap, 1850);
+          }
+          var audioPanel = stage.querySelector(".mg-snap-audio-btns");
+          if (audioPanel && !$("btnSnapSkipWait")) {
+            var skipBtn = document.createElement("button");
+            skipBtn.type = "button";
+            skipBtn.id = "btnSnapSkipWait";
+            skipBtn.className = "btn btn-secondary btn-sm";
+            skipBtn.textContent = "ข้อถัดไป";
+            skipBtn.addEventListener("click", advanceSnap);
+            audioPanel.appendChild(skipBtn);
           }
         });
 

@@ -20,6 +20,7 @@
   var currentLesson = null;
   var currentShopSlot = "all";
   var currentUnitFilter = "all";
+  var unitGameWordScope = "learned";
   var unitSearchTimer = null;
   var speedState = { active: false, timerId: null, timeLeft: 60, score: 0, question: null, queue: [], lastWordId: "" };
   var chatHistory = [];
@@ -32,6 +33,7 @@
   var storyQuizScore = 0;
   var storyAnswered = false;
   var storyQuizAnswered = false;
+  var storyHintVisible = false;
   var currentSceneChoices = [];
 
   // DOM shortcuts
@@ -2774,19 +2776,34 @@
   function renderMcThToEn(stage, ex) {
     var w = ex.word;
     stage.innerHTML =
-      '<div class="exercise-prompt-label">เลือกคำศัพท์ภาษาอังกฤษที่ตรงกับความหมาย</div>' +
-      '<h2 class="exercise-title">"' + w.meaningTh + '" ภาษาอังกฤษคือคำไหน?</h2>' +
+      '<div class="exercise-prompt-label">เลือกคำศัพท์ภาษาอังกฤษที่ตรงกับความหมาย (กดรูปลำโพงเพื่อฟังเสียงก่อนได้)</div>' +
+      '<h2 class="exercise-title">"' + escapeHtml(w.meaningTh) + '" ภาษาอังกฤษคือคำไหน?</h2>' +
       '<div class="options-grid" id="mcOptionsGrid"></div>';
 
     var grid = $("mcOptionsGrid");
     ex.options.forEach(function (opt, idx) {
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "option-card";
+      btn.className = "option-card option-card-en";
       btn.setAttribute("data-opt-id", opt.id);
       btn.innerHTML =
         '<span class="option-key">' + (idx + 1) + "</span>" +
-        "<span>" + opt.word + "</span>";
+        '<span class="option-text-stack">' +
+        '<span class="option-word-en">' + escapeHtml(opt.word) + "</span>" +
+        (!state.hidePhonetics && opt.phoneticTh
+          ? '<span class="option-phonetic-sub">' + escapeHtml(opt.phoneticTh) + "</span>"
+          : "") +
+        "</span>" +
+        '<span class="option-speak-mini" role="button" tabindex="0" aria-label="ฟังเสียง ' + escapeHtml(opt.word) + '" title="ฟังเสียง">' +
+        '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>' +
+        "</span>";
+      var miniSpk = btn.querySelector(".option-speak-mini");
+      if (miniSpk) {
+        miniSpk.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          AUDIO.speakEnglish(opt.word, false);
+        });
+      }
       btn.addEventListener("click", function () {
         if (currentLesson.checked) return;
         currentLesson.selection = opt.id;
@@ -2858,12 +2875,55 @@
     });
   }
 
+  function getCategoryMiniGamePool(cat, activeLvl) {
+    var levelWords = getCategoryLevelWords(cat, activeLvl.id);
+    var allCatWords = getCategoryAllWords(cat);
+    var basePool = levelWords.length >= 6 ? levelWords : allCatWords;
+    if (unitGameWordScope === "all") {
+      return { pool: basePool, allCatWords: allCatWords };
+    }
+    var learnedIds = {};
+    (state.masteredIds || []).forEach(function (id) { learnedIds[id] = true; });
+    var chapters = getLevelChapters(cat, activeLvl.id);
+    chapters.forEach(function (ch) {
+      var chStarted = ch.lessons.some(function (m) {
+        return state.completedLessons.indexOf(m.id) !== -1;
+      });
+      if (chStarted) {
+        (ch.words || []).forEach(function (w) { learnedIds[w.id] = true; });
+      }
+    });
+    var scoped = basePool.filter(function (w) { return Boolean(learnedIds[w.id]); });
+    if (scoped.length < 8) {
+      var ch1 = (chapters[0] && chapters[0].words) || basePool.slice(0, 8);
+      ch1.forEach(function (w) {
+        if (!learnedIds[w.id]) {
+          learnedIds[w.id] = true;
+          scoped.push(w);
+        }
+      });
+    }
+    if (scoped.length < 6) {
+      scoped = basePool.slice(0, Math.min(8, basePool.length));
+    }
+    return { pool: scoped, allCatWords: allCatWords };
+  }
+
   function renderUnitGamesArcade(cat, activeLvl) {
     var grid = $("unitGamesGrid");
     if (!grid || !MINIGAMES || !Array.isArray(MINIGAMES.GAMES)) return;
+    var toggle = $("unitGamesScopeToggle");
+    if (toggle) {
+      toggle.querySelectorAll(".scope-pill").forEach(function (btn) {
+        btn.classList.toggle("is-active", btn.getAttribute("data-scope") === unitGameWordScope);
+      });
+    }
     if ($("unitGamesSub")) {
+      var scopeNote = unitGameWordScope === "learned"
+        ? "ดึงจากคำที่เรียนแล้ว + บทที่ 1"
+        : "สุ่มจากทุกคำในระดับนี้";
       $("unitGamesSub").textContent =
-        "ใช้คำศัพท์หมวด " + cat.title + " • ระดับ" + activeLvl.name + " (ไม่เสียหัวใจ • เลือกเล่นเกมไหนก็ได้)";
+        "หมวด " + cat.title + " • ระดับ" + activeLvl.name + " (" + scopeNote + " • ไม่เสียหัวใจ)";
     }
     grid.innerHTML = "";
     MINIGAMES.GAMES.forEach(function (g) {
@@ -2904,9 +2964,9 @@
     var cat = (DATA.categories || [])[unitIdx];
     if (!cat) return;
     var activeLvl = getLevelMeta(levelId || currentLevelId);
-    var levelWords = getCategoryLevelWords(cat, activeLvl.id);
-    var allCatWords = getCategoryAllWords(cat);
-    var pool = levelWords.length >= 6 ? levelWords : allCatWords;
+    var resPool = getCategoryMiniGamePool(cat, activeLvl);
+    var pool = resPool.pool;
+    var allCatWords = resPool.allCatWords;
     if (pool.length < 4) return;
 
     switchView("minigame");
@@ -2915,6 +2975,7 @@
       level: activeLvl,
       words: pool,
       allCatWords: allCatWords,
+      hidePhonetics: Boolean(state.hidePhonetics),
       onReact: function (mood, eventKey) {
         var line = ASSISTANT.getReaction ? ASSISTANT.getReaction(eventKey, state.assistantLang) : "";
         setMiniGameCompanion(mood, line);
@@ -2951,8 +3012,7 @@
     var cat = (DATA.categories || [])[unitIdx];
     if (!cat) return;
     var activeLvl = getLevelMeta(levelId || currentLevelId);
-    var levelWords = getCategoryLevelWords(cat, activeLvl.id);
-    var pool = levelWords.length >= 4 ? levelWords : getCategoryAllWords(cat);
+    var pool = getCategoryMiniGamePool(cat, activeLvl).pool;
     if (pool.length < 2) return;
 
     var picked = PICCARDS && typeof PICCARDS.pickVisualPairs === "function"
@@ -3050,7 +3110,7 @@
         '<path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>' +
         "</svg></span>" +
         '<span class="pic-word-main">' + escapeHtml(item.word) + "</span>" +
-        (item.phoneticTh ? '<span class="pic-word-phonetic">' + escapeHtml(item.phoneticTh) + "</span>" : "");
+        (!state.hidePhonetics && item.phoneticTh ? '<span class="pic-word-phonetic">' + escapeHtml(item.phoneticTh) + "</span>" : "");
       btn.addEventListener("click", function () {
         if (currentLesson.matchState.matchedIds.indexOf(item.id) !== -1) return;
         AUDIO.speakEnglish(item.word, false);
@@ -3330,6 +3390,30 @@
     });
   }
 
+  var COMMON_WORD_GLOSS = {
+    i: "ฉัน", you: "คุณ", we: "พวกเรา", they: "พวกเขา", he: "เขา", she: "เธอ", it: "มัน",
+    am: "เป็น/อยู่", is: "เป็น/อยู่", are: "เป็น/อยู่", was: "เคยเป็น", were: "เคยเป็น",
+    do: "(ช่วยถาม/ทำ)", does: "(ช่วยถาม/ทำ)", did: "(อดีต/ช่วยถาม)", can: "สามารถ", will: "จะ",
+    a: "หนึ่ง", an: "หนึ่ง", the: "(คำชี้เฉพาะ)", this: "นี้", that: "นั้น",
+    my: "ของฉัน", your: "ของคุณ", our: "ของเรา", his: "ของเขา", her: "ของเธอ",
+    to: "ถึง/เพื่อ", at: "ที่", in: "ใน", on: "บน", for: "สำหรับ", with: "กับ", from: "จาก",
+    and: "และ", or: "หรือ", but: "แต่", not: "ไม่", no: "ไม่", yes: "ใช่", please: "กรุณา",
+    want: "ต้องการ", need: "ต้อง", have: "มี", has: "มี", like: "ชอบ", go: "ไป", come: "มา",
+    where: "ที่ไหน", what: "อะไร", when: "เมื่อไหร่", who: "ใคร", how: "อย่างไร", why: "ทำไม"
+  };
+
+  function lookupWordGloss(rawWord) {
+    var clean = String(rawWord || "").toLowerCase().replace(/[^a-z']/g, "");
+    if (!clean) return "";
+    if (COMMON_WORD_GLOSS[clean]) return COMMON_WORD_GLOSS[clean];
+    ensureWordCaches();
+    var hit = _wordsByLowerCache && _wordsByLowerCache[clean];
+    if (hit && hit.meaningTh) {
+      return hit.meaningTh.split("/")[0].trim();
+    }
+    return "";
+  }
+
   function renderSentenceExercise(stage, ex) {
     var s = ex.sentence;
     var bankWords = s.words.concat(s.distractors || []).map(function (word, idx) {
@@ -3339,11 +3423,38 @@
     currentLesson.sentenceBank = shuffle(bankWords);
     currentLesson.sentencePlaced = [];
 
+    var seenTokens = {};
+    var glossItems = [];
+    currentLesson.sentenceBank.forEach(function (t) {
+      var key = String(t.word || "").toLowerCase();
+      if (seenTokens[key]) return;
+      var g = lookupWordGloss(t.word);
+      if (g) {
+        seenTokens[key] = true;
+        glossItems.push({ word: t.word, gloss: g });
+      }
+    });
+
     stage.innerHTML =
       '<div class="exercise-prompt-label">เรียงคำเป็นประโยคสั้นๆ ที่ใช้พูดจริง</div>' +
-      '<h2 class="exercise-title">"' + s.th + '" พูดเป็นภาษาอังกฤษว่าอย่างไร?</h2>' +
+      '<h2 class="exercise-title">"' + escapeHtml(s.th) + '" พูดเป็นภาษาอังกฤษว่าอย่างไร?</h2>' +
+      (glossItems.length
+        ? '<div class="sentence-help-bar"><button type="button" class="btn btn-outline btn-xs" id="btnSentenceWordHelp">ตัวช่วย: แปลรายคำ</button></div>' +
+          '<div class="sentence-gloss-row" id="sentenceGlossRow" hidden></div>'
+        : "") +
       '<div class="spell-answer-slots" id="sentenceSlots"></div>' +
       '<div class="spell-bank" id="sentenceBank"></div>';
+
+    if (glossItems.length && $("sentenceGlossRow") && $("btnSentenceWordHelp")) {
+      $("sentenceGlossRow").innerHTML = glossItems.map(function (item) {
+        return '<span class="sentence-word-gloss"><strong>' + escapeHtml(item.word) + "</strong> = " + escapeHtml(item.gloss) + "</span>";
+      }).join("");
+      $("btnSentenceWordHelp").addEventListener("click", function () {
+        var row = $("sentenceGlossRow");
+        row.hidden = !row.hidden;
+        $("btnSentenceWordHelp").textContent = row.hidden ? "ตัวช่วย: แปลรายคำ" : "ซ่อนคำแปลรายคำ";
+      });
+    }
 
     renderSentenceTiles(ex);
   }
@@ -3407,7 +3518,9 @@
       '<h2 class="exercise-title">ลองออกเสียงคำนี้ให้บักแหล่ฟังหน่อย</h2>' +
       '<div class="word-showcase">' +
       '<div class="word-showcase-en">' + w.word + "</div>" +
-      '<div class="word-showcase-phonetic">คำอ่าน: ' + w.phoneticTh + " • แปลว่า: " + w.meaningTh + "</div>" +
+      '<div class="word-showcase-phonetic">' +
+      (state.hidePhonetics ? "ซ่อนคำอ่านไทยอยู่" : "คำอ่าน: " + escapeHtml(w.phoneticTh)) +
+      " • แปลว่า: " + escapeHtml(w.meaningTh) + "</div>" +
       '<div class="word-showcase-audio" id="speakListenRow"></div>' +
       "</div>" +
       '<div class="mic-area">' +
@@ -3524,15 +3637,24 @@
 
     if (ex.type === "grammar-mc") {
       isCorrect = currentLesson.selection === ex.answer;
+      var completedSent = String(ex.q || "").replace(/_{2,}/, ex.options[ex.answer]);
       correctLabel = ex.options[ex.answer] + " — " + ex.explain;
       document.querySelectorAll("#mcOptionsGrid .option-card").forEach(function (card) {
         var idx = parseInt(card.getAttribute("data-opt-idx"), 10);
         if (idx === ex.answer) card.classList.add("is-correct");
         else if (idx === currentLesson.selection && !isCorrect) card.classList.add("is-wrong");
       });
+      if (completedSent && /[A-Za-z]/.test(completedSent)) {
+        AUDIO.speakEnglish(completedSent, false);
+      }
     } else if (ex.type === "mc-en-to-th" || ex.type === "listen") {
       isCorrect = currentLesson.selection === ex.word.id;
-      correctLabel = ex.word.word + " = " + ex.word.meaningTh + " (อ่านว่า " + ex.word.phoneticTh + ")";
+      var pickedEnToTh = (ex.options || []).find(function (o) { return o.id === currentLesson.selection; });
+      correctLabel = ex.word.word + " = " + ex.word.meaningTh +
+        (!state.hidePhonetics && ex.word.phoneticTh ? " (อ่านว่า " + ex.word.phoneticTh + ")" : "");
+      if (!isCorrect && pickedEnToTh) {
+        correctLabel += ' • ที่คุณเลือกหมายถึง "' + pickedEnToTh.meaningTh + '" (' + pickedEnToTh.word + ")";
+      }
       document.querySelectorAll("#mcOptionsGrid .option-card").forEach(function (card) {
         var id = card.getAttribute("data-opt-id");
         if (id === ex.word.id) card.classList.add("is-correct");
@@ -3540,7 +3662,12 @@
       });
     } else if (ex.type === "mc-th-to-en") {
       isCorrect = currentLesson.selection === ex.word.id;
-      correctLabel = ex.word.word + " (อ่านว่า " + ex.word.phoneticTh + ")";
+      var pickedThToEn = (ex.options || []).find(function (o) { return o.id === currentLesson.selection; });
+      correctLabel = ex.word.word +
+        (!state.hidePhonetics && ex.word.phoneticTh ? " (อ่านว่า " + ex.word.phoneticTh + ")" : "");
+      if (!isCorrect && pickedThToEn) {
+        correctLabel += ' • คำที่คุณเลือก "' + pickedThToEn.word + '" แปลว่า "' + pickedThToEn.meaningTh + '"';
+      }
       document.querySelectorAll("#mcOptionsGrid .option-card").forEach(function (card) {
         var id = card.getAttribute("data-opt-id");
         if (id === ex.word.id) card.classList.add("is-correct");
@@ -3550,7 +3677,9 @@
       var userSentence = currentLesson.sentencePlaced.map(function (t) { return t.word; }).join(" ");
       var targetSentence = ex.sentence.words.join(" ");
       isCorrect = userSentence.toLowerCase() === targetSentence.toLowerCase();
-      correctLabel = targetSentence + " (" + ex.sentence.th + ")";
+      correctLabel = isCorrect
+        ? targetSentence + " (" + ex.sentence.th + ")"
+        : 'ที่ถูกคือ: "' + targetSentence + '" (' + ex.sentence.th + ') • ที่คุณเรียง: "' + userSentence + '"';
     } else if (ex.type === "speak") {
       isCorrect = Boolean(currentLesson.speakPassed);
       correctLabel = ex.word.word + " (อ่านว่า " + ex.word.phoneticTh + ")";
@@ -3623,7 +3752,7 @@
         recordSrsReview(ex.word.id, false);
       }
       var isPracticeEx = Boolean(currentLesson.meta.isMistakeReview || currentLesson.meta.isSrsReview || currentLesson.meta.isDailyPlan);
-      if (!isPracticeEx) {
+      if (!isPracticeEx && ex.type !== "speak") {
         consumeHeart();
       }
       saveState();
@@ -4325,6 +4454,11 @@
     });
 
     // Choices (shuffled so correct answer position varies)
+    storyHintVisible = false;
+    var hintBtn = $("btnStoryHintToggle");
+    if (hintBtn) {
+      hintBtn.textContent = "ดูคำแปลตัวเลือก";
+    }
     currentSceneChoices = shuffle(scene.choices || []);
     var choicesEl = $("storyChoices");
     choicesEl.innerHTML = "";
@@ -4339,6 +4473,13 @@
       enSpan.className = "story-choice-en";
       enSpan.textContent = ch.text;
       btn.appendChild(enSpan);
+      if (ch.textTh) {
+        var hintSpan = document.createElement("span");
+        hintSpan.className = "story-choice-hint-th";
+        hintSpan.textContent = ch.textTh;
+        hintSpan.hidden = !storyHintVisible;
+        btn.appendChild(hintSpan);
+      }
       btn.addEventListener("click", function () { handleStoryChoice(idx); });
 
       var speakBtn = document.createElement("button");
@@ -4730,6 +4871,41 @@
         renderStoryQuizQuestion();
       }
     });
+
+    if ($("btnStoryHintToggle")) {
+      $("btnStoryHintToggle").addEventListener("click", function () {
+        storyHintVisible = !storyHintVisible;
+        $("btnStoryHintToggle").textContent = storyHintVisible ? "ซ่อนคำแปล" : "ดูคำแปลตัวเลือก";
+        document.querySelectorAll("#storyChoices .story-choice-hint-th").forEach(function (el) {
+          el.hidden = !storyHintVisible;
+        });
+      });
+    }
+
+    if ($("btnMobileHomeToSurvival")) {
+      $("btnMobileHomeToSurvival").addEventListener("click", function () {
+        renderSurvivalView();
+        switchView("survival");
+      });
+    }
+
+    if ($("btnMobileHomeToStats")) {
+      $("btnMobileHomeToStats").addEventListener("click", function () {
+        renderStatsView();
+        switchView("stats");
+      });
+    }
+
+    if ($("unitGamesScopeToggle")) {
+      $("unitGamesScopeToggle").querySelectorAll(".scope-pill").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          unitGameWordScope = btn.getAttribute("data-scope") || "learned";
+          var cat = (DATA.categories || [])[currentUnitIndex];
+          var lvl = getLevelMeta(currentLevelId);
+          if (cat) renderUnitGamesArcade(cat, lvl);
+        });
+      });
+    }
 
     // Story Complete Events
     $("btnStoryPlayAgain").addEventListener("click", function () {
@@ -5442,12 +5618,20 @@
   }
 
   function renderGrammarMcExercise(stage, ex) {
+    var cleanSpeakPrompt = String(ex.q || "").replace(/_{2,}/g, " ... ");
     stage.innerHTML =
       '<div class="exercise-prompt-label">เลือกคำที่ถูกต้องเพื่อแต่งประโยค</div>' +
       (ex.sit ? '<div class="intro-situation-pill">กรณีใช้: ' + ex.sit + "</div>" : "") +
       '<h2 class="exercise-title">' + ex.q + "</h2>" +
       (ex.qTh ? '<p class="grammar-q-th">' + ex.qTh + "</p>" : "") +
+      '<div class="grammar-mc-audio-row"><button type="button" class="btn btn-outline btn-xs" id="btnGrammarMcSpeak">ฟังเสียงโจทย์</button></div>' +
       '<div class="options-grid" id="mcOptionsGrid"></div>';
+
+    if ($("btnGrammarMcSpeak")) {
+      $("btnGrammarMcSpeak").addEventListener("click", function () {
+        AUDIO.speakEnglish(cleanSpeakPrompt, false);
+      });
+    }
 
     var grid = $("mcOptionsGrid");
     ex.options.forEach(function (opt, idx) {
