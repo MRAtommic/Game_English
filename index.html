@@ -15,12 +15,13 @@
   <meta property="og:description" content="เกมเรียนภาษาอังกฤษพื้นฐานสำหรับคนไทย พร้อมผู้ช่วยบักแหล่พูดได้ 4 ภาค ฝึกคำศัพท์ แต่งประโยค และจำลองสถานการณ์" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Prompt:wght@500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=52" />
+  <link rel="stylesheet" href="styles.css?v=53" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 
@@ -282,6 +283,21 @@
               </button>
             </div>
 
+            <!-- PWA Install Banner (shows only when installable on mobile/desktop) -->
+            <div class="pwa-install-banner" id="pwaInstallBanner" hidden>
+              <div class="pwa-install-info">
+                <img src="assets/icons/icon-192.png" alt="" width="36" height="36" class="pwa-install-icon" />
+                <div>
+                  <strong>ติดตั้ง "บักแหล่" ลงหน้าจอ</strong>
+                  <p id="pwaInstallDesc">เปิดฝึกได้เต็มจอเหมือนแอปจริง ไม่ต้องพิมพ์ลิงก์ใหม่</p>
+                </div>
+              </div>
+              <div class="pwa-install-actions">
+                <button class="btn btn-primary btn-xs" id="btnInstallPwa" type="button">ติดตั้งแอป</button>
+                <button class="btn btn-outline btn-xs" id="btnDismissPwa" type="button" aria-label="ปิด">ปิด</button>
+              </div>
+            </div>
+
             <!-- เส้นทางบทเรียน -->
             <div class="units-section-head">
               <div>
@@ -399,6 +415,15 @@
                   ทวนเลย
                 </button>
               </div>
+              <div class="mini-feature-card">
+                <div>
+                  <strong>ฝึกออกเสียง &amp; Shadowing</strong>
+                  <p class="muted">จุดตาย R/L, V/W, TH + พูดตามทีละคำ</p>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="btnHomeToPronunciation" type="button">
+                  ฝึกพูด
+                </button>
+              </div>
               <div class="mini-feature-card mobile-only-card">
                 <div>
                   <strong>ประโยคเอาตัวรอด</strong>
@@ -406,6 +431,15 @@
                 </div>
                 <button class="btn btn-outline btn-sm" id="btnMobileHomeToSurvival" type="button">
                   เปิดดู
+                </button>
+              </div>
+              <div class="mini-feature-card">
+                <div>
+                  <strong>ฝึกออกเสียง &amp; Shadowing</strong>
+                  <p class="muted">จุดตาย R/L, V/W, TH + พูดตามทีละคำ</p>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="btnHomeToPronunciation" type="button">
+                  ฝึกพูด
                 </button>
               </div>
               <div class="mini-feature-card mobile-only-card">
@@ -529,6 +563,15 @@
           <span class="units-section-pill" id="grammarProgressPill">ผ่านแล้ว 0 / 6 ด่าน</span>
         </div>
         <div class="grammar-stages-grid" id="grammarStagesGrid"></div>
+
+        <div class="tinglish-section-head">
+          <div>
+            <h2>แก้กับดักภาษาอังกฤษคนไทย (Tinglish Fixer)</h2>
+            <p class="muted">32 ประโยคที่คนไทยชอบแปลตรงตัวจนฝรั่งงง — มาฝึกแก้ให้พูดเป็นธรรมชาติเหมือนเจ้าของภาษา!</p>
+          </div>
+          <span class="units-section-pill" id="tinglishProgressPill">ผ่านแล้ว 0 / 4 ชุด</span>
+        </div>
+        <div class="tinglish-sets-grid" id="tinglishSetsGrid"></div>
       </section>
 
       <section class="view" id="viewStory">
@@ -743,6 +786,16 @@
           </div>
         </div>
         <div class="stats-summary-grid" id="statsSummaryGrid"></div>
+        <div class="stats-section-card" id="statsLeaderboardCard">
+          <div class="leaderboard-head">
+            <div>
+              <h2>ตารางอันดับประจำสัปดาห์ (Top 20)</h2>
+              <p class="muted" id="leaderboardWeekLabel">แข่งขันสะสม XP รายสัปดาห์กับผู้เรียนทุกคน</p>
+            </div>
+            <button class="btn btn-outline btn-xs" id="btnRefreshLeaderboard" type="button">รีเฟรชอันดับ</button>
+          </div>
+          <div id="statsLeaderboardBox" class="leaderboard-list"></div>
+        </div>
         <div class="stats-section-card">
           <h2>ความคืบหน้าตามระดับ</h2>
           <div class="stats-bars-list" id="statsLevelBreakdown"></div>
@@ -907,9 +960,28 @@
             <h1>ประโยคเอาตัวรอดฉุกเฉิน</h1>
             <p class="muted">เปิดใช้งานจริงนอกบ้านได้ทันที กดฟังเสียงหรือขยายตัวหนังสือใหญ่ให้ชาวต่างชาติอ่าน</p>
           </div>
+          <button class="btn btn-primary btn-sm" id="btnOpenPronFromSurvival" type="button">ห้องฝึกออกเสียง &amp; Shadowing</button>
         </div>
         <div class="survival-tabs" id="survivalTabs"></div>
         <div class="survival-grid" id="survivalGrid"></div>
+      </section>
+
+      <!-- VIEW 5.5: Pronunciation Lab & Shadowing Studio -->
+      <section class="view" id="viewPronunciation">
+        <div class="pron-page-wrap">
+          <div class="pron-page-head">
+            <div>
+              <h1>ห้องฝึกออกเสียงจุดตายคนไทย &amp; Shadowing</h1>
+              <p class="muted">ฝึกแยกคู่เสียง R/L, V/W, TH, SH/CH และพูดตามประโยคพร้อมไฮไลต์สีเขียว/ส้มทีละคำ</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="btnBackFromPron" type="button">กลับหน้าหลัก</button>
+          </div>
+          <div class="pron-tabs-bar">
+            <button type="button" class="pron-tab-btn is-active" id="btnPronTabPairs">คู่เสียงจุดตาย (R/L, V/W, TH)</button>
+            <button type="button" class="pron-tab-btn" id="btnPronTabShadow">Shadowing พูดตามทีละคำ</button>
+          </div>
+          <div id="pronLabStage"></div>
+        </div>
       </section>
 
       <!-- VIEW 6: Admin KPI Dashboard -->
@@ -1192,6 +1264,8 @@
   <script defer src="data/vocab-pack-d.js"></script>
   <script defer src="data/vocab-pack-adv.js"></script>
   <script defer src="data/grammar-stages.js"></script>
+  <script defer src="data/tinglish.js"></script>
+  <script defer src="data/pronunciation.js"></script>
   <script defer src="data/stories.js"></script>
   <script defer src="data/survival.js"></script>
   <script defer src="data/assistant.js"></script>
@@ -1204,6 +1278,7 @@
   <script defer src="js/admin.js"></script>
   <script defer src="js/piccards.js"></script>
   <script defer src="js/minigames.js"></script>
+  <script defer src="js/pronunciation.js"></script>
   <script defer src="js/app.js"></script>
 </body>
 

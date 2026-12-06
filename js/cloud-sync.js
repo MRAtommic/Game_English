@@ -235,9 +235,22 @@
       mergedXp = Math.max(Number(localState.xp || 0), Number(cloudState.xp || 0));
     }
 
+    var lWeek = String(localState.lastWeekKey || "");
+    var cWeek = String(cloudState.lastWeekKey || "");
+    var curWeek = getIsoWeekKey();
+    var latestWeek = lWeek >= cWeek ? lWeek : cWeek;
+    var mergedWeeklyXp = 0;
+    if (lWeek === cWeek && lWeek) {
+      mergedWeeklyXp = Math.max(Number(localState.weeklyXp || 0), Number(cloudState.weeklyXp || 0));
+    } else if (latestWeek === curWeek) {
+      mergedWeeklyXp = lWeek === curWeek ? Number(localState.weeklyXp || 0) : Number(cloudState.weeklyXp || 0);
+    }
+
     return Object.assign({}, older, newer, {
       xp: mergedXp,
       totalXp: mergedTotalXp,
+      weeklyXp: mergedWeeklyXp,
+      lastWeekKey: latestWeek || curWeek,
       dailyXp: sameDay
         ? Math.max(Number(localState.dailyXp || 0), Number(cloudState.dailyXp || 0))
         : (lDate >= cDate ? Number(localState.dailyXp || 0) : Number(cloudState.dailyXp || 0)),
@@ -411,6 +424,72 @@
     });
   }
 
+  function getIsoWeekKey(dateObj) {
+    var d = dateObj ? new Date(dateObj.getTime()) : new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
+    var week1 = new Date(d.getFullYear(), 0, 4);
+    var weekNum = 1 + Math.round(((d.getTime() - week1.getTime()) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7);
+    return d.getFullYear() + "-W" + String(weekNum).padStart(2, "0");
+  }
+
+  function updateWeeklyLeaderboard(stateObj) {
+    if (!hasValidConfig() || !currentUser || !currentUser.uid || !initFirebase() || !fbDb) {
+      return Promise.resolve(false);
+    }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      return Promise.resolve(false);
+    }
+    var weekKey = getIsoWeekKey();
+    var wkXp = (stateObj && stateObj.lastWeekKey === weekKey) ? Number(stateObj.weeklyXp || 0) : 0;
+    var displayName = String((currentUser.name || (stateObj && stateObj.characterName) || "ผู้เรียนบักแหล่")).slice(0, 80);
+    var entry = {
+      displayName: displayName || "ผู้เรียนบักแหล่",
+      charName: String((stateObj && stateObj.characterName) || "บักแหล่").slice(0, 60),
+      weeklyXp: Math.max(0, Math.min(10000000, Math.round(wkXp))),
+      streak: Math.max(0, Math.min(100000, Number((stateObj && stateObj.streak) || 1))),
+      activeBadge: String((stateObj && stateObj.activeBadge) || "starter").slice(0, 60),
+      updatedAt: Date.now()
+    };
+    return fbDb.collection("leaderboard").doc(weekKey).collection("entries").doc(currentUser.uid)
+      .set(entry, { merge: true })
+      .then(function () { return true; })
+      .catch(function () { return false; });
+  }
+
+  function fetchWeeklyLeaderboard(maxRows) {
+    if (!hasValidConfig() || !currentUser || !initFirebase() || !fbDb) {
+      return Promise.resolve({ weekKey: getIsoWeekKey(), entries: [], reason: currentUser ? "offline" : "guest" });
+    }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      return Promise.resolve({ weekKey: getIsoWeekKey(), entries: [], reason: "offline" });
+    }
+    var weekKey = getIsoWeekKey();
+    return fbDb.collection("leaderboard").doc(weekKey).collection("entries")
+      .orderBy("weeklyXp", "desc")
+      .limit(maxRows || 20)
+      .get()
+      .then(function (snap) {
+        var list = [];
+        snap.forEach(function (doc) {
+          var d = doc.data() || {};
+          list.push({
+            uid: doc.id,
+            displayName: d.displayName || "ผู้เรียน",
+            charName: d.charName || "บักแหล่",
+            weeklyXp: Number(d.weeklyXp || 0),
+            streak: Number(d.streak || 1),
+            activeBadge: d.activeBadge || "starter",
+            isMe: Boolean(currentUser && doc.id === currentUser.uid)
+          });
+        });
+        return { weekKey: weekKey, entries: list, reason: "ok" };
+      })
+      .catch(function () {
+        return { weekKey: weekKey, entries: [], reason: "error" };
+      });
+  }
+
   function scheduleSave(stateObj, minigameBests, profileMeta) {
     if (!hasValidConfig() || !currentUser || !currentUser.uid) return;
     pendingPayload = {
@@ -451,6 +530,9 @@
     scheduleSave: scheduleSave,
     flushSave: flushSave,
     mergeStates: mergeStates,
-    mergeMinigameBests: mergeMinigameBests
+    mergeMinigameBests: mergeMinigameBests,
+    getIsoWeekKey: getIsoWeekKey,
+    updateWeeklyLeaderboard: updateWeeklyLeaderboard,
+    fetchWeeklyLeaderboard: fetchWeeklyLeaderboard
   };
 })();
