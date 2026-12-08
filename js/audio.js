@@ -519,19 +519,30 @@
     var cleaned = cleanThaiSpeechText(text);
     if (!cleaned) return;
 
+    function lookupThaiPack(textKey) {
+      var genderPrefix = voiceGender === "male" ? "th-male:" : "th-female:";
+      if (voicePackMap[genderPrefix + textKey]) {
+        return { src: voicePackMap[genderPrefix + textKey], genderMatched: true };
+      }
+      if (voicePackMap["th:" + textKey]) {
+        return { src: voicePackMap["th:" + textKey], genderMatched: voiceGender !== "male" };
+      }
+      return null;
+    }
+
     function doSpeak() {
       stopAudioElement();
-      var thPackSrc = voicePackMap["th:" + cleaned];
-      if (!thPackSrc && characterName !== "บักแหล่") {
+      var packHit = lookupThaiPack(cleaned);
+      if (!packHit && characterName !== "บักแหล่") {
         var normalizedForPack = cleaned.split(characterName).join("บักแหล่");
-        thPackSrc = voicePackMap["th:" + normalizedForPack];
+        packHit = lookupThaiPack(normalizedForPack);
       }
       var thVoice = pickBestThaiVoice();
-      var useMaleThaiSynthOverPack = voiceGender === "male" && thVoice && isMaleVoiceName(thVoice.name) && isVoiceNatural(thVoice);
-      if (thPackSrc && !useMaleThaiSynthOverPack) {
+      var useMaleThaiSynthOverPack = voiceGender === "male" && (!packHit || !packHit.genderMatched) && thVoice && isMaleVoiceName(thVoice.name) && isVoiceNatural(thVoice);
+      if (packHit && packHit.src && !useMaleThaiSynthOverPack) {
         notifySpeaking(true);
         playAudioFile(
-          thPackSrc,
+          packHit.src,
           getSpeechRate(),
           function () { notifySpeaking(false); },
           function () { speakThaiWithSynth(cleaned); }

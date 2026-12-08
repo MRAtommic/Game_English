@@ -1,0 +1,11 @@
+{
+  "name": "baklae-gemini-tutor-proxy",
+  "main": "gemini-tutor-worker.js",
+  "compatibility_date": "2026-12-08",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}

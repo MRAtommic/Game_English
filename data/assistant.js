@@ -1109,6 +1109,17 @@
     return map[lang] || map.th;
   }
 
+  function getDialectTip(wordObj, lang) {
+    if (!wordObj) return "";
+    if (window.LINGO_DATA && typeof window.LINGO_DATA.getDialectTip === "function") {
+      return window.LINGO_DATA.getDialectTip(wordObj, lang);
+    }
+    if (lang === "isan") return wordObj.tipIsan || wordObj.tipTh || "";
+    if (lang === "north" && wordObj.tipNorth) return wordObj.tipNorth;
+    if (lang === "south" && wordObj.tipSouth) return wordObj.tipSouth;
+    return wordObj.tipTh || "";
+  }
+
   function replyToUser(rawText, lang) {
     var text = (rawText || "").trim();
     var lower = text.toLowerCase();
@@ -1124,7 +1135,7 @@
 
     if (lower.indexOf("สุ่มคำศัพท์") !== -1 || lower.indexOf("random") !== -1) {
       var rw = getRandomWord();
-      var tip = lang === "isan" ? rw.tipIsan : (lang === "north" && rw.tipNorth) ? rw.tipNorth : (lang === "south" && rw.tipSouth) ? rw.tipSouth : rw.tipTh;
+      var tip = getDialectTip(rw, lang);
       return byLang(lang, {
         th: "สุ่มมาให้แล้วครับ คำนี้คือ \"",
         isan: "จัดให้เลย! คำนี้คือ \"",
@@ -1188,7 +1199,7 @@
 
     var matched = findWordInQuery(lower);
     if (matched) {
-      var mTip = lang === "isan" ? matched.tipIsan : (lang === "north" && matched.tipNorth) ? matched.tipNorth : (lang === "south" && matched.tipSouth) ? matched.tipSouth : matched.tipTh;
+      var mTip = getDialectTip(matched, lang);
       return "คำว่า \"" +
         matched.word +
         "\"\n• คำอ่าน: " +
@@ -1223,7 +1234,7 @@
       });
     }
     if (exercise.type === "mc-en-to-th") {
-      var tip = lang === "isan" ? exercise.word.tipIsan : exercise.word.tipTh;
+      var tip = getDialectTip(exercise.word, lang);
       return "คำใบ้: คำนี้อ่านว่า '" + exercise.word.phoneticTh + "' — " + tip;
     }
     if (exercise.type === "mc-th-to-en") {
@@ -1254,7 +1265,7 @@
       });
     }
     if (exercise.type === "listen") {
-      var lTip = lang === "isan" ? exercise.word.tipIsan : exercise.word.tipTh;
+      var lTip = getDialectTip(exercise.word, lang);
       return "คำใบ้: กดฟังแบบช้าๆ นะ คำนี้เป็น" + exercise.word.pos + " — " + lTip;
     }
     if (exercise.type === "sentence") {
@@ -1299,6 +1310,14 @@
         ? "นึกว่าฝรั่งจะพูดความหมายว่า \"" + exercise.intentTh + "\" แบบธรรมชาติยังไง ไม่ต้องแปลตรงตัวคำต่อคำครับ"
         : (exercise.explainTh || "ระวังคำแปลตรงตัวจากภาษาไทยนะครับ");
       return "คำใบ้: " + tHint;
+    }
+    if (exercise.type === "cloze" && exercise.word) {
+      return byLang(lang, {
+        th: "คำใบ้: คำที่หายไปแปลว่า '" + exercise.word.meaningTh + "' (" + exercise.word.pos + ") ลองฟังเสียงประโยคด้านบนแล้วเลือกให้ตรงความหมายนะครับ",
+        isan: "คำใบ้: คำที่หายไปแปลว่า '" + exercise.word.meaningTh + "' เด้อ ลองกดฟังเสียงประโยคเทิงพู้นซ่อยเบิ่ง!",
+        north: "คำใบ้: คำตี้หายไปแปลว่า '" + exercise.word.meaningTh + "' เน้อ ลองฟังเสียงประโยคตังบนจ้วยเน้อ!",
+        south: "คำใบ้: คำที่หายไปแปลว่า '" + exercise.word.meaningTh + "' นะ ลองกดฟังเสียงประโยคข้างบนช่วยแล!"
+      });
     }
     return byLang(lang, {
       th: "ลองฟังเสียงหรืออ่านโจทย์ช้าๆ อีกครั้งนะครับ บักแหล่เป็นกำลังใจให้!",

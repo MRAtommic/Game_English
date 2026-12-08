@@ -1,8 +1,8 @@
-const CACHE_NAME = "baklae-english-v57";
+const CACHE_NAME = "baklae-english-v60";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=56",
+  "./styles.css?v=60",
   "./manifest.json",
   "./icon.svg",
   "./assets/icons/icon-192.png",
@@ -11,6 +11,7 @@ const PRECACHE_ASSETS = [
   "./js/firebase-config.js",
   "./js/cloud-sync.js",
   "./js/audio.js",
+  "./js/ai-tutor.js",
   "./js/account.js",
   "./js/piccards.js",
   "./js/minigames.js",
@@ -38,7 +39,9 @@ const PRECACHE_ASSETS = [
   "./data/pronunciation.js",
   "./data/stories.js",
   "./data/survival.js",
-  "./data/assistant.js"
+  "./data/assistant.js",
+  "./data/placement.js",
+  "./data/dialect-tips.js"
 ];
 
 self.addEventListener("install", function (event) {

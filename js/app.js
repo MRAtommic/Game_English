@@ -10,12 +10,13 @@
   var MINIGAMES = window.LINGO_MINIGAMES || null;
   var PRON = window.LINGO_PRONUNCIATION || null;
   var CLOUD = window.LINGO_CLOUD || null;
+  var AI_TUTOR = window.BAKLAE_AI_TUTOR || null;
   var ASSISTANT = DATA.assistant;
 
   var state = loadState();
   var currentView = "learn";
   var currentUnitIndex = 0;
-  var currentLevelId = "beginner";
+  var currentLevelId = state.placementLevel || "beginner";
   var currentChapterNum = 1;
   var currentStudy = { unitIndex: 0, levelId: "all", chapterNum: 0, wordIndex: 0 };
   var currentLesson = null;
@@ -25,6 +26,8 @@
   var unitSearchTimer = null;
   var speedState = { active: false, timerId: null, timeLeft: 60, score: 0, question: null, queue: [], lastWordId: "" };
   var chatHistory = [];
+  var guidedRecIndex = 0;
+  var cachedSmartRecs = [];
 
   // Story Mode State
   var currentStoryId = null;
@@ -89,6 +92,8 @@
       lastHeartRegenAt: 0,
       completedLessons: [],
       mistakeIds: [],
+      mistakeGrammarIds: [],
+      bookmarkedIds: [],
       masteredIds: [],
       srsMap: {},
       speedBestScore: 0,
@@ -102,6 +107,7 @@
         dailyPlanRunsToday: 0,
         freeHeartRefillsToday: 0,
         pronXpToday: 0,
+        roleplayDoneToday: 0,
         claimedQuests: []
       },
       ownedItems: ["shirt-default", "head-default", "acc-none", "bg-default"],
@@ -125,6 +131,9 @@
       speechSpeed: "normal",
       hidePhonetics: false,
       placementLevel: "",
+      cefrEstimate: "",
+      testedOutLessons: [],
+      placementSkillScores: null,
       streakShields: 0,
       lastDate: todayKey(),
       lastStreakDate: todayKey(),
@@ -139,10 +148,14 @@
     if (!Array.isArray(merged.ownedItems)) merged.ownedItems = fallback.ownedItems.slice();
     if (merged.ownedItems.indexOf("bg-default") === -1) merged.ownedItems.push("bg-default");
     if (!Array.isArray(merged.mistakeIds)) merged.mistakeIds = [];
+    if (!Array.isArray(merged.mistakeGrammarIds)) merged.mistakeGrammarIds = [];
+    if (!Array.isArray(merged.bookmarkedIds)) merged.bookmarkedIds = [];
     if (!Array.isArray(merged.masteredIds)) merged.masteredIds = [];
     if (!merged.srsMap || typeof merged.srsMap !== "object") merged.srsMap = {};
     if (!Array.isArray(merged.unlockedBadges)) merged.unlockedBadges = ["starter"];
     if (!Array.isArray(merged.completedLessons)) merged.completedLessons = [];
+    if (!Array.isArray(merged.testedOutLessons)) merged.testedOutLessons = [];
+    if (typeof merged.cefrEstimate !== "string") merged.cefrEstimate = "";
     merged.completedLessons = merged.completedLessons.map(function (id) {
       return id.replace(/^(cat-[a-z]+-(?:beginner|intermediate|advanced))-(L[123])$/, "$1-C1-$2");
     });
@@ -174,7 +187,7 @@
       merged.dailyXp = 0;
       merged.hearts = MAX_HEARTS;
       merged.lastHeartRegenAt = 0;
-      merged.dailyMetrics = { lessonsToday: 0, maxComboToday: 0, audioToday: 0, speedRunsToday: 0, dailyPlanRunsToday: 0, freeHeartRefillsToday: 0, pronXpToday: 0, claimedQuests: [] };
+      merged.dailyMetrics = { lessonsToday: 0, maxComboToday: 0, audioToday: 0, speedRunsToday: 0, dailyPlanRunsToday: 0, freeHeartRefillsToday: 0, pronXpToday: 0, roleplayDoneToday: 0, claimedQuests: [] };
       merged.lastDate = todayKey();
     }
     var curWk = (CLOUD && typeof CLOUD.getIsoWeekKey === "function") ? CLOUD.getIsoWeekKey() : "";
@@ -460,7 +473,7 @@
     state.dailyXp = 0;
     state.hearts = MAX_HEARTS;
     state.lastHeartRegenAt = 0;
-    state.dailyMetrics = { lessonsToday: 0, maxComboToday: 0, audioToday: 0, speedRunsToday: 0, dailyPlanRunsToday: 0, freeHeartRefillsToday: 0, pronXpToday: 0, claimedQuests: [] };
+    state.dailyMetrics = { lessonsToday: 0, maxComboToday: 0, audioToday: 0, speedRunsToday: 0, dailyPlanRunsToday: 0, freeHeartRefillsToday: 0, pronXpToday: 0, roleplayDoneToday: 0, claimedQuests: [] };
     state.lastDate = tk;
     return true;
   }
@@ -883,9 +896,10 @@
     if ($("mistakeCard")) $("mistakeCard").hidden = true;
     if ($("srsReviewCard")) $("srsReviewCard").hidden = true;
     if ($("weakDrillLabel")) {
-      if (state.mistakeIds.length > 0 || dueWords.length > 0) {
+      var gMistakes = (state.mistakeGrammarIds || []).length;
+      if (state.mistakeIds.length > 0 || gMistakes > 0 || dueWords.length > 0) {
         $("weakDrillLabel").textContent =
-          "คำผิด " + state.mistakeIds.length + " • รอทวน " + dueWords.length + " คำ";
+          "ศัพท์ผิด " + state.mistakeIds.length + (gMistakes ? " • ไวยากรณ์ " + gMistakes : "") + " • รอทวน " + dueWords.length + " คำ";
       } else {
         $("weakDrillLabel").textContent = "ทวน 6 คำสำคัญ • เติมหัวใจฟรี";
       }
@@ -894,49 +908,271 @@
     renderQuests();
   }
 
+  function startTinglishSet(setObj) {
+    if (!setObj || !Array.isArray(setObj.items)) return;
+    var exercises = setObj.items.map(function (it) {
+      return Object.assign({ type: "tinglish-fix", _grammarMistakeId: "tinglish::" + it.id }, it);
+    });
+    startLesson({ id: "tinglish", title: "แก้กับดักภาษาอังกฤษคนไทย" }, {
+      id: setObj.id,
+      num: "ชุด " + setObj.order,
+      label: setObj.title,
+      isTinglishStage: true,
+      customExercises: exercises
+    });
+  }
+
+  function findNextVocabTarget(preferredLevelId) {
+    var cats = DATA.categories || [];
+    var catById = {};
+    cats.forEach(function (c, idx) { catById[c.id] = { cat: c, idx: idx }; });
+    var orderedCats = [];
+    LEARNING_TRACKS.forEach(function (tr) {
+      (tr.catIds || []).forEach(function (cid) {
+        if (catById[cid]) orderedCats.push(catById[cid]);
+      });
+    });
+    cats.forEach(function (c, idx) {
+      if (!orderedCats.some(function (o) { return o.cat.id === c.id; })) {
+        orderedCats.push({ cat: c, idx: idx });
+      }
+    });
+
+    var lvlOrder = [preferredLevelId || "beginner", "beginner", "intermediate", "advanced"];
+    var tried = {};
+    for (var l = 0; l < lvlOrder.length; l++) {
+      var lvlId = lvlOrder[l];
+      if (tried[lvlId]) continue;
+      tried[lvlId] = true;
+      var lvlMeta = getLevelMeta(lvlId);
+      for (var c = 0; c < orderedCats.length; c++) {
+        var entry = orderedCats[c];
+        var metas = getUnitLessonsMeta(entry.cat, lvlId);
+        for (var m = 0; m < metas.length; m++) {
+          if (state.completedLessons.indexOf(metas[m].id) === -1) {
+            return {
+              cat: entry.cat,
+              catIdx: entry.idx,
+              lvlId: lvlId,
+              lvlName: lvlMeta ? lvlMeta.name : lvlId,
+              meta: metas[m]
+            };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function computeSmartRecommendations() {
+    var completed = state.completedLessons || [];
+    var mistakes = state.mistakeIds || [];
+    var dueWords = getDueSrsWords();
+    var recs = [];
+
+    // 0. True beginner starter milestones (until done or user tests out via placement)
+    if (!state.placementLevel) {
+      if (completed.indexOf("grammar-S0") === -1) {
+        recs.push({
+          kicker: "เริ่มต้น 0→1 สำหรับมือใหม่",
+          title: "ด่าน 0: ปูพื้นจากศูนย์ (สระ A E I O U & อ่านคำง่ายๆ)",
+          sub: "เข้าใจหลักออกเสียงใน 3 นาที ทำให้อ่านคำศัพท์อังกฤษออกเร็วขึ้น 3 เท่า",
+          btnLabel: "เริ่มด่าน 0",
+          run: function () {
+            var s0 = GRAMMAR_STAGES.find(function (s) { return s.id === "grammar-S0"; }) || GRAMMAR_STAGES[0];
+            if (s0) startGrammarStage(s0);
+          }
+        });
+      }
+      if (completed.indexOf("cat-daily-beginner-C1-L1") === -1) {
+        recs.push({
+          kicker: "บทแรกที่แนะนำสำหรับคุณ",
+          title: "คำศัพท์ชุดแรก: ทักทายและคำพื้นฐาน (Hello, Please, Sorry)",
+          sub: "ฝึก 4 คำสำคัญพร้อมภาพประกอบและเสียงพากย์ช้าๆ",
+          btnLabel: "เริ่มบทที่ 1",
+          run: function () { openUnitDetail(0, "beginner"); }
+        });
+      }
+      if (completed.indexOf("grammar-S1") === -1) {
+        recs.push({
+          kicker: "ต่อยอดแต่งประโยคแรก",
+          title: "พื้นฐานแต่งประโยค: 7 คำสรรพนาม (I, You, We, They, He, She, It)",
+          sub: "นำคำที่เพิ่งเรียนมาต่อเป็นประโยคสั้นๆ พูดสื่อสารได้จริง",
+          btnLabel: "หัดแต่งประโยค",
+          run: function () {
+            var s1 = GRAMMAR_STAGES.find(function (s) { return s.id === "grammar-S1"; });
+            if (s1) startGrammarStage(s1);
+          }
+        });
+      }
+      if (completed.indexOf("story-story-first-steps") === -1) {
+        recs.push({
+          kicker: "ลองสนามจริง (3 คำ)",
+          title: "สถานการณ์ก้าวแรก: ทักทายและสั่งน้ำที่คาเฟ่",
+          sub: "จำลองสถานการณ์สั้นๆ ใช้คำพื้นฐานโต้ตอบได้ทันที",
+          btnLabel: "เริ่มคุยจริง",
+          run: function () { openStory("story-first-steps"); }
+        });
+      }
+    }
+
+    var goalGap = Math.max(0, DAILY_GOAL_XP - Number(state.dailyXp || 0));
+    var goalTag = goalGap > 0
+      ? "อีก " + goalGap + " XP ครบเป้าวันนี้ • แนะนำ:"
+      : "เป้าวันนี้ครบแล้ว ✓ • ก้าวถัดไปที่แนะนำ:";
+
+    // 1. Urgent Memory Rescue (mistakes / due SRS)
+    if (mistakes.length >= 3 || dueWords.length >= 4) {
+      recs.push({
+        kicker: "สมองกำลังจะลืม • แนะนำรีบซ่อม",
+        title: "เจาะจุดอ่อน 3 นาที (คำผิด " + mistakes.length + " • ถึงรอบทวน " + dueWords.length + " คำ)",
+        sub: "ทวนคำที่พลาดบ่อยและคำที่ใกล้ลืมเพื่อล็อกลงความจำระยะยาว",
+        btnLabel: "ซ่อมทันที",
+        run: startWeakSpotDrill
+      });
+    }
+
+    // 2. Smart CAT Placement opportunity for users who haven't tested yet after some progress
+    var vocabDoneCount = completed.filter(function (id) { return id.indexOf("-C") !== -1; }).length;
+    if (!state.placementLevel && vocabDoneCount >= 4) {
+      recs.push({
+        kicker: "เช็กระดับ & ข้ามบทที่ง่ายเกินไป",
+        title: "ทำแบบทดสอบวัดระดับอัจฉริยะ (CAT) เพื่อปลดล็อกข้ามบทพื้นฐาน (+10 XP)",
+        sub: "ระบบปรับความยากอัตโนมัติใน 7 ข้อ และข้ามบทง่ายให้อัตโนมัติถ้าคุณมีพื้นฐานแล้ว",
+        btnLabel: "วัดระดับเลย",
+        run: startPlacementTest
+      });
+    }
+
+    // 3. Grammar / Tinglish / Story / Vocab balanced progression
+    var prefLvl = state.placementLevel || currentLevelId || "beginner";
+    var nextVocab = findNextVocabTarget(prefLvl);
+    var nextGrammar = GRAMMAR_STAGES.find(function (s) { return completed.indexOf(s.id) === -1; });
+    var tinglishSets = (DATA && DATA.TINGLISH_SETS) || [];
+    var nextTinglish = tinglishSets.find(function (t) { return completed.indexOf(t.id) === -1; });
+    var stories = (DATA && DATA.stories) || [];
+    var nextStory = stories.find(function (st) {
+      return completed.indexOf("story-" + st.id) === -1 && (!state.placementLevel || st.difficulty === prefLvl || prefLvl === "beginner");
+    }) || stories.find(function (st) { return completed.indexOf("story-" + st.id) === -1; });
+
+    var preferGrammarNow = nextGrammar && (vocabDoneCount > 0 && vocabDoneCount % 3 === 2);
+    if (preferGrammarNow) {
+      recs.push({
+        kicker: goalTag + " เสริมโครงสร้างประโยค",
+        title: nextGrammar.title,
+        sub: nextGrammar.subtitle,
+        btnLabel: "เรียนไวยากรณ์",
+        run: function () { startGrammarStage(nextGrammar); }
+      });
+    }
+
+    if (nextVocab) {
+      recs.push({
+        kicker: goalTag + " เส้นทางหลัก",
+        title: "หมวด" + nextVocab.cat.title + " • " + nextVocab.lvlName + " (บทที่ " + nextVocab.meta.chapterNum + " " + nextVocab.meta.label + ")",
+        sub: "ฝึกต่อเนื่องในระดับ" + nextVocab.lvlName + " เก็บ +10 XP และปลดล็อกบทถัดไป",
+        btnLabel: "ลุยด่านนี้",
+        run: function () { startLesson(nextVocab.cat, nextVocab.meta); }
+      });
+    }
+
+    if (nextTinglish && vocabDoneCount >= 2) {
+      recs.push({
+        kicker: goalTag + " แก้กับดักคนไทย",
+        title: "Tinglish Fixer: " + nextTinglish.title,
+        sub: nextTinglish.subtitle,
+        btnLabel: "แก้ 8 กับดัก",
+        run: function () { startTinglishSet(nextTinglish); }
+      });
+    }
+
+    if (nextStory) {
+      recs.push({
+        kicker: goalTag + " ฝึกใช้ในสถานการณ์จริง",
+        title: "จำลองสถานการณ์: " + nextStory.titleTh,
+        sub: nextStory.setting + " • สนทนาโต้ตอบจริง (+ " + nextStory.xpReward + " XP)",
+        btnLabel: "เข้าสู่ฉาก",
+        run: function () { openStory(nextStory.id); }
+      });
+    }
+
+    if (nextGrammar && !preferGrammarNow) {
+      recs.push({
+        kicker: goalTag + " แต่งประโยค",
+        title: nextGrammar.title,
+        sub: nextGrammar.subtitle,
+        btnLabel: "ฝึกแต่งประโยค",
+        run: function () { startGrammarStage(nextGrammar); }
+      });
+    }
+
+    if (Number((state.dailyMetrics && state.dailyMetrics.pronXpToday) || 0) === 0) {
+      recs.push({
+        kicker: goalTag + " ฝึกพูด & ออกเสียง",
+        title: "ห้องฝึกออกเสียงจุดตาย R/L, V/W, TH & Shadowing",
+        sub: "ฝึกแยกเสียงและพูดตามทีละคำ เก็บโบนัสสูงสุด +30 XP/วัน",
+        btnLabel: "เข้าห้องฝึกพูด",
+        run: function () {
+          switchView("pronunciation");
+          if (PRON && typeof PRON.open === "function") {
+            PRON.open({
+              hidePhonetics: Boolean(state.hidePhonetics),
+              onRewardXp: function (amt) {
+                var earnedToday = Number(state.dailyMetrics.pronXpToday || 0);
+                var allowed = Math.max(0, Math.min(Number(amt || 0), 30 - earnedToday));
+                if (allowed > 0) {
+                  state.dailyMetrics.pronXpToday = earnedToday + allowed;
+                  addEarnedXp(allowed);
+                  saveState(true);
+                  updateHud();
+                }
+              }
+            });
+          }
+        }
+      });
+    }
+
+    if (!recs.length) {
+      recs.push({
+        kicker: "ท้าทายความไว & ทบทวนศัพท์",
+        title: "โหมดจับเวลา 60 วินาที หรือ แผนฝึกด่วน 5 นาที",
+        sub: "รักษาสถิติความคล่องและทบทวนคำศัพท์ให้แม่นขึ้นทุกวัน",
+        btnLabel: "เริ่มฝึกด่วน",
+        run: startDailyPlan
+      });
+    }
+
+    return recs;
+  }
+
   function renderGuidedNextCard() {
     var card = $("guidedNextCard");
+    var kickerEl = $("guidedNextKicker");
     var titleEl = $("guidedNextTitle");
     var subEl = $("guidedNextSub");
     var btn = $("btnGuidedNext");
+    var cycleBtn = $("btnCycleGuidedNext");
     if (!card || !titleEl || !subEl || !btn) return;
 
-    var completed = state.completedLessons || [];
-    var actionFn = null;
-
-    if (completed.indexOf("grammar-S0") === -1) {
-      titleEl.textContent = "ด่าน 0: ปูพื้นจากศูนย์ (สระ A E I O U & อ่านคำง่ายๆ)";
-      subEl.textContent = "เริ่มจากทำความเข้าใจหลักออกเสียง 3 นาที อ่านคำศัพท์เองได้ไวขึ้น 3 เท่า";
-      btn.textContent = "เริ่มด่าน 0";
-      actionFn = function () {
-        var s0 = GRAMMAR_STAGES.find(function (s) { return s.id === "grammar-S0"; }) || GRAMMAR_STAGES[0];
-        if (s0) startGrammarStage(s0);
-      };
-    } else if (completed.indexOf("cat-daily-beginner-C1-L1") === -1) {
-      titleEl.textContent = "ด่านแรก: ทักทายและคำพื้นฐาน (Hello, Please, Sorry)";
-      subEl.textContent = "เรียนรู้คำศัพท์ชุดแรกพร้อมภาพประกอบและเสียงพากย์ช้าๆ";
-      btn.textContent = "เริ่มบทที่ 1";
-      actionFn = function () { openUnitDetail(0, "beginner"); };
-    } else if (completed.indexOf("grammar-S1") === -1) {
-      titleEl.textContent = "ต่อยอดแต่งประโยคแรก: I, You, We, They, He, She, It";
-      subEl.textContent = "รู้คำศัพท์ชุดแรกแล้ว มาหัดแต่งประโยคง่ายๆ ด้วย 7 คำสรรพนามหลักกัน";
-      btn.textContent = "หัดแต่งประโยค";
-      actionFn = function () {
-        var s1 = GRAMMAR_STAGES.find(function (s) { return s.id === "grammar-S1"; });
-        if (s1) startGrammarStage(s1);
-      };
-    } else if (completed.indexOf("story-story-first-steps") === -1) {
-      titleEl.textContent = "ลองสนามจริง: สั่งน้ำและทักทายที่คาเฟ่ (สั้นๆ 3 คำ)";
-      subEl.textContent = "จำลองสถานการณ์สั้นๆ ใช้คำที่เพิ่งเรียนมาพูดโต้ตอบได้จริง";
-      btn.textContent = "ลองจำลองสถานการณ์";
-      actionFn = function () { openStory("story-first-steps"); };
-    } else {
+    cachedSmartRecs = computeSmartRecommendations();
+    if (!cachedSmartRecs.length) {
       card.hidden = true;
       return;
     }
+    if (guidedRecIndex >= cachedSmartRecs.length) guidedRecIndex = 0;
+    var rec = cachedSmartRecs[guidedRecIndex];
 
+    if (kickerEl) kickerEl.textContent = rec.kicker + (cachedSmartRecs.length > 1 ? " (" + (guidedRecIndex + 1) + "/" + cachedSmartRecs.length + ")" : "");
+    titleEl.textContent = rec.title;
+    subEl.textContent = rec.sub;
+    btn.textContent = rec.btnLabel || "ไปเลย";
+    btn.onclick = rec.run;
+
+    if (cycleBtn) {
+      cycleBtn.hidden = cachedSmartRecs.length <= 1;
+    }
     card.hidden = false;
-    btn.onclick = actionFn;
   }
 
   function spawnConfetti() {
@@ -1179,6 +1415,9 @@
     }
     if (currentView === "minigame" && viewName !== "minigame" && MINIGAMES) {
       MINIGAMES.stop();
+    }
+    if (currentView === "vocab" && viewName !== "vocab" && typeof stopVocabAudioLoop === "function") {
+      stopVocabAudioLoop();
     }
     currentView = viewName;
     if (!(options && options.fromPopState) && prevView !== viewName && window.history && typeof window.history.pushState === "function") {
@@ -2023,6 +2262,69 @@
   var VOCAB_PAGE_SIZE = 48;
   var vocabShownCount = VOCAB_PAGE_SIZE;
   var vocabSearchTimer = null;
+  var vocabBookmarkedOnly = false;
+  var vocabLoopState = { active: false, timerId: null, list: [], idx: 0 };
+
+  function stopVocabAudioLoop() {
+    if (vocabLoopState.timerId) {
+      clearTimeout(vocabLoopState.timerId);
+      vocabLoopState.timerId = null;
+    }
+    vocabLoopState.active = false;
+    var bar = $("vocabAudioLoopBar");
+    if (bar) bar.hidden = true;
+    var btn = $("btnVocabAudioLoop");
+    if (btn) btn.textContent = "🔊 ฟังทวนอัตโนมัติ";
+    document.querySelectorAll(".vocab-card.is-loop-playing").forEach(function (el) {
+      el.classList.remove("is-loop-playing");
+    });
+  }
+
+  function stepVocabAudioLoop() {
+    if (!vocabLoopState.active || !vocabLoopState.list.length) {
+      stopVocabAudioLoop();
+      return;
+    }
+    if (vocabLoopState.idx >= vocabLoopState.list.length) {
+      vocabLoopState.idx = 0;
+    }
+    var item = vocabLoopState.list[vocabLoopState.idx];
+    if ($("vocabLoopNowPlaying")) {
+      $("vocabLoopNowPlaying").textContent = item.word + " — " + item.meaningTh + " (" + (vocabLoopState.idx + 1) + "/" + vocabLoopState.list.length + ")";
+    }
+    document.querySelectorAll(".vocab-card.is-loop-playing").forEach(function (el) {
+      el.classList.remove("is-loop-playing");
+    });
+    var activeCard = document.querySelector('.vocab-card[data-word-id="' + item.id + '"]');
+    if (activeCard) {
+      activeCard.classList.add("is-loop-playing");
+    }
+
+    AUDIO.speakEnglish(item.word, false);
+    vocabLoopState.timerId = setTimeout(function () {
+      if (!vocabLoopState.active) return;
+      AUDIO.speakThai(item.meaningTh, 0, true);
+      vocabLoopState.timerId = setTimeout(function () {
+        if (!vocabLoopState.active) return;
+        vocabLoopState.idx += 1;
+        stepVocabAudioLoop();
+      }, 2200);
+    }, 1250);
+  }
+
+  function startVocabAudioLoop(words) {
+    if (!words || !words.length) {
+      showToast("ไม่มีคำศัพท์ให้เล่น", "ลองเลือกหมวดหมู่หรือล้างตัวกรองก่อนนะครับ");
+      return;
+    }
+    stopVocabAudioLoop();
+    vocabLoopState.active = true;
+    vocabLoopState.list = words.slice(0, 60);
+    vocabLoopState.idx = 0;
+    if ($("vocabAudioLoopBar")) $("vocabAudioLoopBar").hidden = false;
+    if ($("btnVocabAudioLoop")) $("btnVocabAudioLoop").textContent = "⏹ หยุดฟังวน";
+    stepVocabAudioLoop();
+  }
 
   function renderVocabBook(resetPage) {
     if (resetPage !== false) {
@@ -2031,6 +2333,12 @@
     var query = ($("vocabSearchInput").value || "").trim().toLowerCase();
     var unitFilter = $("vocabUnitFilter").value;
     var levelFilter = $("vocabLevelFilter") ? $("vocabLevelFilter").value : "all";
+    var bmIds = Array.isArray(state.bookmarkedIds) ? state.bookmarkedIds : [];
+    if ($("btnVocabFilterBookmarked")) {
+      $("btnVocabFilterBookmarked").classList.toggle("is-saved", vocabBookmarkedOnly);
+      $("btnVocabFilterBookmarked").textContent = (vocabBookmarkedOnly ? "★ " : "☆ ") + "คำที่ปักหมุด (" + bmIds.length + ")";
+    }
+
     var grid = $("vocabGrid");
     grid.innerHTML = "";
 
@@ -2038,6 +2346,7 @@
     if (oldMore) oldMore.remove();
 
     var words = getAllWords().filter(function (w) {
+      if (vocabBookmarkedOnly && bmIds.indexOf(w.id) === -1) return false;
       if (unitFilter !== "all" && w.unitId !== unitFilter) return false;
       if (levelFilter !== "all" && w.levelId !== levelFilter) return false;
       if (!query) return true;
@@ -2050,7 +2359,9 @@
 
     if (words.length === 0) {
       grid.innerHTML =
-        '<p class="muted">ไม่พบคำศัพท์ที่ค้นหา ลองพิมพ์คำอื่นดูนะครับ</p>';
+        '<p class="muted">' +
+        (vocabBookmarkedOnly ? "ยังไม่มีคำที่ปักหมุดไว้ กด ☆ ปักหมุดคำยากจากหน้าเรียนหรือสมุดศัพท์ได้เลยครับ" : "ไม่พบคำศัพท์ที่ค้นหา ลองพิมพ์คำอื่นดูนะครับ") +
+        "</p>";
       return;
     }
 
@@ -2062,6 +2373,8 @@
         state.masteredIds.length +
         " จาก " +
         getAllWords().length +
+        " คำ • ปักหมุด " +
+        bmIds.length +
         " คำ • กำลังแสดง " +
         visibleWords.length +
         " / " +
@@ -2071,8 +2384,10 @@
 
     visibleWords.forEach(function (w) {
       var isMastered = state.masteredIds.indexOf(w.id) !== -1;
+      var isSaved = bmIds.indexOf(w.id) !== -1;
       var card = document.createElement("div");
       card.className = "vocab-card";
+      card.setAttribute("data-word-id", w.id);
 
       card.innerHTML =
         '<div class="vocab-card-top">' +
@@ -2081,7 +2396,7 @@
           ? '<span class="mastered-tag">จำได้แล้ว</span>'
           : '<span class="pos-badge">' + w.unitTitle.split(":")[0] + " • " + w.levelName + "</span>") +
         "</div>" +
-        '<div class="vocab-word-en">' + w.word + "</div>" +
+        '<div class="vocab-word-en">' + formatPhonicsWordHtml(w.word) + "</div>" +
         '<div class="vocab-phonetic">' + (state.hidePhonetics ? "คำอ่าน: (ซ่อนเพื่อฝึกอ่านจริง)" : "คำอ่าน: " + w.phoneticTh) + "</div>" +
         '<div class="vocab-meaning-th">' + w.meaningTh + "</div>" +
         '<div class="vocab-example"><strong>' + w.exampleEn + "</strong><br>" + w.exampleTh + "</div>";
@@ -2105,8 +2420,25 @@
         AUDIO.speakEnglish(w.word, true);
       });
 
+      var btnBm = document.createElement("button");
+      btnBm.type = "button";
+      btnBm.className = "btn btn-outline btn-sm bookmark-toggle-btn" + (isSaved ? " is-saved" : "");
+      btnBm.textContent = isSaved ? "★" : "☆";
+      btnBm.title = isSaved ? "นำออกจากคำที่ปักหมุด" : "ปักหมุดคำนี้";
+      btnBm.setAttribute("aria-label", btnBm.title);
+      btnBm.addEventListener("click", function () {
+        var nowSaved = toggleWordBookmark(w.id);
+        btnBm.classList.toggle("is-saved", nowSaved);
+        btnBm.textContent = nowSaved ? "★" : "☆";
+        if (vocabBookmarkedOnly) renderVocabBook(false);
+        else if ($("btnVocabFilterBookmarked")) {
+          $("btnVocabFilterBookmarked").textContent = "☆ คำที่ปักหมุด (" + (state.bookmarkedIds || []).length + ")";
+        }
+      });
+
       actions.appendChild(btnNormal);
       actions.appendChild(btnSlow);
+      actions.appendChild(btnBm);
       card.appendChild(actions);
       grid.appendChild(card);
     });
@@ -2484,6 +2816,88 @@
     }
   }
 
+  function formatPhonicsWordHtml(rawWord) {
+    var tokens = String(rawWord || "").split(/(\s+)/);
+    return tokens.map(function (tok) {
+      if (/^\s+$/.test(tok)) return tok;
+      var lower = tok.toLowerCase();
+      var chars = tok.split("");
+      var silentIdx = {};
+
+      if (/^wr[a-z]+/.test(lower)) silentIdx[0] = true;
+      if (/^kn[a-z]+/.test(lower)) silentIdx[0] = true;
+      if (/mb$/.test(lower) && tok.length >= 4) silentIdx[tok.length - 1] = true;
+      var ghPos = lower.indexOf("igh");
+      if (ghPos !== -1) {
+        silentIdx[ghPos + 1] = true;
+        silentIdx[ghPos + 2] = true;
+      }
+      var vowelCount = (lower.match(/[aeiou]/g) || []).length;
+      if (vowelCount >= 2 && /[bcdfghjklmnpqrstvwxyz]e$/i.test(lower) && !/(ce|ge|ee|the|he|she|we|me)$/i.test(lower)) {
+        silentIdx[tok.length - 1] = true;
+      }
+      if (vowelCount >= 2 && /(ice|ace|ake|ate|ime|ome|one|ube|use)$/i.test(lower)) {
+        silentIdx[tok.length - 1] = true;
+      }
+
+      return chars.map(function (ch, idx) {
+        var safeCh = escapeHtml(ch);
+        if (silentIdx[idx]) return '<span class="ph-silent" title="ตัวใบ้ (ไม่ออกเสียงชัดเจน)">' + safeCh + "</span>";
+        if (/[aeiouAEIOU]/.test(ch)) return '<span class="ph-vowel" title="เสียงสระ">' + safeCh + "</span>";
+        return safeCh;
+      }).join("");
+    }).join("");
+  }
+
+  function getWordDialectTip(w, lang) {
+    if (!w) return "";
+    if (DATA && typeof DATA.getDialectTip === "function") {
+      return DATA.getDialectTip(w, lang);
+    }
+    if (lang === "isan") return w.tipIsan || w.tipTh || "";
+    if (lang === "north" && w.tipNorth) return w.tipNorth;
+    if (lang === "south" && w.tipSouth) return w.tipSouth;
+    return w.tipTh || "";
+  }
+
+  function buildClozeExercise(w, pool, unitId) {
+    if (!w || !w.word || !w.exampleEn || !w.exampleTh) return null;
+    var rawWord = w.word.trim();
+    if (!rawWord || rawWord.split(/\s+/).length > 2) return null;
+    var escaped = rawWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    var re = new RegExp("\\b" + escaped + "\\b", "i");
+    if (!re.test(w.exampleEn)) return null;
+    var tokCnt = w.exampleEn.trim().split(/\s+/).length;
+    if (tokCnt < 3 || tokCnt > 14) return null;
+
+    var blankSentence = w.exampleEn.replace(re, "____");
+    var opts = shuffle([w].concat(pickUniqueDistractors(pool, w, 3, unitId)));
+    return {
+      type: "cloze",
+      word: w,
+      blankSentence: blankSentence,
+      fullSentence: w.exampleEn,
+      sentenceTh: w.exampleTh,
+      options: opts
+    };
+  }
+
+  function toggleWordBookmark(wordId) {
+    if (!wordId) return false;
+    if (!Array.isArray(state.bookmarkedIds)) state.bookmarkedIds = [];
+    var idx = state.bookmarkedIds.indexOf(wordId);
+    var saved = false;
+    if (idx === -1) {
+      state.bookmarkedIds.push(wordId);
+      saved = true;
+    } else {
+      state.bookmarkedIds.splice(idx, 1);
+    }
+    saveState();
+    AUDIO.playPop();
+    return saved;
+  }
+
   function renderStudyCard() {
     var ctx = getStudyContext();
     if (!ctx || !ctx.words.length) return;
@@ -2501,14 +2915,26 @@
     $("studyStepLabel").textContent = (currentStudy.wordIndex + 1) + " / " + total;
     $("studyPos").textContent = word.pos;
     $("studyOrderTag").textContent = "คำที่ " + (currentStudy.wordIndex + 1);
-    $("studyWord").textContent = word.word;
+    $("studyWord").innerHTML = formatPhonicsWordHtml(word.word);
     $("studyPhonetic").textContent = state.hidePhonetics
       ? "คำอ่าน: (ซ่อนอยู่ — กดฟังเสียงแล้วลองอ่านเอง)"
       : "คำอ่าน: " + word.phoneticTh;
     $("studyMeaning").textContent = word.meaningTh;
     $("studyExampleEn").textContent = '"' + word.exampleEn + '"';
     $("studyExampleTh").textContent = word.exampleTh;
-    $("studyTipText").textContent = isIsan ? word.tipIsan : word.tipTh;
+    $("studyTipText").textContent = getWordDialectTip(word, state.assistantLang);
+
+    var bmBtn = $("btnStudyBookmark");
+    if (bmBtn) {
+      var isBm = (state.bookmarkedIds || []).indexOf(word.id) !== -1;
+      bmBtn.classList.toggle("is-saved", isBm);
+      bmBtn.textContent = isBm ? "★ ปักหมุดแล้ว" : "☆ ปักหมุดคำยาก";
+      bmBtn.onclick = function () {
+        var saved = toggleWordBookmark(word.id);
+        bmBtn.classList.toggle("is-saved", saved);
+        bmBtn.textContent = saved ? "★ ปักหมุดแล้ว" : "☆ ปักหมุดคำยาก";
+      };
+    }
 
     $("btnStudyPrev").disabled = currentStudy.wordIndex === 0;
     $("btnStudyNext").textContent =
@@ -2757,6 +3183,9 @@
       if (revSent) {
         exercises.push({ type: "sentence", sentence: revSent });
       }
+      var clozeRev = (targetWords[6] && buildClozeExercise(targetWords[6], pool, unitId)) ||
+        (targetWords[2] && buildClozeExercise(targetWords[2], pool, unitId));
+      if (clozeRev) exercises.push(clozeRev);
       var revSpeak = targetWords[7] || targetWords[6] || targetWords[0];
       if (revSpeak) {
         exercises.push({ type: "speak", word: revSpeak });
@@ -2811,6 +3240,9 @@
       null;
 
     if (meta.num === "2") {
+      var clozeL2 = (targetWords[2] && buildClozeExercise(targetWords[2], pool, unitId)) ||
+        (targetWords[1] && buildClozeExercise(targetWords[1], pool, unitId));
+      if (clozeL2) exercises.push(clozeL2);
       var speakWord = fourthWord || targetWords[targetWords.length - 1] || targetWords[0];
       if (speakWord) exercises.push({ type: "speak", word: speakWord });
     } else if (meta.num !== "1" && spellCandidate) {
@@ -2929,6 +3361,27 @@
     return all.filter(function (w) { return learnedIds[w.id]; });
   }
 
+  function resolveGrammarMistakeExercise(mgId) {
+    if (!mgId || typeof mgId !== "string") return null;
+    if (mgId.indexOf("tinglish::") === 0) {
+      var tid = mgId.slice("tinglish::".length);
+      var sets = (DATA && DATA.TINGLISH_SETS) || [];
+      for (var i = 0; i < sets.length; i++) {
+        var found = (sets[i].items || []).find(function (it) { return it.id === tid; });
+        if (found) return Object.assign({ type: "tinglish-fix", _grammarMistakeId: mgId }, found);
+      }
+      return null;
+    }
+    var parts = mgId.split("::");
+    var stId = parts[0];
+    var qIdx = parseInt(parts[1], 10);
+    var st = GRAMMAR_STAGES.find(function (g) { return g.id === stId; });
+    if (st && st.exercises && st.exercises[qIdx] && st.exercises[qIdx].type === "grammar-mc") {
+      return Object.assign({ _grammarMistakeId: mgId }, st.exercises[qIdx]);
+    }
+    return null;
+  }
+
   function startWeakSpotDrill() {
     var all = getAllWords();
     var seen = {};
@@ -2973,9 +3426,29 @@
     }
 
     if (!picked.length) picked = all.slice(0, 6);
+
+    var drillExercises = [];
+    picked.forEach(function (w, idx) {
+      var lvlPool = getLevelDistractorPool(null, w.levelId);
+      if (needsIntro) drillExercises.push({ type: "intro", word: w });
+      var opts = shuffle([w].concat(pickUniqueDistractors(lvlPool, w, 3, w.unitId)));
+      drillExercises.push({
+        type: idx % 2 === 0 ? "mc-en-to-th" : "listen",
+        word: w,
+        options: opts
+      });
+    });
+
+    // 5. Append up to 2 missed Grammar / Tinglish traps so mistakes across skills are also drilled!
+    var gmIds = Array.isArray(state.mistakeGrammarIds) ? state.mistakeGrammarIds.slice(0, 2) : [];
+    gmIds.forEach(function (mgId) {
+      var resolved = resolveGrammarMistakeExercise(mgId);
+      if (resolved) drillExercises.push(resolved);
+    });
+
     startLesson(
       { id: "weak-spot-drill", title: "เจาะจุดอ่อน 3 นาที" },
-      { id: "weak-spot-drill", num: "เจาะจุดอ่อน", label: "ฝึกคำที่พลาดบ่อย & ใกล้ลืม", words: picked, isSrsReview: true, needsIntro: needsIntro }
+      { id: "weak-spot-drill", num: "เจาะจุดอ่อน", label: "ฝึกคำ & ไวยากรณ์ที่พลาดบ่อย", words: picked, isSrsReview: true, isMistakeReview: true, needsIntro: needsIntro, customExercises: drillExercises }
     );
   }
 
@@ -3073,16 +3546,61 @@
       renderSpeakExercise(stage, ex);
       actionBtn.hidden = true;
       AUDIO.speakEnglish(ex.word.word, false);
+    } else if (ex.type === "cloze") {
+      renderClozeExercise(stage, ex);
+      actionBtn.hidden = true;
     }
     if (promptLabel && stage) {
       stage.insertAdjacentHTML("afterbegin", promptLabel);
     }
   }
 
+  function renderClozeExercise(stage, ex) {
+    var w = ex.word;
+    stage.innerHTML =
+      '<div class="exercise-prompt-label">เติมคำศัพท์ลงในประโยคจริง (Context Cloze)</div>' +
+      '<h2 class="exercise-title">เลือกคำศัพท์ที่เหมาะกับประโยคนี้ที่สุด:</h2>' +
+      '<div class="word-showcase">' +
+        '<div class="cloze-sentence-en">' + escapeHtml(ex.blankSentence) + "</div>" +
+        '<p class="grammar-q-th" style="margin:6px 0 10px;">แปลว่า: "' + escapeHtml(ex.sentenceTh) + '"</p>' +
+        '<div class="word-showcase-audio"><button type="button" class="btn btn-outline btn-xs" id="btnClozeSpeak">🔊 ฟังเสียงประโยคเต็ม</button></div>' +
+      "</div>" +
+      '<div class="options-grid" id="mcOptionsGrid"></div>';
+
+    if ($("btnClozeSpeak")) {
+      $("btnClozeSpeak").addEventListener("click", function () {
+        AUDIO.speakEnglish(ex.fullSentence, false);
+      });
+    }
+
+    var grid = $("mcOptionsGrid");
+    (ex.options || []).forEach(function (opt, idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-card option-card-en";
+      btn.setAttribute("data-opt-id", opt.id);
+      btn.innerHTML =
+        '<span class="option-key">' + (idx + 1) + "</span>" +
+        '<span class="option-text-stack">' +
+          '<span class="option-word-en">' + escapeHtml(opt.word) + "</span>" +
+          (!state.hidePhonetics && opt.phoneticTh ? '<span class="option-phonetic-sub">' + escapeHtml(opt.phoneticTh) + "</span>" : "") +
+        "</span>";
+      btn.addEventListener("click", function () {
+        if (currentLesson.checked) return;
+        currentLesson.selection = opt.id;
+        grid.querySelectorAll(".option-card").forEach(function (c) {
+          c.classList.toggle("is-selected", c === btn);
+        });
+        checkExerciseAnswer(ex);
+      });
+      grid.appendChild(btn);
+    });
+  }
+
   function renderIntroExercise(stage, ex) {
     var w = ex.word;
-    var isIsan = state.assistantLang === "isan";
     var alreadyMastered = state.masteredIds.indexOf(w.id) !== -1;
+    var isBookmarked = (state.bookmarkedIds || []).indexOf(w.id) !== -1;
 
     var introImgHtml = "";
     if (PICCARDS && typeof PICCARDS.getCardSvg === "function") {
@@ -3101,7 +3619,8 @@
       "</h2>" +
       '<div class="word-showcase intro-has-pic">' +
       introImgHtml +
-      '<div class="word-showcase-en">' + w.word + "</div>" +
+      '<div class="word-showcase-en">' + formatPhonicsWordHtml(w.word) + "</div>" +
+      '<div class="phonics-legend">สีฟ้า = สระ (A E I O U) • สีจาง = ตัวใบ้ไม่ออกเสียง</div>' +
       '<div class="word-showcase-phonetic">' +
       (state.hidePhonetics ? "ซ่อนคำอ่านไทยอยู่" : "คำอ่าน: " + w.phoneticTh) +
       " • ความหมาย: " + w.meaningTh + "</div>" +
@@ -3116,7 +3635,7 @@
       " (" +
       w.exampleTh +
       ")<br><strong>" + escapeHtml(getCharName()) + "แนะนำ:</strong> " +
-      (isIsan ? w.tipIsan : w.tipTh) +
+      getWordDialectTip(w, state.assistantLang) +
       "</div>";
 
     var audioRow = $("introAudioBtns");
@@ -3136,8 +3655,19 @@
       AUDIO.speakEnglish(w.word, true);
     });
 
+    var bBookmark = document.createElement("button");
+    bBookmark.type = "button";
+    bBookmark.className = "btn btn-outline btn-sm bookmark-toggle-btn" + (isBookmarked ? " is-saved" : "");
+    bBookmark.textContent = isBookmarked ? "★ ปักหมุดแล้ว" : "☆ ปักหมุดคำยาก";
+    bBookmark.addEventListener("click", function () {
+      var saved = toggleWordBookmark(w.id);
+      bBookmark.classList.toggle("is-saved", saved);
+      bBookmark.textContent = saved ? "★ ปักหมุดแล้ว" : "☆ ปักหมุดคำยาก";
+    });
+
     audioRow.appendChild(b1);
     audioRow.appendChild(b2);
+    audioRow.appendChild(bBookmark);
   }
 
   function renderMcEnToTh(stage, ex) {
@@ -4078,6 +4608,15 @@
         if (id === ex.word.id) card.classList.add("is-correct");
         else if (id === currentLesson.selection && !isCorrect) card.classList.add("is-wrong");
       });
+    } else if (ex.type === "cloze") {
+      isCorrect = currentLesson.selection === ex.word.id;
+      correctLabel = ex.fullSentence + " (" + ex.word.word + " = " + ex.word.meaningTh + ")";
+      document.querySelectorAll("#mcOptionsGrid .option-card").forEach(function (card) {
+        var id = card.getAttribute("data-opt-id");
+        if (id === ex.word.id) card.classList.add("is-correct");
+        else if (id === currentLesson.selection && !isCorrect) card.classList.add("is-wrong");
+      });
+      if (ex.fullSentence) AUDIO.speakEnglish(ex.fullSentence, false);
     } else if (ex.type === "mc-th-to-en") {
       isCorrect = currentLesson.selection === ex.word.id;
       var pickedThToEn = (ex.options || []).find(function (o) { return o.id === currentLesson.selection; });
@@ -4130,14 +4669,18 @@
       if (currentLesson.combo > state.dailyMetrics.maxComboToday) {
         state.dailyMetrics.maxComboToday = currentLesson.combo;
       }
+      var isReviewMode = currentLesson.meta && (currentLesson.meta.isMistakeReview || currentLesson.meta.isSrsReview || currentLesson.meta.isDailyPlan);
       if (ex.word) {
         recordSrsReview(ex.word.id, true);
         markWordMastered(ex.word);
         var mIdx = state.mistakeIds.indexOf(ex.word.id);
-        var isReviewMode = currentLesson.meta && (currentLesson.meta.isMistakeReview || currentLesson.meta.isSrsReview || currentLesson.meta.isDailyPlan);
         if (isReviewMode && mIdx !== -1) {
           state.mistakeIds.splice(mIdx, 1);
         }
+      }
+      if (ex._grammarMistakeId && isReviewMode && Array.isArray(state.mistakeGrammarIds)) {
+        var gmIdx = state.mistakeGrammarIds.indexOf(ex._grammarMistakeId);
+        if (gmIdx !== -1) state.mistakeGrammarIds.splice(gmIdx, 1);
       }
       currentLesson.wrongStreak = 0;
       saveState();
@@ -4171,6 +4714,12 @@
       if (ex.word && state.mistakeIds.indexOf(ex.word.id) === -1) {
         state.mistakeIds.push(ex.word.id);
       }
+      if (ex._grammarMistakeId) {
+        if (!Array.isArray(state.mistakeGrammarIds)) state.mistakeGrammarIds = [];
+        if (state.mistakeGrammarIds.indexOf(ex._grammarMistakeId) === -1) {
+          state.mistakeGrammarIds.push(ex._grammarMistakeId);
+        }
+      }
       if (ex.word) {
         recordSrsReview(ex.word.id, false);
       }
@@ -4179,7 +4728,7 @@
         consumeHeart();
       }
       var willRequeue = !ex._isRetry && currentLesson.exercises.length < 22 && state.hearts > 0 &&
-        (ex.type === "mc-en-to-th" || ex.type === "mc-th-to-en" || ex.type === "listen" || ex.type === "sentence" || ex.type === "spell" || ex.type === "grammar-mc" || ex.type === "tinglish-fix");
+        (ex.type === "mc-en-to-th" || ex.type === "mc-th-to-en" || ex.type === "listen" || ex.type === "cloze" || ex.type === "sentence" || ex.type === "spell" || ex.type === "grammar-mc" || ex.type === "tinglish-fix");
       if (willRequeue) {
         var retryClone = Object.assign({}, ex, { _isRetry: true });
         if (Array.isArray(ex.options)) retryClone.options = shuffle(ex.options.slice());
@@ -4399,6 +4948,72 @@
       mgBtn.hidden = !canOfferMinigame;
     }
 
+    var recapWrap = $("completeRecapWrap");
+    var recapList = $("completeRecapList");
+    if (recapWrap && recapList) {
+      var recapWords = [];
+      var recapSeen = {};
+      (currentLesson.exercises || []).forEach(function (item) {
+        if (item && item.word && item.word.id && !recapSeen[item.word.id]) {
+          recapSeen[item.word.id] = true;
+          recapWords.push(item.word);
+        }
+      });
+      recapList.innerHTML = "";
+      if (recapWords.length > 0 && !currentLesson.meta.isGrammarStage && !isTinglishStage) {
+        recapWrap.hidden = false;
+        recapWords.slice(0, 8).forEach(function (rw) {
+          var row = document.createElement("div");
+          row.className = "recap-item";
+          var txt = document.createElement("div");
+          txt.className = "recap-item-text";
+          txt.innerHTML = "<strong>" + escapeHtml(rw.word) + "</strong> — " + escapeHtml(rw.meaningTh);
+
+          var act = document.createElement("div");
+          act.className = "recap-item-actions";
+
+          var spBtn = document.createElement("button");
+          spBtn.type = "button";
+          spBtn.className = "btn btn-outline btn-xs";
+          spBtn.textContent = "🔊";
+          spBtn.addEventListener("click", function () { AUDIO.speakEnglish(rw.word, false); });
+
+          var bm = document.createElement("button");
+          bm.type = "button";
+          var saved = (state.bookmarkedIds || []).indexOf(rw.id) !== -1;
+          bm.className = "btn btn-outline btn-xs bookmark-toggle-btn" + (saved ? " is-saved" : "");
+          bm.textContent = saved ? "★" : "☆";
+          bm.addEventListener("click", function () {
+            var ns = toggleWordBookmark(rw.id);
+            bm.classList.toggle("is-saved", ns);
+            bm.textContent = ns ? "★" : "☆";
+          });
+
+          act.appendChild(spBtn);
+          act.appendChild(bm);
+          row.appendChild(txt);
+          row.appendChild(act);
+          recapList.appendChild(row);
+        });
+
+        var playAllBtn = $("btnRecapPlayAll");
+        if (playAllBtn) {
+          playAllBtn.onclick = function () {
+            var idx = 0;
+            function nextRecapAudio() {
+              if (idx >= recapWords.length || $("completeModal").hidden) return;
+              AUDIO.speakEnglish(recapWords[idx].word, false);
+              idx += 1;
+              setTimeout(nextRecapAudio, 1300);
+            }
+            nextRecapAudio();
+          };
+        }
+      } else {
+        recapWrap.hidden = true;
+      }
+    }
+
     if ($("completeAvatar")) {
       var completeMood = !passed ? "cry" : (accuracy === 100 ? "fire" : "cheer");
       $("completeAvatar").innerHTML = ASSISTANT.getAvatarSvg(completeMood, state.equippedOutfit);
@@ -4582,10 +5197,55 @@
     $("speedEndActions").appendChild(backBtn);
   }
 
-  // Chat Drawer
+  // Chat Drawer + Gemini AI Tutor
+  function syncAiUiState() {
+    var badge = $("aiModeBadge");
+    var sub = $("drawerSubtitle");
+    var isLive = Boolean(AI_TUTOR && AI_TUTOR.isLiveAiReady());
+    if (badge) {
+      badge.classList.toggle("is-live", isLive);
+      badge.textContent = isLive
+        ? "เชื่อมต่อ Gemini AI จริงแล้ว ✓ (ถาม-ตรวจประโยคได้อิสระ)"
+        : "โหมดโค้ชออฟไลน์อัจฉริยะ (ใส่ Gemini Key เพิ่มความฉลาดได้)";
+    }
+    if (sub) {
+      sub.textContent = isLive
+        ? "ครู AI พร้อมช่วยอธิบายและตรวจประโยค 4 ภาค"
+        : "ถามคำศัพท์ วิธีใช้ หรือส่งประโยคอังกฤษมาให้ตรวจได้";
+    }
+    if (AI_TUTOR) {
+      var cfg = AI_TUTOR.getConfig();
+      if ($("geminiApiKeyInput") && !$("geminiApiKeyInput").value && cfg.apiKey) {
+        $("geminiApiKeyInput").value = cfg.apiKey;
+      }
+      if ($("geminiProxyUrlInput") && !$("geminiProxyUrlInput").value && cfg.proxyUrl) {
+        $("geminiProxyUrlInput").value = cfg.proxyUrl;
+      }
+      if ($("geminiModelSelect") && cfg.model) {
+        $("geminiModelSelect").value = cfg.model;
+      }
+    }
+  }
+
+  function buildLearnerAiProfile() {
+    var all = getAllWords();
+    var mistakeWords = (state.mistakeIds || []).slice(0, 6).map(function (id) {
+      var found = all.find(function (w) { return w.id === id; });
+      return found ? found.word + " (" + found.meaningTh + ")" : id;
+    });
+    return {
+      charName: getCharName(),
+      cefrEstimate: state.cefrEstimate || "",
+      placementLevel: state.placementLevel || "beginner",
+      masteredCount: getUniqueMasteredCount(),
+      mistakeWords: mistakeWords
+    };
+  }
+
   function openChatDrawer() {
     $("chatBackdrop").hidden = false;
     $("assistantDrawer").hidden = false;
+    syncAiUiState();
     if (chatHistory.length === 0) {
       var dlg = ASSISTANT.dialogue[state.assistantLang];
       appendChatMessage("bot", ASSISTANT.pickRandom(dlg.heroGreetings));
@@ -4598,22 +5258,156 @@
     $("assistantDrawer").hidden = true;
   }
 
-  function appendChatMessage(sender, text) {
-    chatHistory.push({ sender: sender, text: text });
+  function appendChatMessage(sender, text, options) {
+    var opts = options || {};
+    if (!opts.isTyping) {
+      chatHistory.push({ sender: sender, text: text });
+    }
     var box = $("chatMessages");
     var bubble = document.createElement("div");
-    bubble.className = "chat-msg " + (sender === "user" ? "from-user" : "from-bot");
-    bubble.textContent = text;
+    bubble.className = "chat-msg " + (sender === "user" ? "from-user" : "from-bot") + (opts.isTyping ? " is-typing" : "");
+
+    var textSpan = document.createElement("div");
+    textSpan.className = "chat-msg-text";
+    textSpan.textContent = text;
+    bubble.appendChild(textSpan);
+
+    if (sender === "bot" && !opts.isTyping) {
+      var actions = document.createElement("div");
+      actions.className = "chat-msg-actions";
+
+      if (opts.englishHighlight) {
+        var btnEn = document.createElement("button");
+        btnEn.type = "button";
+        btnEn.className = "btn btn-secondary btn-xs";
+        btnEn.textContent = "🔊 ฟังประโยคอังกฤษ";
+        btnEn.addEventListener("click", function () {
+          AUDIO.speakEnglish(opts.englishHighlight, false);
+        });
+        actions.appendChild(btnEn);
+      }
+
+      var btnTh = document.createElement("button");
+      btnTh.type = "button";
+      btnTh.className = "btn btn-outline btn-xs";
+      btnTh.textContent = "🔊 ฟังเสียงอธิบาย";
+      btnTh.addEventListener("click", function () {
+        AUDIO.speakThai(text, 0, true);
+      });
+      actions.appendChild(btnTh);
+      bubble.appendChild(actions);
+    }
+
     box.appendChild(bubble);
     box.scrollTop = box.scrollHeight;
+    return bubble;
+  }
+
+  var activeRoleplay = null;
+
+  function renderRoleplayHints(hints) {
+    var row = $("roleplayHintsRow");
+    var exitBtn = $("btnExitRoleplay");
+    if (exitBtn) exitBtn.hidden = !(activeRoleplay && activeRoleplay.active);
+    if (!row) return;
+    row.innerHTML = "";
+    if (!activeRoleplay || !activeRoleplay.active || !Array.isArray(hints) || !hints.length) {
+      row.hidden = true;
+      return;
+    }
+    row.hidden = false;
+    hints.forEach(function (hText) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "roleplay-hint-btn";
+      b.textContent = "💡 " + hText;
+      b.addEventListener("click", function () {
+        if ($("chatInput")) {
+          $("chatInput").value = hText;
+          $("chatInput").focus();
+        }
+      });
+      row.appendChild(b);
+    });
+  }
+
+  function startInteractiveRoleplay(scenarioId) {
+    if (!AI_TUTOR || typeof AI_TUTOR.startRoleplay !== "function") return;
+    var res = AI_TUTOR.startRoleplay(scenarioId, state.assistantLang, buildLearnerAiProfile());
+    activeRoleplay = res.roleplayState;
+    renderRoleplayHints(res.hints);
+    appendChatMessage("bot", res.reply, { englishHighlight: res.englishHighlight });
+    if (res.englishHighlight) AUDIO.speakEnglish(res.englishHighlight, false);
+  }
+
+  function exitInteractiveRoleplay() {
+    activeRoleplay = null;
+    renderRoleplayHints([]);
+    appendChatMessage("bot", "ออกจากโหมดซ้อมบทบาทแล้วครับ อยากถามคำศัพท์หรือซ้อมบทบาทใหม่กดเลือกได้เลย!");
   }
 
   function sendChatQuery(text) {
     var trimmed = (text || "").trim();
     if (!trimmed) return;
     appendChatMessage("user", trimmed);
+    var typingBubble = appendChatMessage("bot", getCharName() + "กำลังคิดคำตอบให้...", { isTyping: true });
+
+    if (activeRoleplay && activeRoleplay.active && AI_TUTOR && typeof AI_TUTOR.advanceRoleplay === "function") {
+      AI_TUTOR.advanceRoleplay({
+        roleplayState: activeRoleplay,
+        userText: trimmed,
+        lang: state.assistantLang,
+        profile: buildLearnerAiProfile(),
+        history: chatHistory
+      }).then(function (res) {
+        if (typingBubble && typingBubble.parentNode) {
+          typingBubble.parentNode.removeChild(typingBubble);
+        }
+        activeRoleplay = res.roleplayState;
+        appendChatMessage("bot", res.reply, { englishHighlight: res.englishHighlight });
+        renderRoleplayHints(res.hints);
+        if (res.englishHighlight) AUDIO.speakEnglish(res.englishHighlight, false);
+        if (res.finished) {
+          var rpCount = Number(state.dailyMetrics.roleplayDoneToday || 0);
+          if (rpCount < 3) {
+            state.dailyMetrics.roleplayDoneToday = rpCount + 1;
+            addEarnedXp(5);
+            saveState(true);
+            updateHud();
+            AUDIO.playComplete();
+            spawnConfetti();
+          }
+        }
+      });
+      return;
+    }
+
+    if (AI_TUTOR && typeof AI_TUTOR.askTutor === "function") {
+      AI_TUTOR.askTutor({
+        query: trimmed,
+        lang: state.assistantLang,
+        profile: buildLearnerAiProfile(),
+        history: chatHistory
+      }).then(function (res) {
+        if (typingBubble && typingBubble.parentNode) {
+          typingBubble.parentNode.removeChild(typingBubble);
+        }
+        var replyText = (res && res.reply) || "";
+        appendChatMessage("bot", replyText, { englishHighlight: res && res.englishHighlight });
+        if (res && res.mode === "gemini") {
+          syncAiUiState();
+        }
+        var speakPreview = replyText.split("\n").slice(0, 2).join(" ").slice(0, 200);
+        if (speakPreview) AUDIO.speakThai(speakPreview, 40);
+      });
+      return;
+    }
+
     var reply = ASSISTANT.replyToUser(trimmed, state.assistantLang);
     setTimeout(function () {
+      if (typingBubble && typingBubble.parentNode) {
+        typingBubble.parentNode.removeChild(typingBubble);
+      }
       appendChatMessage("bot", reply);
       AUDIO.speakThai(reply, 40);
     }, 150);
@@ -5565,6 +6359,35 @@
     if ($("vocabLevelFilter")) {
       $("vocabLevelFilter").addEventListener("change", function () { renderVocabBook(true); });
     }
+    if ($("btnVocabFilterBookmarked")) {
+      $("btnVocabFilterBookmarked").addEventListener("click", function () {
+        vocabBookmarkedOnly = !vocabBookmarkedOnly;
+        renderVocabBook(true);
+      });
+    }
+    if ($("btnVocabAudioLoop")) {
+      $("btnVocabAudioLoop").addEventListener("click", function () {
+        if (vocabLoopState.active) {
+          stopVocabAudioLoop();
+          return;
+        }
+        var query = ($("vocabSearchInput").value || "").trim().toLowerCase();
+        var unitFilter = $("vocabUnitFilter").value;
+        var levelFilter = $("vocabLevelFilter") ? $("vocabLevelFilter").value : "all";
+        var bmIds = Array.isArray(state.bookmarkedIds) ? state.bookmarkedIds : [];
+        var list = getAllWords().filter(function (w) {
+          if (vocabBookmarkedOnly && bmIds.indexOf(w.id) === -1) return false;
+          if (unitFilter !== "all" && w.unitId !== unitFilter) return false;
+          if (levelFilter !== "all" && w.levelId !== levelFilter) return false;
+          if (!query) return true;
+          return w.word.toLowerCase().indexOf(query) !== -1 || w.meaningTh.toLowerCase().indexOf(query) !== -1;
+        });
+        startVocabAudioLoop(list);
+      });
+    }
+    if ($("btnStopVocabLoop")) {
+      $("btnStopVocabLoop").addEventListener("click", stopVocabAudioLoop);
+    }
 
     // Study mode
     $("btnExitStudy").addEventListener("click", function () {
@@ -5624,6 +6447,14 @@
     window.addEventListener("baklae:sync-now", function () {
       syncAccountState(true);
     });
+
+    if ($("btnCycleGuidedNext")) {
+      $("btnCycleGuidedNext").addEventListener("click", function () {
+        guidedRecIndex += 1;
+        renderGuidedNextCard();
+        AUDIO.playPop();
+      });
+    }
 
     if ($("btnStartDailyPlan")) {
       $("btnStartDailyPlan").addEventListener("click", startDailyPlan);
@@ -5886,9 +6717,19 @@
 
     document.querySelectorAll(".prompt-chip").forEach(function (chip) {
       chip.addEventListener("click", function () {
-        sendChatQuery(chip.getAttribute("data-prompt"));
+        var rpId = chip.getAttribute("data-roleplay");
+        if (rpId) {
+          startInteractiveRoleplay(rpId);
+          return;
+        }
+        var pText = chip.getAttribute("data-prompt");
+        if (pText) sendChatQuery(pText);
       });
     });
+
+    if ($("btnExitRoleplay")) {
+      $("btnExitRoleplay").addEventListener("click", exitInteractiveRoleplay);
+    }
 
     $("chatForm").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -5897,6 +6738,50 @@
       input.value = "";
       sendChatQuery(val);
     });
+
+    if ($("btnClearChat")) {
+      $("btnClearChat").addEventListener("click", function () {
+        activeRoleplay = null;
+        renderRoleplayHints([]);
+        chatHistory = [];
+        if ($("chatMessages")) $("chatMessages").innerHTML = "";
+        var dlg = ASSISTANT.dialogue[state.assistantLang];
+        appendChatMessage("bot", ASSISTANT.pickRandom(dlg.heroGreetings));
+      });
+    }
+
+    if ($("btnSaveGeminiConfig") && AI_TUTOR) {
+      $("btnSaveGeminiConfig").addEventListener("click", function () {
+        var apiKey = $("geminiApiKeyInput") ? $("geminiApiKeyInput").value : "";
+        var proxyUrl = $("geminiProxyUrlInput") ? $("geminiProxyUrlInput").value : "";
+        var model = $("geminiModelSelect") ? $("geminiModelSelect").value : "gemini-2.5-flash";
+        AI_TUTOR.setConfig({ apiKey: apiKey, proxyUrl: proxyUrl, model: model });
+        syncAiUiState();
+        var st = $("aiConfigStatus");
+        if (!AI_TUTOR.isLiveAiReady()) {
+          if (st) st.textContent = "ยังไม่ได้ใส่ Key/Proxy (จะใช้โหมดโค้ชออฟไลน์อัจฉริยะ)";
+          return;
+        }
+        if (st) st.textContent = "กำลังทดสอบเชื่อมต่อ Gemini AI...";
+        AI_TUTOR.testConnection().then(function (res) {
+          if (st) st.textContent = "เชื่อมต่อสำเร็จ ✓ (" + res.reply.slice(0, 60) + ")";
+          if ($("aiConfigBox")) $("aiConfigBox").open = false;
+          AUDIO.playComplete();
+        }).catch(function (err) {
+          if (st) st.textContent = "เชื่อมต่อไม่สำเร็จ: " + (err && err.message ? err.message : "กรุณาตรวจสอบ API Key");
+        });
+      });
+    }
+
+    if ($("btnClearGeminiKey") && AI_TUTOR) {
+      $("btnClearGeminiKey").addEventListener("click", function () {
+        AI_TUTOR.clearConfigKeys();
+        if ($("geminiApiKeyInput")) $("geminiApiKeyInput").value = "";
+        if ($("geminiProxyUrlInput")) $("geminiProxyUrlInput").value = "";
+        if ($("aiConfigStatus")) $("aiConfigStatus").textContent = "ล้าง API Key แล้ว (กลับสู่โหมดโค้ชออฟไลน์)";
+        syncAiUiState();
+      });
+    }
 
     // Global keyboard shortcuts (1-4, Enter, ArrowLeft/ArrowRight)
     document.addEventListener("keydown", function (e) {
@@ -6033,7 +6918,13 @@
         num: String(st.order),
         label: st.title,
         isGrammarStage: true,
-        customExercises: [{ type: "grammar-teach", teach: st.teach, stageTitle: st.title }].concat(st.exercises)
+        customExercises: [{ type: "grammar-teach", teach: st.teach, stageTitle: st.title }].concat(
+          (st.exercises || []).map(function (ex, idx) {
+            return ex && ex.type === "grammar-mc"
+              ? Object.assign({ _grammarMistakeId: st.id + "::" + idx }, ex)
+              : ex;
+          })
+        )
       }
     };
   }
@@ -6207,16 +7098,7 @@
       btn.className = "btn " + (isDone ? "btn-secondary" : "btn-primary") + " btn-sm btn-block";
       btn.textContent = isDone ? "เล่นซ้ำ (+2 XP)" : "ฝึกแก้ 8 กับดัก";
       btn.addEventListener("click", function () {
-        var exercises = setObj.items.map(function (it) {
-          return Object.assign({ type: "tinglish-fix" }, it);
-        });
-        startLesson({ id: "tinglish", title: "แก้กับดักภาษาอังกฤษคนไทย" }, {
-          id: setObj.id,
-          num: "ชุด " + setObj.order,
-          label: setObj.title,
-          isTinglishStage: true,
-          customExercises: exercises
-        });
+        startTinglishSet(setObj);
       });
       card.appendChild(btn);
       grid.appendChild(card);
@@ -6265,52 +7147,175 @@
     renderTinglishSets();
   }
 
-  var PLACEMENT_QUESTIONS = [
-    { q: 'คำว่า "Water" แปลว่าอะไร?', opts: ["น้ำดื่ม", "ขนมปัง", "กาแฟ", "กระเป๋า"], ans: 0 },
-    { q: 'ข้อใดถูกไวยากรณ์?', opts: ["She are happy.", "She is happy.", "She am happy.", "She be happy."], ans: 1 },
-    { q: 'ประโยค "Can I have the bill?" ใช้ตอนไหน?', opts: ["ถามทางไปโรงแรม", "ขอเก็บเงินที่ร้านอาหาร", "ขอเปลี่ยนห้องพัก", "สมัครงาน"], ans: 1 },
-    { q: 'คำว่า "Deadline" หมายถึงอะไร?', opts: ["กำหนดส่งงานวันสุดท้าย", "วันหยุดประจำปี", "ห้องประชุมใหญ่", "เงินเดือน"], ans: 0 },
-    { q: 'ข้อใดสื่อสารในอดีตได้ถูกต้อง?', opts: ["I go to the market yesterday.", "I went to the market yesterday.", "I going to the market yesterday.", "I am go yesterday."], ans: 1 }
-  ];
-  var placementIdx = 0;
-  var placementScore = 0;
+  // Adaptive CAT Placement Test (7 dynamic steps across 4 tiers & 4 skills + Smart Test-Out Skip)
+  var PLACEMENT_TOTAL_STEPS = 7;
+  var placementCat = null;
+
+  function pickAdaptivePlacementQuestion(st) {
+    var bank = (DATA && DATA.PLACEMENT_BANK) || [];
+    if (!bank.length) return null;
+    var unused = bank.filter(function (q) { return st.usedIds.indexOf(q.id) === -1; });
+    if (!unused.length) return null;
+
+    var desiredTier = Math.max(1, Math.min(4, Math.round(st.currentTier)));
+    var skillPriority = ["vocab", "grammar", "tinglish", "listening"].sort(function (a, b) {
+      return (st.skillStats[a].tot || 0) - (st.skillStats[b].tot || 0);
+    });
+
+    // Prefer exact desired tier + least-tested skill
+    for (var s = 0; s < skillPriority.length; s++) {
+      var match = unused.find(function (q) { return q.tier === desiredTier && q.skill === skillPriority[s]; });
+      if (match) return match;
+    }
+    // Else nearest tier
+    unused.sort(function (a, b) {
+      return Math.abs(a.tier - desiredTier) - Math.abs(b.tier - desiredTier);
+    });
+    return unused[0];
+  }
+
+  function computeTestOutLessonIds(levelId) {
+    var ids = [];
+    if (levelId === "beginner") return ids;
+    var grammarMaxOrder = levelId === "advanced" ? 8 : 4;
+    GRAMMAR_STAGES.forEach(function (st) {
+      if (st.order <= grammarMaxOrder) ids.push(st.id);
+    });
+    var track1Ids = ["cat-daily", "cat-food", "cat-restaurant", "cat-family", "cat-shopping", "cat-travel"];
+    var chaptersToSkip = levelId === "advanced" ? 2 : 1;
+    (DATA.categories || []).forEach(function (cat) {
+      if (track1Ids.indexOf(cat.id) === -1) return;
+      getUnitLessonsMeta(cat, "beginner").forEach(function (m) {
+        if (m.chapterNum <= chaptersToSkip) ids.push(m.id);
+      });
+    });
+    return ids;
+  }
+
+  function applyPlacementOutcome(levelId, cefrLabel, skillSummary, skipEasyStages) {
+    state.placementLevel = levelId;
+    state.cefrEstimate = cefrLabel;
+    state.placementSkillScores = skillSummary;
+    currentLevelId = levelId;
+
+    var testOutIds = skipEasyStages ? computeTestOutLessonIds(levelId) : [];
+    state.testedOutLessons = testOutIds.slice();
+    testOutIds.forEach(function (id) {
+      if (state.completedLessons.indexOf(id) === -1) {
+        state.completedLessons.push(id);
+      }
+    });
+
+    if (!state.placementRewarded) {
+      state.placementRewarded = true;
+      addEarnedXp(10);
+    }
+    saveState(true);
+    updateHud();
+    renderLearningPath();
+    if ($("grammarProgressPill") || currentView === "grammar") renderGrammarView();
+    if (testOutIds.length > 0) {
+      showToast("ปลดล็อกข้ามระดับแล้ว!", "ข้ามบทพื้นฐาน " + testOutIds.length + " ด่านให้เรียบร้อย คุณเริ่มที่ " + cefrLabel + " ได้เลย", "trophy");
+    }
+  }
 
   function renderPlacementStep() {
     var body = $("placementBody");
-    if (!body) return;
-    if (placementIdx >= PLACEMENT_QUESTIONS.length) {
-      var levelId = placementScore >= 4 ? "advanced" : placementScore >= 2 ? "intermediate" : "beginner";
+    if (!body || !placementCat) return;
+
+    if (placementCat.step >= PLACEMENT_TOTAL_STEPS) {
+      var th = placementCat.theta;
+      var levelId = th >= 2.95 ? "advanced" : th >= 1.85 ? "intermediate" : "beginner";
+      var cefrLabel = th >= 3.25
+        ? "B2 (สื่อสารงานและแสดงความเห็นคล่อง)"
+        : th >= 2.6
+          ? "B1 (สื่อสารอิสระ & แก้กับดักได้)"
+          : th >= 1.85
+            ? "A2 (พอมีพื้นฐานสื่อสารประจำวัน)"
+            : "A1 (เริ่มต้นปูพื้นฐานจากศูนย์)";
       var levelTh = levelId === "advanced" ? "ก้าวหน้า (ระดับ 3)" : levelId === "intermediate" ? "พอมีพื้นฐาน (ระดับ 2)" : "มือใหม่ (ระดับ 1)";
-      state.placementLevel = levelId;
-      currentLevelId = levelId;
-      if (!state.placementRewarded) {
-        state.placementRewarded = true;
-        addEarnedXp(10);
-      }
-      saveState();
-      updateHud();
+
+      var skillNames = { vocab: "คำศัพท์", grammar: "ไวยากรณ์", tinglish: "จับผิด Tinglish", listening: "การฟังจริง" };
+      var skillSummary = {};
+      var skillsHtml = Object.keys(skillNames).map(function (sk) {
+        var stat = placementCat.skillStats[sk] || { hit: 0, tot: 0 };
+        var pct = stat.tot > 0 ? Math.round((stat.hit / stat.tot) * 100) : 0;
+        skillSummary[sk] = pct;
+        return '<div class="placement-skill-item"><strong>' + skillNames[sk] + '</strong><span>' + stat.hit + "/" + stat.tot + " (" + pct + "%)</span></div>";
+      }).join("");
+
+      var skipList = computeTestOutLessonIds(levelId);
+      var skipToggleHtml = skipList.length > 0
+        ? '<label class="placement-skip-toggle">' +
+            '<input type="checkbox" id="chkPlacementSkipBasic" checked />' +
+            '<span><strong>ข้ามบทพื้นฐานที่ง่ายเกินไปอัตโนมัติ (' + skipList.length + ' ด่าน)</strong><br><small>ปลดล็อกข้ามด่านระดับเริ่มต้นและไวยากรณ์พื้นฐาน เพื่อเริ่มเรียนที่ระดับ ' + levelTh + ' ทันที</small></span>' +
+          '</label>'
+        : "";
+
       AUDIO.playComplete();
       body.innerHTML =
         '<div class="placement-result">' +
-          '<h3>ผลวัดระดับของคุณ: ' + placementScore + ' / ' + PLACEMENT_QUESTIONS.length + '</h3>' +
-          '<p>แนะนำให้เริ่มฝึกที่ระดับ: <strong>' + levelTh + '</strong></p>' +
-          '<button class="btn btn-primary btn-block" id="btnPlacementApply" type="button">เริ่มเรียนระดับนี้เลย</button>' +
-        '</div>';
+          '<span class="placement-cefr-badge">ระดับที่ประเมินได้: ' + escapeHtml(cefrLabel) + "</span>" +
+          "<h3>คะแนนปรับระดับ (CAT): " + placementCat.correctCount + " / " + PLACEMENT_TOTAL_STEPS + " ข้อ</h3>" +
+          '<p class="muted">จุดเริ่มที่เหมาะกับคุณ: <strong>' + levelTh + "</strong></p>" +
+          '<div class="placement-skills-grid">' + skillsHtml + "</div>" +
+          skipToggleHtml +
+          '<button class="btn btn-primary btn-block" id="btnPlacementApply" type="button">บันทึกผล &amp; เริ่มเรียนระดับนี้เลย</button>' +
+        "</div>";
+
       var applyBtn = $("btnPlacementApply");
       if (applyBtn) {
         applyBtn.addEventListener("click", function () {
+          var skipChk = $("chkPlacementSkipBasic");
+          var doSkip = Boolean(skipChk && skipChk.checked);
+          applyPlacementOutcome(levelId, cefrLabel, skillSummary, doSkip);
           $("placementModal").hidden = true;
-          renderLearningPath();
         });
       }
       return;
     }
 
-    var item = PLACEMENT_QUESTIONS[placementIdx];
+    var item = pickAdaptivePlacementQuestion(placementCat);
+    if (!item) {
+      placementCat.step = PLACEMENT_TOTAL_STEPS;
+      renderPlacementStep();
+      return;
+    }
+    placementCat.currentItem = item;
+    placementCat.usedIds.push(item.id);
+
+    var tierTags = { 1: "ระดับ A1 (พื้นฐาน)", 2: "ระดับ A2 (ใช้จริง)", 3: "ระดับ B1 (กลาง)", 4: "ระดับ B2 (ก้าวหน้า)" };
+    var skillTags = { vocab: "คำศัพท์", grammar: "ไวยากรณ์", tinglish: "แก้กับดัก Tinglish", listening: "ฝึกฟัง" };
+    var listenHtml = item.speakEn
+      ? '<div class="placement-listen-bar">' +
+          '<button type="button" class="btn btn-secondary btn-sm" id="btnPlacementListen">🔊 ฟังเสียงโจทย์</button>' +
+          '<button type="button" class="btn btn-outline btn-xs" id="btnPlacementRevealTxt">อ่านข้อความแทน (ไม่มีหูฟัง)</button>' +
+          '<p class="muted" id="placementListenFallback" hidden style="margin:4px 0 0; width:100%;">' + escapeHtml(item.qFallback || item.speakEn) + "</p>" +
+        "</div>"
+      : "";
+
     body.innerHTML =
-      '<div class="placement-step">ข้อ ' + (placementIdx + 1) + ' / ' + PLACEMENT_QUESTIONS.length + '</div>' +
-      '<h3 class="placement-q">' + item.q + '</h3>' +
+      '<div class="placement-adaptive-head">' +
+        '<span class="placement-step">ข้อ ' + (placementCat.step + 1) + " / " + PLACEMENT_TOTAL_STEPS + "</span>" +
+        '<span class="placement-tier-pill">' + (tierTags[item.tier] || "") + " • " + (skillTags[item.skill] || "") + "</span>" +
+      "</div>" +
+      '<h3 class="placement-q">' + escapeHtml(item.q) + "</h3>" +
+      listenHtml +
       '<div class="placement-opts" id="placementOpts"></div>';
+
+    if (item.speakEn) {
+      AUDIO.speakEnglish(item.speakEn, false);
+      if ($("btnPlacementListen")) {
+        $("btnPlacementListen").addEventListener("click", function () {
+          AUDIO.speakEnglish(item.speakEn, false);
+        });
+      }
+      if ($("btnPlacementRevealTxt") && $("placementListenFallback")) {
+        $("btnPlacementRevealTxt").addEventListener("click", function () {
+          $("placementListenFallback").hidden = false;
+        });
+      }
+    }
 
     var optsEl = $("placementOpts");
     item.opts.forEach(function (optText, idx) {
@@ -6319,13 +7324,20 @@
       btn.className = "option-card";
       btn.textContent = optText;
       btn.addEventListener("click", function () {
-        if (idx === item.ans) {
-          placementScore += 1;
+        var ok = idx === item.ans;
+        placementCat.skillStats[item.skill].tot += 1;
+        if (ok) {
+          placementCat.correctCount += 1;
+          placementCat.skillStats[item.skill].hit += 1;
+          placementCat.theta = Math.min(4.0, placementCat.theta + 0.45 * (item.tier / 2));
+          placementCat.currentTier = Math.min(4, item.tier + 1);
           AUDIO.playCorrect();
         } else {
+          placementCat.theta = Math.max(1.0, placementCat.theta - 0.45 * ((5 - item.tier) / 2));
+          placementCat.currentTier = Math.max(1, item.tier - 1);
           AUDIO.playWrong();
         }
-        placementIdx += 1;
+        placementCat.step += 1;
         renderPlacementStep();
       });
       optsEl.appendChild(btn);
@@ -6333,11 +7345,24 @@
   }
 
   function startPlacementTest() {
-    placementIdx = 0;
-    placementScore = 0;
+    placementCat = {
+      step: 0,
+      theta: 2.0,
+      currentTier: 2,
+      correctCount: 0,
+      usedIds: [],
+      skillStats: {
+        vocab: { hit: 0, tot: 0 },
+        grammar: { hit: 0, tot: 0 },
+        tinglish: { hit: 0, tot: 0 },
+        listening: { hit: 0, tot: 0 }
+      }
+    };
     if ($("placementModal")) $("placementModal").hidden = false;
     renderPlacementStep();
   }
+
+  var openPlacementModal = startPlacementTest;
 
   function renderLeaderboardBox() {
     var box = $("statsLeaderboardBox");
@@ -6394,13 +7419,14 @@
       return id.indexOf("story-") !== 0 && id.indexOf("camp-") !== 0;
     }).length;
 
+    var testedOutCnt = Array.isArray(state.testedOutLessons) ? state.testedOutLessons.length : 0;
     var cards = [
+      { label: "ระดับความสามารถ (CEFR)", val: state.cefrEstimate ? state.cefrEstimate.split(" ")[0] : (state.placementLevel ? state.placementLevel.toUpperCase() : "ยังไม่วัด"), sub: state.cefrEstimate || "กด 'วัดระดับอัจฉริยะ' เพื่อประเมินระดับ" },
       { label: "XP สะสมทั้งหมด", val: state.totalXp + " XP", sub: "วันนี้ +" + state.dailyXp + " XP" },
-      { label: "เรียนต่อเนื่อง", val: state.streak + " วัน", sub: "ทำต่อไปทุกวัน!" },
+      { label: "เรียนต่อเนื่อง", val: state.streak + " วัน", sub: "ยันต์กันไฟ: " + Number(state.streakShields || 0) + " ชิ้น" },
       { label: "คำศัพท์ที่จำได้", val: masteredCount + " / " + uniqueTotal, sub: "คำไม่ซ้ำ • คิดเป็น " + masteredPct + "% ของคลัง" },
-      { label: "ด่านที่ผ่านแล้ว", val: lessonDone + " ด่าน", sub: "จำลองสถานการณ์ " + storyDone + " / " + (DATA.stories || []).length + " ตอน" },
-      { label: "สถิติโหมด 60 วิ", val: state.speedBestScore + " คะแนน", sub: "คำรอทวน SRS: " + getDueSrsWords().length + " คำ" },
-      { label: "ฉายาที่ปลดล็อก", val: state.unlockedBadges.length + " / " + (ASSISTANT.badges || []).length, sub: "ชุดที่สะสม: " + state.ownedItems.length + " ชิ้น" }
+      { label: "ด่านที่ผ่านแล้ว", val: lessonDone + " ด่าน", sub: (testedOutCnt ? "สอบข้ามบทง่าย " + testedOutCnt + " ด่าน • " : "") + "สถานการณ์ " + storyDone + " ตอน" },
+      { label: "สถิติโหมด 60 วิ", val: state.speedBestScore + " คะแนน", sub: "คำรอทวน SRS: " + getDueSrsWords().length + " คำ" }
     ];
 
     summaryGrid.innerHTML = cards.map(function (c) {

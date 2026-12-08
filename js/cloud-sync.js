@@ -204,6 +204,8 @@
       speedRunsToday: Math.max(Number(lm.speedRunsToday || 0), Number(cm.speedRunsToday || 0)),
       dailyPlanRunsToday: Math.max(Number(lm.dailyPlanRunsToday || 0), Number(cm.dailyPlanRunsToday || 0)),
       freeHeartRefillsToday: Math.max(Number(lm.freeHeartRefillsToday || 0), Number(cm.freeHeartRefillsToday || 0)),
+      pronXpToday: Math.max(Number(lm.pronXpToday || 0), Number(cm.pronXpToday || 0)),
+      roleplayDoneToday: Math.max(Number(lm.roleplayDoneToday || 0), Number(cm.roleplayDoneToday || 0)),
       claimedQuests: unionStrings(lm.claimedQuests, cm.claimedQuests)
     };
   }
@@ -218,12 +220,17 @@
     var older = cUp >= lUp ? localState : cloudState;
 
     var mergedCompleted = unionStrings(localState.completedLessons, cloudState.completedLessons);
+    var mergedTestedOut = unionStrings(localState.testedOutLessons, cloudState.testedOutLessons);
+    var mergedBookmarks = unionStrings(localState.bookmarkedIds, cloudState.bookmarkedIds);
     var mergedMastered = unionStrings(localState.masteredIds, cloudState.masteredIds);
     var mergedOwned = unionStrings(localState.ownedItems, cloudState.ownedItems);
     var mergedBadges = unionStrings(localState.unlockedBadges, cloudState.unlockedBadges);
     var mergedMistakes = lUp !== cUp
       ? unionStrings(newer.mistakeIds, [])
       : unionStrings(localState.mistakeIds, cloudState.mistakeIds);
+    var mergedGrammarMistakes = lUp !== cUp
+      ? unionStrings(newer.mistakeGrammarIds, [])
+      : unionStrings(localState.mistakeGrammarIds, cloudState.mistakeGrammarIds);
 
     var lDate = String(localState.lastDate || "");
     var cDate = String(cloudState.lastDate || "");
@@ -258,8 +265,11 @@
         : (lDate >= cDate ? Number(localState.dailyXp || 0) : Number(cloudState.dailyXp || 0)),
       streak: Math.max(Number(localState.streak || 1), Number(cloudState.streak || 1)),
       completedLessons: mergedCompleted,
+      testedOutLessons: mergedTestedOut,
+      bookmarkedIds: mergedBookmarks,
       masteredIds: mergedMastered,
       mistakeIds: mergedMistakes,
+      mistakeGrammarIds: mergedGrammarMistakes,
       ownedItems: mergedOwned,
       unlockedBadges: mergedBadges,
       srsMap: mergeSrsMaps(localState.srsMap, cloudState.srsMap),

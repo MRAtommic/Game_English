@@ -21,7 +21,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Prompt:wght@500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=56" />
+  <link rel="stylesheet" href="styles.css?v=60" />
 </head>
 
 <body>
@@ -267,7 +267,10 @@
                 <strong id="guidedNextTitle"></strong>
                 <p class="muted" id="guidedNextSub"></p>
               </div>
-              <button class="btn btn-primary btn-sm" id="btnGuidedNext" type="button">ไปเลย</button>
+              <div class="guided-next-actions">
+                <button class="btn btn-primary btn-sm" id="btnGuidedNext" type="button">ไปเลย</button>
+                <button class="btn btn-ghost btn-xs" id="btnCycleGuidedNext" type="button" title="สลับดูคำแนะนำอื่น">ทางอื่น</button>
+              </div>
             </div>
 
             <!-- แผนฝึกประจำวัน 5 นาที -->
@@ -546,7 +549,16 @@
               <option value="intermediate">ระดับ 2: พอมีพื้นฐาน</option>
               <option value="advanced">ระดับ 3: ก้าวหน้า</option>
             </select>
+            <button type="button" class="btn btn-outline btn-sm" id="btnVocabFilterBookmarked">☆ คำที่ปักหมุด (0)</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnVocabAudioLoop">🔊 ฟังทวนอัตโนมัติ</button>
           </div>
+        </div>
+        <div class="vocab-audio-bar" id="vocabAudioLoopBar" hidden>
+          <div>
+            <strong>กำลังอ่านทวนอัตโนมัติ:</strong>
+            <span id="vocabLoopNowPlaying">-</span>
+          </div>
+          <button type="button" class="btn btn-outline btn-xs" id="btnStopVocabLoop">หยุดอ่านวน</button>
         </div>
         <div class="vocab-grid" id="vocabGrid"></div>
       </section>
@@ -894,9 +906,13 @@
             <div class="flashcard" id="flashcard">
               <div class="flashcard-top">
                 <span class="pos-badge" id="studyPos">คำนาม</span>
-                <span class="study-unit-pill" id="studyOrderTag">คำที่ 1</span>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <button class="btn btn-outline btn-xs bookmark-toggle-btn" id="btnStudyBookmark" type="button">☆ ปักหมุดคำยาก</button>
+                  <span class="study-unit-pill" id="studyOrderTag">คำที่ 1</span>
+                </div>
               </div>
               <div class="flashcard-word" id="studyWord">Hello</div>
+              <div class="phonics-legend">สีฟ้า = สระ (A E I O U) • สีจาง = ตัวใบ้ไม่ออกเสียง</div>
               <div class="flashcard-phonetic" id="studyPhonetic">คำอ่าน: เฮล-โล่</div>
               <div class="flashcard-audio-row">
                 <button class="btn btn-secondary" id="btnStudySpeakNormal" type="button">
@@ -1022,17 +1038,55 @@
       </div>
     </div>
 
+    <div class="ai-status-bar">
+      <span class="ai-mode-badge" id="aiModeBadge">โหมดโค้ชอัจฉริยะ (พร้อมใช้งานทันที)</span>
+      <button class="btn btn-ghost btn-xs" id="btnClearChat" type="button">ล้างแชท</button>
+    </div>
+
+    <details class="ai-config-box" id="aiConfigBox">
+      <summary>เชื่อมต่อ Gemini AI จริง (ถามอิสระ &amp; ตรวจแกรมมาร์ลึก)</summary>
+      <div class="ai-config-body">
+        <p class="muted">ใส่ Gemini API Key ของคุณ (เก็บเฉพาะในเบราว์เซอร์เครื่องนี้) หรือ URL ของ Proxy Worker เพื่อให้บักแหล่ตอบได้ทุกเรื่องและตรวจทุกประโยคที่พิมพ์เอง</p>
+        <input type="password" id="geminiApiKeyInput" class="admin-search-input" placeholder="วาง Gemini API Key (AIza...) จาก Google AI Studio" autocomplete="off" />
+        <input type="url" id="geminiProxyUrlInput" class="admin-search-input" placeholder="หรือ Proxy URL (ตัวเลือกเสริม เช่น https://...workers.dev)" autocomplete="off" />
+        <div class="ai-config-row">
+          <select id="geminiModelSelect" class="voice-select" aria-label="เลือกรุ่นโมเดล Gemini">
+            <option value="gemini-2.5-flash">Gemini 2.5 Flash (แนะนำ เร็ว &amp; แม่น)</option>
+            <option value="gemini-2.5-pro">Gemini 2.5 Pro (อธิบายละเอียดลึกซึ้ง)</option>
+            <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+          </select>
+          <button class="btn btn-primary btn-xs" id="btnSaveGeminiConfig" type="button">บันทึก &amp; ทดสอบ</button>
+          <button class="btn btn-outline btn-xs" id="btnClearGeminiKey" type="button">ล้างคีย์</button>
+        </div>
+        <span class="ai-test-status muted" id="aiConfigStatus"></span>
+      </div>
+    </details>
+
+    <div class="roleplay-bar" id="roleplayBar">
+      <div class="roleplay-bar-head">
+        <span>🎭 ซ้อมคุยสวมบทบาท (3 เทิร์น):</span>
+        <button class="btn btn-outline btn-xs" id="btnExitRoleplay" type="button" hidden>จบการซ้อม</button>
+      </div>
+      <div class="roleplay-pills" id="roleplayScenarioBtns">
+        <button class="prompt-chip" data-roleplay="cafe" type="button">☕ สั่งกาแฟ</button>
+        <button class="prompt-chip" data-roleplay="hotel" type="button">🏨 เช็กอินโรงแรม</button>
+        <button class="prompt-chip" data-roleplay="airport" type="button">✈️ ถามทางสนามบิน</button>
+        <button class="prompt-chip" data-roleplay="interview" type="button">💼 สัมภาษณ์งาน</button>
+      </div>
+      <div class="roleplay-hints" id="roleplayHintsRow" hidden></div>
+    </div>
+
     <div class="quick-prompts" id="quickPrompts">
-      <button class="prompt-chip" data-prompt="วิธีเริ่มต้น" type="button">เริ่มต้นยังไงดี?</button>
-      <button class="prompt-chip" data-prompt="อ่านไม่ออก" type="button">อ่านภาษาอังกฤษไม่ออก</button>
-      <button class="prompt-chip" data-prompt="ขอกำลังใจ" type="button">ขอกำลังใจหน่อย</button>
+      <button class="prompt-chip" data-prompt="ตรวจประโยคนี้ให้หน่อย: I very like Thai food yesterday" type="button">ช่วยตรวจประโยคอังกฤษ</button>
+      <button class="prompt-chip" data-prompt="make กับ do ต่างกันยังไง?" type="button">make กับ do ต่างยังไง?</button>
+      <button class="prompt-chip" data-prompt="ขอประโยคสั่งกาแฟแบบสุภาพ" type="button">สั่งกาแฟแบบสุภาพ</button>
       <button class="prompt-chip" data-prompt="สุ่มคำศัพท์" type="button">สุ่มคำศัพท์ 1 คำ</button>
     </div>
 
     <div class="chat-messages" id="chatMessages"></div>
 
     <form class="chat-input-form" id="chatForm">
-      <input type="text" id="chatInput" placeholder="พิมพ์คำศัพท์หรือคำถาม เช่น hello, น้ำ, ทักทาย..."
+      <input type="text" id="chatInput" placeholder="ถามอิสระ หรือพิมพ์ประโยคอังกฤษให้บักแหล่ตรวจได้เลย..."
         autocomplete="off" />
       <button class="btn btn-primary" type="submit">ส่ง</button>
     </form>
@@ -1060,6 +1114,13 @@
           <strong id="rewardAccuracy">100%</strong>
         </div>
       </div>
+      <div class="complete-recap-wrap" id="completeRecapWrap" hidden>
+        <div class="complete-recap-head">
+          <strong>สรุปคำศัพท์ที่ได้ฝึกในด่านนี้</strong>
+          <button class="btn btn-outline btn-xs" id="btnRecapPlayAll" type="button">🔊 ฟังทวนทั้งหมด</button>
+        </div>
+        <div class="complete-recap-list" id="completeRecapList"></div>
+      </div>
       <div class="modal-actions">
         <button class="btn btn-primary btn-lg btn-block" id="btnCompleteNext" type="button">
           ไปด่านถัดไปเลย
@@ -1074,11 +1135,11 @@
     </div>
   </div>
 
-  <!-- หน้าต่างแบบทดสอบวัดระดับ 1 นาที -->
+  <!-- หน้าต่างแบบทดสอบวัดระดับปรับอัตโนมัติ (Adaptive CAT) -->
   <div class="modal-backdrop" id="placementModal" role="dialog" aria-modal="true" aria-labelledby="placementTitle" hidden>
     <div class="modal-card placement-card">
-      <h2 id="placementTitle">วัดระดับภาษาอังกฤษ (1 นาที)</h2>
-      <p class="muted">ตอบ 5 ข้อเพื่อดูว่าคุณควรเริ่มจากระดับไหน พร้อมรับโบนัส +10 XP</p>
+      <h2 id="placementTitle">วัดระดับอัจฉริยะ (ปรับความยากอัตโนมัติ)</h2>
+      <p class="muted" id="placementSubtitle">7 ข้อปรับความยากตามคำตอบจริง (ฟัง • ศัพท์ • ไวยากรณ์ • กับดักภาษาไทย) พร้อมข้ามบทง่ายให้อัตโนมัติ (+10 XP)</p>
       <div id="placementBody"></div>
       <div class="modal-actions" style="margin-top:12px;">
         <button class="btn btn-outline btn-block" id="btnClosePlacement" type="button">ปิด</button>
@@ -1187,12 +1248,15 @@
   <script defer src="data/stories.js"></script>
   <script defer src="data/survival.js"></script>
   <script defer src="data/assistant.js"></script>
+  <script defer src="data/placement.js"></script>
+  <script defer src="data/dialect-tips.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script defer src="js/firebase-config.js"></script>
   <script defer src="js/cloud-sync.js"></script>
   <script defer src="js/audio.js"></script>
+  <script defer src="js/ai-tutor.js"></script>
   <script defer src="js/account.js"></script>
   <script defer src="js/piccards.js"></script>
   <script defer src="js/minigames.js"></script>

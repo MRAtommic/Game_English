@@ -3811,13 +3811,15 @@ button {
 /* Toast Notifications */
 .toast-container {
   position: fixed;
-  top: 20px;
-  right: 20px;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 200;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 10px;
-  max-width: 340px;
+  max-width: min(360px, calc(100vw - 24px));
   pointer-events: none;
 }
 
@@ -7990,4 +7992,312 @@ body.is-immersive .left-rail {
     transform: translateY(88vh) rotate(520deg) scale(0.7);
     opacity: 0;
   }
+}
+
+/* Gemini AI Tutor Drawer, Guided Actions & Adaptive Placement Test */
+.guided-next-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ai-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 14px;
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.ai-mode-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--indigo-text);
+}
+
+.ai-mode-badge.is-live {
+  color: var(--green-text);
+}
+
+.ai-config-box {
+  border-bottom: 1px solid var(--border-light);
+  background: var(--bg-surface);
+  padding: 8px 14px;
+  font-size: 0.8rem;
+}
+
+.ai-config-box summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.ai-config-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.ai-config-body p {
+  margin: 0;
+  font-size: 0.76rem;
+}
+
+.ai-config-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ai-config-row .voice-select {
+  flex: 1;
+  min-width: 150px;
+}
+
+.ai-test-status {
+  font-size: 0.75rem;
+}
+
+.chat-msg {
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.chat-msg.is-typing {
+  opacity: 0.72;
+  font-style: italic;
+}
+
+.chat-msg-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.placement-adaptive-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.placement-tier-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--bg-blue-soft);
+  color: var(--indigo-text);
+}
+
+.placement-listen-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.placement-cefr-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--bg-green-soft);
+  color: var(--green-text);
+  font-weight: 800;
+  font-size: 0.88rem;
+  margin-bottom: 8px;
+}
+
+.placement-skills-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+  text-align: left;
+}
+
+.placement-skill-item {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-light);
+  font-size: 0.78rem;
+}
+
+.placement-skill-item strong {
+  display: block;
+  color: var(--text-main);
+}
+
+.placement-skip-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 0 14px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--bg-amber-soft);
+  color: #92400E;
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-theme="dark"] .placement-skip-toggle {
+  color: #FDE68A;
+}
+
+/* Phonics Highlighting, Cloze Sentence, Bookmarks, Recap & Audio Loop */
+.ph-vowel {
+  color: #0284C7;
+  font-weight: 900;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: rgba(2, 132, 199, 0.45);
+  text-underline-offset: 4px;
+}
+
+[data-theme="dark"] .ph-vowel {
+  color: #38BDF8;
+}
+
+.ph-silent {
+  opacity: 0.38;
+}
+
+.phonics-legend {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin: 2px 0 8px;
+}
+
+.cloze-sentence-en {
+  font-family: var(--font-en);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.45;
+}
+
+.bookmark-toggle-btn.is-saved {
+  border-color: #D97706 !important;
+  background: var(--bg-amber-soft) !important;
+  color: #92400E !important;
+}
+
+[data-theme="dark"] .bookmark-toggle-btn.is-saved {
+  color: #FDE68A !important;
+}
+
+.vocab-audio-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--bg-green-soft);
+  border: 1.5px solid var(--green);
+  font-size: 0.88rem;
+}
+
+.vocab-card.is-loop-playing {
+  border-color: var(--green) !important;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.22);
+}
+
+.complete-recap-wrap {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-light);
+  text-align: left;
+}
+
+.complete-recap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.84rem;
+}
+
+.complete-recap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 168px;
+  overflow-y: auto;
+}
+
+.recap-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  font-size: 0.82rem;
+}
+
+.recap-item-text strong {
+  color: var(--text-main);
+}
+
+.recap-item-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.roleplay-bar {
+  padding: 10px 16px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-light);
+  flex-shrink: 0;
+}
+
+.roleplay-bar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+
+.roleplay-pills,
+.roleplay-hints {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.roleplay-hints {
+  margin-top: 6px;
+}
+
+.roleplay-hint-btn {
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px dashed var(--green);
+  background: var(--bg-green-soft);
+  color: var(--green-text);
+  font-weight: 600;
 }

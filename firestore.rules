@@ -160,7 +160,7 @@ service cloud.firestore {
         metrics.keys().hasOnly([
           'lessonsToday', 'maxComboToday', 'audioToday',
           'speedRunsToday', 'dailyPlanRunsToday',
-          'freeHeartRefillsToday', 'claimedQuests'
+          'freeHeartRefillsToday', 'pronXpToday', 'roleplayDoneToday', 'claimedQuests'
         ]) &&
         isOptionalNumberInRange(metrics, 'lessonsToday', 0, 100000) &&
         isOptionalNumberInRange(metrics, 'maxComboToday', 0, 100000) &&
@@ -168,6 +168,8 @@ service cloud.firestore {
         isOptionalNumberInRange(metrics, 'speedRunsToday', 0, 100000) &&
         isOptionalNumberInRange(metrics, 'dailyPlanRunsToday', 0, 100000) &&
         isOptionalNumberInRange(metrics, 'freeHeartRefillsToday', 0, 100000) &&
+        isOptionalNumberInRange(metrics, 'pronXpToday', 0, 100000) &&
+        isOptionalNumberInRange(metrics, 'roleplayDoneToday', 0, 100000) &&
         isOptionalList(metrics, 'claimedQuests', 50);
     }
 
@@ -187,7 +189,10 @@ service cloud.firestore {
           'characterName', 'charName', 'assistantLang', 'theme',
           'soundEnabled', 'baklaeVoiceEnabled', 'preferredThaiVoiceURI',
           'voiceGender', 'speechSpeed', 'hidePhonetics',
-          'placementLevel', 'placementRewarded', 'weeklyXp', 'lastWeekKey'
+          'placementLevel', 'placementRewarded', 'cefrEstimate',
+          'testedOutLessons', 'placementSkillScores', 'streakShields',
+          'lastStreakDate', 'mistakeGrammarIds', 'bookmarkedIds',
+          'weeklyXp', 'lastWeekKey'
         ]) &&
         s.keys().hasAll([
           'xp', 'totalXp', 'dailyXp', 'streak', 'hearts',
@@ -227,6 +232,13 @@ service cloud.firestore {
         isOptionalBool(s, 'hidePhonetics') &&
         isOptionalString(s, 'placementLevel', 40) &&
         isOptionalBool(s, 'placementRewarded') &&
+        isOptionalString(s, 'cefrEstimate', 60) &&
+        isOptionalList(s, 'testedOutLessons', 500) &&
+        (!('placementSkillScores' in s) || (s.placementSkillScores is map && s.placementSkillScores.size() <= 16)) &&
+        isOptionalNumberInRange(s, 'streakShields', 0, 10) &&
+        isOptionalString(s, 'lastStreakDate', 20) &&
+        isOptionalList(s, 'mistakeGrammarIds', 500) &&
+        isOptionalList(s, 'bookmarkedIds', 2000) &&
         isOptionalNumberInRange(s, 'weeklyXp', 0, 10000000) &&
         isOptionalString(s, 'lastWeekKey', 20);
     }
