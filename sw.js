@@ -1,22 +1,22 @@
-const CACHE_NAME = "baklae-english-v62";
+const CACHE_NAME = "baklae-english-v63";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=62",
+  "./styles.css?v=63",
   "./manifest.json",
   "./icon.svg",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
   "./assets/icons/apple-touch-icon.png",
   "./js/firebase-config.js",
-  "./js/cloud-sync.js",
-  "./js/audio.js",
-  "./js/ai-tutor.js",
+  "./js/cloud-sync.js?v=63",
+  "./js/audio.js?v=63",
+  "./js/ai-tutor.js?v=63",
   "./js/account.js",
-  "./js/piccards.js",
+  "./js/piccards.js?v=63",
   "./js/minigames.js",
   "./js/pronunciation.js",
-  "./js/app.js",
+  "./js/app.js?v=63",
   "./data/vocab.js",
   "./data/vocab-extra.js",
   "./data/vocab-more.js",
@@ -39,9 +39,9 @@ const PRECACHE_ASSETS = [
   "./data/pronunciation.js",
   "./data/stories.js",
   "./data/survival.js",
-  "./data/assistant.js",
-  "./data/placement.js",
-  "./data/dialect-tips.js"
+  "./data/assistant.js?v=63",
+  "./data/placement.js?v=63",
+  "./data/dialect-tips.js?v=63"
 ];
 
 self.addEventListener("install", function (event) {
@@ -103,7 +103,7 @@ self.addEventListener("fetch", function (event) {
   // Network-first for HTML, JS, CSS, data, and pack.json so updates apply on the first reload (with offline cache fallback)
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-cache" })
         .then(function (res) {
           if (res && res.status === 200) {
             var copy = res.clone();
@@ -119,7 +119,7 @@ self.addEventListener("fetch", function (event) {
   }
 
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: "no-cache" })
       .then(function (res) {
         if (res && res.status === 200) {
           var copy = res.clone();
