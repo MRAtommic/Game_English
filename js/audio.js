@@ -502,6 +502,12 @@
     }
   }
 
+  var characterName = "บักแหล่";
+
+  function setCharacterName(name) {
+    characterName = String(name || "").trim() || "บักแหล่";
+  }
+
   function speakThai(text, delayMs, force) {
     if (!text) return;
     if (!force && (!soundEnabled || !baklaeVoiceEnabled)) return;
@@ -516,6 +522,10 @@
     function doSpeak() {
       stopAudioElement();
       var thPackSrc = voicePackMap["th:" + cleaned];
+      if (!thPackSrc && characterName !== "บักแหล่") {
+        var normalizedForPack = cleaned.split(characterName).join("บักแหล่");
+        thPackSrc = voicePackMap["th:" + normalizedForPack];
+      }
       var thVoice = pickBestThaiVoice();
       var useMaleThaiSynthOverPack = voiceGender === "male" && thVoice && isMaleVoiceName(thVoice.name) && isVoiceNatural(thVoice);
       if (thPackSrc && !useMaleThaiSynthOverPack) {
@@ -665,6 +675,7 @@
     getSpeechSpeed: getSpeechSpeed,
     setVoiceGender: setVoiceGender,
     getVoiceGender: getVoiceGender,
+    setCharacterName: setCharacterName,
     getActiveThaiVoiceInfo: getActiveThaiVoiceInfo,
     isSpeechRecognitionSupported: isSpeechRecognitionSupported,
     listenEnglishSpeech: listenEnglishSpeech

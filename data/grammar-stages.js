@@ -3,6 +3,63 @@
 
   window.LINGO_DATA.GRAMMAR_STAGES = [
     {
+      id: "grammar-S0",
+      order: 0,
+      title: "ด่านที่ 0: ปูพื้นจากศูนย์ (A E I O U & วิธีอ่านคำง่ายๆ)",
+      subtitle: "สำหรับคนเริ่มจากศูนย์: ทำไมอักษรแต่ละตัวถึงออกเสียงต่างจากไทย และหลักเทียบเสียงเบื้องต้น",
+      color: "#0F766E",
+      teach: {
+        title: "ความลับ 3 ข้อที่ทำให้อ่านคำศัพท์อังกฤษออกเร็วขึ้น 3 เท่า",
+        rule: "ไม่ต้องท่อง 26 ตัวให้เครียด แค่รู้หลัก 3 ข้อนี้ก่อน:<br>• <strong>1) สระมีแค่ 5 ตัว (A E I O U):</strong><br><code>A</code> = แอ/เอ (เช่น <code>Cat</code> แคท), <code>E</code> = เอ/อี (เช่น <code>Pen</code> เพ็น), <code>I</code> = อิ/ไอ (เช่น <code>Sit</code> ซิท), <code>O</code> = ออ/โอ (เช่น <code>Hot</code> ฮ็อท), <code>U</code> = อะ/อุ (เช่น <code>Sun</code> ซัน)<br>• <strong>2) เหมือนผสมคำไทย:</strong> พยัญชนะต้น + สระ + ตัวสะกด เช่น <code>M-A-P</code> = ม + แอ + พ = <strong>แม็พ</strong> (แผนที่)<br>• <strong>3) ตัวใบ้ท้ายคำ & เสียงคู่ฮิต:</strong> ถ้ามีตัว <code>e</code> ปิดท้ายมักไม่ออกเสียงแต่ดึงสระให้ยาวขึ้น เช่น <code>Rice</code> (ไรซ์ = ข้าว) และคู่เสียง <code>Th</code> (แลบลิ้นแตะฟัน), <code>Sh</code> (พ่นลม 'ช~')",
+        vocabList: [
+          { word: "Map", phonetic: "แม็พ", meaning: "แผนที่ (M+A+P)" },
+          { word: "Pen", phonetic: "เพ็น", meaning: "ปากกา (P+E+N)" },
+          { word: "Sun", phonetic: "ซัน", meaning: "พระอาทิตย์ (S+U+N)" },
+          { word: "Rice", phonetic: "ไรซ์", meaning: "ข้าว (e ท้ายคำไม่ออกเสียง)" },
+          { word: "Write", phonetic: "ไรท์", meaning: "เขียน (W ข้างหน้าไม่ออกเสียง)" },
+          { word: "Thank", phonetic: "แต๊งค์", meaning: "ขอบคุณ (Th แตะฟัน)" }
+        ],
+        examples: [
+          { en: "Look at the map.", th: "ดูแผนที่สิ (M-A-P = แม็พ)", sit: "หัดอ่านคำพยางค์เดียวจากตัวสะกด" },
+          { en: "Write your name with a pen.", th: "เขียนชื่อด้วยปากกา (P-E-N = เพ็น)", sit: "สังเกตตัว W ใน Write ที่ไม่ออกเสียง" },
+          { en: "Thank you for the rice.", th: "ขอบคุณสำหรับข้าวครับ", sit: "ฝึกออกเสียง Th และคำที่ลงท้ายด้วย e" }
+        ]
+      },
+      exercises: [
+        {
+          type: "grammar-mc",
+          sit: "สังเกตเสียงสระ A E I O U ในคำสั้นๆ",
+          q: "คำว่า 'Pen' (P + E + N) อ่านเทียบเสียงไทยว่าอะไร?",
+          qTh: "นึกถึงสระ E (เอ) + N (น หนูสะกด)",
+          options: ["พัน", "เพ็น", "พิน", "พอน"],
+          answer: 1,
+          explain: "P (พ) + E (เอ) + N (น) อ่านว่า 'เพ็น' (ปากกา) ครับ!"
+        },
+        {
+          type: "grammar-mc",
+          sit: "รู้ทันตัวอักษรใบ้ในภาษาอังกฤษ",
+          q: "คำว่า 'Write' (เขียน) มีตัวไหนที่ไม่ออกเสียงเลย?",
+          qTh: "ลองกดฟังเสียงโจทย์แล้วจับเสียงพยัญชนะตัวแรกดูนะ",
+          options: ["ตัว R", "ตัว I", "ตัว W (ข้างหน้า)", "ตัว T"],
+          answer: 2,
+          explain: "กลุ่ม 'Wr-' ใน Write ตัว W จะไม่ออกเสียง อ่านเริ่มที่ R เลยว่า 'ไรท์' ครับ!"
+        },
+        {
+          type: "grammar-mc",
+          sit: "เลือกเสียงอ่านให้ตรงความหมาย",
+          q: "คำว่า 'Sun' (พระอาทิตย์) ใช้สระตัวไหนตรงกลาง?",
+          qTh: "ออกเสียง 'ซัน' (เสียงสระ อะ)",
+          options: ["A", "E", "I", "U"],
+          answer: 3,
+          explain: "ในคำพยางค์เดียวปิดท้ายด้วยตัวสะกด ตัว U มักออกเสียงสระ 'อะ' เช่น Sun (ซัน), Bus (บัส) ครับ"
+        },
+        {
+          type: "sentence",
+          sentence: { words: ["Look", "at", "the", "map"], distractors: ["pen", "sun"], th: "ดูแผนที่สิ" }
+        }
+      ]
+    },
+    {
       id: "grammar-S1",
       order: 1,
       title: "ด่านที่ 1: คำสรรพนามเรียกคน (I, You, We, They, He, She, It)",
@@ -357,7 +414,7 @@
         },
         {
           type: "sentence",
-          sentence: { words: ["Did", "you", "see", "him?"], distractors: ["Are", "he"], th: "คุณเห็นเขาไหม?" }
+          sentence: { words: ["Did", "you", "see", "him"], distractors: ["Are", "he"], th: "คุณเห็นเขาไหม?" }
         }
       ]
     },
@@ -596,16 +653,16 @@
     {
       id: "grammar-S11",
       order: 11,
-      title: "ด่านที่ 11: คำถามและสูตรฮิต (How much / How to / Where / No)",
+      title: "ด่านที่ 11: คำถามและสูตรฮิต (How much / How do I / Where / No)",
       subtitle: "รวมประโยคถามราคา ถามทาง และตอบปฏิเสธที่ใช้จริงทุกวัน",
       color: "#8B5CF6",
       teach: {
         title: "สูตรตั้งคำถามและคำตอบใช้จริงในชีวิตประจำวัน",
-        rule: "• <code>Where is ...?</code> = <strong>...อยู่ที่ไหน?</strong> (ใช้ถามทาง/สถานที่)<br>• <code>How much is this?</code> = <strong>อันนี้ราคาเท่าไร?</strong> (ใช้ตอนซื้อของ)<br>• <code>How to ...?</code> = <strong>วิธีทำ...ยังไง?</strong> (ตามด้วยกริยาช่อง 1 เช่น <code>How to get to Asok?</code>)<br>• <code>No</code> vs <code>Not</code> = <code>No</code> วางหน้าคำนามแปลว่า \"ไม่มี\" (<code>No cash</code>) หรือตอบสั้นๆ \"ไม่\" ส่วน <code>Not</code> ใช้คู่กับกริยาช่วย (<code>I am not</code>)",
+        rule: "• <code>Where is ...?</code> = <strong>...อยู่ที่ไหน?</strong> (ใช้ถามทาง/สถานที่)<br>• <code>How much is this?</code> = <strong>อันนี้ราคาเท่าไร?</strong> (ใช้ตอนซื้อของ)<br>• <code>How do I ...?</code> = <strong>ฉันจะ...ได้ยังไง?</strong> (เช่น <code>How do I get to Asok?</code> — ไม่พูดลอยๆ ว่า How to get...)<br>• <code>No</code> vs <code>Not</code> = <code>No</code> วางหน้าคำนามแปลว่า \"ไม่มี\" (<code>No cash</code>) หรือตอบสั้นๆ \"ไม่\" ส่วน <code>Not</code> ใช้คู่กับกริยาช่วย (<code>I am not</code>)",
         vocabList: [
           { word: "Where", phonetic: "แวร์", meaning: "ที่ไหน" },
           { word: "How much", phonetic: "ฮาว มัช", meaning: "ราคาเท่าไร / มากแค่ไหน" },
-          { word: "How to", phonetic: "ฮาว ทู", meaning: "วิธีทำ...ยังไง" },
+          { word: "How do I", phonetic: "ฮาว ดู ไอ", meaning: "ฉันจะ...ได้ยังไง" },
           { word: "No", phonetic: "โน", meaning: "ไม่ / ไม่มี (วางหน้านาม)" },
           { word: "Cash", phonetic: "แคช", meaning: "เงินสด" },
           { word: "Shirt", phonetic: "เชิร์ต", meaning: "เสื้อเชิ้ต" },
@@ -613,7 +670,7 @@
         ],
         examples: [
           { en: "How much is this?", th: "อันนี้ราคาเท่าไร?", sit: "ซื้อของที่ร้านค้า / ตลาดนัด" },
-          { en: "How to get to Asok?", th: "ไปอโศกยังไง?", sit: "ถามทางไปสถานีหรือสถานที่" },
+          { en: "How do I get to Asok?", th: "ฉันจะไปอโศกได้ยังไง?", sit: "ถามทางไปสถานีหรือสถานที่" },
           { en: "Where is the restroom?", th: "ห้องน้ำอยู่ที่ไหน?", sit: "ถามทางไปห้องน้ำในห้าง/ร้าน" },
           { en: "No problem! I have no cash.", th: "ไม่มีปัญหา! ฉันไม่มีเงินสดเลย", sit: "ตอบรับสบายๆ / บอกว่าไม่มีเงินสด" }
         ]
@@ -648,7 +705,7 @@
         },
         {
           type: "sentence",
-          sentence: { words: ["How", "much", "is", "this?"], distractors: ["to", "where"], th: "อันนี้ราคาเท่าไร?" }
+          sentence: { words: ["How", "much", "is", "this"], distractors: ["to", "where"], th: "อันนี้ราคาเท่าไร?" }
         }
       ]
     },

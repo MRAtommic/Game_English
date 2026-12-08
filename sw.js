@@ -1,8 +1,8 @@
-const CACHE_NAME = "baklae-english-v54";
+const CACHE_NAME = "baklae-english-v57";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=53",
+  "./styles.css?v=56",
   "./manifest.json",
   "./icon.svg",
   "./assets/icons/icon-192.png",
@@ -11,7 +11,7 @@ const PRECACHE_ASSETS = [
   "./js/firebase-config.js",
   "./js/cloud-sync.js",
   "./js/audio.js",
-  "./js/admin.js",
+  "./js/account.js",
   "./js/piccards.js",
   "./js/minigames.js",
   "./js/pronunciation.js",
@@ -97,10 +97,27 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  // Network-first with cache fallback for app shell & data
+  // Network-first for HTML navigation; Stale-While-Revalidate for JS/CSS/data
+  if (req.mode === "navigate") {
+    event.respondWith(
+      fetch(req)
+        .then(function (res) {
+          if (res && res.status === 200) {
+            var copy = res.clone();
+            caches.open(CACHE_NAME).then(function (cache) { cache.put(req, copy); });
+          }
+          return res;
+        })
+        .catch(function () {
+          return caches.match("./index.html");
+        })
+    );
+    return;
+  }
+
   event.respondWith(
-    fetch(req)
-      .then(function (res) {
+    caches.match(req, { ignoreSearch: true }).then(function (cached) {
+      var networkFetch = fetch(req).then(function (res) {
         if (res && res.status === 200) {
           var copy = res.clone();
           caches.open(CACHE_NAME).then(function (cache) {
@@ -108,15 +125,10 @@ self.addEventListener("fetch", function (event) {
           });
         }
         return res;
-      })
-      .catch(function () {
-        return caches.match(req, { ignoreSearch: true }).then(function (cached) {
-          if (cached) return cached;
-          if (req.mode === "navigate") {
-            return caches.match("./index.html");
-          }
-          return new Response("Offline", { status: 503, statusText: "Offline" });
-        });
-      })
+      }).catch(function () {
+        return cached || new Response("Offline", { status: 503, statusText: "Offline" });
+      });
+      return cached || networkFetch;
+    })
   );
 });

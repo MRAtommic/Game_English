@@ -8,6 +8,63 @@
 
   window.LINGO_DATA.stories = [
 
+    // ==================== ตอนที่ 0 (ก้าวแรกสำหรับมือใหม่ศูนย์สนิท) ====================
+    {
+      id: "story-first-steps",
+      order: 0,
+      title: "First Words at the Cafe",
+      titleTh: "ก้าวแรก: ทักทายและสั่งน้ำแบบสั้น 3 คำ",
+      subtitle: "สำหรับคนเริ่มจากศูนย์! ลองทักทาย สั่งน้ำ และขอบคุณด้วยประโยคสั้นๆ แค่ 2–4 คำ",
+      setting: "ร้านกาแฟใกล้บ้าน",
+      difficulty: "beginner",
+      xpReward: 15,
+      bgColor: "#0F766E",
+      bgDark: "#115E59",
+      scenes: [
+        {
+          id: "s0-cafe-1",
+          storyText: "A friendly barista greets you at the counter.",
+          storyTh: "พนักงานร้านกาแฟยิ้มและทักทายคุณที่หน้าเคาน์เตอร์",
+          npcName: "Barista",
+          npcLine: "Hello! Welcome.",
+          npcLineTh: "สวัสดีครับ ยินดีต้อนรับครับ!",
+          task: "ทักทายกลับและขอน้ำดื่มสั้นๆ",
+          choices: [
+            { text: "Hello! Water, please.", textTh: "สวัสดีครับ ขอน้ำเปล่าหน่อยครับ", isCorrect: true, feedbackTh: "เยี่ยมมาก! สั้น กระชับ และสุภาพด้วยคำว่า please ครับ" },
+            { text: "Sorry, goodbye.", textTh: "ขอโทษ ลาก่อนครับ", isCorrect: false, feedbackTh: "อันนี้คือบอกลาครับ ถ้าเพิ่งทักและขอสั่ง ให้ใช้ Hello! + Please" },
+            { text: "Thank you, airport.", textTh: "ขอบคุณ สนามบินครับ", isCorrect: false, feedbackTh: "airport แปลว่า สนามบิน ไม่เกี่ยวกันครับ ลองสั่ง Water, please นะ" }
+          ],
+          vocab: [
+            { word: "Hello", meaningTh: "สวัสดี", phoneticTh: "เฮล-โล่" },
+            { word: "Water", meaningTh: "น้ำ", phoneticTh: "วอ-เทอะ" },
+            { word: "Please", meaningTh: "ขอหน่อย / กรุณา", phoneticTh: "พลีส" }
+          ]
+        },
+        {
+          id: "s0-cafe-2",
+          storyText: "You hand over the money and get your cold water.",
+          storyTh: "คุณจ่ายเงินและรับน้ำเย็นเรียบร้อย",
+          npcName: "Barista",
+          npcLine: "Here you go. 20 baht.",
+          npcLineTh: "นี่ครับน้ำ 20 บาทครับ",
+          task: "พูดขอบคุณพนักงานอย่างเป็นธรรมชาติ",
+          choices: [
+            { text: "Thank you very much!", textTh: "ขอบคุณมากครับ!", isCorrect: true, feedbackTh: "สมบูรณ์แบบครับ! ใช้ขอบคุณได้ทุกสถานการณ์เลย" },
+            { text: "How much is the train?", textTh: "รถไฟราคาเท่าไหร่?", isCorrect: false, feedbackTh: "เราจ่ายเงินรับน้ำแล้วครับ ไม่ได้ถามค่ารถไฟ" },
+            { text: "Time to sleep.", textTh: "ได้เวลานอนแล้ว", isCorrect: false, feedbackTh: "อันนี้แปลว่าได้เวลานอนครับ ลองกด Thank you นะ" }
+          ],
+          vocab: [
+            { word: "Thank you", meaningTh: "ขอบคุณ", phoneticTh: "แธงค์-คิว" },
+            { word: "Very much", meaningTh: "มากๆ", phoneticTh: "เว-รี่ มัช" }
+          ]
+        }
+      ],
+      quiz: [
+        { q: "ถ้าจะขอน้ำดื่มอย่างสุภาพ พูดสั้นๆ ว่าอะไร?", options: ["Water, please.", "Sleep, please.", "Hello, sorry."], answer: 0 },
+        { q: "คำว่า 'Thank you' แปลว่าอะไร?", options: ["ขอโทษ", "ขอบคุณ", "สวัสดี"], answer: 1 }
+      ]
+    },
+
     // ==================== ตอนที่ 1 ====================
     {
       id: "story-airport",
@@ -289,12 +346,12 @@
         },
         {
           id: "s4-hotel-2",
-          storyText: "The staff found the booking but in a different name. Yuki is confused.",
-          storyTh: "พนักงานพบการจองแต่ภายใต้ชื่ออื่น ยูกิงงงวย",
-          npcName: "Hotel staff",
-          npcLine: "We found a booking under 'Y. Tanaka' for 2 nights, not 3. Is this you?",
-          npcLineTh: "เราพบการจองภายใต้ชื่อ 'Y. Tanaka' สำหรับ 2 คืน ไม่ใช่ 3 คืน ใช่ท่านไหม?",
-          task: "แปลข้อมูลให้ยูกิเข้าใจ",
+          storyText: "The Thai staff found a booking under another name and explains it to you in Thai.",
+          storyTh: "พนักงานโรงแรมพบการจองแต่เป็นชื่ออื่น จึงบอกคุณเป็นภาษาไทย",
+          npcName: "พนักงานโรงแรม (คนไทย)",
+          npcLine: "เจอชื่อจอง 'Y. Tanaka' พัก 2 คืนนะครับ ไม่ใช่ 3 คืน ใช่ของคุณลูกค้าไหมครับ?",
+          npcLineTh: "ช่วยแปลสิ่งที่พนักงานบอกให้ยูกิเข้าใจเป็นภาษาอังกฤษ",
+          task: "แปลข้อมูลจากพนักงานไทยให้ยูกิเข้าใจเป็นภาษาอังกฤษ",
           choices: [
             { text: "They found a booking for Y. Tanaka for 2 nights, not 3. Is that your name?", textTh: "พวกเขาเจอชื่อจอง Y. Tanaka สำหรับ 2 คืน ไม่ใช่ 3 คืน นั่นชื่อคุณหรือเปล่าครับ?", isCorrect: true, feedbackTh: "แปลถูกต้องครบถ้วน และถามยืนยันตัวตนด้วย" },
             { text: "They confirmed your 3-night booking under Yuki, and your room key is ready.", textTh: "พวกเขายืนยันการจอง 3 คืนในชื่อ Yuki แล้ว และกุญแจห้องพร้อมแล้วครับ", isCorrect: false, feedbackTh: "แปลผิด! พนักงานเจอแค่ 2 คืนภายใต้ชื่อ Y. Tanaka" },
@@ -679,6 +736,15 @@
   ];
 
   window.LINGO_DATA.STORY_SCENES_META = {
+    "story-first-steps": {
+      img: "assets/stories/cafe.jpg",
+      tint: "linear-gradient(135deg, rgba(15,118,110,0.22) 0%, rgba(16,185,129,0.08) 55%, rgba(15,23,42,0.42) 100%)",
+      shirt: "#0F766E",
+      pants: "#1E293B",
+      hair: "#4A3222",
+      skin: "#F6CBA8",
+      prop: "menu"
+    },
     "story-airport": {
       img: "assets/stories/airport.jpg",
       tint: "linear-gradient(125deg, rgba(253,224,71,0.22) 0%, rgba(56,189,248,0.08) 55%, rgba(15,23,42,0.45) 100%)",

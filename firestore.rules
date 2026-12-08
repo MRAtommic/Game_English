@@ -278,27 +278,30 @@ service cloud.firestore {
       allow get: if isOwner(userId);
       allow list: if false;
 
-      // Owner-only create & update with full schema validation (supports set(..., { merge: true }))
+      // Owner-only create, update & delete with full schema validation (PDPA account deletion)
       allow create: if isOwner(userId) && isValidUserDoc(request.resource.data);
       allow update: if isOwner(userId) &&
         isValidUserDoc(request.resource.data) &&
         isValidUserDocUpdate();
-
-      // Prevent client-side deletion of user progress documents
-      allow delete: if false;
+      allow delete: if isOwner(userId);
     }
 
     match /leaderboard/{weekId}/entries/{userId} {
       // Authenticated users can view/list weekly leaderboard entries (no PII stored)
       allow get, list: if isAuthenticated() && weekId.matches('^20[0-9]{2}-W[0-9]{2}$');
 
-      // Owner-only create & update with full schema validation
-      allow create, update: if isOwner(userId) &&
+      // Owner-only create & update with full schema validation + anti-spike weeklyXp guard
+      allow create: if isOwner(userId) &&
         weekId.matches('^20[0-9]{2}-W[0-9]{2}$') &&
-        isValidLeaderboardEntry(request.resource.data);
+        isValidLeaderboardEntry(request.resource.data) &&
+        request.resource.data.weeklyXp <= 2000;
 
-      // Prevent client-side deletion of leaderboard entries
-      allow delete: if false;
+      allow update: if isOwner(userId) &&
+        weekId.matches('^20[0-9]{2}-W[0-9]{2}$') &&
+        isValidLeaderboardEntry(request.resource.data) &&
+        request.resource.data.weeklyXp <= resource.data.weeklyXp + 500;
+
+      allow delete: if isOwner(userId);
     }
 
     // ===============================================================

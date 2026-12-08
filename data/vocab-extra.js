@@ -167,7 +167,8 @@
   );
 
   window.LINGO_DATA.sentences = [
-    { catId: "cat-daily", th: "ขอน้ำหน่อยครับ", words: ["Water", "please"], distractors: ["rice", "sorry"] },
+    { catId: "cat-daily", th: "สวัสดี คุณสบายดีไหม?", words: ["Hello", "how", "are", "you"], distractors: ["please", "sorry"] },
+    { catId: "cat-daily", th: "ขอโทษครับ/ค่ะ ขอน้ำหน่อย", words: ["Water", "please"], distractors: ["rice", "sorry"] },
     { catId: "cat-daily", th: "ฉันชอบข้าวเหนียว", words: ["I", "love", "sticky", "rice"], distractors: ["eat", "sleep"] },
     { catId: "cat-daily", th: "ส้มตำอร่อยมาก", words: ["Papaya", "salad", "is", "delicious"], distractors: ["breakfast", "relax"] },
     { catId: "cat-travel", th: "ไปเดินเล่นบนชายหาดกัน", words: ["Walk", "on", "the", "beach"], distractors: ["bus", "train"] },

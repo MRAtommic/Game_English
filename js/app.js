@@ -101,6 +101,7 @@
         speedRunsToday: 0,
         dailyPlanRunsToday: 0,
         freeHeartRefillsToday: 0,
+        pronXpToday: 0,
         claimedQuests: []
       },
       ownedItems: ["shirt-default", "head-default", "acc-none", "bg-default"],
@@ -124,7 +125,9 @@
       speechSpeed: "normal",
       hidePhonetics: false,
       placementLevel: "",
+      streakShields: 0,
       lastDate: todayKey(),
+      lastStreakDate: todayKey(),
       updatedAt: 0
     };
   }
@@ -153,21 +156,25 @@
     } else if (!merged.lastHeartRegenAt) {
       merged.lastHeartRegenAt = Date.now();
     }
+    merged.streakShields = Math.max(0, Math.min(2, Number(merged.streakShields || 0)));
     if (merged.lastDate !== todayKey()) {
-      var prevDt = parseDateKey(merged.lastDate);
+      var prevStreakDt = parseDateKey(merged.lastStreakDate || merged.lastDate);
       var todayDt = parseDateKey(todayKey());
-      if (prevDt && todayDt) {
-        var dayDiff = Math.round((todayDt.getTime() - prevDt.getTime()) / 86400000);
-        if (dayDiff === 1) {
-          merged.streak = (typeof merged.streak === "number" ? merged.streak : 1) + 1;
+      if (prevStreakDt && todayDt) {
+        var dayDiff = Math.round((todayDt.getTime() - prevStreakDt.getTime()) / 86400000);
+        if (dayDiff === 2 && merged.streakShields > 0 && merged.streak > 0) {
+          merged.streakShields -= 1;
+          var yest = new Date(todayDt.getTime() - 86400000);
+          merged.lastStreakDate = yest.getFullYear() + "-" + (yest.getMonth() + 1) + "-" + yest.getDate();
+          merged._shieldSavedNotice = merged.streak;
         } else if (dayDiff > 1) {
-          merged.streak = 1;
+          merged.streak = 0;
         }
       }
       merged.dailyXp = 0;
       merged.hearts = MAX_HEARTS;
       merged.lastHeartRegenAt = 0;
-      merged.dailyMetrics = { lessonsToday: 0, maxComboToday: 0, audioToday: 0, speedRunsToday: 0, dailyPlanRunsToday: 0, freeHeartRefillsToday: 0, claimedQuests: [] };
+      merged.dailyMetrics = { lessonsToday: 0, maxComboToday: 0, audioToday: 0, speedRunsToday: 0, dailyPlanRunsToday: 0, freeHeartRefillsToday: 0, pronXpToday: 0, claimedQuests: [] };
       merged.lastDate = todayKey();
     }
     var curWk = (CLOUD && typeof CLOUD.getIsoWeekKey === "function") ? CLOUD.getIsoWeekKey() : "";
@@ -407,8 +414,12 @@
     return count;
   }
 
-  function markWordMastered(wordObj) {
+  function markWordMastered(wordObj, forceMaster) {
     if (!wordObj) return;
+    if (!forceMaster) {
+      var srsEntry = state.srsMap && state.srsMap[wordObj.id];
+      if (!srsEntry || Number(srsEntry.reps || 0) < 2) return;
+    }
     if (state.masteredIds.indexOf(wordObj.id) === -1) {
       state.masteredIds.push(wordObj.id);
     }
@@ -435,9 +446,42 @@
     return ids;
   }
 
+  function ensureTodayRollover() {
+    var tk = todayKey();
+    if (state.lastDate === tk) return false;
+    var prevStreakDt = parseDateKey(state.lastStreakDate || state.lastDate);
+    var todayDt = parseDateKey(tk);
+    if (prevStreakDt && todayDt) {
+      var dayDiff = Math.round((todayDt.getTime() - prevStreakDt.getTime()) / 86400000);
+      if (dayDiff > 1) {
+        state.streak = 0;
+      }
+    }
+    state.dailyXp = 0;
+    state.hearts = MAX_HEARTS;
+    state.lastHeartRegenAt = 0;
+    state.dailyMetrics = { lessonsToday: 0, maxComboToday: 0, audioToday: 0, speedRunsToday: 0, dailyPlanRunsToday: 0, freeHeartRefillsToday: 0, pronXpToday: 0, claimedQuests: [] };
+    state.lastDate = tk;
+    return true;
+  }
+
   function addEarnedXp(amount) {
     var val = Math.max(0, Number(amount || 0));
     if (!val) return;
+    ensureTodayRollover();
+    var tk = todayKey();
+    if (state.lastStreakDate !== tk) {
+      var prevDt = parseDateKey(state.lastStreakDate);
+      var todayDt = parseDateKey(tk);
+      var diff = (prevDt && todayDt) ? Math.round((todayDt.getTime() - prevDt.getTime()) / 86400000) : 0;
+      if (diff === 1) {
+        state.streak = (typeof state.streak === "number" ? state.streak : 0) + 1;
+      } else {
+        state.streak = Math.max(1, Number(state.streak || 0) || 1);
+        if (diff > 1) state.streak = 1;
+      }
+      state.lastStreakDate = tk;
+    }
     var curWk = (CLOUD && typeof CLOUD.getIsoWeekKey === "function") ? CLOUD.getIsoWeekKey() : "";
     if (curWk && state.lastWeekKey !== curWk) {
       state.weeklyXp = 0;
@@ -632,6 +676,10 @@
     setInterval(updateHeartTimerUi, 1000);
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) {
+        if (ensureTodayRollover()) {
+          saveState();
+          updateHud();
+        }
         updateHeartTimerUi();
       }
     });
@@ -769,14 +817,22 @@
     var cur = state.srsMap[wordId];
     var now = Date.now();
     if (isCorrect) {
-      var nextInterval = cur && cur.interval > 0 ? Math.min(30, cur.interval * 2) : 1;
+      var elapsed = cur && cur.lastReviewed ? (now - cur.lastReviewed) : Infinity;
+      var nextInterval = 1;
+      if (cur && cur.interval > 0) {
+        nextInterval = elapsed >= 12 * 3600 * 1000 ? Math.min(180, cur.interval * 2) : cur.interval;
+      }
       state.srsMap[wordId] = {
         interval: nextInterval,
+        reps: (cur && cur.reps ? cur.reps : 0) + 1,
+        lastReviewed: now,
         nextReview: now + nextInterval * 86400000
       };
     } else {
       state.srsMap[wordId] = {
         interval: 0,
+        reps: 0,
+        lastReviewed: now,
         nextReview: now
       };
     }
@@ -802,9 +858,26 @@
       $("speedBestLabel").textContent = "สถิติสูงสุด: " + state.speedBestScore + " คะแนน";
     }
     if ($("masteryCountLabel")) {
+      var milestones = [20, 50, 150, 400, 1000, uniqueTotal];
+      var nextGoal = milestones.find(function (m) { return uniqueMastered < m; }) || uniqueTotal;
+      var tierIdx = Math.max(1, milestones.indexOf(nextGoal) + 1);
       $("masteryCountLabel").textContent =
-        "จำได้แล้ว " + uniqueMastered + " / " + uniqueTotal + " คำ (ไม่ซ้ำ)";
+        "ขั้นที่ " + tierIdx + ": จำได้ " + uniqueMastered + " / " + nextGoal + " คำ (คลัง " + uniqueTotal + ")";
     }
+    if ($("dailyGoalSub") && ASSISTANT && Array.isArray(ASSISTANT.wardrobeItems)) {
+      var nextUnlock = ASSISTANT.wardrobeItems
+        .filter(function (it) { return it.price > 0 && state.ownedItems.indexOf(it.id) === -1; })
+        .sort(function (a, b) { return a.price - b.price; })[0];
+      if (nextUnlock) {
+        var need = Math.max(0, nextUnlock.price - state.xp);
+        $("dailyGoalSub").textContent = need === 0
+          ? "มี XP พอแลก '" + nextUnlock.name + "' แล้ว! ไปตู้เสื้อผ้าเลย"
+          : "อีก " + need + " XP ปลดล็อก '" + nextUnlock.name + "' ให้" + getCharName() + "!";
+      } else {
+        $("dailyGoalSub").textContent = "เก็บ XP แลกไอเทมพิเศษในร้านค้า!";
+      }
+    }
+    renderGuidedNextCard();
     // Consolidated Smart Review card (eliminates 3-card clutter)
     var dueWords = getDueSrsWords();
     if ($("mistakeCard")) $("mistakeCard").hidden = true;
@@ -821,12 +894,92 @@
     renderQuests();
   }
 
+  function renderGuidedNextCard() {
+    var card = $("guidedNextCard");
+    var titleEl = $("guidedNextTitle");
+    var subEl = $("guidedNextSub");
+    var btn = $("btnGuidedNext");
+    if (!card || !titleEl || !subEl || !btn) return;
+
+    var completed = state.completedLessons || [];
+    var actionFn = null;
+
+    if (completed.indexOf("grammar-S0") === -1) {
+      titleEl.textContent = "ด่าน 0: ปูพื้นจากศูนย์ (สระ A E I O U & อ่านคำง่ายๆ)";
+      subEl.textContent = "เริ่มจากทำความเข้าใจหลักออกเสียง 3 นาที อ่านคำศัพท์เองได้ไวขึ้น 3 เท่า";
+      btn.textContent = "เริ่มด่าน 0";
+      actionFn = function () {
+        var s0 = GRAMMAR_STAGES.find(function (s) { return s.id === "grammar-S0"; }) || GRAMMAR_STAGES[0];
+        if (s0) startGrammarStage(s0);
+      };
+    } else if (completed.indexOf("cat-daily-beginner-C1-L1") === -1) {
+      titleEl.textContent = "ด่านแรก: ทักทายและคำพื้นฐาน (Hello, Please, Sorry)";
+      subEl.textContent = "เรียนรู้คำศัพท์ชุดแรกพร้อมภาพประกอบและเสียงพากย์ช้าๆ";
+      btn.textContent = "เริ่มบทที่ 1";
+      actionFn = function () { openUnitDetail(0, "beginner"); };
+    } else if (completed.indexOf("grammar-S1") === -1) {
+      titleEl.textContent = "ต่อยอดแต่งประโยคแรก: I, You, We, They, He, She, It";
+      subEl.textContent = "รู้คำศัพท์ชุดแรกแล้ว มาหัดแต่งประโยคง่ายๆ ด้วย 7 คำสรรพนามหลักกัน";
+      btn.textContent = "หัดแต่งประโยค";
+      actionFn = function () {
+        var s1 = GRAMMAR_STAGES.find(function (s) { return s.id === "grammar-S1"; });
+        if (s1) startGrammarStage(s1);
+      };
+    } else if (completed.indexOf("story-story-first-steps") === -1) {
+      titleEl.textContent = "ลองสนามจริง: สั่งน้ำและทักทายที่คาเฟ่ (สั้นๆ 3 คำ)";
+      subEl.textContent = "จำลองสถานการณ์สั้นๆ ใช้คำที่เพิ่งเรียนมาพูดโต้ตอบได้จริง";
+      btn.textContent = "ลองจำลองสถานการณ์";
+      actionFn = function () { openStory("story-first-steps"); };
+    } else {
+      card.hidden = true;
+      return;
+    }
+
+    card.hidden = false;
+    btn.onclick = actionFn;
+  }
+
+  function spawnConfetti() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var layer = document.createElement("div");
+    layer.className = "confetti-layer";
+    var colors = ["#0F766E", "#F59E0B", "#4F46E5", "#10B981", "#EC4899", "#38BDF8"];
+    for (var i = 0; i < 28; i++) {
+      var piece = document.createElement("span");
+      piece.className = "confetti-piece";
+      piece.style.left = Math.round(Math.random() * 98) + "vw";
+      piece.style.backgroundColor = colors[i % colors.length];
+      piece.style.animationDelay = (Math.random() * 0.35).toFixed(2) + "s";
+      layer.appendChild(piece);
+    }
+    document.body.appendChild(layer);
+    setTimeout(function () {
+      if (layer.parentNode) layer.parentNode.removeChild(layer);
+    }, 1900);
+  }
+
+  function getTodayQuests() {
+    var pool = (ASSISTANT && ASSISTANT.quests) || [];
+    if (pool.length <= 3) return pool;
+    var first = pool[0];
+    var rest = pool.slice(1);
+    var seedStr = todayKey();
+    var hash = 0;
+    for (var i = 0; i < seedStr.length; i++) {
+      hash = (hash * 31 + seedStr.charCodeAt(i)) >>> 0;
+    }
+    var q2 = rest[hash % rest.length];
+    var q3 = rest[(hash + 3) % rest.length];
+    if (q3 === q2) q3 = rest[(hash + 4) % rest.length];
+    return [first, q2, q3];
+  }
+
   function renderQuests() {
     var container = $("questsList");
     if (!container) return;
     container.innerHTML = "";
 
-    (ASSISTANT.quests || []).forEach(function (q) {
+    getTodayQuests().forEach(function (q) {
       var val = Math.min(q.target, state.dailyMetrics[q.metric] || 0);
       var pct = Math.round((val / q.target) * 100);
       var claimed = state.dailyMetrics.claimedQuests.indexOf(q.id) !== -1;
@@ -858,11 +1011,10 @@
         btn.textContent = "รับ +" + q.reward + " XP";
         btn.addEventListener("click", function () {
           state.dailyMetrics.claimedQuests.push(q.id);
-          state.xp += q.reward;
-          state.totalXp += q.reward;
-          state.dailyXp += q.reward;
+          addEarnedXp(q.reward);
           saveState();
           AUDIO.playComplete();
+          spawnConfetti();
           updateHud();
         });
       } else {
@@ -925,6 +1077,9 @@
 
   function syncCharacterNameUI() {
     var name = getCharName();
+    if (AUDIO && typeof AUDIO.setCharacterName === "function") {
+      AUDIO.setCharacterName(name);
+    }
     var dlg = ASSISTANT.dialogue[state.assistantLang] || ASSISTANT.dialogue.th;
     if ($("brandCharName")) $("brandCharName").textContent = name;
     if ($("heroCharName")) $("heroCharName").textContent = name;
@@ -1012,13 +1167,13 @@
     storyquiz: "viewStoryQuiz",
     storycomplete: "viewStoryComplete",
     survival: "viewSurvival",
-    pronunciation: "viewPronunciation",
-    admin: "viewAdmin"
+    pronunciation: "viewPronunciation"
   };
 
   window.__baklaeSwitchView = switchView;
 
-  function switchView(viewName) {
+  function switchView(viewName, options) {
+    var prevView = currentView;
     if (currentView === "speed" && viewName !== "speed") {
       stopSpeedTimer();
     }
@@ -1026,6 +1181,11 @@
       MINIGAMES.stop();
     }
     currentView = viewName;
+    if (!(options && options.fromPopState) && prevView !== viewName && window.history && typeof window.history.pushState === "function") {
+      try {
+        window.history.pushState({ view: viewName }, "");
+      } catch (e) {}
+    }
     Object.keys(VIEW_IDS).forEach(function (v) {
       var el = $(VIEW_IDS[v]);
       if (el) el.classList.toggle("is-active", v === viewName);
@@ -1290,6 +1450,34 @@
     });
   }
 
+  var LEARNING_TRACKS = [
+    {
+      id: "track-1",
+      title: "เส้นทาง 1: พื้นฐาน & ชีวิตประจำวัน (เริ่มตรงนี้)",
+      catIds: ["cat-daily", "cat-food", "cat-restaurant", "cat-family", "cat-shopping", "cat-travel"]
+    },
+    {
+      id: "track-2",
+      title: "เส้นทาง 2: ชีวิตในเมือง การเรียน & สุขภาพ",
+      catIds: ["cat-home", "cat-study", "cat-health", "cat-transport", "cat-city", "cat-emergency"]
+    },
+    {
+      id: "track-3",
+      title: "เส้นทาง 3: การทำงาน ออฟฟิศ & การสื่อสาร",
+      catIds: ["cat-work", "cat-chat", "cat-verbs", "cat-adjectives", "cat-phrasal", "cat-appearance"]
+    },
+    {
+      id: "track-4",
+      title: "เส้นทาง 4: สังคม ไลฟ์สไตล์ & สิ่งแวดล้อม",
+      catIds: ["cat-social", "cat-hobbies", "cat-fashion", "cat-sports", "cat-weather", "cat-nature", "cat-media"]
+    },
+    {
+      id: "track-5",
+      title: "เส้นทาง 5: ธุรกิจ การเงิน ไอที & ข่าวสารขั้นสูง",
+      catIds: ["cat-business", "cat-invest", "cat-tech", "cat-science", "cat-politics"]
+    }
+  ];
+
   function renderLearningPath() {
     renderDailyPlanCard();
     var container = $("unitsContainer");
@@ -1297,6 +1485,9 @@
     var levels = getLevels();
     var searchQ = ($("unitSearchInput") ? $("unitSearchInput").value : "").trim().toLowerCase();
     var renderedCount = 0;
+    var trackBuckets = LEARNING_TRACKS.map(function (tr) {
+      return { track: tr, cards: [], doneCount: 0, totalCount: 0 };
+    });
 
     (DATA.categories || []).forEach(function (cat, catIdx) {
       var doneCount = 0;
@@ -1452,8 +1643,39 @@
       card.appendChild(sub);
       card.appendChild(progRow);
       card.appendChild(actions);
-      container.appendChild(card);
+
+      var bucket = trackBuckets.find(function (b) {
+        return b.track.catIds.indexOf(cat.id) !== -1;
+      }) || trackBuckets[trackBuckets.length - 1];
+      bucket.cards.push({ el: card, orderIdx: bucket.track.catIds.indexOf(cat.id) });
+      bucket.doneCount += doneCount;
+      bucket.totalCount += totalStages;
       renderedCount += 1;
+    });
+
+    trackBuckets.forEach(function (b, idx) {
+      if (!b.cards.length) return;
+      b.cards.sort(function (a, c) {
+        var ai = a.orderIdx === -1 ? 999 : a.orderIdx;
+        var ci = c.orderIdx === -1 ? 999 : c.orderIdx;
+        return ai - ci;
+      });
+      var details = document.createElement("details");
+      details.className = "track-group";
+      if (idx === 0 || b.doneCount > 0 || searchQ || currentUnitFilter !== "all") {
+        details.open = true;
+      }
+      var summary = document.createElement("summary");
+      summary.className = "track-group-summary";
+      summary.innerHTML =
+        "<span>" + escapeHtml(b.track.title) + "</span>" +
+        '<span class="track-group-meta">' + b.cards.length + " หมวด • " + b.doneCount + "/" + b.totalCount + " ด่าน</span>";
+      var grid = document.createElement("div");
+      grid.className = "track-group-grid";
+      b.cards.forEach(function (item) { grid.appendChild(item.el); });
+      details.appendChild(summary);
+      details.appendChild(grid);
+      container.appendChild(details);
     });
 
     if (renderedCount === 0) {
@@ -1913,7 +2135,8 @@
     shirt: "เสื้อ / ชุด",
     head: "หมวก / ศีรษะ",
     accessory: "ของแต่งเพิ่ม",
-    bg: "ฉากหลัง"
+    bg: "ฉากหลัง",
+    consumable: "ไอเทมช่วยชีวิต"
   };
 
   function renderPersonalizeControls() {
@@ -2019,18 +2242,22 @@
     });
 
     items.forEach(function (item) {
-      var owned = state.ownedItems.indexOf(item.id) !== -1;
-      var equipped = state.equippedOutfit[item.slot] === item.id;
+      var isConsumable = item.slot === "consumable";
+      var shieldQty = Number(state.streakShields || 0);
+      var owned = isConsumable ? false : state.ownedItems.indexOf(item.id) !== -1;
+      var equipped = isConsumable ? false : state.equippedOutfit[item.slot] === item.id;
 
       var previewOutfit = Object.assign({}, state.equippedOutfit);
-      previewOutfit[item.slot] = item.id;
+      if (!isConsumable) previewOutfit[item.slot] = item.id;
 
       var card = document.createElement("div");
       card.className = "wardrobe-card" + (equipped ? " is-equipped" : "");
 
       var thumb = document.createElement("div");
       thumb.className = "wardrobe-thumb";
-      thumb.innerHTML = ASSISTANT.getAvatarSvg("happy", previewOutfit);
+      thumb.innerHTML = isConsumable
+        ? '<svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="#FEF3C7" stroke="#D97706" stroke-width="3"/><path d="M40 16 L58 24 V42 C58 54 49 62 40 66 C31 62 22 54 22 42 V24 Z" fill="#F59E0B" stroke="#B45309" stroke-width="2.5"/><path d="M41.5 27 C41.5 27 33 34 33 42 A8.5 8.5 0 0 0 50 42 C50 38 48 34 46 31.5 C45.5 34 44 35.5 42.5 36 C43 33 42.5 30 41.5 27 Z" fill="#FFFFFF"/></svg>'
+        : ASSISTANT.getAvatarSvg("happy", previewOutfit);
 
       var slotTag = document.createElement("span");
       slotTag.className = "wardrobe-slot-tag";
@@ -2038,7 +2265,7 @@
 
       var nameEl = document.createElement("div");
       nameEl.className = "wardrobe-name";
-      nameEl.textContent = item.name;
+      nameEl.textContent = isConsumable ? item.name + " (มี " + shieldQty + "/2)" : item.name;
 
       var descEl = document.createElement("p");
       descEl.className = "wardrobe-desc";
@@ -2052,7 +2279,20 @@
       btn.type = "button";
       btn.className = "btn btn-sm btn-block ";
 
-      if (equipped) {
+      if (isConsumable) {
+        if (shieldQty >= 2) {
+          btn.className += "btn-outline";
+          btn.textContent = "พกเต็ม 2 ชิ้นแล้ว";
+          btn.disabled = true;
+        } else if (state.xp >= item.price) {
+          btn.className += "btn-primary";
+          btn.textContent = "แลกเลย (" + item.price + " XP)";
+        } else {
+          btn.className += "btn-outline";
+          btn.textContent = "ขาดอีก " + (item.price - state.xp) + " XP";
+          btn.disabled = true;
+        }
+      } else if (equipped) {
         btn.className += "btn-outline";
         btn.textContent = "กำลังใส่อยู่";
         btn.disabled = true;
@@ -2133,6 +2373,18 @@
   }
 
   function handleWardrobeAction(item) {
+    if (item.slot === "consumable") {
+      if ((state.streakShields || 0) >= 2 || state.xp < item.price) return;
+      state.xp -= item.price;
+      state.streakShields = (state.streakShields || 0) + 1;
+      AUDIO.playComplete();
+      var shieldMsg = "เก็บยันต์กันไฟดับไว้เรียบร้อย! ตอนนี้พกอยู่ " + state.streakShields + "/2 ชิ้นครับ";
+      saveState();
+      updateHud();
+      renderWardrobeShop();
+      if ($("shopMessage")) $("shopMessage").textContent = shieldMsg;
+      return;
+    }
     var owned = state.ownedItems.indexOf(item.id) !== -1;
     var isIsan = state.assistantLang === "isan";
     var reaction = "";
@@ -2314,31 +2566,78 @@
       return (s.catId || s.unitId) === (unit && unit.id);
     });
     var wordSet = {};
+    var knownTokenSet = {};
+    var basicScaffoldTokens = {
+      i: true, you: true, we: true, they: true, he: true, she: true, it: true,
+      a: true, an: true, the: true, am: true, is: true, are: true, to: true,
+      in: true, on: true, at: true, for: true, with: true, my: true, your: true,
+      how: true, what: true, where: true, this: true, that: true, yes: true, no: true,
+      very: true, much: true, let: true, "let's": true, please: true
+    };
+    Object.keys(basicScaffoldTokens).forEach(function (k) { knownTokenSet[k] = true; });
+    getLearnedWords().forEach(function (lw) {
+      if (lw && lw.word) {
+        lw.word.toLowerCase().split(/\s+/).forEach(function (part) {
+          var clean = part.replace(/[^a-z'-]/g, "");
+          if (clean) knownTokenSet[clean] = true;
+        });
+      }
+    });
     (targetWords || []).forEach(function (tw) {
       if (tw && tw.word) {
         tw.word.toLowerCase().split(/\s+/).forEach(function (part) {
           var clean = part.replace(/[^a-z'-]/g, "");
           if (clean.length >= 2) wordSet[clean] = true;
+          if (clean) knownTokenSet[clean] = true;
         });
       }
     });
 
-    // 1. Prefer a curated sentence that actually uses one of the lesson's words
+    // 1. Prefer a curated sentence whose content words are ALL taught in targetWords or already learned (strict i+1)
     var matchingCurated = unitSentences.filter(function (s) {
-      return (s.words || []).some(function (tok) {
+      var words = s.words || [];
+      if (!words.length) return false;
+      var usesTarget = words.some(function (tok) {
         return wordSet[String(tok).toLowerCase().replace(/[^a-z'-]/g, "")];
       });
+      if (!usesTarget) return false;
+      var allAllowed = words.every(function (tok) {
+        var clean = String(tok).toLowerCase().replace(/[^a-z'-]/g, "");
+        return !clean || knownTokenSet[clean];
+      });
+      return allAllowed;
     });
     if (matchingCurated.length > 0) {
       var chOffset = ((meta && meta.chapterNum) || 1) - 1;
-      return matchingCurated[chOffset % matchingCurated.length];
+      var chosenCurated = matchingCurated[chOffset % matchingCurated.length];
+      var safeDistractors = (chosenCurated.distractors || []).filter(function (d) {
+        var clean = String(d).toLowerCase().replace(/[^a-z'-]/g, "");
+        return knownTokenSet[clean];
+      });
+      if (safeDistractors.length < 2) {
+        (targetWords || []).forEach(function (tw) {
+          if (safeDistractors.length >= 2 || !tw || !tw.word) return;
+          var tok = tw.word.split(/\s+/)[0];
+          var clean = tok.toLowerCase().replace(/[^a-z'-]/g, "");
+          var inWords = (chosenCurated.words || []).some(function (w) { return w.toLowerCase() === tok.toLowerCase(); });
+          if (clean && !inWords && safeDistractors.indexOf(tok) === -1) {
+            safeDistractors.push(tok);
+          }
+        });
+      }
+      return {
+        catId: chosenCurated.catId || (unit ? unit.id : ""),
+        th: chosenCurated.th,
+        words: chosenCurated.words.slice(),
+        distractors: safeDistractors
+      };
     }
 
-    // 2. Otherwise build from the lesson word's own exampleEn so it directly reinforces what was just taught
+    // 2. Otherwise build from the lesson word's own exampleEn (short & reinforcing current lesson words)
     var exCandidates = (targetWords || []).filter(function (tw) {
       if (!tw || !tw.exampleEn || !tw.exampleTh) return false;
       var tokens = tw.exampleEn.replace(/[.!?]+$/, "").trim().split(/\s+/).filter(Boolean);
-      return tokens.length >= 3 && tokens.length <= 7;
+      return tokens.length >= 2 && tokens.length <= 6;
     });
     if (exCandidates.length > 0) {
       var stageSeed = ((meta && meta.chapterNum) || 1) + (meta && meta.num === "2" ? 1 : 0);
@@ -2466,7 +2765,7 @@
     }
 
     // Standard new-word stages (L1 / L2, 4 words): teach 2 + test 2, teach 2 + test 2, then combine all 4
-    // Chunk 1: Teach w0 & w1, then test w0 & w1
+    // Chunk 1: Teach w0 & w1, then test w0 & w1 gently (both visual before pure listening)
     if (targetWords[0]) exercises.push({ type: "intro", word: targetWords[0] });
     if (targetWords[1]) exercises.push({ type: "intro", word: targetWords[1] });
     if (targetWords[0]) {
@@ -2478,26 +2777,33 @@
     }
     if (targetWords[1]) {
       exercises.push({
-        type: "listen",
+        type: "mc-th-to-en",
         word: targetWords[1],
         options: shuffle([targetWords[1]].concat(pickUniqueDistractors(pool, targetWords[1], 3, unitId)))
       });
     }
 
-    // Chunk 2: Teach w2 & w3, then test w2 & w3
+    // Chunk 2: Teach w2 & w3, then test w2 & listen w0 (already seen & tested once!)
     if (targetWords[2]) exercises.push({ type: "intro", word: targetWords[2] });
     if (targetWords[3]) exercises.push({ type: "intro", word: targetWords[3] });
     if (targetWords[2]) {
       exercises.push({
-        type: "mc-th-to-en",
+        type: "mc-en-to-th",
         word: targetWords[2],
         options: shuffle([targetWords[2]].concat(pickUniqueDistractors(pool, targetWords[2], 3, unitId)))
+      });
+    }
+    if (targetWords[0] && meta.num !== "2") {
+      exercises.push({
+        type: "listen",
+        word: targetWords[0],
+        options: shuffle([targetWords[0]].concat(pickUniqueDistractors(pool, targetWords[0], 3, unitId)))
       });
     }
 
     var fourthWord = targetWords[3];
     var isCleanSpell = function (w) {
-      return w && /^[A-Za-z]{2,8}$/.test(w.word);
+      return w && /^[A-Za-z]{2,6}$/.test(w.word);
     };
     var spellCandidate =
       (isCleanSpell(fourthWord) ? fourthWord : null) ||
@@ -2507,7 +2813,7 @@
     if (meta.num === "2") {
       var speakWord = fourthWord || targetWords[targetWords.length - 1] || targetWords[0];
       if (speakWord) exercises.push({ type: "speak", word: speakWord });
-    } else if (spellCandidate) {
+    } else if (meta.num !== "1" && spellCandidate) {
       if (fourthWord && spellCandidate.id !== fourthWord.id) {
         exercises.push({
           type: "mc-en-to-th",
@@ -2518,7 +2824,7 @@
       exercises.push({ type: "spell", word: spellCandidate });
     } else if (fourthWord) {
       exercises.push({
-        type: "mc-en-to-th",
+        type: "mc-th-to-en",
         word: fourthWord,
         options: shuffle([fourthWord].concat(pickUniqueDistractors(pool, fourthWord, 3, unitId)))
       });
@@ -2706,6 +3012,10 @@
       ? "อ่านหลักการใช้และกดฟังเสียงตัวอย่างก่อนนะ แล้วค่อยไปลองเล่นเกมกัน!"
       : ASSISTANT.pickRandom(dlg.lessonStart);
 
+    $("exerciseStage").innerHTML = "";
+    var promptLabel = ex._isRetry
+      ? '<div class="retry-pill">แก้ตัวรอบเก็บตก • ตอบถูกดึงคะแนนกลับคืน 100% (ไม่เสียหัวใจเพิ่ม)</div>'
+      : "";
     var stage = $("exerciseStage");
     stage.innerHTML = "";
     var actionBtn = $("btnLessonAction");
@@ -2764,12 +3074,21 @@
       actionBtn.hidden = true;
       AUDIO.speakEnglish(ex.word.word, false);
     }
+    if (promptLabel && stage) {
+      stage.insertAdjacentHTML("afterbegin", promptLabel);
+    }
   }
 
   function renderIntroExercise(stage, ex) {
     var w = ex.word;
     var isIsan = state.assistantLang === "isan";
     var alreadyMastered = state.masteredIds.indexOf(w.id) !== -1;
+
+    var introImgHtml = "";
+    if (PICCARDS && typeof PICCARDS.getCardSvg === "function") {
+      var uId = currentLesson && currentLesson.unit ? currentLesson.unit.id : "";
+      introImgHtml = '<div class="intro-pic-wrap">' + PICCARDS.getCardSvg(w, uId) + "</div>";
+    }
 
     stage.innerHTML =
       '<div class="exercise-prompt-label">' +
@@ -2778,9 +3097,10 @@
       '<h2 class="exercise-title">' +
       (alreadyMastered
         ? "คำนี้คุณเคยจำได้แล้ว ลองดูตัวอย่างการใช้ในหมวดนี้"
-        : "ลองฟังเสียงและจำความหมายของคำนี้") +
+        : "ลองดูภาพ ฟังเสียง และจำความหมายของคำนี้") +
       "</h2>" +
-      '<div class="word-showcase">' +
+      '<div class="word-showcase intro-has-pic">' +
+      introImgHtml +
       '<div class="word-showcase-en">' + w.word + "</div>" +
       '<div class="word-showcase-phonetic">' +
       (state.hidePhonetics ? "ซ่อนคำอ่านไทยอยู่" : "คำอ่าน: " + w.phoneticTh) +
@@ -3167,9 +3487,7 @@
       var svgHtml = roundSvgs[item.id] || (PICCARDS && typeof PICCARDS.getCardSvg === "function"
         ? PICCARDS.getCardSvg(item, catId)
         : "");
-      btn.innerHTML =
-        '<div class="pic-card-svg">' + svgHtml + "</div>" +
-        '<div class="pic-card-caption">' + escapeHtml(item.meaningTh || "") + "</div>";
+      btn.innerHTML = '<div class="pic-card-svg">' + svgHtml + "</div>";
       btn.addEventListener("click", function () {
         if (currentLesson.matchState.matchedIds.indexOf(item.id) !== -1) return;
         AUDIO.playPop();
@@ -3498,8 +3816,9 @@
     if (COMMON_WORD_GLOSS[clean]) return COMMON_WORD_GLOSS[clean];
     ensureWordCaches();
     var hit = _wordsByLowerCache && _wordsByLowerCache[clean];
-    if (hit && hit.meaningTh) {
-      return hit.meaningTh.split("/")[0].trim();
+    var wordObj = Array.isArray(hit) ? hit[0] : hit;
+    if (wordObj && wordObj.meaningTh) {
+      return wordObj.meaningTh.split("/")[0].trim();
     }
     return "";
   }
@@ -3793,13 +4112,17 @@
     }
 
     currentLesson.checked = true;
-    currentLesson.gradableCount += 1;
+    if (!ex._isRetry) {
+      currentLesson.gradableCount += 1;
+    }
 
     var dlg = ASSISTANT.dialogue[state.assistantLang];
     var isIsan = state.assistantLang === "isan";
 
     if (isCorrect) {
-      currentLesson.correctCount += 1;
+      if (!ex._isRetry || currentLesson.correctCount < currentLesson.gradableCount) {
+        currentLesson.correctCount += 1;
+      }
       currentLesson.combo += 1;
       if (currentLesson.combo > currentLesson.maxCombo) {
         currentLesson.maxCombo = currentLesson.combo;
@@ -3808,10 +4131,11 @@
         state.dailyMetrics.maxComboToday = currentLesson.combo;
       }
       if (ex.word) {
-        markWordMastered(ex.word);
         recordSrsReview(ex.word.id, true);
+        markWordMastered(ex.word);
         var mIdx = state.mistakeIds.indexOf(ex.word.id);
-        if (currentLesson.meta.isMistakeReview && mIdx !== -1) {
+        var isReviewMode = currentLesson.meta && (currentLesson.meta.isMistakeReview || currentLesson.meta.isSrsReview || currentLesson.meta.isDailyPlan);
+        if (isReviewMode && mIdx !== -1) {
           state.mistakeIds.splice(mIdx, 1);
         }
       }
@@ -3851,8 +4175,15 @@
         recordSrsReview(ex.word.id, false);
       }
       var isPracticeEx = Boolean(currentLesson.meta.isMistakeReview || currentLesson.meta.isSrsReview || currentLesson.meta.isDailyPlan);
-      if (!isPracticeEx && ex.type !== "speak") {
+      if (!isPracticeEx && !ex._isRetry && ex.type !== "speak") {
         consumeHeart();
+      }
+      var willRequeue = !ex._isRetry && currentLesson.exercises.length < 22 && state.hearts > 0 &&
+        (ex.type === "mc-en-to-th" || ex.type === "mc-th-to-en" || ex.type === "listen" || ex.type === "sentence" || ex.type === "spell" || ex.type === "grammar-mc" || ex.type === "tinglish-fix");
+      if (willRequeue) {
+        var retryClone = Object.assign({}, ex, { _isRetry: true });
+        if (Array.isArray(ex.options)) retryClone.options = shuffle(ex.options.slice());
+        currentLesson.exercises.push(retryClone);
       }
       saveState();
       updateHud();
@@ -3872,8 +4203,9 @@
         wrongMood = "shock";
         wrongLine = ASSISTANT.getReaction("lowHearts", state.assistantLang);
       } else if (currentLesson.wrongStreak >= 2 && ASSISTANT.getReaction) {
-        wrongMood = "facepalm";
-        wrongLine = ASSISTANT.getReaction("wrongStreak", state.assistantLang);
+        wrongMood = "think";
+        var autoHint = ASSISTANT.buildExerciseHint ? ASSISTANT.buildExerciseHint(ex, state.assistantLang) : "";
+        wrongLine = ASSISTANT.getReaction("wrongStreak", state.assistantLang) + (autoHint ? " (" + autoHint + ")" : "");
       }
       setLessonMood(wrongMood);
       $("lessonAssistantMsg").textContent = withCharName(wrongLine);
@@ -3887,7 +4219,7 @@
             north: "คำตอบตี้ถูกคือ:",
             south: "คำตอบที่ถูกคือ:"
           });
-      $("feedbackDetail").textContent = correctLabel;
+      $("feedbackDetail").textContent = correctLabel + (willRequeue ? " • เดี๋ยวท้ายด่านบักแหล่พากลับมาแก้ตัวอีกทีนะ!" : "");
       if (ex.type === "sentence") {
         AUDIO.speakEnglish(ex.sentence.words.join(" "), false);
         AUDIO.speakThai(wrongLine, 1800);
@@ -4061,6 +4393,12 @@
       nextBtn.hidden = true;
     }
 
+    var mgBtn = $("btnCompleteMinigame");
+    if (mgBtn) {
+      var canOfferMinigame = passed && !isPractice && !currentLesson.meta.isGrammarStage && !isTinglishStage && currentLesson.unit && MINIGAMES;
+      mgBtn.hidden = !canOfferMinigame;
+    }
+
     if ($("completeAvatar")) {
       var completeMood = !passed ? "cry" : (accuracy === 100 ? "fire" : "cheer");
       $("completeAvatar").innerHTML = ASSISTANT.getAvatarSvg(completeMood, state.equippedOutfit);
@@ -4070,6 +4408,7 @@
     $("completeModal").hidden = false;
     if (passed) {
       AUDIO.playComplete();
+      spawnConfetti();
     } else {
       AUDIO.playWrong();
     }
@@ -4195,9 +4534,7 @@
       : Math.min(2, Math.floor(score / 8));
     var isRecord = score > state.speedBestScore;
     if (isRecord) state.speedBestScore = score;
-    state.xp += bonusXp;
-    state.totalXp += bonusXp;
-    state.dailyXp += bonusXp;
+    addEarnedXp(bonusXp);
     saveState();
     updateHud();
     AUDIO.playComplete();
@@ -4344,7 +4681,7 @@
         card.innerHTML =
           '<span class="survival-cat-tag">' + c.title + '</span>' +
           '<strong class="survival-en">' + p.en + '</strong>' +
-          '<span class="survival-ph">' + p.ph + '</span>' +
+          (state.hidePhonetics ? '' : '<span class="survival-ph">' + p.ph + '</span>') +
           '<p class="survival-th">' + p.th + '</p>';
 
         var actions = document.createElement("div");
@@ -4478,42 +4815,12 @@
     var meta = metaMap[story.id] || { img: "assets/stories/airport.jpg", tint: "none" };
     var scene = story.scenes[sceneIdx];
     var npcLabel = scene ? scene.npcName.split("(")[0].trim() : "NPC";
-    var playerSvg = typeof ASSISTANT.getFullBodySvg === "function"
-      ? ASSISTANT.getFullBodySvg(mood || "happy", state.equippedOutfit)
-      : ASSISTANT.getAvatarSvg(mood || "happy", state.equippedOutfit);
-    var npcSvg = typeof DATA.getStoryNpcFullBodySvg === "function"
-      ? DATA.getStoryNpcFullBodySvg(story.id)
-      : "";
-    var isEntrance = !mood || mood === "happy";
 
     stage.innerHTML =
       '<img class="story-bg-photo" src="' + meta.img + '" alt="" />' +
       '<div class="story-light-overlay" style="background:' + meta.tint + '"></div>' +
       '<div class="story-floor-vignette"></div>' +
-      '<div class="story-particles">' +
-        '<span class="story-mote m1"></span><span class="story-mote m2"></span>' +
-        '<span class="story-mote m3"></span><span class="story-mote m4"></span>' +
-        '<span class="story-mote m5"></span>' +
-      "</div>" +
-      '<div class="story-stage-actors">' +
-        '<div class="story-actor story-actor-player' + (isEntrance ? " is-walking" : "") + '">' +
-          '<div class="story-actor-full">' + playerSvg + "</div>" +
-          '<span class="story-actor-tag">' + escapeHtml(getCharName()) + "</span>" +
-        "</div>" +
-        '<div class="story-actor story-actor-npc' + (isEntrance ? " is-walking-npc" : "") + '">' +
-          '<div class="story-actor-full">' + npcSvg + "</div>" +
-          '<span class="story-actor-tag is-npc">' + escapeHtml(npcLabel) + "</span>" +
-        "</div>" +
-      "</div>";
-
-    if (isEntrance) {
-      setTimeout(function () {
-        var actors = stage.querySelectorAll(".story-actor");
-        actors.forEach(function (a) {
-          a.classList.remove("is-walking", "is-walking-npc");
-        });
-      }, 1550);
-    }
+      '<span class="story-scene-badge">' + escapeHtml(npcLabel) + " • ฉาก " + (sceneIdx + 1) + "/" + story.scenes.length + "</span>";
   }
 
   function renderStoryScene() {
@@ -4532,6 +4839,11 @@
     $("storyContextText").textContent = scene.storyText;
     $("storyContextTh").textContent = scene.storyTh;
     $("storyNpcName").textContent = scene.npcName;
+    var npcAvatarEl = $("storyNpcAvatar");
+    if (npcAvatarEl) {
+      var initials = String(scene.npcName || "NP").trim().slice(0, 2).toUpperCase();
+      npcAvatarEl.innerHTML = '<div class="story-npc-portrait">' + escapeHtml(initials) + "</div>";
+    }
     $("storyNpcLine").textContent = scene.npcLine;
     $("storyNpcLineTh").textContent = scene.npcLineTh;
     $("storyTaskLabel").textContent = scene.task;
@@ -4550,7 +4862,7 @@
       chip.className = "story-vocab-chip";
       chip.innerHTML =
         '<span class="story-vocab-word">' + v.word + '</span>' +
-        '<span class="story-vocab-phonetic">' + (v.phoneticTh || "") + '</span>' +
+        (state.hidePhonetics ? '' : '<span class="story-vocab-phonetic">' + (v.phoneticTh || "") + '</span>') +
         '<span class="story-vocab-meaning">' + (v.meaningTh || "") + '</span>';
       chip.addEventListener("click", function () { AUDIO.speakEnglish(v.word, false); });
       vocabRow.appendChild(chip);
@@ -4835,9 +5147,7 @@
           : "คะแนนยังไม่ถึง 50% เลยยังไม่ได้ XP นะครับ ลองใหม่อีกครั้งได้เลย!");
 
     if (storyPassed) {
-      state.xp += xpEarned;
-      state.totalXp += xpEarned;
-      state.dailyXp += xpEarned;
+      addEarnedXp(xpEarned);
       state.dailyMetrics.lessonsToday += 1;
       if (!isStoryReplay) {
         state.completedLessons.push("story-" + story.id);
@@ -5005,9 +5315,14 @@
         PRON.open({
           hidePhonetics: Boolean(state.hidePhonetics),
           onRewardXp: function (amt) {
-            addEarnedXp(amt);
-            saveState(true);
-            updateHud();
+            var earnedToday = Number(state.dailyMetrics.pronXpToday || 0);
+            var allowed = Math.max(0, Math.min(Number(amt || 0), 30 - earnedToday));
+            if (allowed > 0) {
+              state.dailyMetrics.pronXpToday = earnedToday + allowed;
+              addEarnedXp(allowed);
+              saveState(true);
+              updateHud();
+            }
           }
         });
       }
@@ -5358,12 +5673,45 @@
       }
     });
 
+    if ($("btnCompleteMinigame")) {
+      $("btnCompleteMinigame").addEventListener("click", function () {
+        $("completeModal").hidden = true;
+        var cat = (DATA.categories || [])[currentUnitIndex];
+        var lvl = getLevelMeta(currentLevelId);
+        if (cat && MINIGAMES && typeof MINIGAMES.launch === "function") {
+          var poolObj = getCategoryMiniGamePool(cat, lvl);
+          switchView("minigame");
+          MINIGAMES.launch("rain", {
+            cat: cat,
+            levelName: lvl.name,
+            pool: poolObj.pool,
+            allCatWords: poolObj.allCatWords,
+            audio: AUDIO,
+            picCards: PICCARDS,
+            onCompanionReact: setMiniGameCompanion,
+            onRewardXp: function (amt) {
+              addEarnedXp(amt);
+              saveState(true);
+              updateHud();
+            },
+            onExit: function () { openUnitDetail(currentUnitIndex); }
+          });
+        } else {
+          openUnitDetail(currentUnitIndex);
+        }
+      });
+    }
+
     $("btnCompleteDone").addEventListener("click", function () {
       $("completeModal").hidden = true;
-      if (currentLesson && currentLesson.meta && currentLesson.meta.isGrammarStage) {
+      var meta = currentLesson && currentLesson.meta;
+      if (meta && meta.isGrammarStage) {
         renderGrammarView();
         switchView("grammar");
-      } else if (currentLesson && !currentLesson.meta.isMistakeReview && !currentLesson.meta.isSrsReview) {
+      } else if (meta && meta.isTinglishStage) {
+        if (typeof renderTinglishSets === "function") renderTinglishSets();
+        switchView("grammar");
+      } else if (meta && !meta.isMistakeReview && !meta.isSrsReview && !meta.isDailyPlan) {
         openUnitDetail(currentUnitIndex);
       } else {
         switchView("learn");
@@ -5418,9 +5766,7 @@
             }
             if (ok && !storyMicBonusAwarded) {
               storyMicBonusAwarded = true;
-              state.xp += 2;
-              state.totalXp += 2;
-              state.dailyXp += 2;
+              addEarnedXp(2);
               saveState();
               updateHud();
               AUDIO.playCorrect();
@@ -5487,25 +5833,28 @@
           try {
             var incoming = JSON.parse(String(reader.result || "{}"));
             if (!incoming || typeof incoming !== "object" || typeof incoming.xp !== "number" || !Array.isArray(incoming.completedLessons)) {
-              window.alert("ไฟล์สำรองไม่ถูกต้อง หรือไม่ใช่ไฟล์ความคืบหน้าของบักแหล่");
+              showAppConfirm("ไฟล์ไม่ถูกต้อง", "ไฟล์สำรองไม่ถูกต้อง หรือไม่ใช่ไฟล์ความคืบหน้าของบักแหล่", null, true);
               return;
             }
-            if (!window.confirm("ต้องการนำเข้าข้อมูลจากไฟล์นี้แทนที่ความคืบหน้าปัจจุบันในเครื่องใช่ไหมครับ?")) {
-              return;
-            }
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(incoming));
-            state = loadState();
-            saveState();
-            applyTheme(state.theme || "light");
-            renderAvatars("happy");
-            updateHud();
-            renderLearningPath();
-            renderWardrobeShop();
-            syncCharacterNameUI();
-            syncLanguageUI(false);
-            showToast("นำเข้าข้อมูลสำเร็จ!", "กู้คืนความคืบหน้าเรียบร้อยแล้ว", "trophy");
+            showAppConfirm("นำเข้าข้อมูลสำรอง", "ต้องการนำเข้าข้อมูลจากไฟล์นี้แทนที่ความคืบหน้าปัจจุบันในเครื่องใช่ไหมครับ?", function () {
+              var importedJson = JSON.stringify(incoming);
+              localStorage.setItem(getScopedStorageKey(), importedJson);
+              if (getActiveAccountKey() === "guest") {
+                localStorage.setItem(STORAGE_KEY, importedJson);
+              }
+              state = loadState();
+              saveState();
+              applyTheme(state.theme || "light");
+              renderAvatars("happy");
+              updateHud();
+              renderLearningPath();
+              renderWardrobeShop();
+              syncCharacterNameUI();
+              syncLanguageUI(false);
+              showToast("นำเข้าข้อมูลสำเร็จ!", "กู้คืนความคืบหน้าเรียบร้อยแล้ว", "trophy");
+            });
           } catch (err) {
-            window.alert("ไม่สามารถอ่านไฟล์ JSON นี้ได้");
+            showAppConfirm("อ่านไฟล์ไม่สำเร็จ", "ไม่สามารถอ่านไฟล์ JSON นี้ได้", null, true);
           }
         };
         reader.readAsText(file);
@@ -5514,15 +5863,19 @@
     }
 
     $("btnResetProgress").addEventListener("click", function () {
-      if (!window.confirm("ต้องการล้างคะแนนและเริ่มฝึกใหม่ทั้งหมดใช่ไหมครับ?")) return;
-      localStorage.removeItem(STORAGE_KEY);
-      state = loadState();
-      renderAvatars("happy");
-      updateHud();
-      renderLearningPath();
-      renderWardrobeShop();
-      syncCharacterNameUI();
-    syncLanguageUI(false);
+      showAppConfirm("เริ่มฝึกใหม่ทั้งหมด", "ต้องการล้างคะแนนและเริ่มฝึกใหม่ทั้งหมดใช่ไหมครับ?", function () {
+        localStorage.removeItem(getScopedStorageKey());
+        if (getActiveAccountKey() === "guest") {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+        state = loadState();
+        renderAvatars("happy");
+        updateHud();
+        renderLearningPath();
+        renderWardrobeShop();
+        syncCharacterNameUI();
+        syncLanguageUI(false);
+      });
     });
 
     // Chat drawer
@@ -5932,9 +6285,7 @@
       currentLevelId = levelId;
       if (!state.placementRewarded) {
         state.placementRewarded = true;
-        state.xp += 10;
-        state.totalXp += 10;
-        state.dailyXp += 10;
+        addEarnedXp(10);
       }
       saveState();
       updateHud();
@@ -6095,6 +6446,83 @@
     });
   }
 
+  function showAppConfirm(title, message, onConfirm, isAlertOnly) {
+    var modal = $("confirmModal");
+    if (!modal) {
+      if (isAlertOnly) { window.alert(message); return; }
+      if (window.confirm(message) && onConfirm) onConfirm();
+      return;
+    }
+    $("confirmModalTitle").textContent = title || "ยืนยัน";
+    $("confirmModalMessage").textContent = message || "";
+    var okBtn = $("btnConfirmOk");
+    var cancelBtn = $("btnConfirmCancel");
+    cancelBtn.hidden = Boolean(isAlertOnly);
+    modal.hidden = false;
+
+    function cleanup() {
+      modal.hidden = true;
+      okBtn.onclick = null;
+      cancelBtn.onclick = null;
+    }
+    okBtn.onclick = function () {
+      cleanup();
+      if (onConfirm) onConfirm();
+    };
+    cancelBtn.onclick = cleanup;
+  }
+
+  function initWebviewAndOnboarding() {
+    var ua = navigator.userAgent || "";
+    var isInApp = /Line\/|FBAN|FBAV|Instagram/i.test(ua);
+    var banner = $("webviewBanner");
+    if (isInApp && banner) {
+      banner.hidden = false;
+      if ($("btnOpenExternalBrowser")) {
+        $("btnOpenExternalBrowser").addEventListener("click", function () {
+          var sep = window.location.search ? "&" : "?";
+          window.location.href = window.location.pathname + window.location.search + sep + "openExternalBrowser=1";
+        });
+      }
+      if ($("btnDismissWebview")) {
+        $("btnDismissWebview").addEventListener("click", function () { banner.hidden = true; });
+      }
+    }
+
+    var onb = $("onboardingModal");
+    var hasOnboarded = false;
+    try { hasOnboarded = localStorage.getItem("baklae_onboarded_v1") === "1"; } catch (e) {}
+    if (onb && !hasOnboarded && state.xp === 0 && state.completedLessons.length === 0) {
+      onb.hidden = false;
+      var markDone = function () {
+        onb.hidden = true;
+        try { localStorage.setItem("baklae_onboarded_v1", "1"); } catch (e) {}
+      };
+      if ($("btnOnboardPhonics")) {
+        $("btnOnboardPhonics").addEventListener("click", function () {
+          markDone();
+          var s0 = GRAMMAR_STAGES.find(function (s) { return s.id === "grammar-S0"; }) || GRAMMAR_STAGES[0];
+          if (s0) startGrammarStage(s0);
+        });
+      }
+      if ($("btnOnboardStart")) {
+        $("btnOnboardStart").addEventListener("click", function () {
+          markDone();
+          openUnitDetail(0, "beginner");
+        });
+      }
+      if ($("btnOnboardPlacement")) {
+        $("btnOnboardPlacement").addEventListener("click", function () {
+          markDone();
+          openPlacementModal();
+        });
+      }
+      if ($("btnOnboardClose")) {
+        $("btnOnboardClose").addEventListener("click", markDone);
+      }
+    }
+  }
+
   function initPwaInstallPrompt() {
     var banner = $("pwaInstallBanner");
     var btnInstall = $("btnInstallPwa");
@@ -6187,10 +6615,33 @@
       window.BAKLAE_ADMIN.recordVisit(state);
     }
     hasInitialized = true;
+    if (state._shieldSavedNotice) {
+      showToast("ยันต์กันไฟทำงาน!", "รอดตายหวุดหวิด! รักษาสถิติต่อเนื่อง " + state._shieldSavedNotice + " วันไว้ได้สำเร็จ", "trophy");
+      delete state._shieldSavedNotice;
+      saveState();
+    }
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(function () {});
     }
+    if (window.history && typeof window.history.replaceState === "function") {
+      try {
+        window.history.replaceState({ view: currentView || "learn" }, "");
+      } catch (e) {}
+    }
+    window.addEventListener("popstate", function (ev) {
+      var chatDrawer = $("chatDrawer");
+      if (chatDrawer && chatDrawer.classList.contains("is-open")) {
+        closeChatDrawer();
+        return;
+      }
+      var target = (ev.state && ev.state.view) || "learn";
+      if (!VIEW_IDS[target]) target = "learn";
+      if (target !== currentView) {
+        switchView(target, { fromPopState: true });
+      }
+    });
     initPwaInstallPrompt();
+    initWebviewAndOnboarding();
   }
 
   document.addEventListener("DOMContentLoaded", init);

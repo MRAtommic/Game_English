@@ -221,7 +221,9 @@
     var mergedMastered = unionStrings(localState.masteredIds, cloudState.masteredIds);
     var mergedOwned = unionStrings(localState.ownedItems, cloudState.ownedItems);
     var mergedBadges = unionStrings(localState.unlockedBadges, cloudState.unlockedBadges);
-    var mergedMistakes = unionStrings(localState.mistakeIds, cloudState.mistakeIds);
+    var mergedMistakes = lUp !== cUp
+      ? unionStrings(newer.mistakeIds, [])
+      : unionStrings(localState.mistakeIds, cloudState.mistakeIds);
 
     var lDate = String(localState.lastDate || "");
     var cDate = String(cloudState.lastDate || "");
@@ -356,7 +358,7 @@
         profile: Object.assign({
           displayName: currentUser.name || "",
           email: currentUser.email || "",
-          charName: mergedState.charName || "บักแหล่"
+          charName: mergedState.characterName || mergedState.charName || "บักแหล่"
         }, profileMeta || {}),
         state: mergedState,
         minigameBests: mergedBests,
@@ -407,7 +409,7 @@
       profile: Object.assign({
         displayName: currentUser.name || "",
         email: currentUser.email || "",
-        charName: (stateObj && stateObj.charName) || "บักแหล่"
+        charName: (stateObj && (stateObj.characterName || stateObj.charName)) || "บักแหล่"
       }, profileMeta || {}),
       state: Object.assign({}, stateObj, { updatedAt: Date.now() }),
       minigameBests: minigameBests || {},

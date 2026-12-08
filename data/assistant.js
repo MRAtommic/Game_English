@@ -169,13 +169,26 @@
       name: "คาเฟ่ไม้สไตล์ไทย",
       desc: "มุมนั่งฝึกศัพท์อบอุ่นพร้อมโคมไฟและต้นไม้",
       price: 75
+    },
+    {
+      id: "streak-shield",
+      slot: "consumable",
+      name: "ยันต์กันไฟ Streak ดับ",
+      desc: "ช่วยรักษาสถิติวันต่อเนื่องอัตโนมัติถ้าเผลอขาดเรียน 1 วัน (พกได้สูงสุด 2 ชิ้น)",
+      price: 40
     }
   ];
 
   var QUESTS = [
     { id: "q-lesson", title: "ผ่านด่านฝึก 1 ด่านวันนี้", target: 1, reward: 4, metric: "lessonsToday" },
     { id: "q-combo", title: "ตอบถูกติดกัน 4 ข้อในด่าน", target: 4, reward: 4, metric: "maxComboToday" },
-    { id: "q-listen", title: "กดฟังเสียงคำศัพท์ 5 ครั้ง", target: 5, reward: 3, metric: "audioToday" }
+    { id: "q-listen", title: "กดฟังเสียงคำศัพท์ 5 ครั้ง", target: 5, reward: 3, metric: "audioToday" },
+    { id: "q-two-lessons", title: "ขยันคูณสอง: ผ่าน 2 ด่านวันนี้", target: 2, reward: 7, metric: "lessonsToday" },
+    { id: "q-combo6", title: "มือปืนแม่นยำ: คอมโบ 6 ข้อติดกัน", target: 6, reward: 6, metric: "maxComboToday" },
+    { id: "q-speed", title: "เล่นโหมดท้าทาย 60 วิ 1 รอบ", target: 1, reward: 5, metric: "speedRunsToday" },
+    { id: "q-daily5", title: "ทำแผนฝึกด่วน 5 นาทีให้จบ 1 รอบ", target: 1, reward: 6, metric: "dailyPlanRunsToday" },
+    { id: "q-pron", title: "ฝึกพูด/แยกเสียงในห้องออกเสียง (+6 XP)", target: 6, reward: 4, metric: "pronXpToday" },
+    { id: "q-listen10", title: "ซึมซับสำเนียง: กดฟังเสียง 10 ครั้ง", target: 10, reward: 5, metric: "audioToday" }
   ];
 
   var BADGES = [
@@ -1041,17 +1054,50 @@
 
   function findWordInQuery(queryLower) {
     var words = getAllAssistantWords();
+    var q = String(queryLower || "").trim().toLowerCase();
+    if (!q) return null;
+
+    var isAscii = /^[a-z0-9\s'-]+$/.test(q);
+    var best = null;
+    var bestScore = 0;
+
     for (var j = 0; j < words.length; j++) {
       var w = words[j];
-      if (
-        queryLower.indexOf(w.word.toLowerCase()) !== -1 ||
-        w.meaningTh.indexOf(queryLower) !== -1 ||
-        queryLower.indexOf(w.meaningTh.split("/")[0].trim()) !== -1
-      ) {
-        return w;
+      var en = String(w.word || "").toLowerCase();
+      var thFull = String(w.meaningTh || "").toLowerCase();
+      var thParts = thFull.split(/[\/,()]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+      var score = 0;
+
+      if (en === q) {
+        score = 1000;
+      } else if (isAscii && q.length >= 2) {
+        var escapedEn = en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        if (new RegExp("(^|\\b)" + escapedEn + "(\\b|$)", "i").test(q)) {
+          score = 500 + en.length;
+        }
+      }
+
+      if (score === 0) {
+        for (var p = 0; p < thParts.length; p++) {
+          var part = thParts[p];
+          if (!part) continue;
+          if (part === q) {
+            score = Math.max(score, 900);
+          } else if (part.length >= 2 && q.indexOf(part) !== -1) {
+            score = Math.max(score, 400 + part.length);
+          } else if (q.length >= 2 && part.indexOf(q) !== -1) {
+            score = Math.max(score, 200 + q.length);
+          }
+        }
+      }
+
+      if (score > bestScore) {
+        bestScore = score;
+        best = w;
+        if (score >= 1000) break;
       }
     }
-    return null;
+    return best;
   }
 
   function getRandomWord() {
@@ -1078,7 +1124,7 @@
 
     if (lower.indexOf("สุ่มคำศัพท์") !== -1 || lower.indexOf("random") !== -1) {
       var rw = getRandomWord();
-      var tip = lang === "isan" ? rw.tipIsan : rw.tipTh;
+      var tip = lang === "isan" ? rw.tipIsan : (lang === "north" && rw.tipNorth) ? rw.tipNorth : (lang === "south" && rw.tipSouth) ? rw.tipSouth : rw.tipTh;
       return byLang(lang, {
         th: "สุ่มมาให้แล้วครับ คำนี้คือ \"",
         isan: "จัดให้เลย! คำนี้คือ \"",
@@ -1142,7 +1188,7 @@
 
     var matched = findWordInQuery(lower);
     if (matched) {
-      var mTip = lang === "isan" ? matched.tipIsan : matched.tipTh;
+      var mTip = lang === "isan" ? matched.tipIsan : (lang === "north" && matched.tipNorth) ? matched.tipNorth : (lang === "south" && matched.tipSouth) ? matched.tipSouth : matched.tipTh;
       return "คำว่า \"" +
         matched.word +
         "\"\n• คำอ่าน: " +
@@ -1158,10 +1204,10 @@
     }
 
     return byLang(lang, {
-      th: "คำว่า \"" + text + "\" ยังไม่มีในคลังคำศัพท์ทั้ง 14 หมวดหมู่ตอนนี้ครับ ลองพิมพ์คำในบทเรียน เช่น hello, passport, profit, algorithm หรือกดปุ่ม 'สุ่มคำศัพท์ 1 คำ' ดูนะครับ",
-      isan: "อืม... คำว่า \"" + text + "\" บักแหล่ยังบ่มีข้อมูลในคลังคำศัพท์ทั้ง 14 หมวดหมู่ตอนนี้เด้อ ลองพิมพ์คำอย่าง hello, passport, profit, algorithm หรือกด 'สุ่มคำศัพท์ 1 คำ' เบิ่งกะได้",
-      north: "อืม... คำว่า \"" + text + "\" บักแหล่ยังบ่มีข้อมูลในคลัง 14 หมวดหมู่ตอนนี้เน้อ ลองปิมคำอย่าง hello, passport, profit, algorithm หรือกด 'สุ่มคำศัพท์ 1 คำ' ผ่อกะได้",
-      south: "อืม... คำว่า \"" + text + "\" บักแหล่ยังไม่มีข้อมูลในคลัง 14 หมวดหมู่ตอนนี้นะ ลองพิมพ์คำอย่าง hello, passport, profit, algorithm หรือกด 'สุ่มคำศัพท์ 1 คำ' แลกะได้"
+      th: "คำว่า \"" + text + "\" ยังไม่มีในคลังคำศัพท์ทั้ง 32 หมวดหมู่ตอนนี้ครับ ลองพิมพ์คำในบทเรียน เช่น hello, passport, profit, algorithm หรือกดปุ่ม 'สุ่มคำศัพท์ 1 คำ' ดูนะครับ",
+      isan: "อืม... คำว่า \"" + text + "\" บักแหล่ยังบ่มีข้อมูลในคลังคำศัพท์ทั้ง 32 หมวดหมู่ตอนนี้เด้อ ลองพิมพ์คำอย่าง hello, passport, profit, algorithm หรือกด 'สุ่มคำศัพท์ 1 คำ' เบิ่งกะได้",
+      north: "อืม... คำว่า \"" + text + "\" บักแหล่ยังบ่มีข้อมูลในคลัง 32 หมวดหมู่ตอนนี้เน้อ ลองปิมคำอย่าง hello, passport, profit, algorithm หรือกด 'สุ่มคำศัพท์ 1 คำ' ผ่อกะได้",
+      south: "อืม... คำว่า \"" + text + "\" บักแหล่ยังไม่มีข้อมูลในคลัง 32 หมวดหมู่ตอนนี้นะ ลองพิมพ์คำอย่าง hello, passport, profit, algorithm หรือกด 'สุ่มคำศัพท์ 1 คำ' แลกะได้"
     });
   }
 
@@ -1227,7 +1273,39 @@
         south: "คำใบ้: กดฟังเสียงก่อน แล้วค่อยๆ แหลงตามว่า '" + exercise.word.phoneticTh + "' นะ!"
       });
     }
-    return "";
+    if (exercise.type === "pic-match" && exercise.pairs && exercise.pairs.length) {
+      var pPair = exercise.pairs[0];
+      return byLang(lang, {
+        th: "คำใบ้: ลองจับคู่รูปภาพของคำว่า '" + pPair.word + "' (แปลว่า " + pPair.meaningTh + ") ก่อนเลยครับ",
+        isan: "คำใบ้: ลองจับคู่ฮูปภาพของคำว่า '" + pPair.word + "' (แปลว่า " + pPair.meaningTh + ") ก่อนเลยเด้อ",
+        north: "คำใบ้: ลองจับคู่ฮูปภาพของคำว่า '" + pPair.word + "' (แปลว่า " + pPair.meaningTh + ") ก่อนเลยเน้อ",
+        south: "คำใบ้: ลองจับคู่รูปภาพของคำว่า '" + pPair.word + "' (แปลว่า " + pPair.meaningTh + ") ก่อนเลยนะ"
+      });
+    }
+    if (exercise.type === "grammar-teach") {
+      return byLang(lang, {
+        th: "คำใบ้: อ่านโครงสร้างประโยคและลองกดฟังเสียงตัวอย่างด้านบนก่อน แล้วกด 'เข้าใจแล้ว เริ่มเล่นเลย!' นะครับ",
+        isan: "คำใบ้: อ่านโครงสร้างประโยคกับฟังเสียงตัวอย่างเทิงพู้นก่อน แล้วกด 'เข้าใจแล้ว เริ่มเล่นเลย!' เด้อ",
+        north: "คำใบ้: อ่านโครงสร้างประโยคกั๋บฟังเสียงตัวอย่างตางบนก่อน แล้วกด 'เข้าใจแล้ว เริ่มเล่นเลย!' เน้อ",
+        south: "คำใบ้: อ่านโครงสร้างประโยคกับฟังเสียงตัวอย่างข้างบนก่อน แล้วกด 'เข้าใจแล้ว เริ่มเล่นเลย!' นะ"
+      });
+    }
+    if (exercise.type === "grammar-mc") {
+      var gHint = exercise.explainTh || exercise.qTh || "สังเกตประธานและช่วงเวลาในประโยคดีๆ นะครับ";
+      return "คำใบ้: " + gHint;
+    }
+    if (exercise.type === "tinglish-fix") {
+      var tHint = exercise.intentTh
+        ? "นึกว่าฝรั่งจะพูดความหมายว่า \"" + exercise.intentTh + "\" แบบธรรมชาติยังไง ไม่ต้องแปลตรงตัวคำต่อคำครับ"
+        : (exercise.explainTh || "ระวังคำแปลตรงตัวจากภาษาไทยนะครับ");
+      return "คำใบ้: " + tHint;
+    }
+    return byLang(lang, {
+      th: "ลองฟังเสียงหรืออ่านโจทย์ช้าๆ อีกครั้งนะครับ บักแหล่เป็นกำลังใจให้!",
+      isan: "ลองฟังเสียงหรืออ่านโจทย์ซ้าๆ อีกเทื่อเด้อ บักแหล่เป็นกำลังใจให้!",
+      north: "ลองฟังเสียงหรืออ่านโจทย์จ้าๆ แหมกำเน้อ บักแหล่เป๋นกำลังใจ๋หื้อ!",
+      south: "ลองฟังเสียงหรืออ่านโจทย์ช้าๆ อีกทีนะ บักแหล่เป็นกำลังใจให้!"
+    });
   }
 
   function getLowerColor(shirtId) {
@@ -1373,24 +1451,24 @@
     },
     wrongStreak: {
       th: [
-        "โอ๊ย กุมขมับแป๊บ... ใจเย็นๆ หายใจลึกๆ อ่านคำอ่านก่อนค่อยกดนะ!",
-        "เดี๋ยวๆ อย่าเพิ่งรีบจิ้มครับ กดฟังเสียงซ้ำก่อน เดี๋ยวบักแหล่ช่วยลุ้น!",
-        "ฮั่นแน่ กดเดาหรือเปล่าครับเนี่ย! ลองอ่านความหมายช้าๆ อีกทีนะ"
+        "ไม่เป็นไรเลยครับ! หายใจเข้าลึกๆ เดี๋ยวบักแหล่ช่วยใบ้ให้ด้านล่างนะ",
+        "ข้อนี้ยากนิดนึงครับ กดฟังเสียงซ้ำช้าๆ แล้วดูคำใบ้ด้านล่างไปด้วยกันนะ!",
+        "ผิดแล้วจำได้แม่นกว่าเดิมอีกครับ ลองอ่านคำใบ้ที่บักแหล่เตรียมให้ดูนะ"
       ],
       isan: [
-        "โอ๊ย บักแหล่กุมหัวแล้วเด้อ! ค่อยๆ อ่านคำอ่านก่อนค่อยจิ้มเด้อ!",
-        "ใจเย็นๆ พี่น้อง อย่าฟ้าวจิ้ม กดฟังเสียงอีกเทื่อก่อน!",
-        "แอบสุ่มเดาแม่นบ่นี่! ค่อยๆ เบิ่งความหมายก่อนเด้อ!"
+        "บ่เป็นหยังเลยเด้อ! ใจเย็นๆ เดี๋ยวบักแหล่ซ่อยใบ้ให้ข้างล่างนะ",
+        "ข้อนี้ยากจักหน่อย กดฟังเสียงอีกเทื่อแล้วเบิ่งคำใบ้ข้างล่างนำกันเด้อ!",
+        "ผิดแล้วเฮาสิจำแม่นกว่าเก่าอีก! ลองอ่านคำใบ้ที่บักแหล่ซ่อยใบ้เบิ่งเด้อ"
       ],
       north: [
-        "โอ๊ย กุมขมับแป๊บเน้อ! ก้อยๆ อ่านคำอ่านก่อนก้อยกดเน้อ!",
-        "ใจ๋เย็นๆ เน้อ อย่าฟ้าวกด ลองฟังเสียงแหมกำก่อน!",
-        "แอบเดาก๋าเนี่ย! ก้อยๆ ผ่อความหมายก่อนเน้อ!"
+        "บ่เป๋นหยังเลยเน้อ! ใจ๋เย็นๆ เดี๋ยวบักแหล่จ้วยใบ้หื้อตังลุ่มเน้อ",
+        "ข้อนี้ยากไปหน้อย กดฟังเสียงแหมกำแล้วผ่อคำใบ้ตังลุ่มตวยกั๋นเน้อ!",
+        "ผิดแล้วจำได้แม่นกว่าเก่าแหม! ลองผ่อคำใบ้ตี้บักแหล่จ้วยใบ้เน้อ"
       ],
       south: [
-        "โอ๊ย กุมขมับแป๊บนะ! ใจเย็นๆ ค่อยๆ อ่านคำอ่านก่อนค่อยกด!",
-        "อย่าเพิ่งรีบจิ้มเหอ กดฟังเสียงซ้ำอีกทีก่อนนะ!",
-        "แอบสุ่มเดาใช่หม้ายเนี่ย! ค่อยๆ แลความหมายก่อนนะ!"
+        "ไม่พรือเลยนะ! ใจเย็นๆ เดี๋ยวบักแหล่ช่วยใบ้ให้ข้างล่างต๊ะ",
+        "ข้อนี้ยากไปหิด กดฟังเสียงซ้ำอีกทีแล้วแลคำใบ้ข้างล่างด้วยกันนะ!",
+        "ผิดแล้วจำได้แม่นกว่าเดิมอีก! ลองอ่านคำใบ้ที่บักแหล่ช่วยดูนะ"
       ]
     },
     lowHearts: {

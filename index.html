@@ -21,12 +21,18 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Prompt:wght@500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=53" />
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link rel="stylesheet" href="styles.css?v=56" />
 </head>
 
 <body>
   <div class="top-pattern-strip" aria-hidden="true"></div>
+  <div class="webview-banner" id="webviewBanner" hidden>
+    <span>เปิดผ่านแอปแชทอาจล็อกอิน Google หรือใช้ไมค์ไม่ได้</span>
+    <div class="webview-banner-actions">
+      <button class="btn btn-primary btn-xs" id="btnOpenExternalBrowser" type="button">เปิดใน Safari / Chrome</button>
+      <button class="btn btn-outline btn-xs" id="btnDismissWebview" type="button">ซ่อน</button>
+    </div>
+  </div>
 
   <div class="app-layout">
     <!-- Left Navigation Rail (Desktop) / Top Header (Mobile) -->
@@ -183,14 +189,6 @@
           <span class="guest-pill-name" id="guestProfileLabel">ผู้เรียน</span>
           <span class="guest-id-tag" id="guestProfileId" hidden></span>
         </button>
-        <button class="sound-pill-btn admin-pill-btn" id="btnOpenAdmin" type="button" title="เข้าสู่ระบบผู้ดูแล (Admin)">
-          <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-          </svg>
-          <span>Admin</span>
-        </button>
       </div>
     </aside>
 
@@ -260,6 +258,16 @@
                   </div>
                 </details>
               </div>
+            </div>
+
+            <!-- การ์ดก้าวต่อไปที่แนะนำ (Guided Journey) -->
+            <div class="guided-next-card" id="guidedNextCard" hidden>
+              <div class="guided-next-copy">
+                <span class="guided-next-kicker" id="guidedNextKicker">ก้าวต่อไปที่แนะนำสำหรับคุณ</span>
+                <strong id="guidedNextTitle"></strong>
+                <p class="muted" id="guidedNextSub"></p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btnGuidedNext" type="button">ไปเลย</button>
             </div>
 
             <!-- แผนฝึกประจำวัน 5 นาที -->
@@ -431,15 +439,6 @@
                 </div>
                 <button class="btn btn-outline btn-sm" id="btnMobileHomeToSurvival" type="button">
                   เปิดดู
-                </button>
-              </div>
-              <div class="mini-feature-card">
-                <div>
-                  <strong>ฝึกออกเสียง &amp; Shadowing</strong>
-                  <p class="muted">จุดตาย R/L, V/W, TH + พูดตามทีละคำ</p>
-                </div>
-                <button class="btn btn-secondary btn-sm" id="btnHomeToPronunciation" type="button">
-                  ฝึกพูด
                 </button>
               </div>
               <div class="mini-feature-card mobile-only-card">
@@ -751,6 +750,7 @@
           <button class="shop-filter-btn" data-slot="head" type="button">หมวก / ศีรษะ</button>
           <button class="shop-filter-btn" data-slot="accessory" type="button">ของแต่งเพิ่ม</button>
           <button class="shop-filter-btn" data-slot="bg" type="button">ฉากหลัง</button>
+          <button class="shop-filter-btn" data-slot="consumable" type="button">ไอเทมช่วย</button>
         </div>
 
         <div class="wardrobe-grid" id="wardrobeGrid"></div>
@@ -983,101 +983,6 @@
           <div id="pronLabStage"></div>
         </div>
       </section>
-
-      <!-- VIEW 6: Admin KPI Dashboard -->
-      <section class="view" id="viewAdmin">
-        <div class="admin-dashboard" id="adminDashboardBody">
-          <div class="admin-header">
-            <div>
-              <span class="badge-pill">Admin Mode</span>
-              <h1>แดชบอร์ด KPI และสถิติผู้เล่น</h1>
-              <p class="muted">ติดตามจำนวนผู้เล่น ด่านที่เล่น และความคืบหน้าแบบไม่ต้องสมัครสมาชิก (ระบุตัวตนด้วย Guest ID • โหมด Static บน GitHub Pages ใช้การยืนยันตัวตนฝั่งเบราว์เซอร์ หากใช้จริงระดับองค์กรแนะนำเชื่อมต่อ Backend/Supabase)</p>
-            </div>
-            <div class="admin-header-actions">
-              <button class="btn btn-outline btn-sm" id="btnAdminRefresh" type="button">รีเฟรชข้อมูล</button>
-              <button class="btn btn-secondary btn-sm" id="btnAdminLogout" type="button">ออกจาก Admin</button>
-            </div>
-          </div>
-
-          <div class="admin-kpi-grid" id="adminKpiGrid"></div>
-
-          <div class="admin-card">
-            <div class="admin-card-head">
-              <div>
-                <h2>สถิติการเล่นแยกตามด่าน</h2>
-                <p class="muted">ดูว่ามีคนเล่นด่านไหนไปแล้วบ้าง กี่รอบ และผ่านกี่เปอร์เซ็นต์</p>
-              </div>
-              <div class="admin-filter-pills" role="group" aria-label="กรองประเภทด่าน">
-                <button class="admin-filter-btn is-active" data-admin-filter="all" type="button">ทั้งหมด</button>
-                <button class="admin-filter-btn" data-admin-filter="lesson" type="button">คำศัพท์</button>
-                <button class="admin-filter-btn" data-admin-filter="grammar" type="button">แต่งประโยค</button>
-                <button class="admin-filter-btn" data-admin-filter="story" type="button">สถานการณ์</button>
-                <button class="admin-filter-btn" data-admin-filter="speed" type="button">จับเวลา</button>
-              </div>
-            </div>
-            <div class="admin-stage-list" id="adminStageList"></div>
-          </div>
-
-          <div class="admin-card">
-            <div class="admin-card-head">
-              <div>
-                <h2>รายชื่อผู้ใช้งาน (Guest Profiles)</h2>
-                <p class="muted">คลิกที่แถวผู้ใช้เพื่อดูว่าเล่นด่านไหนไปแล้วบ้าง</p>
-              </div>
-              <input type="search" class="admin-search-input" id="adminUserSearch" placeholder="ค้นหาชื่อหรือ Guest ID..." />
-            </div>
-            <div class="admin-table-wrap">
-              <table class="admin-table">
-                <thead>
-                  <tr>
-                    <th>ผู้เล่น / Guest ID</th>
-                    <th>อุปกรณ์</th>
-                    <th>เข้าเล่น</th>
-                    <th>ด่านที่เล่น</th>
-                    <th>XP รวม</th>
-                    <th>ใช้งานล่าสุด</th>
-                  </tr>
-                </thead>
-                <tbody id="adminUserTableBody"></tbody>
-              </table>
-            </div>
-            <div class="admin-user-detail" id="adminUserDetail" hidden></div>
-          </div>
-
-          <div class="admin-card">
-            <div class="admin-card-head">
-              <div>
-                <h2>ประวัติกิจกรรมล่าสุด</h2>
-                <p class="muted">แสดง 30 รายการล่าสุดของการเข้าใช้งานและการจบด่าน</p>
-              </div>
-            </div>
-            <div class="admin-events-list" id="adminEventsList"></div>
-          </div>
-
-          <div class="admin-card">
-            <div class="admin-card-head">
-              <div>
-                <h2>จัดการข้อมูลและซิงค์ข้ามอุปกรณ์</h2>
-                <p class="muted">เก็บสถิติไว้ในเบราว์เซอร์เครื่องนี้ (Local Telemetry) สามารถส่งออก/นำเข้า JSON เพื่อรวมสถิติ หรือใส่ Firebase Realtime DB (.json) เพื่อดึง/ซิงค์ในเครื่องที่ตั้งค่าไว้</p>
-              </div>
-            </div>
-            <div class="admin-tools-row">
-              <button class="btn btn-outline btn-sm" id="btnAdminExport" type="button">ส่งออกไฟล์ KPI (.json)</button>
-              <label class="btn btn-outline btn-sm admin-import-label">
-                นำเข้าไฟล์ KPI (.json)
-                <input type="file" id="adminImportFile" accept=".json,application/json" hidden />
-              </label>
-              <button class="btn btn-outline btn-sm admin-danger-btn" id="btnAdminClearData" type="button">ล้างข้อมูล KPI</button>
-            </div>
-            <div class="admin-sync-row">
-              <input type="url" class="admin-search-input" id="adminSyncUrlInput"
-                placeholder="ตัวเลือกเสริม: URL ของ Firebase Realtime DB เช่น https://your-db.firebaseio.com/baklae.json" />
-              <button class="btn btn-primary btn-sm" id="btnAdminSaveSync" type="button">บันทึก URL</button>
-              <button class="btn btn-secondary btn-sm" id="btnAdminPullSync" type="button">ดึงข้อมูลจาก Cloud</button>
-            </div>
-          </div>
-        </div>
-      </section>
     </main>
   </div>
 
@@ -1111,7 +1016,9 @@
       <span>ภาษาที่บักแหล่พูด:</span>
       <div class="segmented-control" role="group" aria-label="สลับภาษาผู้ช่วย">
         <button class="seg-btn is-active" data-set-lang="th" type="button">ไทยกลาง</button>
-        <button class="seg-btn" data-set-lang="isan" type="button">ภาษาอีสาน</button>
+        <button class="seg-btn" data-set-lang="isan" type="button">อีสาน</button>
+        <button class="seg-btn" data-set-lang="north" type="button">เหนือ</button>
+        <button class="seg-btn" data-set-lang="south" type="button">ใต้</button>
       </div>
     </div>
 
@@ -1156,6 +1063,9 @@
       <div class="modal-actions">
         <button class="btn btn-primary btn-lg btn-block" id="btnCompleteNext" type="button">
           ไปด่านถัดไปเลย
+        </button>
+        <button class="btn btn-secondary btn-block" id="btnCompleteMinigame" type="button" hidden>
+          เล่นมินิเกมทวนศัพท์หมวดนี้ (+XP ฟรี!)
         </button>
         <button class="btn btn-outline btn-block" id="btnCompleteDone" type="button">
           กลับหน้าด่านฝึกคำศัพท์
@@ -1227,20 +1137,28 @@
     </div>
   </div>
 
-  <!-- หน้าต่างเข้าสู่ระบบ Admin -->
-  <div class="modal-backdrop" id="adminLoginModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" hidden>
-    <div class="modal-card admin-login-card">
-      <h2 id="adminModalTitle">เปิดหน้าสถิติผู้ดูแล (Local Lock)</h2>
-      <p class="muted">กรอกรหัสผ่านเพื่อดูแดชบอร์ด KPI และสถิติในเครื่องนี้</p>
-      <form id="adminLoginForm" class="admin-login-form">
-        <input type="password" id="adminPinInput" class="admin-pin-input" inputmode="numeric"
-          placeholder="กรอกรหัสผ่านผู้ดูแล" autocomplete="off" required />
-        <p class="admin-pin-error" id="adminPinError" hidden>รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่</p>
-        <div class="modal-actions">
-          <button class="btn btn-primary btn-block" type="submit">เข้าสู่ระบบ</button>
-          <button class="btn btn-outline btn-block" id="btnCloseAdminModal" type="button">ยกเลิก</button>
-        </div>
-      </form>
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" hidden>
+    <div class="modal-card confirm-modal-card">
+      <h2 id="confirmModalTitle">ยืนยันการดำเนินการ</h2>
+      <p class="muted" id="confirmModalMessage"></p>
+      <div class="modal-actions" style="margin-top:14px;">
+        <button class="btn btn-primary btn-block" id="btnConfirmOk" type="button">ตกลง</button>
+        <button class="btn btn-outline btn-block" id="btnConfirmCancel" type="button">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="onboardingModal" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle" hidden>
+    <div class="modal-card onboarding-card">
+      <span class="badge-pill">ยินดีต้อนรับสู่บักแหล่</span>
+      <h2 id="onboardingTitle">พร้อมฝึกอังกฤษแบบคนไทยหรือยังครับ?</h2>
+      <p class="muted">เลือกวิธีเริ่มต้นที่เหมาะกับคุณ (เปลี่ยนระดับทีหลังได้ตลอด)</p>
+      <div class="modal-actions" style="margin-top:14px;">
+        <button class="btn btn-primary btn-block" id="btnOnboardPhonics" type="button">ปูพื้นจากศูนย์: สระ A E I O U &amp; อ่านคำง่ายๆ</button>
+        <button class="btn btn-secondary btn-block" id="btnOnboardStart" type="button">เริ่มจากบทคำศัพท์ 1 เลย</button>
+        <button class="btn btn-outline btn-block" id="btnOnboardPlacement" type="button">วัดระดับ 1 นาที (+10 XP)</button>
+        <button class="btn btn-ghost btn-block" id="btnOnboardClose" type="button">สำรวจหน้าหลักเอง</button>
+      </div>
     </div>
   </div>
 
@@ -1275,7 +1193,7 @@
   <script defer src="js/firebase-config.js"></script>
   <script defer src="js/cloud-sync.js"></script>
   <script defer src="js/audio.js"></script>
-  <script defer src="js/admin.js"></script>
+  <script defer src="js/account.js"></script>
   <script defer src="js/piccards.js"></script>
   <script defer src="js/minigames.js"></script>
   <script defer src="js/pronunciation.js"></script>
