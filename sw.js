@@ -1,8 +1,8 @@
-const CACHE_NAME = "baklae-english-v60";
+const CACHE_NAME = "baklae-english-v61";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=60",
+  "./styles.css?v=61",
   "./manifest.json",
   "./icon.svg",
   "./assets/icons/icon-192.png",
@@ -100,7 +100,7 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  // Network-first for HTML navigation; Stale-While-Revalidate for JS/CSS/data
+  // Network-first for HTML, JS, CSS, data, and pack.json so updates apply on the first reload (with offline cache fallback)
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req)
@@ -119,8 +119,8 @@ self.addEventListener("fetch", function (event) {
   }
 
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(function (cached) {
-      var networkFetch = fetch(req).then(function (res) {
+    fetch(req)
+      .then(function (res) {
         if (res && res.status === 200) {
           var copy = res.clone();
           caches.open(CACHE_NAME).then(function (cache) {
@@ -128,10 +128,11 @@ self.addEventListener("fetch", function (event) {
           });
         }
         return res;
-      }).catch(function () {
-        return cached || new Response("Offline", { status: 503, statusText: "Offline" });
-      });
-      return cached || networkFetch;
-    })
+      })
+      .catch(function () {
+        return caches.match(req, { ignoreSearch: true }).then(function (cached) {
+          return cached || new Response("Offline", { status: 503, statusText: "Offline" });
+        });
+      })
   );
 });

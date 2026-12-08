@@ -1272,14 +1272,19 @@
     var info = AUDIO.getActiveThaiVoiceInfo();
     select.innerHTML = "";
 
+    var autoOpt = document.createElement("option");
+    autoOpt.value = "";
+    autoOpt.textContent =
+      (state.voiceGender || "female") === "female"
+        ? "อัตโนมัติ (แนะนำ: เสียงหญิงธรรมชาติ)"
+        : "อัตโนมัติ (แนะนำ: เสียงชายธรรมชาติ)";
+    if (!state.preferredThaiVoiceURI) autoOpt.selected = true;
+    select.appendChild(autoOpt);
+
     if (!info.allVoices.length) {
-      var emptyOpt = document.createElement("option");
-      emptyOpt.value = "";
-      emptyOpt.textContent = "ไม่พบเสียงไทยในเบราว์เซอร์";
-      select.appendChild(emptyOpt);
-      select.disabled = true;
-      hint.textContent = "แนะนำเปิดผ่าน Microsoft Edge หรือ Chrome เพื่อใช้เสียงภาษาไทย";
-      hint.classList.remove("is-natural");
+      select.disabled = false;
+      hint.textContent = "กำลังใช้ชุดเสียงธรรมชาติในแอป (สลับเสียงหญิง / ชาย ได้ทันที)";
+      hint.classList.add("is-natural");
       return;
     }
 
@@ -1288,7 +1293,7 @@
       var opt = document.createElement("option");
       opt.value = v.voiceURI;
       opt.textContent = v.name;
-      if (v.voiceURI === info.uri) opt.selected = true;
+      if (state.preferredThaiVoiceURI && v.voiceURI === state.preferredThaiVoiceURI) opt.selected = true;
       select.appendChild(opt);
     });
 
@@ -1297,7 +1302,7 @@
       hint.classList.add("is-natural");
     } else {
       hint.textContent =
-        "เสียงพื้นฐานของเครื่อง (ถ้าเปิดใน Microsoft Edge จะมีเสียง Niwat Natural ที่เป็นธรรมชาติเหมือนคนพูดจริง)";
+        "กำลังใช้เสียงในแอป (เลือกเสียงระบบเพิ่มเติมได้ — แนะนำ Microsoft Edge เพื่อเสียง Niwat/Premwadee)";
       hint.classList.remove("is-natural");
     }
   }
@@ -2941,15 +2946,54 @@
       currentStudy.wordIndex === total - 1 ? "เริ่มทำแบบฝึกหัด" : "คำถัดไป";
   }
 
+  function extractMeaningTokens(meaningStr) {
+    var raw = String(meaningStr || "").trim().toLowerCase();
+    if (!raw) return [];
+    var parts = raw.split(/[\/,;()]+/).map(function (s) {
+      return s.trim();
+    }).filter(Boolean);
+    if (parts.indexOf(raw) === -1) parts.unshift(raw);
+    return parts;
+  }
+
   function pickUniqueDistractors(pool, target, count, preferredUnitId) {
     var usedWords = {};
-    var usedMeanings = {};
+    var usedMeaningTokens = {};
+    var usedMeaningList = [];
     var targetWord = (target && target.word ? target.word : "").toLowerCase().trim();
+    var targetStem = targetWord.split(/\s+/)[0].replace(/[^a-z]/g, "");
     var targetPos = (target && target.pos ? target.pos : "").trim();
     var targetMainPos = targetPos.split("/")[0].trim();
+
+    function registerMeaning(meaningStr) {
+      extractMeaningTokens(meaningStr).forEach(function (tok) {
+        if (!usedMeaningTokens[tok]) {
+          usedMeaningTokens[tok] = true;
+          usedMeaningList.push(tok);
+        }
+      });
+    }
+
+    function hasMeaningOverlap(meaningStr) {
+      var tokens = extractMeaningTokens(meaningStr);
+      for (var i = 0; i < tokens.length; i++) {
+        var t = tokens[i];
+        if (usedMeaningTokens[t]) return true;
+        if (t.length >= 3) {
+          for (var j = 0; j < usedMeaningList.length; j++) {
+            var u = usedMeaningList[j];
+            if (u.length >= 3 && (u.indexOf(t) !== -1 || t.indexOf(u) !== -1)) {
+              return true;
+            }
+          }
+        }
+      }
+      return false;
+    }
+
     if (target) {
       usedWords[targetWord] = true;
-      usedMeanings[(target.meaningTh || "").trim()] = true;
+      registerMeaning(target.meaningTh);
     }
 
     // Score candidates by Part-of-Speech, same category, & length similarity so distractors fit the learner's level
@@ -2971,10 +3015,14 @@
       var p = scored[i].item;
       if (!p || (target && p.id === target.id)) continue;
       var wKey = (p.word || "").toLowerCase().trim();
-      var mKey = (p.meaningTh || "").trim();
-      if (usedWords[wKey] || usedMeanings[mKey]) continue;
+      var pStem = wKey.split(/\s+/)[0].replace(/[^a-z]/g, "");
+      if (usedWords[wKey]) continue;
+      if (targetStem.length >= 4 && pStem.length >= 4 && (targetStem.indexOf(pStem) === 0 || pStem.indexOf(targetStem) === 0)) {
+        continue;
+      }
+      if (hasMeaningOverlap(p.meaningTh)) continue;
       usedWords[wKey] = true;
-      usedMeanings[mKey] = true;
+      registerMeaning(p.meaningTh);
       picked.push(p);
     }
     return picked;
@@ -6256,13 +6304,26 @@
 
     $("thaiVoiceSelect").addEventListener("change", function () {
       state.preferredThaiVoiceURI = this.value;
+      var selectedLabel = (this.options[this.selectedIndex] && this.options[this.selectedIndex].textContent || "").toLowerCase();
+      if (state.preferredThaiVoiceURI) {
+        if (/premwadee|achara|kanya|female|google ไทย/.test(selectedLabel)) {
+          state.voiceGender = "female";
+        } else if (/niwat|pattara|male/.test(selectedLabel)) {
+          state.voiceGender = "male";
+        }
+        AUDIO.setVoiceGender(state.voiceGender);
+        document.querySelectorAll("[data-voice-gender]").forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-voice-gender") === state.voiceGender);
+        });
+      }
       saveState();
       AUDIO.setPreferredThaiVoice(state.preferredThaiVoiceURI);
       renderThaiVoiceSelector();
+      var isFem = (state.voiceGender || "female") === "female";
       AUDIO.speakThai(
         state.assistantLang === "isan"
-          ? "ทดสอบเสียงบักแหล่ ม่วนบ่ครับ"
-          : "ทดสอบเสียงพูดของบักแหล่ครับ ฟังเป็นธรรมชาติขึ้นไหมครับ",
+          ? (isFem ? "ทดสอบเสียงบักแหล่ ม่วนบ่จ้า" : "ทดสอบเสียงบักแหล่ ม่วนบ่ครับ")
+          : (isFem ? "ทดสอบเสียงพูดค่ะ ฟังเป็นธรรมชาติขึ้นไหมคะ" : "ทดสอบเสียงพูดของบักแหล่ครับ ฟังเป็นธรรมชาติขึ้นไหมครับ"),
         30,
         true
       );
@@ -6270,13 +6331,16 @@
 
     document.querySelectorAll("[data-voice-gender]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        var g = btn.getAttribute("data-voice-gender") || "male";
+        var g = btn.getAttribute("data-voice-gender") === "female" ? "female" : "male";
         state.voiceGender = g;
+        // Clear any locked manual voice URI so switching female/male always takes effect immediately
+        state.preferredThaiVoiceURI = "";
         saveState();
+        AUDIO.setPreferredThaiVoice("");
         AUDIO.setVoiceGender(g);
         renderThaiVoiceSelector();
         document.querySelectorAll("[data-voice-gender]").forEach(function (b) {
-          b.classList.toggle("is-active", b === btn);
+          b.classList.toggle("is-active", b.getAttribute("data-voice-gender") === g);
         });
         AUDIO.speakThai(
           g === "female" ? "เปลี่ยนเป็นเสียงผู้หญิงแล้วค่ะ" : "เปลี่ยนเป็นเสียงผู้ชายแล้วครับ",
@@ -6295,8 +6359,13 @@
         document.querySelectorAll("[data-speech-speed]").forEach(function (b) {
           b.classList.toggle("is-active", b === btn);
         });
+        var isFem = (state.voiceGender || "female") === "female";
         AUDIO.speakThai(
-          spd === "fast" ? "ปรับเป็นเสียงเร็วแล้วครับ" : spd === "slow" ? "ปรับเป็นเสียงช้าแล้วครับ" : "ปรับเป็นเสียงความเร็วกลางแล้วครับ",
+          spd === "fast"
+            ? (isFem ? "ปรับเป็นเสียงเร็วแล้วค่ะ" : "ปรับเป็นเสียงเร็วแล้วครับ")
+            : spd === "slow"
+              ? (isFem ? "ปรับเป็นเสียงช้าแล้วค่ะ" : "ปรับเป็นเสียงช้าแล้วครับ")
+              : (isFem ? "ปรับเป็นเสียงความเร็วกลางแล้วค่ะ" : "ปรับเป็นเสียงความเร็วกลางแล้วครับ"),
           30,
           true
         );

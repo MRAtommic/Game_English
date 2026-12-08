@@ -6,13 +6,13 @@
   var voiceGender = "female";
   var speechSpeedMode = "normal";
   var SPEECH_SPEED_MAP = {
-    slow: 0.85,
-    normal: 1.1,
-    fast: 1.35
+    slow: 0.80,
+    normal: 0.98,
+    fast: 1.22
   };
 
   function getSpeechRate() {
-    return SPEECH_SPEED_MAP[speechSpeedMode] || 1.1;
+    return SPEECH_SPEED_MAP[speechSpeedMode] || 0.98;
   }
   var cachedVoices = [];
   var speakTimer = null;
@@ -50,7 +50,7 @@
   function loadVoicePackManifest() {
     if (voicePackLoaded || typeof fetch !== "function") return;
     voicePackLoaded = true;
-    fetch("./assets/audio/pack.json")
+    fetch("./assets/audio/pack.json?v=61")
       .then(function (res) {
         if (!res.ok) return null;
         return res.json();
@@ -122,10 +122,10 @@
       };
       audio.onerror = failOnce;
 
-      // Fast-fail if MP3 does not start within 300ms so user never waits
+      // Give local/network audio enough startup headroom before falling back
       startTimer = setTimeout(function () {
         if (!started) failOnce();
-      }, 300);
+      }, 1200);
 
       var playPromise = audio.play();
       if (playPromise && typeof playPromise.catch === "function") {
@@ -261,19 +261,34 @@
     );
   }
 
+  function isLegacyDesktopVoice(name) {
+    var n = (name || "").toLowerCase();
+    return (
+      (n.indexOf("david") !== -1 ||
+        n.indexOf("mark") !== -1 ||
+        n.indexOf("zira") !== -1 ||
+        n.indexOf("pattara") !== -1 ||
+        n.indexOf("george") !== -1) &&
+      n.indexOf("natural") === -1 &&
+      n.indexOf("neural") === -1 &&
+      n.indexOf("online") === -1
+    );
+  }
+
   function scoreThaiVoice(voice) {
     var name = (voice.name || "").toLowerCase();
     var score = 0;
-    if (name.indexOf("natural") !== -1 || name.indexOf("neural") !== -1) score += 220;
+    if (name.indexOf("natural") !== -1 || name.indexOf("neural") !== -1) score += 240;
     if (name.indexOf("google") !== -1) score += 180;
-    if (name.indexOf("online") !== -1) score += 80;
+    if (name.indexOf("online") !== -1) score += 100;
     if (!voice.localService) score += 40;
+    if (isLegacyDesktopVoice(name)) score -= 140;
     if (voiceGender === "male") {
       if (isMaleVoiceName(name)) score += 90;
-      if (isFemaleVoiceName(name)) score -= 30;
+      if (isFemaleVoiceName(name)) score -= 90;
     } else {
       if (isFemaleVoiceName(name)) score += 90;
-      if (isMaleVoiceName(name)) score -= 30;
+      if (isMaleVoiceName(name)) score -= 90;
     }
     return score;
   }
@@ -282,18 +297,29 @@
     var lang = (voice.lang || "").toLowerCase();
     var name = (voice.name || "").toLowerCase();
     var score = 0;
-    // Strongly prioritize instant local OS voices (0ms network latency) over slow cloud TTS
-    if (voice.localService) score += 350;
+    if (name.indexOf("natural") !== -1 || name.indexOf("neural") !== -1) score += 240;
+    if (name.indexOf("google") !== -1) score += 180;
+    if (name.indexOf("online") !== -1) score += 100;
+    if (
+      name.indexOf("andrew") !== -1 ||
+      name.indexOf("brian") !== -1 ||
+      name.indexOf("ava") !== -1 ||
+      name.indexOf("emma") !== -1 ||
+      name.indexOf("samantha") !== -1 ||
+      name.indexOf("daniel") !== -1
+    ) {
+      score += 50;
+    }
+    if (isLegacyDesktopVoice(name)) score -= 140;
+    if (voice.localService && !isLegacyDesktopVoice(name)) score += 30;
     if (lang === "en-us") score += 40;
     else if (lang === "en-gb") score += 20;
-    if (name.indexOf("natural") !== -1 || name.indexOf("neural") !== -1) score += 60;
-    if (name.indexOf("google") !== -1) score += 30;
     if (voiceGender === "male") {
       if (isMaleVoiceName(name)) score += 90;
-      if (isFemaleVoiceName(name)) score -= 30;
+      if (isFemaleVoiceName(name)) score -= 90;
     } else {
       if (isFemaleVoiceName(name)) score += 90;
-      if (isMaleVoiceName(name)) score -= 30;
+      if (isMaleVoiceName(name)) score -= 90;
     }
     return score;
   }
@@ -375,7 +401,14 @@
       utter.rate = slow ? Math.max(0.5, baseRate * 0.65) : baseRate;
       var voice = pickBestEnglishVoice();
       if (voice) utter.voice = voice;
-      utter.pitch = voiceGender === "male" && (!voice || !isMaleVoiceName(voice.name)) ? 0.86 : 1;
+      var naturalEn = isVoiceNatural(voice);
+      utter.rate = (!naturalEn && voiceGender === "male")
+        ? Math.max(0.5, utter.rate * 0.94)
+        : utter.rate;
+      // Keep pitch near natural 1.0 (avoid harsh 0.86 shifting that sounds robotic)
+      utter.pitch = voiceGender === "male" && (!voice || !isMaleVoiceName(voice.name))
+        ? 0.95
+        : (voiceGender === "female" && voice && isMaleVoiceName(voice.name) && !naturalEn ? 1.08 : 1);
       utter.volume = 1;
       activeUtterance = utter;
       window.speechSynthesis.speak(utter);
@@ -434,10 +467,13 @@
     var baseRate = getSpeechRate();
     var rate = slow ? Math.max(0.55, baseRate * 0.68) : baseRate;
 
-    // 1) Local Voice Pack MP3 (prefer natural online male voice only if user chose male & it's truly natural)
-    var packSrc = voicePackMap["en:" + lowerKey] || voicePackMap[lowerKey];
+    // 1) Local Voice Pack MP3 (check gender-specific pack first, then default en:)
+    var packSrc = voiceGender === "male"
+      ? (voicePackMap["en-male:" + lowerKey] || voicePackMap["en:" + lowerKey] || voicePackMap[lowerKey])
+      : (voicePackMap["en-female:" + lowerKey] || voicePackMap["en:" + lowerKey] || voicePackMap[lowerKey]);
+    var enMalePackMatched = voiceGender === "male" && Boolean(voicePackMap["en-male:" + lowerKey]);
     var enVoice = pickBestEnglishVoice();
-    var useMaleSynthOverPack = voiceGender === "male" && enVoice && isMaleVoiceName(enVoice.name) && isVoiceNatural(enVoice);
+    var useMaleSynthOverPack = voiceGender === "male" && !enMalePackMatched && enVoice && isMaleVoiceName(enVoice.name) && isVoiceNatural(enVoice);
     if (packSrc && !useMaleSynthOverPack) {
       playAudioFile(packSrc, rate, null, function () {
         speakEnglishWithSynth(cleanText, slow);
@@ -478,10 +514,13 @@
       utter.lang = "th-TH";
       utter.volume = 1;
       if (voice) utter.voice = voice;
-      utter.rate = getSpeechRate();
+      var baseSpd = getSpeechRate();
+      utter.rate = (!natural && voiceGender === "male")
+        ? Math.max(0.75, baseSpd * 0.95)
+        : baseSpd;
       utter.pitch = voiceGender === "male" && (!voice || !isMaleVoiceName(voice.name))
-        ? 0.86
-        : (natural ? 1.0 : 0.98);
+        ? 0.95
+        : (voiceGender === "female" && voice && isMaleVoiceName(voice.name) && !natural ? 1.08 : 1.0);
       utter.onstart = function () {
         notifySpeaking(true);
       };
@@ -532,6 +571,7 @@
 
     function doSpeak() {
       stopAudioElement();
+      cancelSynthIfBusy();
       var packHit = lookupThaiPack(cleaned);
       if (!packHit && characterName !== "บักแหล่") {
         var normalizedForPack = cleaned.split(characterName).join("บักแหล่");
