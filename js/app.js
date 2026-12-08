@@ -4065,7 +4065,9 @@
       var svgHtml = roundSvgs[item.id] || (PICCARDS && typeof PICCARDS.getCardSvg === "function"
         ? PICCARDS.getCardSvg(item, catId)
         : "");
-      btn.innerHTML = '<div class="pic-card-svg">' + svgHtml + "</div>";
+      btn.innerHTML =
+        '<div class="pic-card-svg">' + svgHtml + "</div>" +
+        '<div class="pic-card-caption">' + escapeHtml(item.meaningTh || "") + "</div>";
       btn.addEventListener("click", function () {
         if (currentLesson.matchState.matchedIds.indexOf(item.id) !== -1) return;
         AUDIO.playPop();
