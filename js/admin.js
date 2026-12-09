@@ -8,18 +8,17 @@
   var GOOGLE_CLIENT_ID = "38422568920-1ahu4gj5v17jehljgjdcted7ajerhsnr.apps.googleusercontent.com";
   var ADMIN_SALT = "baklae-admin-salt:";
   var ADMIN_SHA256 = "fa879d7036aa6bd78cdf8ce86460b1a1ac306dc51583128114dfb2aa840270b7";
-  var ADMIN_FNV_FALLBACK = "7b010200";
-
-  function fnv1aHex(str) {
-    var h = 2166136261;
-    for (var i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return (h >>> 0).toString(16);
-  }
+  var pinFailCount = 0;
+  var pinLockedUntil = 0;
 
   function verifyAdminPin(pin) {
+    var now = Date.now();
+    if (now < pinLockedUntil) {
+      return Promise.resolve(false);
+    }
+    if (googleUser && Array.isArray(window.BAKLAE_ADMIN_UIDS) && window.BAKLAE_ADMIN_UIDS.indexOf(googleUser.sub) !== -1) {
+      return Promise.resolve(true);
+    }
     var salted = ADMIN_SALT + String(pin || "").trim();
     if (window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") {
       var bytes = new TextEncoder().encode(salted);
@@ -28,10 +27,10 @@
         var hex = arr.map(function (b) { return ("00" + b.toString(16)).slice(-2); }).join("");
         return hex === ADMIN_SHA256;
       }).catch(function () {
-        return fnv1aHex(salted) === ADMIN_FNV_FALLBACK;
+        return false;
       });
     }
-    return Promise.resolve(fnv1aHex(salted) === ADMIN_FNV_FALLBACK);
+    return Promise.resolve(false);
   }
 
   function nowIso() {
@@ -884,6 +883,8 @@
         var pin = input ? input.value.trim() : "";
         verifyAdminPin(pin).then(function (ok) {
           if (ok) {
+            pinFailCount = 0;
+            pinLockedUntil = 0;
             setAdminAuthed(true);
             closeAdminModal();
             if (typeof window.__baklaeSwitchView === "function") {
@@ -891,7 +892,17 @@
             }
             renderAdminDashboard();
           } else {
-            if (err) err.hidden = false;
+            pinFailCount += 1;
+            if (pinFailCount >= 5) {
+              pinLockedUntil = Date.now() + 60000;
+              pinFailCount = 0;
+            }
+            if (err) {
+              err.textContent = Date.now() < pinLockedUntil
+                ? "ใส่รหัสผิดเกิน 5 ครั้ง กรุณารอ 1 นาทีก่อนลองใหม่"
+                : "รหัสผ่านไม่ถูกต้อง";
+              err.hidden = false;
+            }
             if (input) {
               input.value = "";
               input.focus();

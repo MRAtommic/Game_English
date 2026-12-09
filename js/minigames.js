@@ -84,6 +84,10 @@
       .replace(/Ü/g, "U");
   }
 
+  function hasChineseChars(str) {
+    return /[\u4e00-\u9fff]/.test(String(str || ""));
+  }
+
   function wordPronLine(w) {
     if (!w) return "";
     if (w.pinyin && w.phoneticTh) return w.pinyin + " • " + w.phoneticTh;

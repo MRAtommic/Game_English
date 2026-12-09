@@ -281,6 +281,10 @@
       targetLang: (newer.targetLang === "zh" || newer.targetLang === "en")
         ? newer.targetLang
         : ((older.targetLang === "zh" || older.targetLang === "en") ? older.targetLang : "en"),
+      courseMeta: {
+        en: Object.assign({}, (older.courseMeta && older.courseMeta.en) || {}, (newer.courseMeta && newer.courseMeta.en) || {}),
+        zh: Object.assign({}, (older.courseMeta && older.courseMeta.zh) || {}, (newer.courseMeta && newer.courseMeta.zh) || {})
+      },
       placementLevel: newer.placementLevel || older.placementLevel || "",
       cefrEstimate: newer.cefrEstimate || older.cefrEstimate || "",
       placementSkillScores: newer.placementSkillScores || older.placementSkillScores || {},

@@ -120,8 +120,11 @@ def _extract_beginner_words_from_js(file_path: str) -> Tuple[List[str], List[str
     return en_phrases, th_phrases
 
 
-def _extract_chinese_starter_phrases() -> List[str]:
-    zh_phrases: List[str] = ["妈", "麻", "马", "骂", "汤", "糖", "躺", "烫", "买", "卖"]
+def _extract_chinese_starter_phrases() -> Tuple[List[str], List[str]]:
+    tone_pairs: List[str] = ["妈", "麻", "马", "骂", "汤", "糖", "躺", "烫", "买", "卖", "是", "四", "家", "请", "谢谢", "去"]
+    all_words: List[str] = []
+    male_starter: List[str] = []
+    examples: List[str] = []
     zh_vocab_path = os.path.join(ROOT, "data", "chinese-vocab.js")
     if os.path.exists(zh_vocab_path):
         with open(zh_vocab_path, "r", encoding="utf-8") as fh:
@@ -131,12 +134,14 @@ def _extract_chinese_starter_phrases() -> List[str]:
         )
         for m in pat.finditer(content):
             wid, word, example_zh = m.group(1).strip(), m.group(2).strip(), m.group(3).strip()
+            if word:
+                all_words.append(word)
             if "-b" in wid:
                 if word:
-                    zh_phrases.append(word)
+                    male_starter.append(word)
                 if example_zh:
-                    zh_phrases.append(example_zh)
-    return zh_phrases
+                    examples.append(example_zh)
+    return tone_pairs + all_words + examples[:24], tone_pairs + male_starter + examples[:24]
 
 
 def build_targets(gender: str = "both") -> List[Dict[str, str]]:
@@ -188,11 +193,12 @@ def build_targets(gender: str = "both") -> List[Dict[str, str]]:
         for phrase in en_list:
             add_target("en", phrase)
 
-    # 4. Add starter Mandarin Chinese clips (HSK 1 beginner words & 4 tones)
-    zh_starter = _extract_chinese_starter_phrases()
-    for phrase in zh_starter[:45]:
+    # 4. Add Mandarin Chinese offline pack (all 240 headwords female + tone pairs/beginner male)
+    zh_female_all, zh_male_starter = _extract_chinese_starter_phrases()
+    for phrase in zh_female_all:
         add_target("zh", phrase)
-        if gender in ("both", "male"):
+    if gender in ("both", "male"):
+        for phrase in zh_male_starter:
             add_target("zh-male", phrase)
 
     return targets

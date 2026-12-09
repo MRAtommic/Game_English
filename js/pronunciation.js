@@ -98,15 +98,95 @@
     if (!stage) return;
 
     var tabPairsBtn = $("btnPronTabPairs");
+    var tabMatrixBtn = $("btnPronTabMatrix");
     var tabShadowBtn = $("btnPronTabShadow");
     if (tabPairsBtn) tabPairsBtn.classList.toggle("is-active", activeTab === "pairs");
+    if (tabMatrixBtn) tabMatrixBtn.classList.toggle("is-active", activeTab === "matrix");
     if (tabShadowBtn) tabShadowBtn.classList.toggle("is-active", activeTab === "shadow");
 
     if (activeTab === "pairs") {
       renderPairsTab(stage, data, opts || {});
+    } else if (activeTab === "matrix") {
+      renderMatrixTab(stage, data, opts || {});
     } else {
       renderShadowTab(stage, data, opts || {});
     }
+  }
+
+  var ZH_TONE_GROUPS = [
+    { base: "ma", label: "พื้นฐาน 4 เสียง (ma)", cells: [
+      { word: "妈", py: "mā", th: "มาาา (เสียง 1 สูงเรียบ)", mean: "แม่", tone: 1 },
+      { word: "麻", py: "má", th: "หมา? (เสียง 2 ขึ้นสูง)", mean: "งา/ชา", tone: 2 },
+      { word: "马", py: "mǎ", th: "หม่า (เสียง 3 ต่ำตวัด)", mean: "ม้า", tone: 3 },
+      { word: "骂", py: "mà", th: "ม่า! (เสียง 4 ตกแรง)", mean: "ด่า", tone: 4 }
+    ]},
+    { base: "tang", label: "เสียงที่ใช้จริงในร้านอาหาร (tang)", cells: [
+      { word: "汤", py: "tāng", th: "ทัง (เสียง 1)", mean: "น้ำซุป", tone: 1 },
+      { word: "糖", py: "táng", th: "ถัง (เสียง 2)", mean: "น้ำตาล", tone: 2 },
+      { word: "躺", py: "tǎng", th: "ถั่ง (เสียง 3)", mean: "นอนเอน", tone: 3 },
+      { word: "烫", py: "tàng", th: "ทั่ง (เสียง 4)", mean: "ร้อนลวก", tone: 4 }
+    ]},
+    { base: "initials", label: "พยัญชนะปราบเซียน (j/q/x • zh/ch/sh • z/c/s)", cells: [
+      { word: "家", py: "jiā", th: "เจีย (j ยิ้มไม่พ่นลม)", mean: "บ้าน", tone: 1 },
+      { word: "请", py: "qǐng", th: "ฉิ่ง (q ยิ้มพ่นลมแรง)", mean: "เชิญ", tone: 3 },
+      { word: "谢谢", py: "xièxie", th: "เซี่ย เสีย (x ยิ้มเบา)", mean: "ขอบคุณ", tone: 4 },
+      { word: "去", py: "qù", th: "ชวี่ (สระ ü ปากจู๋)", mean: "ไป", tone: 4 },
+      { word: "是", py: "shì", th: "ซื่อ (sh ม้วนลิ้น)", mean: "เป็น/ใช่", tone: 4 },
+      { word: "四", py: "sì", th: "ซื่อ (s ลิ้นตรง)", mean: "เลข 4", tone: 4 }
+    ]}
+  ];
+
+  var EN_PHONICS_GROUPS = [
+    { label: "สระสั้น A E I O U (ออกเสียงสั้นกระชับ)", cells: [
+      { word: "Cat", py: "/æ/", th: "แคท (แอ สั้น)", mean: "แมว", tone: 1 },
+      { word: "Pen", py: "/e/", th: "เพน (เอ สั้น)", mean: "ปากกา", tone: 2 },
+      { word: "Sit", py: "/ɪ/", th: "ซิท (อิ สั้น)", mean: "นั่ง", tone: 3 },
+      { word: "Hot", py: "/ɒ/", th: "ฮอท (เอาะ สั้น)", mean: "ร้อน", tone: 4 },
+      { word: "Cup", py: "/ʌ/", th: "คัพ (อะ สั้น)", mean: "ถ้วย", tone: 1 }
+    ]},
+    { label: "พยัญชนะปราบเซียน R / L / V / W / TH", cells: [
+      { word: "Right", py: "/r/", th: "ไรท์ (ห่อลิ้นไม่แตะ)", mean: "ขวา/ถูก", tone: 1 },
+      { word: "Light", py: "/l/", th: "ไลท์ (ปลายลิ้นแตะ)", mean: "แสงไฟ", tone: 2 },
+      { word: "Very", py: "/v/", th: "เว-รี่ (ฟันบนแตะปากล่าง)", mean: "มาก", tone: 4 },
+      { word: "Think", py: "/θ/", th: "ธิงค์ (แลบลิ้นนิดๆ)", mean: "คิด", tone: 3 }
+    ]}
+  ];
+
+  function renderMatrixTab(stage, data) {
+    var audio = getAudio();
+    var isZh = Boolean(audio && typeof audio.getTargetLang === "function" && audio.getTargetLang() === "zh") ||
+      (data && Array.isArray(data.minimalPairs) && data.minimalPairs.some(function (g) { return /[\u4e00-\u9fff]/.test(JSON.stringify(g)); }));
+    var groups = isZh ? ZH_TONE_GROUPS : EN_PHONICS_GROUPS;
+
+    var html =
+      '<div class="pron-tip-box">' +
+        '<strong>' + (isZh ? "ตารางเทียบ 4 เสียงวรรณยุกต์จีน & พยัญชนะปราบเซียน (แตะฟังเสียงจริงได้เลย)" : "ตาราง Phonics พื้นฐาน (แตะฟังเสียงจริงได้เลย)") + "</strong>" +
+        '<p>' + (isZh ? "ลองกดฟังเสียง 1 → 2 → 3 → 4 เรียงต่อกันจะแยกโทนเสียงออกทันที! กดปุ่มข้างล่างฟังซ้ำกี่รอบก็ได้" : "แตะคำตัวอย่างเพื่อฟังเสียงสระและพยัญชนะที่คนไทยมักออกเสียงสลับกัน") + "</p>" +
+      "</div>";
+
+    groups.forEach(function (grp) {
+      html += '<div class="pron-matrix-group"><h3 class="pron-matrix-title">' + escapeHtml(grp.label) + '</h3><div class="pron-matrix-grid">';
+      grp.cells.forEach(function (cell) {
+        html +=
+          '<button type="button" class="pron-matrix-cell tone-card-' + cell.tone + '" data-matrix-speak="' + escapeHtml(cell.word) + '">' +
+            '<strong class="pron-matrix-word">' + escapeHtml(cell.word) + "</strong>" +
+            '<span class="pron-matrix-py tone-' + cell.tone + '">' + escapeHtml(cell.py) + "</span>" +
+            '<span class="pron-matrix-th">' + escapeHtml(cell.th) + "</span>" +
+            '<span class="pron-matrix-mean">' + escapeHtml(cell.mean) + "</span>" +
+          "</button>";
+      });
+      html += "</div></div>";
+    });
+
+    stage.innerHTML = html;
+    stage.querySelectorAll("[data-matrix-speak]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var txt = btn.getAttribute("data-matrix-speak");
+        audio.speakEnglish(txt, false);
+        stage.querySelectorAll(".pron-matrix-cell.is-playing").forEach(function (el) { el.classList.remove("is-playing"); });
+        btn.classList.add("is-playing");
+      });
+    });
   }
 
   function renderPairsTab(stage, data, opts) {
@@ -333,6 +413,12 @@
     if ($("btnPronTabPairs")) {
       $("btnPronTabPairs").onclick = function () {
         activeTab = "pairs";
+        render(opts);
+      };
+    }
+    if ($("btnPronTabMatrix")) {
+      $("btnPronTabMatrix").onclick = function () {
+        activeTab = "matrix";
         render(opts);
       };
     }

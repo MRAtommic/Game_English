@@ -192,7 +192,7 @@ service cloud.firestore {
           'placementLevel', 'placementRewarded', 'cefrEstimate',
           'testedOutLessons', 'placementSkillScores', 'streakShields',
           'lastStreakDate', 'mistakeGrammarIds', 'bookmarkedIds',
-          'weeklyXp', 'lastWeekKey', 'targetLang'
+          'weeklyXp', 'lastWeekKey', 'targetLang', 'courseMeta'
         ]) &&
         s.keys().hasAll([
           'xp', 'totalXp', 'dailyXp', 'streak', 'hearts',
@@ -241,7 +241,8 @@ service cloud.firestore {
         isOptionalList(s, 'bookmarkedIds', 6000) &&
         isOptionalNumberInRange(s, 'weeklyXp', 0, 10000000) &&
         isOptionalString(s, 'lastWeekKey', 20) &&
-        isOptionalString(s, 'targetLang', 12);
+        isOptionalString(s, 'targetLang', 12) &&
+        (!('courseMeta' in s) || (s.courseMeta is map && s.courseMeta.size() <= 4));
     }
 
     function isValidMinigameBests(bests) {

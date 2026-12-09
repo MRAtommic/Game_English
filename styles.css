@@ -8461,3 +8461,61 @@ body.is-immersive .left-rail {
     font-size: 0.8rem;
   }
 }
+
+.pron-matrix-group {
+  margin-top: 14px;
+}
+
+.pron-matrix-title {
+  margin: 0 0 8px;
+  font-size: 0.94rem;
+  color: var(--text-main);
+}
+
+.pron-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 10px;
+}
+
+.pron-matrix-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  padding: 12px 10px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.pron-matrix-cell:hover,
+.pron-matrix-cell.is-playing {
+  border-color: var(--green);
+  transform: translateY(-2px);
+}
+
+.pron-matrix-word {
+  font-size: 1.35rem;
+  color: var(--text-main);
+}
+
+.pron-matrix-py {
+  font-family: var(--font-en);
+  font-weight: 800;
+  font-size: 0.92rem;
+}
+
+.pron-matrix-th {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.pron-matrix-mean {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-main);
+}

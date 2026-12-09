@@ -38,16 +38,25 @@ export default {
 
     const corsHeaders = {
       "Access-Control-Allow-Origin": corsOrigin,
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
       "Vary": "Origin"
     };
 
+    const url = new URL(request.url);
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders });
     }
     if (!originAllowed) {
       return Response.json({ error: "Origin not allowed" }, { status: 403, headers: corsHeaders });
+    }
+    if (request.method === "GET" && url.pathname === "/health") {
+      return Response.json({
+        ok: true,
+        service: "baklae-gemini-proxy",
+        configured: Boolean(env.GEMINI_API_KEY),
+        rateLimitPerMin: MAX_REQ_PER_WINDOW
+      }, { status: 200, headers: corsHeaders });
     }
     if (request.method !== "POST") {
       return Response.json({ error: "Method not allowed" }, { status: 405, headers: corsHeaders });
