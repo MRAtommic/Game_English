@@ -206,12 +206,12 @@ service cloud.firestore {
         isNumberInRange(s.dailyXp, 0, 10000000) &&
         isNumberInRange(s.streak, 0, 100000) &&
         isNumberInRange(s.hearts, 0, 10) &&
-        s.completedLessons is list && s.completedLessons.size() <= 2000 &&
-        s.masteredIds is list && s.masteredIds.size() <= 5000 &&
-        s.mistakeIds is list && s.mistakeIds.size() <= 5000 &&
+        s.completedLessons is list && s.completedLessons.size() <= 3000 &&
+        s.masteredIds is list && s.masteredIds.size() <= 10000 &&
+        s.mistakeIds is list && s.mistakeIds.size() <= 10000 &&
         s.ownedItems is list && s.ownedItems.size() <= 500 &&
         s.unlockedBadges is list && s.unlockedBadges.size() <= 200 &&
-        s.srsMap is map && s.srsMap.size() <= 5000 &&
+        s.srsMap is map && s.srsMap.size() <= 10000 &&
         isValidEquippedOutfit(s.equippedOutfit) &&
         isValidDailyMetrics(s.dailyMetrics) &&
         s.lastDate is string && s.lastDate.size() <= 20 &&
@@ -237,8 +237,8 @@ service cloud.firestore {
         (!('placementSkillScores' in s) || (s.placementSkillScores is map && s.placementSkillScores.size() <= 16)) &&
         isOptionalNumberInRange(s, 'streakShields', 0, 10) &&
         isOptionalString(s, 'lastStreakDate', 20) &&
-        isOptionalList(s, 'mistakeGrammarIds', 500) &&
-        isOptionalList(s, 'bookmarkedIds', 2000) &&
+        isOptionalList(s, 'mistakeGrammarIds', 1000) &&
+        isOptionalList(s, 'bookmarkedIds', 6000) &&
         isOptionalNumberInRange(s, 'weeklyXp', 0, 10000000) &&
         isOptionalString(s, 'lastWeekKey', 20);
     }

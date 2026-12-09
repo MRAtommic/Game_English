@@ -481,22 +481,7 @@
       return;
     }
 
-    // 2) Instant play ONLY if human MP3 is already fully buffered in memory (readyState >= 3); otherwise instant local synth
-    if (/^[a-zA-Z][a-zA-Z'-]{0,30}$/.test(cleanText)) {
-      var cached = enAudioUrlCache[lowerKey];
-      var cachedEl = cached && cached !== "none" && cached !== "pending" ? audioElCache[cached] : null;
-      if (cachedEl && cachedEl.readyState >= 3) {
-        playAudioFile(cached, rate, null, function () {
-          speakEnglishWithSynth(cleanText, slow, true);
-        });
-        return;
-      }
-      if (!cached) {
-        prefetchDictionaryAudio(lowerKey);
-      }
-    }
-
-    // 3) Instant Web Speech Synthesis (local voice, 0ms network wait)
+    // 2) Instant Web Speech Synthesis (local/neural browser voice, 0ms network wait, no ORB-blocked external audio)
     speakEnglishWithSynth(cleanText, slow, true);
   }
 

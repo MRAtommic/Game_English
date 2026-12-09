@@ -1329,11 +1329,12 @@
     if ($("shopHeroTitle")) $("shopHeroTitle").textContent = "ตู้เสื้อผ้าแต่งตัว" + name;
     if ($("btnHeroListen")) $("btnHeroListen").textContent = "ฟังเสียง" + name;
     if ($("btnOpenChatFromHero")) $("btnOpenChatFromHero").textContent = "ถาม" + name;
+    var langKey = state.assistantLang || "th";
     var shortDialectMap = { th: "ไทยกลาง", isan: "อีสาน", north: "คำเมือง", south: "แหลงใต้" };
     if ($("currentLangLabel")) {
       $("currentLangLabel").innerHTML =
         '<span class="lang-label-desktop">' + escapeHtml(name + ": " + dlg.langName) + "</span>" +
-        '<span class="lang-label-mobile">' + escapeHtml(shortDialectMap[lang] || dlg.langName) + "</span>";
+        '<span class="lang-label-mobile">' + escapeHtml(shortDialectMap[langKey] || dlg.langName) + "</span>";
     }
     if ($("fabLabel")) $("fabLabel").textContent = withCharName(dlg.fabLabel);
     if ($("charNameInput") && document.activeElement !== $("charNameInput")) {
@@ -2355,7 +2356,17 @@
     var oldMore = $("vocabLoadMoreWrap");
     if (oldMore) oldMore.remove();
 
-    var words = getAllWords().filter(function (w) {
+    var allVocabList = getAllWords();
+    var masteredWordSet = {};
+    var masteredIdSet = {};
+    (state.masteredIds || []).forEach(function (mid) { masteredIdSet[mid] = true; });
+    allVocabList.forEach(function (w) {
+      if (masteredIdSet[w.id] && w.word) {
+        masteredWordSet[w.word.toLowerCase().trim()] = true;
+      }
+    });
+
+    var filteredWords = allVocabList.filter(function (w) {
       if (vocabBookmarkedOnly && bmIds.indexOf(w.id) === -1) return false;
       if (unitFilter !== "all" && w.unitId !== unitFilter) return false;
       if (levelFilter !== "all" && w.levelId !== levelFilter) return false;
@@ -2366,6 +2377,30 @@
         w.phoneticTh.toLowerCase().indexOf(query) !== -1
       );
     });
+
+    var words = filteredWords;
+    if (unitFilter === "all" && !vocabBookmarkedOnly) {
+      var seenEnMap = {};
+      var deduped = [];
+      filteredWords.forEach(function (w) {
+        var wk = (w.word || "").toLowerCase().trim();
+        if (!wk) {
+          deduped.push(w);
+          return;
+        }
+        if (seenEnMap[wk] === undefined) {
+          seenEnMap[wk] = deduped.length;
+          deduped.push(w);
+        } else if (bmIds.indexOf(w.id) !== -1 || masteredIdSet[w.id]) {
+          // Prefer bookmarked or mastered copy if user already interacted with it
+          var prevIdx = seenEnMap[wk];
+          if (bmIds.indexOf(deduped[prevIdx].id) === -1) {
+            deduped[prevIdx] = w;
+          }
+        }
+      });
+      words = deduped;
+    }
 
     if (words.length === 0) {
       grid.innerHTML =
@@ -2380,9 +2415,9 @@
     if ($("vocabMasterySummary")) {
       $("vocabMasterySummary").textContent =
         "จำแม่นแล้ว " +
-        state.masteredIds.length +
+        getUniqueMasteredCount() +
         " จาก " +
-        getAllWords().length +
+        words.length +
         " คำ • ปักหมุด " +
         bmIds.length +
         " คำ • กำลังแสดง " +
@@ -2393,7 +2428,7 @@
     }
 
     visibleWords.forEach(function (w) {
-      var isMastered = state.masteredIds.indexOf(w.id) !== -1;
+      var isMastered = Boolean(masteredIdSet[w.id] || masteredWordSet[(w.word || "").toLowerCase().trim()]);
       var isSaved = bmIds.indexOf(w.id) !== -1;
       var card = document.createElement("div");
       card.className = "vocab-card";
@@ -2870,12 +2905,32 @@
     return w.tipTh || "";
   }
 
+  function buildClozeRegex(rawWord) {
+    var escaped = rawWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    var patterns = [escaped];
+    if (rawWord.indexOf(" ") === -1 && rawWord.length >= 3) {
+      patterns.push(escaped + "(?:s|es|ed|d|ing)");
+      if (/e$/i.test(rawWord) && rawWord.length >= 4) {
+        var noE = rawWord.slice(0, -1).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        patterns.push(noE + "(?:ed|ing|es)");
+      }
+      if (/y$/i.test(rawWord) && rawWord.length >= 4) {
+        var noY = rawWord.slice(0, -1).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        patterns.push(noY + "(?:ies|ied)");
+      }
+      if (/[bcdfghjklmnpqrstvwxz]$/i.test(rawWord) && rawWord.length >= 3) {
+        var lastCh = rawWord.slice(-1).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        patterns.push(escaped + lastCh + "(?:ed|ing)");
+      }
+    }
+    return new RegExp("\\b(?:" + patterns.join("|") + ")\\b", "i");
+  }
+
   function buildClozeExercise(w, pool, unitId) {
     if (!w || !w.word || !w.exampleEn || !w.exampleTh) return null;
     var rawWord = w.word.trim();
     if (!rawWord || rawWord.split(/\s+/).length > 2) return null;
-    var escaped = rawWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    var re = new RegExp("\\b" + escaped + "\\b", "i");
+    var re = buildClozeRegex(rawWord);
     if (!re.test(w.exampleEn)) return null;
     var tokCnt = w.exampleEn.trim().split(/\s+/).length;
     if (tokCnt < 3 || tokCnt > 14) return null;
@@ -5298,8 +5353,14 @@
   }
 
   function openChatDrawer() {
+    var wasHidden = $("assistantDrawer") && $("assistantDrawer").hidden;
     $("chatBackdrop").hidden = false;
     $("assistantDrawer").hidden = false;
+    if (wasHidden && window.history && typeof window.history.pushState === "function") {
+      try {
+        window.history.pushState({ view: currentView || "learn", drawer: true }, "");
+      } catch (e) {}
+    }
     syncAiUiState();
     if (chatHistory.length === 0) {
       var dlg = ASSISTANT.dialogue[state.assistantLang];
@@ -7731,8 +7792,8 @@
       } catch (e) {}
     }
     window.addEventListener("popstate", function (ev) {
-      var chatDrawer = $("chatDrawer");
-      if (chatDrawer && chatDrawer.classList.contains("is-open")) {
+      var drawer = $("assistantDrawer");
+      if (drawer && !drawer.hidden) {
         closeChatDrawer();
         return;
       }

@@ -210,6 +210,17 @@
     };
   }
 
+  function sanitizeStateForCloud(stateObj) {
+    var clean = {};
+    if (!stateObj || typeof stateObj !== "object") return clean;
+    Object.keys(stateObj).forEach(function (k) {
+      if (k && k.charAt(0) !== "_" && stateObj[k] !== undefined) {
+        clean[k] = stateObj[k];
+      }
+    });
+    return clean;
+  }
+
   function mergeStates(localState, cloudState) {
     if (!cloudState || typeof cloudState !== "object") return Object.assign({}, localState);
     if (!localState || typeof localState !== "object") return Object.assign({}, cloudState);
@@ -255,7 +266,7 @@
       mergedWeeklyXp = lWeek === curWeek ? Number(localState.weeklyXp || 0) : Number(cloudState.weeklyXp || 0);
     }
 
-    return Object.assign({}, older, newer, {
+    return sanitizeStateForCloud(Object.assign({}, older, newer, {
       xp: mergedXp,
       totalXp: mergedTotalXp,
       weeklyXp: mergedWeeklyXp,
@@ -264,6 +275,12 @@
         ? Math.max(Number(localState.dailyXp || 0), Number(cloudState.dailyXp || 0))
         : (lDate >= cDate ? Number(localState.dailyXp || 0) : Number(cloudState.dailyXp || 0)),
       streak: Math.max(Number(localState.streak || 1), Number(cloudState.streak || 1)),
+      streakShields: sameDay
+        ? Math.max(Number(localState.streakShields || 0), Number(cloudState.streakShields || 0))
+        : Number(newer.streakShields !== undefined ? newer.streakShields : (older.streakShields || 0)),
+      placementLevel: newer.placementLevel || older.placementLevel || "",
+      cefrEstimate: newer.cefrEstimate || older.cefrEstimate || "",
+      placementSkillScores: newer.placementSkillScores || older.placementSkillScores || {},
       completedLessons: mergedCompleted,
       testedOutLessons: mergedTestedOut,
       bookmarkedIds: mergedBookmarks,
@@ -277,7 +294,7 @@
       equippedOutfit: Object.assign({}, older.equippedOutfit || {}, newer.equippedOutfit || {}),
       lastDate: latestDate || newer.lastDate,
       updatedAt: Math.max(lUp, cUp, Date.now())
-    });
+    }));
   }
 
   function mergeMinigameBests(localBests, cloudBests) {
@@ -370,7 +387,7 @@
           email: currentUser.email || "",
           charName: mergedState.characterName || mergedState.charName || "บักแหล่"
         }, profileMeta || {}),
-        state: mergedState,
+        state: sanitizeStateForCloud(mergedState),
         minigameBests: mergedBests,
         updatedAt: Date.now()
       };
@@ -379,7 +396,7 @@
         pendingPayload = null;
         setStatus("synced");
         return {
-          state: mergedState,
+          state: sanitizeStateForCloud(mergedState),
           minigameBests: mergedBests,
           synced: true,
           hadCloudData: Boolean(cloudState)
@@ -421,7 +438,7 @@
         email: currentUser.email || "",
         charName: (stateObj && (stateObj.characterName || stateObj.charName)) || "บักแหล่"
       }, profileMeta || {}),
-      state: Object.assign({}, stateObj, { updatedAt: Date.now() }),
+      state: sanitizeStateForCloud(Object.assign({}, stateObj, { updatedAt: Date.now() })),
       minigameBests: minigameBests || {},
       updatedAt: Date.now()
     };
