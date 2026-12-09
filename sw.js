@@ -1,24 +1,24 @@
-const CACHE_NAME = "baklae-english-v70";
+const CACHE_NAME = "baklae-english-v71";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=70",
+  "./styles.css?v=71",
   "./manifest.json",
   "./icon.svg",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
   "./assets/icons/apple-touch-icon.png",
   "./js/firebase-config.js",
-  "./js/cloud-sync.js?v=70",
-  "./js/audio.js?v=70",
-  "./js/ai-tutor.js?v=70",
-  "./js/account.js",
-  "./js/piccards.js?v=70",
-  "./js/minigames.js?v=70",
-  "./js/pronunciation.js?v=70",
-  "./js/course-ui.js?v=70",
-  "./js/placement-engine.js?v=70",
-  "./js/app.js?v=70",
+  "./js/cloud-sync.js?v=71",
+  "./js/audio.js?v=71",
+  "./js/ai-tutor.js?v=71",
+  "./js/account.js?v=71",
+  "./js/piccards.js?v=71",
+  "./js/minigames.js?v=71",
+  "./js/pronunciation.js?v=71",
+  "./js/course-ui.js?v=71",
+  "./js/placement-engine.js?v=71",
+  "./js/app.js?v=71",
   "./data/vocab.js",
   "./data/vocab-extra.js",
   "./data/vocab-more.js",
@@ -41,11 +41,11 @@ const PRECACHE_ASSETS = [
   "./data/pronunciation.js",
   "./data/stories.js",
   "./data/survival.js",
-  "./data/chinese-vocab.js?v=70",
-  "./data/chinese-modules.js?v=70",
-  "./data/assistant.js?v=70",
-  "./data/placement.js?v=70",
-  "./data/dialect-tips.js?v=70"
+  "./data/chinese-vocab.js?v=71",
+  "./data/chinese-modules.js?v=71",
+  "./data/assistant.js?v=71",
+  "./data/placement.js?v=71",
+  "./data/dialect-tips.js?v=71"
 ];
 
 self.addEventListener("install", function (event) {
@@ -78,6 +78,29 @@ self.addEventListener("fetch", function (event) {
   var req = event.request;
   if (req.method !== "GET") return;
   var url = new URL(req.url);
+  // Cache immutable versioned Firebase SDK scripts so offline/flaky mobile startups still restore persistent Google Auth
+  if (
+    url.origin === "https://www.gstatic.com" &&
+    url.pathname.indexOf("/firebasejs/10.12.2/") === 0
+  ) {
+    event.respondWith(
+      caches.match(req).then(function (cached) {
+        return (
+          cached ||
+          fetch(req).then(function (res) {
+            if (res && (res.status === 200 || res.type === "opaque")) {
+              var copy = res.clone();
+              caches.open(CACHE_NAME).then(function (cache) {
+                cache.put(req, copy);
+              });
+            }
+            return res;
+          })
+        );
+      })
+    );
+    return;
+  }
   if (url.origin !== self.location.origin) return;
 
   // Cache-first for on-demand media (story illustrations & audio pack)

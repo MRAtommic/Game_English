@@ -254,6 +254,21 @@
             email: fbUser.email,
             picture: fbUser.picture
           });
+        } else if (
+          googleUser &&
+          typeof navigator !== "undefined" &&
+          navigator.onLine !== false &&
+          window.LINGO_CLOUD.isReady &&
+          window.LINGO_CLOUD.isReady() &&
+          window.LINGO_CLOUD.isAuthResolved &&
+          window.LINGO_CLOUD.isAuthResolved()
+        ) {
+          // Firebase confirmed there is no active session while online (e.g. signed out in another tab or revoked)
+          googleUser = null;
+          saveGoogleUser(null);
+          renderGuestBadge();
+          renderAuthModalState();
+          dispatchAuthChanged();
         }
       });
     }

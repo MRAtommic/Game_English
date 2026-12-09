@@ -7,13 +7,29 @@
   var fbAuth = null;
   var fbDb = null;
   var currentUser = null;
-  var syncStatus = "guest"; // unconfigured | guest | offline | syncing | synced | error
+  var syncStatus = "guest"; // unconfigured | hydrating | guest | offline | syncing | synced | error
   var lastSyncedAt = 0;
   var debounceTimer = null;
   var pendingPayload = null;
   var statusListeners = [];
   var authListeners = [];
   var initialized = false;
+  var authResolved = false;
+  var persistencePromise = null;
+  var sdkRetryCount = 0;
+  var sdkRetryTimer = null;
+  var globalLifecycleBound = false;
+
+  function hasCachedGoogleUser() {
+    try {
+      var raw = localStorage.getItem("baklae_google_user_v1");
+      if (!raw) return false;
+      var parsed = JSON.parse(raw);
+      return Boolean(parsed && parsed.sub);
+    } catch (e) {
+      return false;
+    }
+  }
 
   function hasValidConfig() {
     var cfg = window.BAKLAE_FIREBASE_CONFIG;
@@ -49,6 +65,7 @@
 
   function getStatusLabel(detail) {
     if (!hasValidConfig()) return "โหมดเก็บในเครื่อง (ยังไม่ได้ใส่ Firebase Config)";
+    if (syncStatus === "hydrating") return "กำลังเชื่อมต่อบัญชี Google...";
     if (!currentUser) return "โหมด Guest (ล็อกอิน Google เพื่อซิงก์ข้ามเครื่อง)";
     if (syncStatus === "syncing") return "กำลังซิงก์ข้อมูลขึ้นคลาวด์...";
     if (syncStatus === "synced") {
@@ -89,15 +106,81 @@
     } catch (e) {}
   }
 
+  function ensureLocalPersistence() {
+    if (!fbAuth || !window.firebase || !window.firebase.auth || !window.firebase.auth.Auth) {
+      return Promise.resolve();
+    }
+    if (!persistencePromise) {
+      var localMode = window.firebase.auth.Auth.Persistence.LOCAL;
+      persistencePromise = fbAuth.setPersistence(localMode).catch(function () {
+        // Fallback if browser blocks IndexedDB/localStorage in private mode
+        persistencePromise = null;
+      });
+    }
+    return persistencePromise;
+  }
+
+  function scheduleSdkRetry() {
+    if (initialized || sdkRetryTimer || sdkRetryCount >= 8) return;
+    sdkRetryCount += 1;
+    var delay = Math.min(4000, 350 * sdkRetryCount);
+    sdkRetryTimer = setTimeout(function () {
+      sdkRetryTimer = null;
+      if (!initialized) initFirebase();
+    }, delay);
+  }
+
+  function bindGlobalLifecycle() {
+    if (globalLifecycleBound) return;
+    globalLifecycleBound = true;
+
+    window.addEventListener("load", function () {
+      if (!initialized) initFirebase();
+    });
+
+    window.addEventListener("online", function () {
+      if (!initialized) {
+        sdkRetryCount = 0;
+        initFirebase();
+        return;
+      }
+      if (fbAuth && fbAuth.currentUser) {
+        fbAuth.currentUser.getIdToken(false).catch(function () {});
+      }
+      if (currentUser && pendingPayload) {
+        flushSave(pendingPayload.state, pendingPayload.minigameBests, pendingPayload.profile);
+      } else if (currentUser && syncStatus === "offline") {
+        setStatus("synced");
+      }
+    });
+
+    window.addEventListener("offline", function () {
+      if (currentUser) setStatus("offline");
+    });
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState !== "visible") return;
+      if (!initialized) {
+        sdkRetryCount = 0;
+        initFirebase();
+        return;
+      }
+      if (fbAuth && fbAuth.currentUser && navigator.onLine !== false) {
+        fbAuth.currentUser.getIdToken(false).catch(function () {});
+      }
+    });
+  }
+
   function initFirebase() {
-    if (initialized) return Boolean(fbAuth && fbDb);
-    initialized = true;
+    bindGlobalLifecycle();
+    if (initialized && fbAuth && fbDb) return true;
     if (!hasValidConfig()) {
       setStatus("unconfigured");
       return false;
     }
     if (!isSdkLoaded()) {
-      setStatus("offline");
+      setStatus(hasCachedGoogleUser() ? "hydrating" : "offline");
+      scheduleSdkRetry();
       return false;
     }
     try {
@@ -107,12 +190,35 @@
         : window.firebase.initializeApp(cfg);
       fbAuth = window.firebase.auth();
       fbDb = window.firebase.firestore();
+      initialized = true;
+      if (sdkRetryTimer) {
+        clearTimeout(sdkRetryTimer);
+        sdkRetryTimer = null;
+      }
+
+      if (hasCachedGoogleUser() && !currentUser) {
+        setStatus("hydrating");
+      }
+
+      // Enforce persistent LOCAL auth storage so Google login survives reloads, browser restarts & PWA launches
+      ensureLocalPersistence();
+
       try {
         fbDb.enablePersistence({ synchronizeTabs: true }).catch(function () {});
       } catch (e) {}
 
+      // Complete any pending mobile/PWA redirect sign-in cleanly
+      var redirectSettled = false;
+      var redirectPromise = typeof fbAuth.getRedirectResult === "function"
+        ? fbAuth.getRedirectResult().catch(function () { return null; }).then(function (res) {
+            redirectSettled = true;
+            return res;
+          })
+        : Promise.resolve(null).then(function () { redirectSettled = true; });
+
       fbAuth.onAuthStateChanged(function (user) {
         if (user) {
+          authResolved = true;
           notifyAuthChanged({
             uid: user.uid,
             sub: user.uid,
@@ -122,20 +228,24 @@
             provider: "firebase-google"
           });
         } else {
-          notifyAuthChanged(null);
+          // Wait for any pending redirect sign-in before declaring signed-out
+          if (!redirectSettled) {
+            redirectPromise.then(function () {
+              if (!fbAuth.currentUser) {
+                authResolved = true;
+                notifyAuthChanged(null);
+              }
+            });
+          } else {
+            authResolved = true;
+            notifyAuthChanged(null);
+          }
         }
       });
 
-      window.addEventListener("online", function () {
-        if (currentUser && pendingPayload) {
-          flushSave(pendingPayload.state, pendingPayload.minigameBests, pendingPayload.profile);
-        }
-      });
-      window.addEventListener("offline", function () {
-        if (currentUser) setStatus("offline");
-      });
       return true;
     } catch (e) {
+      initialized = false;
       setStatus("error", "init");
       return false;
     }
@@ -335,11 +445,13 @@
     }
     var provider = new window.firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
-    return fbAuth.signInWithPopup(provider).catch(function (err) {
-      if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
-        return fbAuth.signInWithRedirect(provider);
-      }
-      throw err;
+    return ensureLocalPersistence().then(function () {
+      return fbAuth.signInWithPopup(provider).catch(function (err) {
+        if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
+          return fbAuth.signInWithRedirect(provider);
+        }
+        throw err;
+      });
     });
   }
 
@@ -348,7 +460,9 @@
       return Promise.resolve(null);
     }
     var cred = window.firebase.auth.GoogleAuthProvider.credential(idToken);
-    return fbAuth.signInWithCredential(cred);
+    return ensureLocalPersistence().then(function () {
+      return fbAuth.signInWithCredential(cred);
+    });
   }
 
   function signOut() {
@@ -555,10 +669,23 @@
   window.LINGO_CLOUD = {
     isConfigured: hasValidConfig,
     isReady: function () { return Boolean(fbAuth && fbDb); },
+    isAuthResolved: function () { return authResolved; },
     getCurrentUser: function () { return currentUser; },
     getStatus: function () { return { status: syncStatus, lastSyncedAt: lastSyncedAt, label: getStatusLabel() }; },
-    onStatusChange: function (fn) { if (typeof fn === "function") statusListeners.push(fn); },
-    onAuthChange: function (fn) { if (typeof fn === "function") authListeners.push(fn); },
+    onStatusChange: function (fn) {
+      if (typeof fn === "function") {
+        statusListeners.push(fn);
+        try { fn(syncStatus, lastSyncedAt); } catch (e) {}
+      }
+    },
+    onAuthChange: function (fn) {
+      if (typeof fn === "function") {
+        authListeners.push(fn);
+        if (authResolved) {
+          try { fn(currentUser); } catch (e) {}
+        }
+      }
+    },
     signInWithGooglePopup: signInWithGooglePopup,
     signInWithGoogleIdToken: signInWithGoogleIdToken,
     signOut: signOut,
