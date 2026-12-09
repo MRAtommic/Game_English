@@ -66,11 +66,28 @@
   function buildSystemInstruction(lang, profile) {
     var p = profile || {};
     var charName = p.charName || "บักแหล่";
-    var levelDesc = p.cefrEstimate || p.placementLevel || "มือใหม่เริ่มต้น (Pre-A1 / A1)";
+    var isZh = (p.targetLang === "zh");
+    var levelDesc = p.cefrEstimate || p.placementLevel || (isZh ? "มือใหม่เริ่มต้น (HSK 1)" : "มือใหม่เริ่มต้น (Pre-A1 / A1)");
     var masteredCount = Number(p.masteredCount || 0);
     var weakWords = Array.isArray(p.mistakeWords) && p.mistakeWords.length
       ? p.mistakeWords.slice(0, 6).join(", ")
       : "ยังไม่มี";
+
+    if (isZh) {
+      return [
+        "คุณคือ '" + charName + "' ครูสอนภาษาจีนกลาง AI คู่ใจคนไทย (เน้น HSK 1-3, พินอินกำกับครบ, อ่านง่าย)",
+        "ภาษาพูดที่ต้องใช้ตอบ: ใช้" + getDialectLabel(lang) + " (เฉพาะคำอธิบายและคำชม ส่วนอักษรจีนตัวย่อและ Pinyin ต้องใส่ให้ถูกต้อง 100%)",
+        "ข้อมูลผู้เรียนคนนี้ตอนนี้:",
+        "- ระดับประเมิน: " + levelDesc,
+        "- คำศัพท์ที่จำได้แล้ว: " + masteredCount + " คำ",
+        "- คำที่กำลังทบทวน: " + weakWords,
+        "",
+        "กติกาการตอบ:",
+        "1. ทุกประโยคและคำศัพท์ภาษาจีนต้องใส่ 'อักษรจีน + พินอิน (ที่มีเครื่องหมายวรรณยุกต์ครบ) + คำอ่านไทย' เสมอ",
+        "2. ถ้าผู้เรียนส่งประโยคจีนหรือพินอินมาให้ตรวจ: ชมความพยายาม 1 ประโยค ชี้จุดผิด 'ไทยปนจีน' (เช่น 是หน้าคุณศัพท์, 不有, สถานที่อยู่ท้ายประโยค) แล้วใส่บรรทัด ประโยคแนะนำ: \"...อักษรจีน...\" พร้อม Pinyin และคำอ่านไทย",
+        "3. ตอบกระชับ อ่านง่ายบนมือถือ (ไม่เกิน 180 คำ)"
+      ].join("\n");
+    }
 
     return [
       "คุณคือ '" + charName + "' ครูสอนภาษาอังกฤษ AI คู่ใจคนไทย (เน้นช่วยคนไม่มีพื้นฐานให้กล้าใช้และเข้าใจง่ายที่สุด)",
@@ -95,11 +112,85 @@
 
   function extractEnglishSentenceForSpeech(text) {
     var s = String(text || "");
+    var mZhLabel = s.match(/ประโยคแนะนำ\s*:\s*["'“]?([\u4e00-\u9fff][^"'\n”(]{1,90})/);
+    if (mZhLabel && mZhLabel[1]) return mZhLabel[1].trim();
+    var mZhQuote = s.match(/["“]([\u4e00-\u9fff][^"”\n(]{1,90})/);
+    if (mZhQuote && mZhQuote[1]) return mZhQuote[1].trim();
     var mLabel = s.match(/ประโยคแนะนำ\s*:\s*["'“]?([A-Za-z][^"'\n”]{3,110})["'”]?/);
     if (mLabel && mLabel[1]) return mLabel[1].trim();
     var mQuote = s.match(/["“]([A-Za-z][A-Za-z0-9\s',.?!-]{3,100})["”]/);
     if (mQuote && mQuote[1] && mQuote[1].split(/\s+/).length >= 2) return mQuote[1].trim();
     return "";
+  }
+
+  var GRAMMAR_QA_RULES_ZH = [
+    {
+      re: /(不|ไม่).*(没|เหมย)|(没|เหมย).*(不|ไม่)|ไม่.*มี.*จีน|ไม่มี.*พูดยังไง/i,
+      enSample: "我没有现金。",
+      reply: {
+        th: "ความต่างของ 不 (bù) กับ 没有 (méiyǒu) จำง่ายๆ ครับ:\n• 不 (ปู้) = ใช้ปฏิเสธสิ่งทั่วไป นิสัย อนาคต คำคุณศัพท์ และ 是 (เช่น 不是 ไม่ใช่, 不辣 ไม่เผ็ด)\n• 没有 (เหมย โหย่ว) = ใช้ปฏิเสธคำว่า 有 (มี) และเรื่องในอดีตที่ 'ไม่ได้ทำ' (ห้ามพูด 不有 เด็ดขาด!)\n\nประโยคแนะนำ: \"我没有现金。\"\n• พินอิน: Wǒ méiyǒu xiànjīn.\n• คำอ่าน: หว่อ เหมย โหย่ว เซี่ยน จิน (ฉันไม่มีเงินสด)",
+        isan: "จำแม่นๆ เลยเด้อ:\n• 不 (ปู้) = บ่ได้เฮ็ดทั่วไป บ่แม่น บ่เผ็ด (ใช้กับ 是 กับคำคุณศัพท์)\n• 没有 (เหมย โหย่ว) = บ่มี / อดีตที่บ่ได้เฮ็ด (ห้ามเว้า 不有 เด็ดขาดเด้อ!)\n\nประโยคแนะนำ: \"我没有现金。\"\n• พินอิน: Wǒ méiyǒu xiànjīn."
+      }
+    },
+    {
+      re: /พินอิน|วรรณยุกต์|เสียง\s*3|เสียง\s*4|pinyin|ผันเสียง/i,
+      enSample: "你好，很高兴认识你。",
+      reply: {
+        th: "สรุปพินอิน 4 เสียงใน 30 วิครับ:\n• เสียง 1 (ā) = สูงเรียบ (มาาา)\n• เสียง 2 (á) = ไต่ขึ้นสูง (ม๋า?)\n• เสียง 3 (ǎ) = ลงต่ำแล้วตวัดขึ้น (หม่า-ม๋า)\n• เสียง 4 (à) = กระแทกตกแรง (ม่า!)\n• ทริคสำคัญ: เวลาเสียง 3 เจอเสียง 3 ติดกัน ตัวแรกจะผันเป็นเสียง 2 เช่น 你好 (nǐ hǎo) → อ่านว่า 'หนี ห่าว'!\n\nประโยคแนะนำ: \"你好，很高兴认识你。\"\n• พินอิน: Nǐ hǎo, hěn gāoxìng rènshi nǐ.",
+        isan: "วรรณยุกต์จีนมี 4 เสียงหลักเด้อ:\n• เสียง 1 (ā) เรียบสูง | เสียง 2 (á) ขึ้นสูง | เสียง 3 (ǎ) ลงต่ำตวัด | เสียง 4 (à) กระแทกลงแรง\n• กฎสำคัญ: เสียง 3 ชนเสียง 3 ตัวหน้าผันเป็นเสียง 2 เช่น 你好 (nǐ hǎo) อ่านว่า หนี ห่าว โลดเด้อ!\n\nประโยคแนะนำ: \"你好，很高兴认识你。\""
+      }
+    },
+    {
+      re: /(是|ซื่อ).*(很|เหิ่น)|หน้าคุณศัพท์|สูง.*สวย.*จีน/i,
+      enSample: "我很高兴。",
+      reply: {
+        th: "ห้ามใส่ 是 (เป็น/คือ) หน้าคำคุณศัพท์จีนเด็ดขาดครับ!\n• คำนามใช้ 是: 我是泰国人 (ฉันเป็นคนไทย)\n• คำคุณศัพท์ใช้ 很: 我很高兴 (ฉันดีใจ) ไม่ใช้ 我是高兴!\n\nประโยคแนะนำ: \"我很高兴。\"\n• พินอิน: Wǒ hěn gāoxìng.\n• คำอ่าน: หว่อ เหิ่น เกา ซิ่ง",
+        isan: "ระวังกับดักไทยปนจีนเด้อ! หน้าคำคุณศัพท์ (เช่น ดีใจ เหนื่อย แซ่บ) ใช้ 很 เชื่อม ห้ามใส่ 是 เด้อ!\n\nประโยคแนะนำ: \"我很高兴。\"\n• พินอิน: Wǒ hěn gāoxìng."
+      }
+    },
+    {
+      re: /สั่งชานม|สั่งกาแฟ|ชานม|หวานน้อย|ไม่ใส่น้ำแข็ง|nǎichá/i,
+      enSample: "我要一杯珍珠奶茶，少糖去冰。",
+      reply: {
+        th: "สูตรสั่งชานม/กาแฟแบบเซียนในเมืองจีน:\n• 珍珠奶茶 (zhēnzhū nǎichá) = ชานมไข่มุก\n• 少糖 (shǎotáng เส่า ถัง) = หวานน้อย (无糖 = ไม่หวาน)\n• 去冰 (qùbīng ชวี่ ปิง) = ไม่ใส่น้ำแข็ง (少冰 = น้ำแข็งน้อย)\n\nประโยคแนะนำ: \"我要一杯珍珠奶茶，少糖去冰。\"\n• พินอิน: Wǒ yào yì bēi zhēnzhū nǎichá, shǎotáng qùbīng.",
+        isan: "เข้าคาเฟ่ร้านชานมจีนเว่าตามนี้ได้เลยเด้อ:\n• 少糖 (เส่า ถัง) = หวานน้อย | 去冰 (ชวี่ ปิง) = บ่ใส่น้ำแข็ง\n\nประโยคแนะนำ: \"我要一杯珍珠奶茶，少糖去冰。\"\n• พินอิน: Wǒ yào yì bēi zhēnzhū nǎichá, shǎotáng qùbīng."
+      }
+    },
+    {
+      re: /(?:q\s*(?:กับ|และ|\/)\s*x|zh.*(?:ch|sh))/i,
+      enSample: "请问，谢谢，早上好",
+      reply: {
+        th: "วิธีแยกเสียงพินอินที่คนไทยสับสนบ่อยครับ:\n• x (ซ/ซี) = ยิ้มแบน ปลายลิ้นแตะหลังฟันล่าง พ่นลมเบาๆ ไม่มีลมพุ่งแรง (เช่น 谢谢 xièxie เซี่ย เสีย)\n• q (ช/ชี) = ท่าปากเหมือน x แต่พ่นลมออกมาแรงกว่า (เช่น 请 qǐng ฉิ่ง, 七 qī ชี)\n• zh / ch / sh = ม้วนปลายลิ้นขึ้นแตะเพดานแข็ง (ต่างจาก z / c / s ที่ลิ้นแบน)\n\nประโยคแนะนำ: \"请问，谢谢！\"\n• พินอิน: Qǐngwèn, xièxie!\n• คำอ่าน: ฉิ่ง เวิ่น, เซี่ย เสีย",
+        isan: "จำง่ายๆ เด้อ:\n• x ออก ซี เบาๆ ยิ้มแบน (谢谢 xièxie เซี่ย เสีย)\n• q ออก ชี พ่นลมแฮงกว่า x (请 qǐng ฉิ่ง)\n• zh/ch/sh ม้วนปลายลิ้นขึ้นบนเด้อ!\n\nประโยคแนะนำ: \"请问，谢谢！\"\n• พินอิน: Qǐngwèn, xièxie!"
+      }
+    }
+  ];
+
+  var ZH_TRAP_PATTERNS = [
+    { re: /我是.{0,4}(?:很|高兴|开心|漂亮|好|贵|便宜|累|热|冷|大|小)/, fix: "คำคุณศัพท์ภาษาจีนไม่ต้องมี 是 ให้ใช้ 很 เชื่อมแทน (พินอิน: Wǒ hěn gāoxìng หว่อ เหิ่น เกา ซิ่ง)" },
+    { re: /(?:喜欢|想要|爱|吃|喝)是/, fix: "หลังกริยา 喜欢 / 想要 ไม่ต้องใส่ 是 ครับ ใช้กรรมต่อได้เลย เช่น 我很喜欢茶 (พินอิน: Wǒ hěn xǐhuan chá หว่อ เหิ่น สี่ ฮวน ฉา)" },
+    { re: /我不有/, fix: "คำว่า 有 (มี) ห้ามปฏิเสธด้วย 不 ต้องใช้ 没有 (พินอิน: méiyǒu เหมย โหย่ว) แทน เช่น 我没有现金" },
+    { re: /(?:二|èr)\s*(?:个|杯|张|本|块|人)/i, fix: "เลข 2 เมื่อวางหน้าลักษณนามต้องใช้ 两 (พินอิน: liǎng เหลี่ยง) เช่น 两杯 / 两个人 ไม่ใช่ 二杯" },
+    { re: /(?:吃饭|工作|学习|睡觉).{0,6}在/, fix: "ในภาษาจีนต้องวาง '在 + สถานที่' ไว้ข้างหน้าคำกริยา (พินอิน: Wǒ zài cāntīng chīfàn ไม่ใช่ 我吃饭在餐厅)" }
+  ];
+
+  function analyzeUserSentenceZh(text, lang) {
+    var notes = [];
+    for (var i = 0; i < ZH_TRAP_PATTERNS.length; i++) {
+      if (ZH_TRAP_PATTERNS[i].re.test(text)) notes.push(ZH_TRAP_PATTERNS[i].fix);
+    }
+    if (notes.length) {
+      return byLang(lang, {
+        th: "ตรวจประโยคภาษาจีนให้แล้วครับ:\n• " + notes.join("\n• "),
+        isan: "บักแหล่ตรวจประโยคจีนให้แล้วเด้อ:\n• " + notes.join("\n• "),
+        north: "บักแหล่ตรวจประโยคจีนหื้อแล้วเน้อ:\n• " + notes.join("\n• "),
+        south: "บักแหล่ตรวจประโยคจีนให้แล้วนะ:\n• " + notes.join("\n• ")
+      });
+    }
+    return byLang(lang, {
+      th: "ประโยคภาษาจีนของคุณดูเป็นธรรมชาติและอ่านเข้าใจได้ดีเลยครับ!\n\nประโยคของคุณ: \"" + text + "\"\n• กดฟังเสียงจีนด้านล่างเทียบวรรณยุกต์และพินอิน (Pinyin) หรือเชื่อมต่อ Gemini API Key เพื่อตรวจละเอียดระดับเจ้าของภาษาได้เลยครับ",
+      isan: "ประโยคจีนที่พิมพ์มาดีคักเลยเด้อ!\n\nประโยคของคุณ: \"" + text + "\"\n• กดฟังเสียงจีนข้างล่างเทียบวรรณยุกต์กับพินอิน (Pinyin) เบิ่งเด้อ หรือต่อ Gemini API Key เทิงพู้นให้ซ่อยเกลาละเอียดได้อีก!"
+    });
   }
 
   // Rich built-in Thai grammar & Tinglish sentence analyzer (runs even offline / without API key)
@@ -287,11 +378,36 @@
 
   function localSmartReply(query, lang, profile) {
     var trimmed = String(query || "").trim();
+    var isZhMode = Boolean(profile && profile.targetLang === "zh");
     if (!trimmed) {
       return { reply: window.LINGO_DATA.assistant.replyToUser("", lang), mode: "local", englishHighlight: "" };
     }
 
-    // 1. Check Grammar / Usage Q&A rules
+    if (isZhMode || /[\u4e00-\u9fff]/.test(trimmed)) {
+      for (var zi = 0; zi < GRAMMAR_QA_RULES_ZH.length; zi++) {
+        if (GRAMMAR_QA_RULES_ZH[zi].re.test(trimmed)) {
+          var zReply = GRAMMAR_QA_RULES_ZH[zi].reply[lang] || GRAMMAR_QA_RULES_ZH[zi].reply.th;
+          return {
+            reply: zReply,
+            mode: "local",
+            englishHighlight: GRAMMAR_QA_RULES_ZH[zi].enSample || extractEnglishSentenceForSpeech(zReply)
+          };
+        }
+      }
+      var hasZhChars = /[\u4e00-\u9fff]{2,}/.test(trimmed);
+      var isZhCheck = /ตรวจ|แก้|ถูกไหม|เช็ค|fix/i.test(trimmed);
+      if (hasZhChars && (isZhCheck || trimmed.length >= 4)) {
+        var matchedDict = window.LINGO_DATA && window.LINGO_DATA.assistant ? window.LINGO_DATA.assistant.replyToUser(trimmed, lang) : "";
+        var foundExactWord = matchedDict && matchedDict.indexOf("คำว่า \"") === 0 && !isZhCheck && trimmed.length <= 4;
+        if (foundExactWord) {
+          return { reply: matchedDict, mode: "local", englishHighlight: trimmed };
+        }
+        var zAna = analyzeUserSentenceZh(trimmed, lang);
+        return { reply: zAna, mode: "local", englishHighlight: extractEnglishSentenceForSpeech(zAna) || trimmed.replace(/[^\u4e00-\u9fff，。？！]/g, "") };
+      }
+    }
+
+    // 1. Check English Grammar / Usage Q&A rules
     for (var i = 0; i < GRAMMAR_QA_RULES.length; i++) {
       if (GRAMMAR_QA_RULES[i].re.test(trimmed)) {
         var rText = GRAMMAR_QA_RULES[i].reply[lang] || GRAMMAR_QA_RULES[i].reply.th;
@@ -306,7 +422,7 @@
     // 2. Check if user typed an English sentence to proofread / check
     var isCheckIntent = /ตรวจ|ช่วยแก้|แก้ประโยค|ถูกไหม|เช็คประโยค|check|fix/i.test(trimmed);
     var candidateEn = extractCandidateEnglish(trimmed);
-    if (candidateEn && (isCheckIntent || candidateEn.split(/\s+/).length >= 3)) {
+    if (!isZhMode && candidateEn && (isCheckIntent || candidateEn.split(/\s+/).length >= 3)) {
       var analysis = analyzeUserSentence(candidateEn, lang);
       return {
         reply: analysis,
@@ -320,12 +436,17 @@
       ? window.LINGO_DATA.assistant.replyToUser(trimmed, lang)
       : "";
 
-    if (dictReply && dictReply.indexOf("ยังไม่มีในคลัง") !== -1 && dictReply.indexOf("ยังบ่มีข้อมูล") !== -1 === false && dictReply.indexOf("ยังไม่มีข้อมูล") === -1) {
-      return { reply: dictReply, mode: "local", englishHighlight: extractEnglishSentenceForSpeech(dictReply) };
-    }
     var isMissingFallback = dictReply.indexOf("ยังไม่มีในคลัง") !== -1 || dictReply.indexOf("ยังบ่มีข้อมูล") !== -1 || dictReply.indexOf("ยังไม่มีข้อมูล") !== -1;
     if (!isMissingFallback) {
       return { reply: dictReply, mode: "local", englishHighlight: extractEnglishSentenceForSpeech(dictReply) };
+    }
+
+    if (isZhMode) {
+      var hintZh = byLang(lang, {
+        th: "คำถามนี้ยังอยู่นอกคลังจีนพื้นฐานครับ — ลองถามเช่น \"不 กับ 没 ต่างกันยังไง?\", \"พินอิน 4 เสียง\", \"ขอประโยคสั่งชานมหวานน้อย\", หรือพิมพ์คำไทย/พินอิน เช่น 'nihao', 'ขอบคุณ', 'ห้องน้ำ' ได้เลยครับ (หรือใส่ Gemini API Key ด้านบนเพื่อถามอิสระทุกเรื่อง!)",
+        isan: "คำถามนี้บักแหล่ออฟไลน์ยังไม่ฮู้จ้า — ลองถาม \"不 กับ 没 ต่างกันจั่งใด๋\", \"พินอิน 4 เสียง\", หรือพิมพ์ 'nihao', 'ขอบคุณ' เบิ่งเด้อ!"
+      });
+      return { reply: hintZh, mode: "local", englishHighlight: "你好，很高兴认识你。" };
     }
 
     var hintApi = byLang(lang, {
@@ -524,12 +645,130 @@
     }
   ];
 
+  var ROLEPLAY_SCENARIOS_ZH = [
+    {
+      id: "cafe",
+      title: "🧋 สั่งชานมร้านดังเซี่ยงไฮ้",
+      npcRole: "店员 (พนักงาน)",
+      turns: [
+        {
+          npcEn: "你好！欢迎光临，请问今天想喝点什么？",
+          npcPinyin: "Nǐ hǎo! Huānyíng guānglín, qǐngwèn jīntiān xiǎng hē diǎn shénme?",
+          npcTh: "สวัสดีครับ ยินดีต้อนรับ วันนี้รับเครื่องดื่มอะไรดีครับ?",
+          hints: ["我要一杯珍珠奶茶。 (Wǒ yào yì bēi zhēnzhū nǎichá.)", "我要一杯冰美式咖啡。 (Wǒ yào yì bēi bīng měishì.)"]
+        },
+        {
+          npcEn: "好的！请问甜度和冰块要怎么选？",
+          npcPinyin: "Hǎo de! Qǐngwèn tiándù hé bīngkuài yào zěnme xuǎn?",
+          npcTh: "ได้เลยครับ รับหวานระดับไหนและน้ำแข็งยังไงดีครับ?",
+          hints: ["少糖、去冰，谢谢！ (Shǎotáng, qùbīng, xièxie!)", "半糖、少冰。 (Bàntáng, shǎobīng.)"]
+        },
+        {
+          npcEn: "一共十八块钱，请问用支付宝还是微信支付？",
+          npcPinyin: "Yígòng shíbā kuài qián, qǐngwèn yòng Zhīfùbǎo háishi Wēixìn zhīfù?",
+          npcTh: "ทั้งหมด 18 หยวนครับ จ่ายด้วย Alipay หรือ WeChat Pay ดีครับ?",
+          hints: ["我用支付宝扫码，谢谢！ (Wǒ yòng Zhīfùbǎo sǎomǎ, xièxie!)", "用微信支付，给你扫码！ (Yòng Wēixìn zhīfù!)"]
+        }
+      ],
+      closingEn: "支付成功！这是您的奶茶，祝您今天开心！"
+    },
+    {
+      id: "hotel",
+      title: "🏨 เช็กอินโรงแรมปักกิ่ง",
+      npcRole: "前台 (ฟรอนต์โรงแรม)",
+      turns: [
+        {
+          npcEn: "您好！欢迎入住北京酒店，请问有预订吗？",
+          npcPinyin: "Nínhǎo! Huānyíng rùzhù Běijīng jiǔdiàn, qǐngwèn yǒu yùdìng ma?",
+          npcTh: "สวัสดีครับ ยินดีต้อนรับสู่โรงแรมปักกิ่ง ไม่ทราบว่าจองไว้หรือยังครับ?",
+          hints: ["我预订了房间，这是我的护照。 (Wǒ yùdìng le fángjiān.)", "你好，我订了两晚。 (Nǐ hǎo, wǒ dìng le liǎng wǎn.)"]
+        },
+        {
+          npcEn: "找到您的预订了！早餐七点开始，还需要别的帮助吗？",
+          npcPinyin: "Zhǎodào nín de yùdìng le! Zǎocān qī diǎn kāishǐ, hái xūyào biéde bāngzhù ma?",
+          npcTh: "เจอการจองแล้วครับ มื้อเช้าเริ่มเจ็ดโมง ต้องการทราบอะไรเพิ่มไหมครับ?",
+          hints: ["请问Wi-Fi密码是多少？ (Wi-Fi mìmǎ shì duōshao?)", "请问电梯在哪里？ (Diàntī zài nǎlǐ?)"]
+        },
+        {
+          npcEn: "这是您的房卡，密码在卡套上。祝您住得愉快！",
+          npcPinyin: "Zhè shì nín de fángkǎ, mìmǎ zài kǎtào shàng. Zhù nín zhù de yúkuài!",
+          npcTh: "นี่คีย์การ์ดห้องครับ รหัสไวไฟอยู่บนซอง ขอให้พักอย่างมีความสุขนะครับ!",
+          hints: ["谢谢你的帮忙！ (Xièxie nǐ de bāngmáng!)", "太好了，非常感谢！ (Tài hǎo le, fēicháng gǎnxiè!)"]
+        }
+      ],
+      closingEn: "不客气！有需要随时联系前台！"
+    },
+    {
+      id: "airport",
+      title: "🚇 ถามทางไปรถไฟใต้ดิน/สนามบิน",
+      npcRole: "热心路人 (คนท้องถิ่น)",
+      turns: [
+        {
+          npcEn: "你好！我看你像是在找路，要去哪里呢？",
+          npcPinyin: "Nǐ hǎo! Wǒ kàn nǐ xiàngshì zài zhǎolù, yào qù nǎlǐ ne?",
+          npcTh: "สวัสดีครับ เห็นกำลังมองหาทางอยู่ จะไปไหนเหรอครับ?",
+          hints: ["不好意思，请问地铁站在哪里？ (Dìtiězhàn zài nǎlǐ?)", "请问怎么去机场？ (Zěnme qù jīchǎng?)"]
+        },
+        {
+          npcEn: "一直直走五分钟，然后往右边转就看到了！",
+          npcPinyin: "Yìzhí zhízǒu wǔ fēnzhōng, ránhòu wǎng yòubiān zhuǎn jiù kàndào le!",
+          npcTh: "เดินตรงไป 5 นาที แล้วเลี้ยวขวาก็เห็นแล้วครับ!",
+          hints: ["请问离这里远吗？ (Lí zhèlǐ yuǎn ma?)", "太清楚了，谢谢！ (Tài qīngchu le, xièxie!)"]
+        },
+        {
+          npcEn: "不远，走路很近！路上注意安全！",
+          npcPinyin: "Bù yuǎn, zǒulù hěn jìn! Lùshàng zhùyì ānquán!",
+          npcTh: "ไม่ไกลเลย เดินแป๊บเดียว! เดินทางปลอดภัยนะครับ!",
+          hints: ["非常感谢，再见！ (Fēicháng gǎnxiè, zàijiàn!)", "谢谢你帮忙！ (Xièxie nǐ bāngmáng!)"]
+        }
+      ],
+      closingEn: "祝你旅途愉快！"
+    },
+    {
+      id: "interview",
+      title: "🛍️ ต่อราคาตลาดกลางคืนจีน",
+      npcRole: "老板娘 (แม่ค้าใจดี)",
+      turns: [
+        {
+          npcEn: "欢迎光临！看看这件礼物，很适合带回泰国！",
+          npcPinyin: "Huānyíng guānglín! Kànkan zhè jiàn lǐwù, hěn shìhé dài huí Tàiguó!",
+          npcTh: "ยินดีต้อนรับจ้า! ดูของฝากชิ้นนี้สิ เหมาะหิ้วกลับไทยมากเลย!",
+          hints: ["请问这个多少钱？ (Zhège duōshao qián?)", "颜色很好看，多少钱？ (Duōshao qián?)"]
+        },
+        {
+          npcEn: "给你优惠价，只要八十块钱！",
+          npcPinyin: "Gěi nǐ yōuhuìjià, zhǐyào bāshí kuài qián!",
+          npcTh: "คิดราคาพิเศษให้เลย แค่ 80 หยวน!",
+          hints: ["太贵了，能便宜一点吗？五十块好吗？ (Tài guì le, néng piányi yìdiǎn ma?)", "可以打折吗？ (Kěyǐ dǎzhé ma?)"]
+        },
+        {
+          npcEn: "好吧好吧，看你这么友好，六十块卖给你！",
+          npcPinyin: "Hǎoba hǎoba, kàn nǐ zhème yǒuhǎo, liùshí kuài mài gěi nǐ!",
+          npcTh: "เอาล่ะๆ เห็นว่าพูดเพราะขนาดนี้ ลดให้ 60 หยวนเลยจ้า!",
+          hints: ["太划算了！我用支付宝扫码！ (Tài huásuàn le!)", "谢谢老板娘，请给我一个袋子！ (Xièxie lǎobǎnniáng!)"]
+        }
+      ],
+      closingEn: "谢谢惠顾！欢迎再来！"
+    }
+  ];
+
+  function getRoleplayScenario(scenarioId, profile) {
+    var raw = String(scenarioId || "");
+    var isZh = Boolean((profile && profile.targetLang === "zh") || raw.indexOf("zh-") === 0);
+    var cleanId = raw.replace(/^zh-/, "");
+    if (cleanId === "market") cleanId = "interview";
+    var list = isZh ? ROLEPLAY_SCENARIOS_ZH : ROLEPLAY_SCENARIOS;
+    return list.find(function (s) { return s.id === cleanId || s.id === raw; }) || list[0];
+  }
+
   function startRoleplay(scenarioId, lang, profile) {
-    var sc = ROLEPLAY_SCENARIOS.find(function (s) { return s.id === scenarioId; }) || ROLEPLAY_SCENARIOS[0];
+    var sc = getRoleplayScenario(scenarioId, profile);
     var t0 = sc.turns[0];
+    var isZh = Boolean(profile && profile.targetLang === "zh");
     var rpState = {
       active: true,
       scenarioId: sc.id,
+      targetLang: isZh ? "zh" : "en",
       title: sc.title,
       npcRole: sc.npcRole,
       turnIndex: 0,
@@ -538,14 +777,16 @@
       transcript: []
     };
     var introHint = byLang(lang, {
-      th: "👇 พิมพ์ประโยคภาษาอังกฤษตอบกลับ (หรือจิ้มตัวอย่างข้างล่างได้เลยครับ)",
-      isan: "👇 พิมพ์ประโยคภาษาอังกฤษตอบกลับ (หรือจิ้มตัวอย่างข้างล่างได้เลยเด้อ)",
-      north: "👇 ปิมประโยคภาษาอังกฤษตอบกลับ (หรือจิ้มตัวอย่างข้างล่างได้เลยเน้อ)",
-      south: "👇 พิมพ์ประโยคภาษาอังกฤษตอบกลับ (หรือจิ้มตัวอย่างข้างล่างได้เลยนะต๊ะ)"
+      th: "👇 " + (isZh ? "พิมพ์ประโยคภาษาจีนหรือพินอินตอบกลับ" : "พิมพ์ประโยคภาษาอังกฤษตอบกลับ") + " (หรือจิ้มตัวอย่างข้างล่างได้เลยครับ)",
+      isan: "👇 " + (isZh ? "พิมพ์ภาษาจีนหรือพินอินตอบกลับ" : "พิมพ์ประโยคภาษาอังกฤษตอบกลับ") + " (หรือจิ้มตัวอย่างข้างล่างได้เลยเด้อ)",
+      north: "👇 " + (isZh ? "ปิมภาษาจีนหรือพินอินตอบกลับ" : "ปิมประโยคภาษาอังกฤษตอบกลับ") + " (หรือจิ้มตัวอย่างข้างล่างได้เลยเน้อ)",
+      south: "👇 " + (isZh ? "พิมพ์ภาษาจีนหรือพินอินตอบกลับ" : "พิมพ์ประโยคภาษาอังกฤษตอบกลับ") + " (หรือจิ้มตัวอย่างข้างล่างได้เลยนะต๊ะ)"
     });
     var introText =
       "🎭 เริ่มซ้อมบทบาท: " + sc.title + " (เทิร์น 1/" + sc.turns.length + ")\n\n" +
-      sc.npcRole + ": \"" + t0.npcEn + "\"\n(" + t0.npcTh + ")\n\n" +
+      sc.npcRole + ": \"" + t0.npcEn + "\"\n" +
+      (t0.npcPinyin ? "[" + t0.npcPinyin + "]\n" : "") +
+      "(" + t0.npcTh + ")\n\n" +
       introHint;
     return {
       roleplayState: rpState,
@@ -559,11 +800,13 @@
     var rp = opts && opts.roleplayState;
     var userText = String((opts && opts.userText) || "").trim();
     var lang = (opts && opts.lang) || "th";
-    var profile = (opts && opts.profile) || {};
-    var sc = ROLEPLAY_SCENARIOS.find(function (s) { return rp && s.id === rp.scenarioId; }) || ROLEPLAY_SCENARIOS[0];
+    var profile = Object.assign({}, (opts && opts.profile) || {}, { targetLang: (rp && rp.targetLang) || (opts && opts.profile && opts.profile.targetLang) || "en" });
+    var sc = getRoleplayScenario(rp && rp.scenarioId, profile);
     if (!rp || !sc) return Promise.reject(new Error("Roleplay not initialized"));
 
-    var hadTrap = SENTENCE_TRAPS.some(function (t) { return t.re.test(userText); });
+    var isZh = profile.targetLang === "zh";
+    var trapList = isZh ? ZH_TRAP_PATTERNS : SENTENCE_TRAPS;
+    var hadTrap = trapList.some(function (t) { return t.re.test(userText); });
     if (hadTrap) rp.trapHits += 1;
     rp.transcript.push({ turn: rp.turnIndex + 1, user: userText });
 
@@ -601,8 +844,10 @@
   }
 
   function buildOfflineRoleplayTurn(rp, sc, userText, lang, nextTurnIdx, finished) {
-    var coachNote = SENTENCE_TRAPS.some(function (t) { return t.re.test(userText); })
-      ? analyzeUserSentence(userText, lang).split("\n\n").slice(1, 3).join("\n")
+    var isZh = Boolean(rp && rp.targetLang === "zh");
+    var trapList = isZh ? ZH_TRAP_PATTERNS : SENTENCE_TRAPS;
+    var coachNote = trapList.some(function (t) { return t.re.test(userText); })
+      ? (isZh ? analyzeUserSentenceZh(userText, lang) : analyzeUserSentence(userText, lang).split("\n\n").slice(1, 3).join("\n"))
       : byLang(lang, {
           th: "✓ สื่อสารได้ธรรมชาติและสุภาพมากครับ!",
           isan: "✓ เว้าได้สุภาพและฮู้เรื่องคักเลยเด้อ!",
@@ -638,7 +883,9 @@
     var nextT = sc.turns[nextTurnIdx];
     var replyText =
       coachNote + "\n\n" +
-      "(เทิร์น " + (nextTurnIdx + 1) + "/" + sc.turns.length + ") " + sc.npcRole + ": \"" + nextT.npcEn + "\"\n(" + nextT.npcTh + ")";
+      "(เทิร์น " + (nextTurnIdx + 1) + "/" + sc.turns.length + ") " + sc.npcRole + ": \"" + nextT.npcEn + "\"\n" +
+      (nextT.npcPinyin ? "[" + nextT.npcPinyin + "]\n" : "") +
+      "(" + nextT.npcTh + ")";
     return {
       roleplayState: rp,
       reply: replyText,

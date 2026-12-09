@@ -21,7 +21,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Prompt:wght@500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=65" />
+  <link rel="stylesheet" href="styles.css?v=66" />
 </head>
 
 <body>
@@ -42,7 +42,7 @@
           <span class="brand-badge" id="brandAvatar"></span>
           <span class="brand-text">
             <strong id="brandCharName">บักแหล่</strong>
-            <small>ฝึกอังกฤษพื้นฐาน</small>
+            <small id="brandCourseSub">ฝึกอังกฤษพื้นฐาน</small>
           </span>
         </button>
 
@@ -110,6 +110,12 @@
       </div>
 
       <div class="left-rail-bottom">
+        <!-- สลับภาษาที่กำลังเรียน (อังกฤษ / จีน+พินอิน) -->
+        <div class="segmented-control target-lang-switch" id="targetLangControl" role="group" aria-label="เลือกภาษาที่ต้องการเรียน">
+          <button class="seg-btn is-active" data-target-lang="en" type="button">อังกฤษ</button>
+          <button class="seg-btn" data-target-lang="zh" type="button">จีน • พินอิน</button>
+        </div>
+
         <!-- เมนูเลือกภาษาของผู้ช่วย -->
         <div class="lang-menu-wrap" id="langMenuWrap">
           <button class="lang-menu-btn" id="langMenuBtn" type="button" aria-haspopup="true" aria-expanded="false"
@@ -312,8 +318,8 @@
             <!-- เส้นทางบทเรียน -->
             <div class="units-section-head">
               <div>
-                <h2 class="units-section-title">หมวดหมู่คำศัพท์ทั้งหมด</h2>
-                <p class="units-section-sub">เลือกหมวดที่สนใจเพื่อเริ่มฝึกคำศัพท์ หรือกด "ท่องศัพท์" เพื่อดูคำอ่านก่อน</p>
+                <h2 class="units-section-title" id="unitsSectionTitle">หมวดหมู่คำศัพท์ทั้งหมด</h2>
+                <p class="units-section-sub" id="unitsSectionSub">เลือกหมวดที่สนใจเพื่อเริ่มฝึกคำศัพท์ หรือกด "ท่องศัพท์" เพื่อดูคำอ่านก่อน</p>
               </div>
               <div class="units-head-actions">
                 <button class="btn btn-outline btn-sm" id="btnOpenPlacement" type="button">วัดระดับ 1 นาที</button>
@@ -568,8 +574,8 @@
       <section class="view" id="viewGrammar">
         <div class="grammar-page-head">
           <div>
-            <h1>ด่านปูพื้นฐานแต่งประโยค (12 ด่าน)</h1>
-            <p class="muted">เรียนทีละเรื่องสั้นๆ แล้วเล่นเกมเรียงประโยค + เติมคำทันที เล่นจบรับ XP เหมือนด่านปกติเลย!</p>
+            <h1 id="grammarPageTitle">ด่านปูพื้นฐานแต่งประโยค (12 ด่าน)</h1>
+            <p class="muted" id="grammarPageSub">เรียนทีละเรื่องสั้นๆ แล้วเล่นเกมเรียงประโยค + เติมคำทันที เล่นจบรับ XP เหมือนด่านปกติเลย!</p>
           </div>
           <span class="units-section-pill" id="grammarProgressPill">ผ่านแล้ว 0 / 6 ด่าน</span>
         </div>
@@ -577,8 +583,8 @@
 
         <div class="tinglish-section-head">
           <div>
-            <h2>แก้กับดักภาษาอังกฤษคนไทย (Tinglish Fixer)</h2>
-            <p class="muted">32 ประโยคที่คนไทยชอบแปลตรงตัวจนฝรั่งงง — มาฝึกแก้ให้พูดเป็นธรรมชาติเหมือนเจ้าของภาษา!</p>
+            <h2 id="tinglishSectionTitle">แก้กับดักภาษาอังกฤษคนไทย (Tinglish Fixer)</h2>
+            <p class="muted" id="tinglishSectionSub">32 ประโยคที่คนไทยชอบแปลตรงตัวจนฝรั่งงง — มาฝึกแก้ให้พูดเป็นธรรมชาติเหมือนเจ้าของภาษา!</p>
           </div>
           <span class="units-section-pill" id="tinglishProgressPill">ผ่านแล้ว 0 / 4 ชุด</span>
         </div>
@@ -589,8 +595,8 @@
         <div class="story-hub">
           <div class="story-hub-header">
             <div>
-              <h1 class="story-hub-title">จำลองสถานการณ์จริง</h1>
-              <p class="story-hub-sub">เรียนภาษาอังกฤษผ่านเรื่องราวสมจริง ช่วยเหลือชาวต่างชาติ สัมภาษณ์งาน และอีกมากมาย</p>
+              <h1 class="story-hub-title" id="storyHubTitle">จำลองสถานการณ์จริง</h1>
+              <p class="story-hub-sub" id="storyHubSub">เรียนภาษาอังกฤษผ่านเรื่องราวสมจริง ช่วยเหลือชาวต่างชาติ สัมภาษณ์งาน และอีกมากมาย</p>
             </div>
             <button class="btn btn-outline btn-sm mobile-shortcut-btn" id="btnMobileToSurvival" type="button">เปิดประโยคเอาตัวรอด</button>
           </div>
@@ -813,7 +819,7 @@
           <div class="stats-bars-list" id="statsLevelBreakdown"></div>
         </div>
         <div class="stats-section-card">
-          <h2>ความคืบหน้าแยกตามหมวดหมู่ (32 หมวด)</h2>
+          <h2 id="statsCategoryTitle">ความคืบหน้าแยกตามหมวดหมู่ (32 หมวด)</h2>
           <div class="stats-bars-list" id="statsCategoryList"></div>
         </div>
       </section>
@@ -912,7 +918,7 @@
                 </div>
               </div>
               <div class="flashcard-word" id="studyWord">Hello</div>
-              <div class="phonics-legend">สีฟ้า = สระ (A E I O U) • สีจาง = ตัวใบ้ไม่ออกเสียง</div>
+              <div class="phonics-legend" id="studyPhonicsLegend">สีฟ้า = สระ (A E I O U) • สีจาง = ตัวใบ้ไม่ออกเสียง</div>
               <div class="flashcard-phonetic" id="studyPhonetic">คำอ่าน: เฮล-โล่</div>
               <div class="flashcard-audio-row">
                 <button class="btn btn-secondary" id="btnStudySpeakNormal" type="button">
@@ -987,8 +993,8 @@
         <div class="pron-page-wrap">
           <div class="pron-page-head">
             <div>
-              <h1>ห้องฝึกออกเสียงจุดตายคนไทย &amp; Shadowing</h1>
-              <p class="muted">ฝึกแยกคู่เสียง R/L, V/W, TH, SH/CH และพูดตามประโยคพร้อมไฮไลต์สีเขียว/ส้มทีละคำ</p>
+              <h1 id="pronPageTitle">ห้องฝึกออกเสียงจุดตายคนไทย &amp; Shadowing</h1>
+              <p class="muted" id="pronPageSub">ฝึกแยกคู่เสียง R/L, V/W, TH, SH/CH และพูดตามประโยคพร้อมไฮไลต์สีเขียว/ส้มทีละคำ</p>
             </div>
             <button class="btn btn-outline btn-sm" id="btnBackFromPron" type="button">กลับหน้าหลัก</button>
           </div>
@@ -1247,21 +1253,23 @@
   <script defer src="data/pronunciation.js"></script>
   <script defer src="data/stories.js"></script>
   <script defer src="data/survival.js"></script>
-  <script defer src="data/assistant.js?v=63"></script>
-  <script defer src="data/placement.js?v=63"></script>
-  <script defer src="data/dialect-tips.js?v=63"></script>
+  <script defer src="data/chinese-vocab.js?v=66"></script>
+  <script defer src="data/chinese-modules.js?v=66"></script>
+  <script defer src="data/assistant.js?v=66"></script>
+  <script defer src="data/placement.js?v=66"></script>
+  <script defer src="data/dialect-tips.js?v=66"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script defer src="js/firebase-config.js"></script>
-  <script defer src="js/cloud-sync.js?v=65"></script>
-  <script defer src="js/audio.js?v=65"></script>
-  <script defer src="js/ai-tutor.js?v=65"></script>
+  <script defer src="js/cloud-sync.js?v=66"></script>
+  <script defer src="js/audio.js?v=66"></script>
+  <script defer src="js/ai-tutor.js?v=66"></script>
   <script defer src="js/account.js"></script>
-  <script defer src="js/piccards.js?v=65"></script>
-  <script defer src="js/minigames.js"></script>
-  <script defer src="js/pronunciation.js"></script>
-  <script defer src="js/app.js?v=65"></script>
+  <script defer src="js/piccards.js?v=66"></script>
+  <script defer src="js/minigames.js?v=66"></script>
+  <script defer src="js/pronunciation.js?v=66"></script>
+  <script defer src="js/app.js?v=66"></script>
 </body>
 
 </html>

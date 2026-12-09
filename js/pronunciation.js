@@ -31,10 +31,14 @@
 
   // Word-by-word LCS alignment for Shadowing Studio
   function alignSpokenWords(targetText, spokenText) {
+    var isZh = /[\u4e00-\u9fff]/.test(String(targetText || ""));
     var cleanList = function (s) {
+      if (isZh) {
+        return String(s || "").replace(/[，。！？、,.!?\s]/g, "").split("").filter(Boolean);
+      }
       return String(s || "").toLowerCase().replace(/[^a-z0-9'\s]/g, " ").trim().split(/\s+/).filter(Boolean);
     };
-    var rawDisplay = String(targetText || "").trim().split(/\s+/).filter(Boolean);
+    var rawDisplay = isZh ? cleanList(targetText) : String(targetText || "").trim().split(/\s+/).filter(Boolean);
     var tWords = cleanList(targetText);
     var sWords = cleanList(spokenText);
     var m = tWords.length;
@@ -116,18 +120,24 @@
       return '<button type="button" class="pron-group-pill' + (idx === activeGroupIdx ? " is-active" : "") + '" data-gidx="' + idx + '">' + escapeHtml(g.title.split("(")[0].trim()) + "</button>";
     }).join("");
 
+    var fmtPhon = function (obj) {
+      if (!obj) return "";
+      if (obj.pinyin && obj.phoneticTh) return obj.pinyin + " • " + obj.phoneticTh;
+      return obj.pinyin || obj.phoneticTh || "";
+    };
+
     var rowsHtml = grp.pairs.map(function (p) {
       return (
         '<div class="pron-pair-row">' +
         '<button type="button" class="pron-word-card" data-speak="' + escapeHtml(p.left.word) + '">' +
           '<strong class="pron-en">' + escapeHtml(p.left.word) + "</strong>" +
-          (!opts.hidePhonetics ? '<span class="pron-phon">' + escapeHtml(p.left.phoneticTh) + "</span>" : "") +
+          (!opts.hidePhonetics ? '<span class="pron-phon">' + escapeHtml(fmtPhon(p.left)) + "</span>" : "") +
           '<span class="pron-th">' + escapeHtml(p.left.meaningTh) + "</span>" +
         "</button>" +
         '<span class="pron-vs">VS</span>' +
         '<button type="button" class="pron-word-card" data-speak="' + escapeHtml(p.right.word) + '">' +
           '<strong class="pron-en">' + escapeHtml(p.right.word) + "</strong>" +
-          (!opts.hidePhonetics ? '<span class="pron-phon">' + escapeHtml(p.right.phoneticTh) + "</span>" : "") +
+          (!opts.hidePhonetics ? '<span class="pron-phon">' + escapeHtml(fmtPhon(p.right)) + "</span>" : "") +
           '<span class="pron-th">' + escapeHtml(p.right.meaningTh) + "</span>" +
         "</button>" +
         "</div>"
@@ -230,6 +240,7 @@
           "</div>" +
         "</div>" +
         '<div class="shadow-tokens" id="shadowTokens"></div>' +
+        (item.pinyin ? '<p class="shadow-th" style="color:var(--indigo-text);font-weight:700;margin-bottom:4px;">' + escapeHtml(item.pinyin) + (item.phoneticTh ? " (" + escapeHtml(item.phoneticTh) + ")" : "") + "</p>" : "") +
         '<p class="shadow-th">' + escapeHtml(item.th) + "</p>" +
         '<div class="shadow-audio-row">' +
           '<button type="button" class="btn btn-secondary btn-sm" id="btnShadowListen">ฟังความเร็วปกติ</button>' +
@@ -262,9 +273,12 @@
       });
     }
 
-    paintTokens(item.en.split(/\s+/).map(function (w) {
-      return { display: w, clean: w.replace(/[^a-zA-Z']/g, ""), ok: null };
-    }));
+    var isZhShadow = /[\u4e00-\u9fff]/.test(String(item.en || ""));
+    paintTokens(
+      (isZhShadow ? item.en.replace(/[，。！？、\s]/g, "").split("") : item.en.split(/\s+/)).map(function (w) {
+        return { display: w, clean: isZhShadow ? w : w.replace(/[^a-zA-Z']/g, ""), ok: null };
+      })
+    );
 
     $("btnShadowListen").addEventListener("click", function () { audio.speakEnglish(item.en, false); });
     $("btnShadowSlow").addEventListener("click", function () { audio.speakEnglish(item.en, true); });

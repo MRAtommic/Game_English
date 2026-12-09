@@ -123,6 +123,7 @@
       },
       characterName: "บักแหล่",
       assistantLang: "th",
+      targetLang: "en",
       theme: "light",
       soundEnabled: true,
       baklaeVoiceEnabled: true,
@@ -156,6 +157,7 @@
     if (!Array.isArray(merged.completedLessons)) merged.completedLessons = [];
     if (!Array.isArray(merged.testedOutLessons)) merged.testedOutLessons = [];
     if (typeof merged.cefrEstimate !== "string") merged.cefrEstimate = "";
+    if (merged.targetLang !== "zh" && merged.targetLang !== "en") merged.targetLang = "en";
     merged.completedLessons = merged.completedLessons.map(function (id) {
       return id.replace(/^(cat-[a-z]+-(?:beginner|intermediate|advanced))-(L[123])$/, "$1-C1-$2");
     });
@@ -239,6 +241,8 @@
   }
 
   function refreshAllAfterStateSwap() {
+    applyTargetLanguageDatasets(state.targetLang || "en");
+    initVocabFilter();
     applyTheme(state.theme || "light");
     syncCharacterNameUI();
     syncLanguageUI(false);
@@ -405,6 +409,48 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function hasChineseChars(str) {
+    return /[\u4e00-\u9fff]/.test(String(str || ""));
+  }
+
+  function isChineseCourse() {
+    return Boolean(state && state.targetLang === "zh" && DATA && DATA.zh);
+  }
+
+  function stripPinyinTones(str) {
+    return String(str || "")
+      .replace(/[üǖǘǚǜ]/gi, "u")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function getPinyinToneNum(token) {
+    if (/[āōēīūǖĀŌĒĪŪǕ]/.test(token)) return 1;
+    if (/[áóéíúǘÁÓÉÍÚǗ]/.test(token)) return 2;
+    if (/[ǎǒěǐǔǚǍǑĚǏǓǙ]/.test(token)) return 3;
+    if (/[àòèìùǜÀÒÈÌÙǛ]/.test(token)) return 4;
+    return 0;
+  }
+
+  function formatPinyinHtml(pinyinStr) {
+    var raw = String(pinyinStr || "").trim();
+    if (!raw) return "";
+    return raw.split(/(\s+)/).map(function (part) {
+      if (!part || /^\s+$/.test(part)) return part;
+      var tone = getPinyinToneNum(part);
+      return '<span class="tone-' + tone + '">' + escapeHtml(part) + "</span>";
+    }).join("");
+  }
+
+  function lookupWordPinyin(token) {
+    var clean = String(token || "").trim();
+    if (!clean) return "";
+    ensureWordCaches();
+    var arr = _wordsByLowerCache && _wordsByLowerCache[clean.toLowerCase()];
+    if (arr && arr[0] && arr[0].pinyin) return arr[0].pinyin;
+    return "";
   }
 
   function getUniqueWordCount() {
@@ -971,47 +1017,53 @@
     var recs = [];
 
     // 0. True beginner starter milestones (until done or user tests out via placement)
+    var isZh = isChineseCourse();
+    var starterG0Id = isZh ? "zh-grammar-S0" : "grammar-S0";
+    var starterG1Id = isZh ? "zh-grammar-S1" : "grammar-S1";
+    var starterC1Id = isZh ? "zh-daily-beginner-C1-L1" : "cat-daily-beginner-C1-L1";
+    var starterStoryId = isZh ? "zh-story-cafe" : "story-first-steps";
+
     if (!state.placementLevel) {
-      if (completed.indexOf("grammar-S0") === -1) {
+      if (completed.indexOf(starterG0Id) === -1) {
         recs.push({
           kicker: "เริ่มต้น 0→1 สำหรับมือใหม่",
-          title: "ด่าน 0: ปูพื้นจากศูนย์ (สระ A E I O U & อ่านคำง่ายๆ)",
-          sub: "เข้าใจหลักออกเสียงใน 3 นาที ทำให้อ่านคำศัพท์อังกฤษออกเร็วขึ้น 3 เท่า",
+          title: isZh ? "ด่าน 0: ปูพื้น 4 เสียงวรรณยุกต์จีน & พินอิน (mā má mǎ mà)" : "ด่าน 0: ปูพื้นจากศูนย์ (สระ A E I O U & อ่านคำง่ายๆ)",
+          sub: isZh ? "เข้าใจเสียงวรรณยุกต์จีน 4 เสียงใน 3 นาที อ่านพินอินได้ทุกคำ" : "เข้าใจหลักออกเสียงใน 3 นาที ทำให้อ่านคำศัพท์อังกฤษออกเร็วขึ้น 3 เท่า",
           btnLabel: "เริ่มด่าน 0",
           run: function () {
-            var s0 = GRAMMAR_STAGES.find(function (s) { return s.id === "grammar-S0"; }) || GRAMMAR_STAGES[0];
+            var s0 = GRAMMAR_STAGES.find(function (s) { return s.id === starterG0Id; }) || GRAMMAR_STAGES[0];
             if (s0) startGrammarStage(s0);
           }
         });
       }
-      if (completed.indexOf("cat-daily-beginner-C1-L1") === -1) {
+      if (completed.indexOf(starterC1Id) === -1) {
         recs.push({
           kicker: "บทแรกที่แนะนำสำหรับคุณ",
-          title: "คำศัพท์ชุดแรก: ทักทายและคำพื้นฐาน (Hello, Please, Sorry)",
+          title: isZh ? "คำศัพท์จีนชุดแรก: ทักทาย (你好 nǐ hǎo, 谢谢 xièxie)" : "คำศัพท์ชุดแรก: ทักทายและคำพื้นฐาน (Hello, Please, Sorry)",
           sub: "ฝึก 4 คำสำคัญพร้อมภาพประกอบและเสียงพากย์ช้าๆ",
           btnLabel: "เริ่มบทที่ 1",
           run: function () { openUnitDetail(0, "beginner"); }
         });
       }
-      if (completed.indexOf("grammar-S1") === -1) {
+      if (completed.indexOf(starterG1Id) === -1) {
         recs.push({
           kicker: "ต่อยอดแต่งประโยคแรก",
-          title: "พื้นฐานแต่งประโยค: 7 คำสรรพนาม (I, You, We, They, He, She, It)",
+          title: isZh ? "พื้นฐานแต่งประโยคจีน: 我 / 你 / 他 + 是 / 有" : "พื้นฐานแต่งประโยค: 7 คำสรรพนาม (I, You, We, They, He, She, It)",
           sub: "นำคำที่เพิ่งเรียนมาต่อเป็นประโยคสั้นๆ พูดสื่อสารได้จริง",
           btnLabel: "หัดแต่งประโยค",
           run: function () {
-            var s1 = GRAMMAR_STAGES.find(function (s) { return s.id === "grammar-S1"; });
+            var s1 = GRAMMAR_STAGES.find(function (s) { return s.id === starterG1Id; }) || GRAMMAR_STAGES[1];
             if (s1) startGrammarStage(s1);
           }
         });
       }
-      if (completed.indexOf("story-story-first-steps") === -1) {
+      if (completed.indexOf("story-" + starterStoryId) === -1) {
         recs.push({
           kicker: "ลองสนามจริง (3 คำ)",
-          title: "สถานการณ์ก้าวแรก: ทักทายและสั่งน้ำที่คาเฟ่",
+          title: isZh ? "สถานการณ์ก้าวแรก: ทักทายและสั่งชานมจีน (奶茶)" : "สถานการณ์ก้าวแรก: ทักทายและสั่งน้ำที่คาเฟ่",
           sub: "จำลองสถานการณ์สั้นๆ ใช้คำพื้นฐานโต้ตอบได้ทันที",
           btnLabel: "เริ่มคุยจริง",
-          run: function () { openStory("story-first-steps"); }
+          run: function () { openStory(starterStoryId); }
         });
       }
     }
@@ -1396,6 +1448,201 @@
     saveState();
     AUDIO.playPop();
     syncLanguageUI(true);
+  }
+
+  var EN_LEARNING_TRACKS = null;
+  var ZH_LEARNING_TRACKS = [
+    {
+      id: "zh-track-1",
+      title: "เส้นทางจีน 1: ทักทาย เที่ยว อาหาร & ตัวเลข (เริ่มตรงนี้)",
+      catIds: ["zh-daily", "zh-travel", "zh-food", "zh-numbers"]
+    },
+    {
+      id: "zh-track-2",
+      title: "เส้นทางจีน 2: ช้อปปิ้ง งาน สุขภาพ & กริยาใช้บ่อย",
+      catIds: ["zh-shopping", "zh-work", "zh-health", "zh-verbs"]
+    }
+  ];
+
+  function snapshotEnglishData() {
+    if (!DATA || DATA._en) return;
+    DATA._en = {
+      levels: (DATA.levels || []).slice(),
+      categories: (DATA.categories || []).slice(),
+      sentences: (DATA.sentences || []).slice(),
+      GRAMMAR_STAGES: (DATA.GRAMMAR_STAGES || []).slice(),
+      TINGLISH_SETS: (DATA.TINGLISH_SETS || []).slice(),
+      PRONUNCIATION: DATA.PRONUNCIATION || null,
+      stories: (DATA.stories || []).slice(),
+      STORY_SCENES_META: DATA.STORY_SCENES_META || {},
+      SURVIVAL_CATEGORIES: (DATA.SURVIVAL_CATEGORIES || []).slice(),
+      PLACEMENT_BANK: (DATA.PLACEMENT_BANK || []).slice(),
+      CAMPAIGN_CHAPTERS: (DATA.CAMPAIGN_CHAPTERS || []).slice()
+    };
+    if (!EN_LEARNING_TRACKS) EN_LEARNING_TRACKS = LEARNING_TRACKS.slice();
+  }
+
+  function applyTargetLanguageDatasets(lang) {
+    snapshotEnglishData();
+    var target = (lang === "zh" && DATA && DATA.zh) ? "zh" : "en";
+    var src = target === "zh" ? DATA.zh : DATA._en;
+
+    if (src) {
+      DATA.levels = src.levels || DATA._en.levels;
+      DATA.categories = src.categories || [];
+      DATA.sentences = src.sentences || [];
+      DATA.GRAMMAR_STAGES = src.GRAMMAR_STAGES || [];
+      DATA.TINGLISH_SETS = src.TINGLISH_SETS || [];
+      DATA.PRONUNCIATION = src.PRONUNCIATION || DATA._en.PRONUNCIATION;
+      DATA.stories = src.stories || [];
+      DATA.STORY_SCENES_META = src.STORY_SCENES_META || DATA._en.STORY_SCENES_META;
+      DATA.SURVIVAL_CATEGORIES = src.SURVIVAL_CATEGORIES || [];
+      DATA.PLACEMENT_BANK = src.PLACEMENT_BANK || [];
+      DATA.CAMPAIGN_CHAPTERS = target === "zh" ? [] : (DATA._en.CAMPAIGN_CHAPTERS || []);
+    }
+
+    GRAMMAR_STAGES = DATA.GRAMMAR_STAGES || [];
+    LEARNING_TRACKS = target === "zh" ? ZH_LEARNING_TRACKS.slice() : (EN_LEARNING_TRACKS || LEARNING_TRACKS);
+
+    _allWordsCache = null;
+    _wordByIdCache = null;
+    _wordsByLowerCache = null;
+    _uniqueWordCountCache = 0;
+
+    if (AUDIO && typeof AUDIO.setTargetLang === "function") {
+      AUDIO.setTargetLang(target);
+    }
+
+    document.querySelectorAll("[data-target-lang]").forEach(function (btn) {
+      btn.classList.toggle("is-active", btn.getAttribute("data-target-lang") === target);
+    });
+
+    var isZh = target === "zh";
+    if ($("brandCourseSub")) $("brandCourseSub").textContent = isZh ? "ฝึกจีนกลาง + พินอิน" : "ฝึกอังกฤษพื้นฐาน";
+    if ($("unitsSectionSub")) {
+      $("unitsSectionSub").textContent = isZh
+        ? "เลือกหมวดภาษาจีนที่สนใจเพื่อเริ่มฝึกคำศัพท์ พินอิน หรือกด \"ท่องศัพท์\" ก่อน"
+        : "เลือกหมวดที่สนใจเพื่อเริ่มฝึกคำศัพท์ หรือกด \"ท่องศัพท์\" เพื่อดูคำอ่านก่อน";
+    }
+    if ($("grammarPageTitle")) {
+      $("grammarPageTitle").textContent = isZh ? "ด่านปูพื้นฐานจีน & พินอิน (8 ด่าน)" : "ด่านปูพื้นฐานแต่งประโยค (12 ด่าน)";
+    }
+    if ($("grammarPageSub")) {
+      $("grammarPageSub").textContent = isZh
+        ? "เริ่มจาก 4 เสียงวรรณยุกต์จีน พินอิน แล้วฝึกเรียงประโยค SVO + คำลักษณะนามทันที!"
+        : "เรียนทีละเรื่องสั้นๆ แล้วเล่นเกมเรียงประโยค + เติมคำทันที เล่นจบรับ XP เหมือนด่านปกติเลย!";
+    }
+    if ($("tinglishSectionTitle")) {
+      $("tinglishSectionTitle").textContent = isZh ? "แก้กับดักภาษาจีนที่คนไทยสับสนบ่อย" : "แก้กับดักภาษาอังกฤษคนไทย (Tinglish Fixer)";
+    }
+    if ($("tinglishSectionSub")) {
+      $("tinglishSectionSub").textContent = isZh
+        ? "ประโยคที่คนไทยมักแปลตรงตัวแบบไทยจนคนจีนงง เช่น ไม่เอาคำว่า 是 หน้าคำคุณศัพท์ หรือลืมคำลักษณะนาม"
+        : "32 ประโยคที่คนไทยชอบแปลตรงตัวจนฝรั่งงง — มาฝึกแก้ให้พูดเป็นธรรมชาติเหมือนเจ้าของภาษา!";
+    }
+    if ($("storyHubSub")) {
+      $("storyHubSub").textContent = isZh
+        ? "ฝึกคุยภาษาจีนกลางพร้อมพินอินในคาเฟ่ โรงแรม สนามบิน และตลาดกลางคืนจริง"
+        : "เรียนภาษาอังกฤษผ่านเรื่องราวสมจริง ช่วยเหลือชาวต่างชาติ สัมภาษณ์งาน และอีกมากมาย";
+    }
+    if ($("statsCategoryTitle")) {
+      $("statsCategoryTitle").textContent = isZh
+        ? "ความคืบหน้าแยกตามหมวดหมู่จีน (8 หมวด • 192 คำ)"
+        : "ความคืบหน้าแยกตามหมวดหมู่ (32 หมวด)";
+    }
+    if ($("pronPageTitle")) {
+      $("pronPageTitle").textContent = isZh ? "ห้องฝึก 4 เสียงวรรณยุกต์จีน (Pinyin) & Shadowing" : "ห้องฝึกออกเสียงจุดตายคนไทย & Shadowing";
+    }
+    if ($("pronPageSub")) {
+      $("pronPageSub").textContent = isZh
+        ? "ฝึกแยกเสียงคู่ยาก จีนกลาง Q/X, ZH/CH/SH, ป/พ และ 4 เสียงวรรณยุกต์ (mā má mǎ mà) พร้อมฝึกพูดตาม"
+        : "ฝึกแยกคู่เสียง R/L, V/W, TH, SH/CH และพูดตามประโยคพร้อมไฮไลต์สีเขียว/ส้มทีละคำ";
+    }
+    if ($("btnPronTabPairs")) {
+      $("btnPronTabPairs").textContent = isZh ? "คู่เสียงจีนยาก & วรรณยุกต์" : "คู่เสียงจุดตาย (R/L, V/W, TH)";
+    }
+    if ($("studyPhonicsLegend")) {
+      $("studyPhonicsLegend").textContent = isZh
+        ? "สีพินอิน: เสียง 1 (สามัญเข้ม) • 2 (จัตวา) • 3 (เอกต่ำ) • 4 (โทตก)"
+        : "สีฟ้า = สระ (A E I O U) • สีจาง = ตัวใบ้ไม่ออกเสียง";
+    }
+    if ($("vocabSearchInput")) {
+      $("vocabSearchInput").placeholder = isZh
+        ? "ค้นหาคำจีน พินอิน หรือไทย เช่น 你好, nihao, ขอบคุณ..."
+        : "ค้นหาคำศัพท์ เช่น hello, profit, algorithm...";
+    }
+    if ($("placementSubtitle")) {
+      $("placementSubtitle").textContent = isZh
+        ? "7 ข้อปรับระดับอัตโนมัติ (HSK 1–3 • ศัพท์ พินอิน ไวยากรณ์ กับดัก ฟัง) พร้อมข้ามบทง่าย (+10 XP)"
+        : "7 ข้อปรับความยากตามคำตอบจริง (ฟัง • ศัพท์ • ไวยากรณ์ • กับดักภาษาไทย) พร้อมข้ามบทง่ายให้อัตโนมัติ (+10 XP)";
+    }
+    if ($("btnOnboardPhonics")) {
+      $("btnOnboardPhonics").textContent = isZh
+        ? "ปูพื้น 4 เสียงวรรณยุกต์จีน & พินอิน"
+        : "ปูพื้นจากศูนย์: สระ A E I O U & อ่านคำง่ายๆ";
+    }
+    if ($("quickPrompts")) {
+      $("quickPrompts").innerHTML = isZh
+        ? '<button class="prompt-chip" data-prompt="ตรวจประโยคจีนนี้ให้หน่อย: 我很喜欢是茶" type="button">ตรวจประโยคจีน</button>' +
+          '<button class="prompt-chip" data-prompt="พินอิน q กับ x กับ zh ออกเสียงต่างกันยังไง?" type="button">q / x / zh ต่างยังไง?</button>' +
+          '<button class="prompt-chip" data-prompt="ขอประโยคสั่งชานมไข่มุกภาษาจีน" type="button">สั่งชานมจีน</button>' +
+          '<button class="prompt-chip" data-prompt="สุ่มคำศัพท์" type="button">สุ่มคำศัพท์จีน 1 คำ</button>'
+        : '<button class="prompt-chip" data-prompt="ตรวจประโยคนี้ให้หน่อย: I very like Thai food yesterday" type="button">ช่วยตรวจประโยคอังกฤษ</button>' +
+          '<button class="prompt-chip" data-prompt="make กับ do ต่างกันยังไง?" type="button">make กับ do ต่างยังไง?</button>' +
+          '<button class="prompt-chip" data-prompt="ขอประโยคสั่งกาแฟแบบสุภาพ" type="button">สั่งกาแฟแบบสุภาพ</button>' +
+          '<button class="prompt-chip" data-prompt="สุ่มคำศัพท์" type="button">สุ่มคำศัพท์ 1 คำ</button>';
+    }
+    if ($("roleplayScenarioBtns")) {
+      $("roleplayScenarioBtns").innerHTML = isZh
+        ? '<button class="prompt-chip" data-roleplay="zh-cafe" type="button">🧋 สั่งชานมจีน</button>' +
+          '<button class="prompt-chip" data-roleplay="zh-hotel" type="button">🏨 เช็กอินจีน</button>' +
+          '<button class="prompt-chip" data-roleplay="zh-airport" type="button">✈️ สนามบินจีน</button>' +
+          '<button class="prompt-chip" data-roleplay="zh-market" type="button">🏮 ต่อราคาตลาด</button>'
+        : '<button class="prompt-chip" data-roleplay="cafe" type="button">☕ สั่งกาแฟ</button>' +
+          '<button class="prompt-chip" data-roleplay="hotel" type="button">🏨 เช็กอินโรงแรม</button>' +
+          '<button class="prompt-chip" data-roleplay="airport" type="button">✈️ ถามทางสนามบิน</button>' +
+          '<button class="prompt-chip" data-roleplay="interview" type="button">💼 สัมภาษณ์งาน</button>';
+    }
+  }
+
+  function setTargetLanguage(lang) {
+    var nextLang = lang === "zh" ? "zh" : "en";
+    if (state.targetLang === nextLang) return;
+    state.targetLang = nextLang;
+    currentUnitIndex = 0;
+    currentChapterNum = 1;
+    currentLevelId = state.placementLevel || "beginner";
+    activeSurvivalCatId = "all";
+    activeRoleplay = null;
+    if (typeof renderRoleplayHints === "function") renderRoleplayHints([]);
+    chatHistory = [];
+    if ($("chatMessages")) $("chatMessages").innerHTML = "";
+
+    applyTargetLanguageDatasets(nextLang);
+    initVocabFilter();
+    saveState(true);
+    AUDIO.playPop();
+    updateHud();
+    renderLearningPath();
+    renderVocabBook(true);
+    if (currentView === "unit") {
+      openUnitDetail(0, currentLevelId);
+    } else if (currentView === "grammar") {
+      renderGrammarView();
+    } else if (currentView === "story") {
+      renderStoryHub();
+    } else if (currentView === "survival") {
+      renderSurvivalView();
+    } else if (currentView === "pronunciation" && PRON && typeof PRON.open === "function") {
+      PRON.open({ hidePhonetics: Boolean(state.hidePhonetics) });
+    } else if (currentView === "stats") {
+      renderStatsView();
+    }
+    showToast(
+      nextLang === "zh" ? "สลับเป็นโหมดภาษาจีนกลางแล้ว!" : "สลับเป็นโหมดภาษาอังกฤษแล้ว!",
+      nextLang === "zh" ? "พร้อมพินอิน 4 เสียง คำศัพท์ 192 คำ และครู AI ภาษาจีน" : "กลับมาฝึกภาษาอังกฤษ 32 หมวดตามปกติ",
+      "trophy"
+    );
   }
 
   var VIEW_IDS = {
@@ -2259,15 +2506,15 @@
   // Vocabulary Book View
   function initVocabFilter() {
     var sel = $("vocabUnitFilter");
-    if (sel.options[0]) {
-      sel.options[0].textContent = "ทุกหมวดหมู่ (" + getAllWords().length + " คำ)";
-    }
+    if (!sel) return;
+    sel.innerHTML = '<option value="all">ทุกหมวดหมู่ (' + getAllWords().length + " คำ)</option>";
     (DATA.categories || []).forEach(function (cat) {
       var opt = document.createElement("option");
       opt.value = cat.id;
       opt.textContent = cat.title;
       sel.appendChild(opt);
     });
+    sel.value = "all";
   }
 
   var VOCAB_PAGE_SIZE = 48;
@@ -2371,10 +2618,13 @@
       if (unitFilter !== "all" && w.unitId !== unitFilter) return false;
       if (levelFilter !== "all" && w.levelId !== levelFilter) return false;
       if (!query) return true;
+      var pyNorm = w.pinyin ? stripPinyinTones(w.pinyin).toLowerCase() : "";
+      var qNorm = stripPinyinTones(query);
       return (
         w.word.toLowerCase().indexOf(query) !== -1 ||
         w.meaningTh.toLowerCase().indexOf(query) !== -1 ||
-        w.phoneticTh.toLowerCase().indexOf(query) !== -1
+        w.phoneticTh.toLowerCase().indexOf(query) !== -1 ||
+        (pyNorm && (pyNorm.indexOf(qNorm) !== -1 || pyNorm.replace(/\s+/g, "").indexOf(qNorm.replace(/\s+/g, "")) !== -1))
       );
     });
 
@@ -2442,9 +2692,12 @@
           : '<span class="pos-badge">' + w.unitTitle.split(":")[0] + " • " + w.levelName + "</span>") +
         "</div>" +
         '<div class="vocab-word-en">' + formatPhonicsWordHtml(w.word) + "</div>" +
+        (w.pinyin ? '<div class="vocab-pinyin">' + formatPinyinHtml(w.pinyin) + "</div>" : "") +
         '<div class="vocab-phonetic">' + (state.hidePhonetics ? "คำอ่าน: (ซ่อนเพื่อฝึกอ่านจริง)" : "คำอ่าน: " + w.phoneticTh) + "</div>" +
         '<div class="vocab-meaning-th">' + w.meaningTh + "</div>" +
-        '<div class="vocab-example"><strong>' + w.exampleEn + "</strong><br>" + w.exampleTh + "</div>";
+        '<div class="vocab-example"><strong>' + w.exampleEn + "</strong>" +
+          (w.examplePinyin ? '<div class="vocab-pinyin">' + escapeHtml(w.examplePinyin) + "</div>" : "") +
+          "<br>" + w.exampleTh + "</div>";
 
       var actions = document.createElement("div");
       actions.className = "vocab-audio-actions";
@@ -2862,6 +3115,9 @@
   }
 
   function formatPhonicsWordHtml(rawWord) {
+    if (hasChineseChars(rawWord)) {
+      return escapeHtml(rawWord);
+    }
     var tokens = String(rawWord || "").split(/(\s+)/);
     return tokens.map(function (tok) {
       if (/^\s+$/.test(tok)) return tok;
@@ -2929,19 +3185,40 @@
   function buildClozeExercise(w, pool, unitId) {
     if (!w || !w.word || !w.exampleEn || !w.exampleTh) return null;
     var rawWord = w.word.trim();
-    if (!rawWord || rawWord.split(/\s+/).length > 2) return null;
-    var re = buildClozeRegex(rawWord);
-    if (!re.test(w.exampleEn)) return null;
-    var tokCnt = w.exampleEn.trim().split(/\s+/).length;
-    if (tokCnt < 3 || tokCnt > 14) return null;
+    var isZh = hasChineseChars(rawWord) || hasChineseChars(w.exampleEn);
+    var blankSentence = "";
+    var blankPinyin = w.examplePinyin || "";
 
-    var blankSentence = w.exampleEn.replace(re, "____");
+    if (isZh) {
+      if (rawWord.length < 1 || w.exampleEn.indexOf(rawWord) === -1) return null;
+      var exLen = w.exampleEn.trim().length;
+      if (exLen < 3 || exLen > 32) return null;
+      blankSentence = w.exampleEn.replace(rawWord, " ____ ");
+      if (blankPinyin && w.pinyin) {
+        var normEx = stripPinyinTones(blankPinyin).toLowerCase();
+        var normPy = stripPinyinTones(w.pinyin).toLowerCase();
+        var pyIdx = normEx.indexOf(normPy);
+        if (pyIdx !== -1) {
+          blankPinyin = blankPinyin.slice(0, pyIdx) + "____" + blankPinyin.slice(pyIdx + w.pinyin.length);
+        }
+      }
+    } else {
+      if (!rawWord || rawWord.split(/\s+/).length > 2) return null;
+      var re = buildClozeRegex(rawWord);
+      if (!re.test(w.exampleEn)) return null;
+      var tokCnt = w.exampleEn.trim().split(/\s+/).length;
+      if (tokCnt < 3 || tokCnt > 14) return null;
+      blankSentence = w.exampleEn.replace(re, "____");
+    }
+
     var opts = shuffle([w].concat(pickUniqueDistractors(pool, w, 3, unitId)));
     return {
       type: "cloze",
       word: w,
       blankSentence: blankSentence,
+      blankPinyin: blankPinyin,
       fullSentence: w.exampleEn,
+      fullPinyin: w.examplePinyin || "",
       sentenceTh: w.exampleTh,
       options: opts
     };
@@ -2980,12 +3257,14 @@
     $("studyStepLabel").textContent = (currentStudy.wordIndex + 1) + " / " + total;
     $("studyPos").textContent = word.pos;
     $("studyOrderTag").textContent = "คำที่ " + (currentStudy.wordIndex + 1);
-    $("studyWord").innerHTML = formatPhonicsWordHtml(word.word);
+    $("studyWord").innerHTML = formatPhonicsWordHtml(word.word) +
+      (word.pinyin ? '<div class="word-showcase-pinyin" style="margin-top:6px;">' + formatPinyinHtml(word.pinyin) + "</div>" : "");
     $("studyPhonetic").textContent = state.hidePhonetics
       ? "คำอ่าน: (ซ่อนอยู่ — กดฟังเสียงแล้วลองอ่านเอง)"
       : "คำอ่าน: " + word.phoneticTh;
     $("studyMeaning").textContent = word.meaningTh;
-    $("studyExampleEn").textContent = '"' + word.exampleEn + '"';
+    $("studyExampleEn").innerHTML = '"' + escapeHtml(word.exampleEn) + '"' +
+      (word.examplePinyin ? '<div class="vocab-pinyin">' + escapeHtml(word.examplePinyin) + "</div>" : "");
     $("studyExampleTh").textContent = word.exampleTh;
     $("studyTipText").textContent = getWordDialectTip(word, state.assistantLang);
 
@@ -3109,19 +3388,24 @@
       very: true, much: true, let: true, "let's": true, please: true
     };
     Object.keys(basicScaffoldTokens).forEach(function (k) { knownTokenSet[k] = true; });
+    var cleanSentenceTok = function (tok) {
+      var s = String(tok || "").trim();
+      if (hasChineseChars(s)) return s.replace(/[。！？，、.,!?]/g, "");
+      return s.toLowerCase().replace(/[^a-z'-]/g, "");
+    };
     getLearnedWords().forEach(function (lw) {
       if (lw && lw.word) {
-        lw.word.toLowerCase().split(/\s+/).forEach(function (part) {
-          var clean = part.replace(/[^a-z'-]/g, "");
+        lw.word.split(/\s+/).forEach(function (part) {
+          var clean = cleanSentenceTok(part);
           if (clean) knownTokenSet[clean] = true;
         });
       }
     });
     (targetWords || []).forEach(function (tw) {
       if (tw && tw.word) {
-        tw.word.toLowerCase().split(/\s+/).forEach(function (part) {
-          var clean = part.replace(/[^a-z'-]/g, "");
-          if (clean.length >= 2) wordSet[clean] = true;
+        tw.word.split(/\s+/).forEach(function (part) {
+          var clean = cleanSentenceTok(part);
+          if (clean.length >= 2 || hasChineseChars(clean)) wordSet[clean] = true;
           if (clean) knownTokenSet[clean] = true;
         });
       }
@@ -3132,11 +3416,11 @@
       var words = s.words || [];
       if (!words.length) return false;
       var usesTarget = words.some(function (tok) {
-        return wordSet[String(tok).toLowerCase().replace(/[^a-z'-]/g, "")];
+        return wordSet[cleanSentenceTok(tok)];
       });
       if (!usesTarget) return false;
       var allAllowed = words.every(function (tok) {
-        var clean = String(tok).toLowerCase().replace(/[^a-z'-]/g, "");
+        var clean = cleanSentenceTok(tok);
         return !clean || knownTokenSet[clean];
       });
       return allAllowed;
@@ -3145,14 +3429,14 @@
       var chOffset = ((meta && meta.chapterNum) || 1) - 1;
       var chosenCurated = matchingCurated[chOffset % matchingCurated.length];
       var safeDistractors = (chosenCurated.distractors || []).filter(function (d) {
-        var clean = String(d).toLowerCase().replace(/[^a-z'-]/g, "");
+        var clean = cleanSentenceTok(d);
         return knownTokenSet[clean];
       });
       if (safeDistractors.length < 2) {
         (targetWords || []).forEach(function (tw) {
           if (safeDistractors.length >= 2 || !tw || !tw.word) return;
           var tok = tw.word.split(/\s+/)[0];
-          var clean = tok.toLowerCase().replace(/[^a-z'-]/g, "");
+          var clean = cleanSentenceTok(tok);
           var inWords = (chosenCurated.words || []).some(function (w) { return w.toLowerCase() === tok.toLowerCase(); });
           if (clean && !inWords && safeDistractors.indexOf(tok) === -1) {
             safeDistractors.push(tok);
@@ -3163,13 +3447,14 @@
         catId: chosenCurated.catId || (unit ? unit.id : ""),
         th: chosenCurated.th,
         words: chosenCurated.words.slice(),
+        pinyinTokens: chosenCurated.pinyinTokens ? chosenCurated.pinyinTokens.slice() : null,
         distractors: safeDistractors
       };
     }
 
     // 2. Otherwise build from the lesson word's own exampleEn (short & reinforcing current lesson words)
     var exCandidates = (targetWords || []).filter(function (tw) {
-      if (!tw || !tw.exampleEn || !tw.exampleTh) return false;
+      if (!tw || !tw.exampleEn || !tw.exampleTh || hasChineseChars(tw.exampleEn)) return false;
       var tokens = tw.exampleEn.replace(/[.!?]+$/, "").trim().split(/\s+/).filter(Boolean);
       return tokens.length >= 2 && tokens.length <= 6;
     });
@@ -3670,6 +3955,7 @@
       '<h2 class="exercise-title">เลือกคำศัพท์ที่เหมาะกับประโยคนี้ที่สุด:</h2>' +
       '<div class="word-showcase">' +
         '<div class="cloze-sentence-en">' + escapeHtml(ex.blankSentence) + "</div>" +
+        (ex.blankPinyin ? '<div class="word-showcase-pinyin">' + formatPinyinHtml(ex.blankPinyin) + "</div>" : "") +
         '<p class="grammar-q-th" style="margin:6px 0 10px;">แปลว่า: "' + escapeHtml(ex.sentenceTh) + '"</p>' +
         '<div class="word-showcase-audio"><button type="button" class="btn btn-outline btn-xs" id="btnClozeSpeak">🔊 ฟังเสียงประโยคเต็ม</button></div>' +
       "</div>" +
@@ -3691,6 +3977,7 @@
         '<span class="option-key">' + (idx + 1) + "</span>" +
         '<span class="option-text-stack">' +
           '<span class="option-word-en">' + escapeHtml(opt.word) + "</span>" +
+          (opt.pinyin ? '<span class="option-pinyin-sub">' + formatPinyinHtml(opt.pinyin) + "</span>" : "") +
           (!state.hidePhonetics && opt.phoneticTh ? '<span class="option-phonetic-sub">' + escapeHtml(opt.phoneticTh) + "</span>" : "") +
         "</span>";
       btn.addEventListener("click", function () {
@@ -3728,7 +4015,12 @@
       '<div class="word-showcase intro-has-pic">' +
       introImgHtml +
       '<div class="word-showcase-en">' + formatPhonicsWordHtml(w.word) + "</div>" +
-      '<div class="phonics-legend">สีฟ้า = สระ (A E I O U) • สีจาง = ตัวใบ้ไม่ออกเสียง</div>' +
+      (w.pinyin ? '<div class="word-showcase-pinyin">' + formatPinyinHtml(w.pinyin) + "</div>" : "") +
+      '<div class="phonics-legend">' +
+      (w.pinyin
+        ? "สีพินอิน: เสียง 1 (สามัญเข้ม) • 2 (จัตวา) • 3 (เอกต่ำ) • 4 (โทตก)"
+        : "สีฟ้า = สระ (A E I O U) • สีจาง = ตัวใบ้ไม่ออกเสียง") +
+      "</div>" +
       '<div class="word-showcase-phonetic">' +
       (state.hidePhonetics ? "ซ่อนคำอ่านไทยอยู่" : "คำอ่าน: " + w.phoneticTh) +
       " • ความหมาย: " + w.meaningTh + "</div>" +
@@ -3740,6 +4032,7 @@
         : "") +
       "<strong>ตัวอย่าง:</strong> " +
       w.exampleEn +
+      (w.examplePinyin ? ' <span class="vocab-pinyin" style="display:inline-block;">[' + escapeHtml(w.examplePinyin) + "]</span>" : "") +
       " (" +
       w.exampleTh +
       ")<br><strong>" + escapeHtml(getCharName()) + "แนะนำ:</strong> " +
@@ -3785,7 +4078,8 @@
       '<h2 class="exercise-title">คำนี้แปลว่าอะไร?</h2>' +
       '<div class="word-showcase">' +
       '<div class="word-showcase-en">' + w.word + "</div>" +
-      '<div class="word-showcase-phonetic">' + (state.hidePhonetics ? "ฝึกอ่านคำอังกฤษด้วยตัวเอง" : "คำอ่าน: " + w.phoneticTh) + "</div>" +
+      (w.pinyin ? '<div class="word-showcase-pinyin">' + formatPinyinHtml(w.pinyin) + "</div>" : "") +
+      '<div class="word-showcase-phonetic">' + (state.hidePhonetics ? "ฝึกอ่านคำนี้ด้วยตัวเอง" : "คำอ่าน: " + w.phoneticTh) + "</div>" +
       '<div class="word-showcase-audio" id="mcAudioRow"></div>' +
       "</div>" +
       '<div class="options-grid" id="mcOptionsGrid"></div>';
@@ -3822,9 +4116,10 @@
 
   function renderMcThToEn(stage, ex) {
     var w = ex.word;
+    var targetLangLabel = isChineseCourse() ? "ภาษาจีน" : "ภาษาอังกฤษ";
     stage.innerHTML =
-      '<div class="exercise-prompt-label">เลือกคำศัพท์ภาษาอังกฤษที่ตรงกับความหมาย (กดรูปลำโพงเพื่อฟังเสียงก่อนได้)</div>' +
-      '<h2 class="exercise-title">"' + escapeHtml(w.meaningTh) + '" ภาษาอังกฤษคือคำไหน?</h2>' +
+      '<div class="exercise-prompt-label">เลือกคำศัพท์' + targetLangLabel + 'ที่ตรงกับความหมาย (กดรูปลำโพงเพื่อฟังเสียงก่อนได้)</div>' +
+      '<h2 class="exercise-title">"' + escapeHtml(w.meaningTh) + '" ' + targetLangLabel + 'คือคำไหน?</h2>' +
       '<div class="options-grid" id="mcOptionsGrid"></div>';
 
     var grid = $("mcOptionsGrid");
@@ -3837,6 +4132,7 @@
         '<span class="option-key">' + (idx + 1) + "</span>" +
         '<span class="option-text-stack">' +
         '<span class="option-word-en">' + escapeHtml(opt.word) + "</span>" +
+        (opt.pinyin ? '<span class="option-pinyin-sub">' + formatPinyinHtml(opt.pinyin) + "</span>" : "") +
         (!state.hidePhonetics && opt.phoneticTh
           ? '<span class="option-phonetic-sub">' + escapeHtml(opt.phoneticTh) + "</span>"
           : "") +
@@ -3889,7 +4185,9 @@
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "match-tile";
-      btn.textContent = item.word;
+      btn.innerHTML = item.pinyin
+        ? '<span style="display:block;font-weight:800;">' + escapeHtml(item.word) + '</span><span class="option-pinyin-sub">' + formatPinyinHtml(item.pinyin) + "</span>"
+        : escapeHtml(item.word);
       btn.setAttribute("data-id", item.id);
       btn.addEventListener("click", function () {
         if (currentLesson.matchState.matchedIds.indexOf(item.id) !== -1) return;
@@ -4158,6 +4456,7 @@
         '<path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>' +
         "</svg></span>" +
         '<span class="pic-word-main">' + escapeHtml(item.word) + "</span>" +
+        (item.pinyin ? '<span class="option-pinyin-sub">' + formatPinyinHtml(item.pinyin) + "</span>" : "") +
         (!state.hidePhonetics && item.phoneticTh ? '<span class="pic-word-phonetic">' + escapeHtml(item.phoneticTh) + "</span>" : "");
       btn.addEventListener("click", function () {
         if (currentLesson.matchState.matchedIds.indexOf(item.id) !== -1) return;
@@ -4312,16 +4611,27 @@
 
   function renderSpellExercise(stage, ex) {
     var w = ex.word;
-    var letters = w.word.toUpperCase().split("").map(function (ch, idx) {
+    var isZhSpell = Boolean(hasChineseChars(w.word) && w.pinyin);
+    var spellSource = isZhSpell
+      ? stripPinyinTones(w.pinyin).replace(/[^a-zA-Z]/g, "").toUpperCase()
+      : w.word.toUpperCase();
+    var letters = spellSource.split("").map(function (ch, idx) {
       return { id: idx, ch: ch, used: false };
     });
 
     currentLesson.spellBank = shuffle(letters);
     currentLesson.spellPlaced = [];
+    currentLesson.spellTarget = spellSource;
 
     stage.innerHTML =
-      '<div class="exercise-prompt-label">เรียงตัวอักษรให้เป็นคำศัพท์ที่ถูกต้อง</div>' +
-      '<h2 class="exercise-title">คำว่า "' + w.meaningTh + '" สะกดอย่างไร?</h2>' +
+      '<div class="exercise-prompt-label">' +
+        (isZhSpell ? "เรียงตัวอักษรพินอิน (Pinyin) ให้ถูกต้อง" : "เรียงตัวอักษรให้เป็นคำศัพท์ที่ถูกต้อง") +
+      "</div>" +
+      '<h2 class="exercise-title">' +
+        (isZhSpell
+          ? 'คำว่า "' + escapeHtml(w.word) + '" (' + escapeHtml(w.meaningTh) + ") เขียนพินอินอย่างไร?"
+          : 'คำว่า "' + escapeHtml(w.meaningTh) + '" สะกดอย่างไร?') +
+      "</h2>" +
       '<div class="word-showcase-audio" id="spellAudioRow" style="margin-bottom:14px;"></div>' +
       '<div class="spell-answer-slots" id="spellSlots"></div>' +
       '<div class="spell-bank" id="spellBank"></div>';
@@ -4465,8 +4775,10 @@
 
   function renderSentenceExercise(stage, ex) {
     var s = ex.sentence;
+    var pTokens = Array.isArray(s.pinyinTokens) ? s.pinyinTokens : [];
     var bankWords = s.words.concat(s.distractors || []).map(function (word, idx) {
-      return { id: idx, word: word, used: false };
+      var py = idx < pTokens.length ? pTokens[idx] : lookupWordPinyin(word);
+      return { id: idx, word: word, pinyin: py || "", used: false };
     });
 
     currentLesson.sentenceBank = shuffle(bankWords);
@@ -4480,13 +4792,14 @@
       var g = lookupWordGloss(t.word);
       if (g) {
         seenTokens[key] = true;
-        glossItems.push({ word: t.word, gloss: g });
+        glossItems.push({ word: t.word, pinyin: t.pinyin, gloss: g });
       }
     });
 
+    var isZhSent = hasChineseChars((s.words || []).join(""));
     stage.innerHTML =
       '<div class="exercise-prompt-label">เรียงคำเป็นประโยคสั้นๆ ที่ใช้พูดจริง</div>' +
-      '<h2 class="exercise-title">"' + escapeHtml(s.th) + '" พูดเป็นภาษาอังกฤษว่าอย่างไร?</h2>' +
+      '<h2 class="exercise-title">"' + escapeHtml(s.th) + '" พูดเป็น' + (isZhSent ? "ภาษาจีน" : "ภาษาอังกฤษ") + 'ว่าอย่างไร?</h2>' +
       (glossItems.length
         ? '<div class="sentence-help-bar"><button type="button" class="btn btn-outline btn-xs" id="btnSentenceWordHelp">ตัวช่วย: แปลรายคำ</button></div>' +
           '<div class="sentence-gloss-row" id="sentenceGlossRow" hidden></div>'
@@ -4496,7 +4809,8 @@
 
     if (glossItems.length && $("sentenceGlossRow") && $("btnSentenceWordHelp")) {
       $("sentenceGlossRow").innerHTML = glossItems.map(function (item) {
-        return '<span class="sentence-word-gloss"><strong>' + escapeHtml(item.word) + "</strong> = " + escapeHtml(item.gloss) + "</span>";
+        return '<span class="sentence-word-gloss"><strong>' + escapeHtml(item.word) + "</strong>" +
+          (item.pinyin ? " (" + escapeHtml(item.pinyin) + ")" : "") + " = " + escapeHtml(item.gloss) + "</span>";
       }).join("");
       $("btnSentenceWordHelp").addEventListener("click", function () {
         var row = $("sentenceGlossRow");
@@ -4522,7 +4836,9 @@
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "sentence-tile is-placed";
-        btn.textContent = tileObj.word;
+        btn.innerHTML = tileObj.pinyin
+          ? '<span>' + escapeHtml(tileObj.word) + '</span><span class="sentence-tile-pinyin">' + escapeHtml(tileObj.pinyin) + "</span>"
+          : escapeHtml(tileObj.word);
         btn.addEventListener("click", function () {
           if (currentLesson.checked) return;
           AUDIO.playPop();
@@ -4540,7 +4856,9 @@
       btn.className = "sentence-tile";
       if (tileObj.used) btn.classList.add("is-used");
       btn.disabled = tileObj.used;
-      btn.textContent = tileObj.word;
+      btn.innerHTML = tileObj.pinyin
+        ? '<span>' + escapeHtml(tileObj.word) + '</span><span class="sentence-tile-pinyin">' + escapeHtml(tileObj.pinyin) + "</span>"
+        : escapeHtml(tileObj.word);
       btn.addEventListener("click", function () {
         if (currentLesson.checked || tileObj.used) return;
         AUDIO.speakEnglish(tileObj.word, false);
@@ -4560,13 +4878,17 @@
   function renderSpeakExercise(stage, ex) {
     var w = ex.word;
     var supported = AUDIO.isSpeechRecognitionSupported();
-    var targetClean = w.word.toLowerCase().replace(/[^a-z\s]/g, "").trim();
+    var isZhWord = hasChineseChars(w.word);
+    var targetClean = isZhWord
+      ? w.word.replace(/[\s。！？，、.,!?]/g, "").trim()
+      : w.word.toLowerCase().replace(/[^a-z\s]/g, "").trim();
 
     stage.innerHTML =
-      '<div class="exercise-prompt-label">ฝึกออกเสียงภาษาอังกฤษใส่ไมค์</div>' +
+      '<div class="exercise-prompt-label">' + (isZhWord ? "ฝึกออกเสียงภาษาจีนใส่ไมค์" : "ฝึกออกเสียงภาษาอังกฤษใส่ไมค์") + "</div>" +
       '<h2 class="exercise-title">ลองออกเสียงคำนี้ให้บักแหล่ฟังหน่อย</h2>' +
       '<div class="word-showcase">' +
       '<div class="word-showcase-en">' + w.word + "</div>" +
+      (w.pinyin ? '<div class="word-showcase-pinyin">' + formatPinyinHtml(w.pinyin) + "</div>" : "") +
       '<div class="word-showcase-phonetic">' +
       (state.hidePhonetics ? "ซ่อนคำอ่านไทยอยู่" : "คำอ่าน: " + escapeHtml(w.phoneticTh)) +
       " • แปลว่า: " + escapeHtml(w.meaningTh) + "</div>" +
@@ -4607,6 +4929,12 @@
             micBtn.classList.remove("is-listening");
             var spoken = alts[0] || "";
             var matched = alts.some(function (a) {
+              if (isZhWord) {
+                var cleanZh = String(a || "").replace(/[\s。！？，、.,!?]/g, "").trim();
+                if (!cleanZh) return false;
+                if (cleanZh === targetClean || cleanZh.indexOf(targetClean) !== -1 || targetClean.indexOf(cleanZh) !== -1) return true;
+                return scoreSpokenWords(targetClean, cleanZh).pct >= 65;
+              }
               var clean = a.toLowerCase().replace(/[^a-z\s]/g, "").trim();
               if (!clean) return false;
               if (clean === targetClean) return true;
@@ -4741,23 +5069,29 @@
         else if (id === currentLesson.selection && !isCorrect) card.classList.add("is-wrong");
       });
     } else if (ex.type === "sentence") {
-      var userSentence = currentLesson.sentencePlaced.map(function (t) { return t.word; }).join(" ");
-      var targetSentence = ex.sentence.words.join(" ");
+      var isZhSentence = hasChineseChars((ex.sentence.words || []).join(""));
+      var sep = isZhSentence ? "" : " ";
+      var userSentence = currentLesson.sentencePlaced.map(function (t) { return t.word; }).join(sep);
+      var targetSentence = ex.sentence.words.join(sep);
       isCorrect = userSentence.toLowerCase() === targetSentence.toLowerCase();
+      var pinyinNote = (ex.sentence.pinyinTokens && ex.sentence.pinyinTokens.length)
+        ? " [" + ex.sentence.pinyinTokens.join(" ") + "]"
+        : "";
       correctLabel = isCorrect
-        ? targetSentence + " (" + ex.sentence.th + ")"
-        : 'ที่ถูกคือ: "' + targetSentence + '" (' + ex.sentence.th + ') • ที่คุณเรียง: "' + userSentence + '"';
+        ? targetSentence + pinyinNote + " (" + ex.sentence.th + ")"
+        : 'ที่ถูกคือ: "' + targetSentence + '"' + pinyinNote + ' (' + ex.sentence.th + ') • ที่คุณเรียง: "' + userSentence + '"';
     } else if (ex.type === "speak") {
       isCorrect = Boolean(currentLesson.speakPassed);
-      correctLabel = ex.word.word + " (อ่านว่า " + ex.word.phoneticTh + ")";
+      correctLabel = ex.word.word + (ex.word.pinyin ? " (" + ex.word.pinyin + ")" : "") + " (อ่านว่า " + ex.word.phoneticTh + ")";
     } else if (ex.type === "spell") {
       var userWord = currentLesson.spellPlaced
         .map(function (t) {
           return t.ch;
         })
         .join("");
-      isCorrect = userWord === ex.word.word.toUpperCase();
-      correctLabel = ex.word.word + " (" + ex.word.meaningTh + ")";
+      var expectedSpell = currentLesson.spellTarget || ex.word.word.toUpperCase();
+      isCorrect = userWord === expectedSpell;
+      correctLabel = ex.word.word + (ex.word.pinyin ? " (" + ex.word.pinyin + ")" : "") + " (" + ex.word.meaningTh + ")";
     }
 
     currentLesson.checked = true;
@@ -5204,6 +5538,7 @@
     stage.innerHTML =
       '<div class="exercise-prompt-label">โหมดจับเวลา 60 วินาที • ตอบให้ไวที่สุด!</div>' +
       '<h2 class="exercise-title">"' + escapeHtml(target.word) + '" แปลว่าอะไร?</h2>' +
+      (target.pinyin ? '<div class="word-showcase-pinyin" style="margin-bottom:6px;">' + formatPinyinHtml(target.pinyin) + "</div>" : "") +
       '<div class="word-showcase-phonetic" style="margin-bottom:10px;">' +
         (state.hidePhonetics ? "คำอ่าน: (ซ่อนเพื่อฝึกอ่านจริง)" : "คำอ่าน: " + escapeHtml(target.phoneticTh)) +
       "</div>" +
@@ -5345,6 +5680,7 @@
     });
     return {
       charName: getCharName(),
+      targetLang: isChineseCourse() ? "zh" : "en",
       cefrEstimate: state.cefrEstimate || "",
       placementLevel: state.placementLevel || "beginner",
       masteredCount: getUniqueMasteredCount(),
@@ -5396,7 +5732,7 @@
         var btnEn = document.createElement("button");
         btnEn.type = "button";
         btnEn.className = "btn btn-secondary btn-xs";
-        btnEn.textContent = "🔊 ฟังประโยคอังกฤษ";
+        btnEn.textContent = hasChineseChars(opts.englishHighlight) ? "🔊 ฟังประโยคจีน" : "🔊 ฟังประโยคอังกฤษ";
         btnEn.addEventListener("click", function () {
           AUDIO.speakEnglish(opts.englishHighlight, false);
         });
@@ -5548,7 +5884,9 @@
     if (!p) return;
     if ($("survivalBigTh")) $("survivalBigTh").textContent = p.th;
     if ($("survivalBigEn")) $("survivalBigEn").textContent = p.en;
-    if ($("survivalBigPh")) $("survivalBigPh").textContent = p.ph;
+    if ($("survivalBigPh")) {
+      $("survivalBigPh").innerHTML = (p.pinyin ? '<span class="survival-big-pinyin">' + escapeHtml(p.pinyin) + "</span>" : "") + escapeHtml(p.ph || "");
+    }
     if ($("survivalBigModal")) $("survivalBigModal").hidden = false;
     AUDIO.speakEnglish(p.en, false);
   }
@@ -5591,6 +5929,7 @@
         card.innerHTML =
           '<span class="survival-cat-tag">' + c.title + '</span>' +
           '<strong class="survival-en">' + p.en + '</strong>' +
+          (p.pinyin ? '<span class="survival-pinyin">' + formatPinyinHtml(p.pinyin) + '</span>' : '') +
           (state.hidePhonetics ? '' : '<span class="survival-ph">' + p.ph + '</span>') +
           '<p class="survival-th">' + p.th + '</p>';
 
@@ -5755,7 +6094,7 @@
       npcAvatarEl.innerHTML = '<div class="story-npc-portrait">' + escapeHtml(initials) + "</div>";
     }
     $("storyNpcLine").textContent = scene.npcLine;
-    $("storyNpcLineTh").textContent = scene.npcLineTh;
+    $("storyNpcLineTh").innerHTML = (scene.npcPinyin ? '<span class="survival-pinyin" style="display:block;margin-bottom:2px;">' + escapeHtml(scene.npcPinyin) + "</span>" : "") + escapeHtml(scene.npcLineTh || "");
     $("storyTaskLabel").textContent = scene.task;
     $("storyFeedbackPanel").hidden = true;
     var speakNpcBtn = $("btnSpeakNpcLine");
@@ -5772,6 +6111,7 @@
       chip.className = "story-vocab-chip";
       chip.innerHTML =
         '<span class="story-vocab-word">' + v.word + '</span>' +
+        (v.pinyin ? '<span class="option-pinyin-sub">' + escapeHtml(v.pinyin) + '</span>' : '') +
         (state.hidePhonetics ? '' : '<span class="story-vocab-phonetic">' + (v.phoneticTh || "") + '</span>') +
         '<span class="story-vocab-meaning">' + (v.meaningTh || "") + '</span>';
       chip.addEventListener("click", function () { AUDIO.speakEnglish(v.word, false); });
@@ -5798,6 +6138,12 @@
       enSpan.className = "story-choice-en";
       enSpan.textContent = ch.text;
       btn.appendChild(enSpan);
+      if (ch.pinyin) {
+        var pySpan = document.createElement("span");
+        pySpan.className = "option-pinyin-sub";
+        pySpan.textContent = ch.pinyin;
+        btn.appendChild(pySpan);
+      }
       if (ch.textTh) {
         var hintSpan = document.createElement("span");
         hintSpan.className = "story-choice-hint-th";
@@ -5831,6 +6177,25 @@
   var storyMicBonusAwarded = false;
 
   function scoreSpokenWords(target, spoken) {
+    if (hasChineseChars(target)) {
+      var cleanZh = function (s) {
+        return String(s || "").replace(/[\s。！？，、.,!?a-zA-Z0-9]/g, "").split("").filter(Boolean);
+      };
+      var tChars = cleanZh(target);
+      var sChars = cleanZh(spoken);
+      if (!tChars.length) return { pct: 0, matched: 0, total: 0 };
+      var dpZh = [];
+      for (var zi = 0; zi <= tChars.length; zi++) dpZh[zi] = new Array(sChars.length + 1).fill(0);
+      for (var zr = 1; zr <= tChars.length; zr++) {
+        for (var zc = 1; zc <= sChars.length; zc++) {
+          dpZh[zr][zc] = tChars[zr - 1] === sChars[zc - 1]
+            ? dpZh[zr - 1][zc - 1] + 1
+            : Math.max(dpZh[zr - 1][zc], dpZh[zr][zc - 1]);
+        }
+      }
+      var lcsZh = dpZh[tChars.length][sChars.length];
+      return { pct: Math.round((lcsZh / tChars.length) * 100), matched: lcsZh, total: tChars.length };
+    }
     var clean = function (s) {
       return String(s || "").toLowerCase().replace(/[^a-z0-9'\s]/g, " ").trim().split(/\s+/).filter(Boolean);
     };
@@ -6339,6 +6704,12 @@
     document.querySelectorAll("[data-set-lang]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         setAssistantLanguage(btn.getAttribute("data-set-lang"));
+      });
+    });
+
+    document.querySelectorAll("[data-target-lang]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setTargetLanguage(btn.getAttribute("data-target-lang"));
       });
     });
 
@@ -6852,8 +7223,10 @@
     $("btnCloseChat").addEventListener("click", closeChatDrawer);
     $("chatBackdrop").addEventListener("click", closeChatDrawer);
 
-    document.querySelectorAll(".prompt-chip").forEach(function (chip) {
-      chip.addEventListener("click", function () {
+    if ($("assistantDrawer")) {
+      $("assistantDrawer").addEventListener("click", function (e) {
+        var chip = e.target && e.target.closest ? e.target.closest(".prompt-chip") : null;
+        if (!chip) return;
         var rpId = chip.getAttribute("data-roleplay");
         if (rpId) {
           startInteractiveRoleplay(rpId);
@@ -6862,7 +7235,7 @@
         var pText = chip.getAttribute("data-prompt");
         if (pText) sendChatQuery(pText);
       });
-    });
+    }
 
     if ($("btnExitRoleplay")) {
       $("btnExitRoleplay").addEventListener("click", exitInteractiveRoleplay);
@@ -7318,7 +7691,9 @@
     GRAMMAR_STAGES.forEach(function (st) {
       if (st.order <= grammarMaxOrder) ids.push(st.id);
     });
-    var track1Ids = ["cat-daily", "cat-food", "cat-restaurant", "cat-family", "cat-shopping", "cat-travel"];
+    var track1Ids = isChineseCourse()
+      ? ["zh-daily", "zh-travel", "zh-food", "zh-numbers"]
+      : ["cat-daily", "cat-food", "cat-restaurant", "cat-family", "cat-shopping", "cat-travel"];
     var chaptersToSkip = levelId === "advanced" ? 2 : 1;
     (DATA.categories || []).forEach(function (cat) {
       if (track1Ids.indexOf(cat.id) === -1) return;
@@ -7732,6 +8107,7 @@
 
   function init() {
     saveState();
+    applyTargetLanguageDatasets(state.targetLang || "en");
     applyTheme(state.theme || "light");
     renderAvatars("happy");
     initVocabFilter();

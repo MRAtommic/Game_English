@@ -76,6 +76,20 @@
       .replace(/"/g, "&quot;");
   }
 
+  function stripPinyinTones(str) {
+    return String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/ü/g, "u")
+      .replace(/Ü/g, "U");
+  }
+
+  function wordPronLine(w) {
+    if (!w) return "";
+    if (w.pinyin && w.phoneticTh) return w.pinyin + " • " + w.phoneticTh;
+    return w.pinyin || w.phoneticTh || "";
+  }
+
   function shuffle(arr) {
     var copy = arr.slice();
     for (var i = copy.length - 1; i > 0; i--) {
@@ -369,7 +383,7 @@
         ? '<div class="mg-flip-svg">' + (roundSvgs[card.word.id] || getPicSvg(card.word, catId)) + "</div>" +
           '<span class="mg-flip-caption">' + escapeHtml(card.word.meaningTh) + "</span>"
         : '<span class="mg-flip-word">' + escapeHtml(card.word.word) + "</span>" +
-          (!ctx.hidePhonetics && card.word.phoneticTh ? '<span class="mg-flip-phonetic">' + escapeHtml(card.word.phoneticTh) + "</span>" : "");
+          (!ctx.hidePhonetics && wordPronLine(card.word) ? '<span class="mg-flip-phonetic">' + escapeHtml(wordPronLine(card.word)) + "</span>" : "");
 
       btn.innerHTML =
         '<div class="mg-flip-inner">' +
@@ -549,7 +563,7 @@
         drop.style.left = (lane === 0 ? "18%" : lane === 1 ? "50%" : "82%");
         drop.innerHTML =
           '<span class="mg-rain-word">' + escapeHtml(currentWord.word) + "</span>" +
-          (!ctx.hidePhonetics && currentWord.phoneticTh ? '<span class="mg-rain-phon">' + escapeHtml(currentWord.phoneticTh) + "</span>" : "");
+          (!ctx.hidePhonetics && wordPronLine(currentWord) ? '<span class="mg-rain-phon">' + escapeHtml(wordPronLine(currentWord)) + "</span>" : "");
       }
       audio.speakEnglish(currentWord.word, false);
 
@@ -634,7 +648,8 @@
     var cleanWords = [];
     pool.forEach(function (w) {
       if (!w || !w.word || seen[w.id]) return;
-      if (/^[A-Za-z]{3,11}$/.test(w.word.trim())) {
+      var guessSrc = w.pinyin ? stripPinyinTones(w.pinyin).replace(/[^A-Za-z]/g, "") : w.word.trim();
+      if (/^[A-Za-z]{3,12}$/.test(guessSrc)) {
         seen[w.id] = true;
         cleanWords.push(w);
       }
@@ -642,8 +657,8 @@
     if (cleanWords.length < 3) {
       pool.forEach(function (w) {
         if (!w || !w.word || seen[w.id]) return;
-        var alphaOnly = w.word.replace(/[^A-Za-z]/g, "");
-        if (alphaOnly.length >= 3 && alphaOnly.length <= 12) {
+        var alphaOnly = (w.pinyin ? stripPinyinTones(w.pinyin) : w.word).replace(/[^A-Za-z]/g, "");
+        if (alphaOnly.length >= 2 && alphaOnly.length <= 14) {
           seen[w.id] = true;
           cleanWords.push(w);
         }
@@ -691,7 +706,9 @@
       }
 
       var w = words[idx];
-      targetUpper = w.word.toUpperCase();
+      var isZhWord = Boolean(w.pinyin && /[\u4e00-\u9fff]/.test(w.word));
+      var hmSource = isZhWord ? stripPinyinTones(w.pinyin).trim() : w.word;
+      targetUpper = hmSource.toUpperCase();
       guessed = {};
       triesLeft = maxTries;
       hintUsed = false;
@@ -719,8 +736,8 @@
         '<div class="mg-hm-clue">' +
         '<div class="mg-hm-svg">' + getPicSvg(w, catId) + "</div>" +
         '<div class="mg-hm-meaning">' +
-        '<span class="mg-hm-label">ความหมายภาษาไทย</span>' +
-        '<strong>' + escapeHtml(w.meaningTh) + "</strong>" +
+        '<span class="mg-hm-label">' + (isZhWord ? "ความหมาย (ทายพินอิน A–Z)" : "ความหมายภาษาไทย") + "</span>" +
+        '<strong>' + escapeHtml(w.meaningTh) + (isZhWord ? " (" + escapeHtml(w.word) + ")" : "") + "</strong>" +
         (!ctx.hidePhonetics && w.phoneticTh ? '<span class="mg-hm-phon">คำอ่าน: ' + escapeHtml(w.phoneticTh) + "</span>" : "") +
         "</div>" +
         '<button type="button" class="btn btn-outline btn-sm mg-hm-hint-btn" id="btnHmHint">ใบ้ 1 ตัว</button>' +
@@ -766,7 +783,7 @@
           found = true;
           var slot = document.querySelector('#mgHmSlots [data-pos="' + i + '"]');
           if (slot) {
-            slot.textContent = w.word[i];
+            slot.textContent = hmSource[i];
             slot.classList.add("is-revealed");
           }
         }
@@ -787,7 +804,7 @@
           audio.playCorrect();
           audio.speakEnglish(w.word, false);
           emitReact(triesLeft === maxTries ? "fire" : "cheer", triesLeft === maxTries ? "combo" : "minigameHit");
-          showHmNext(true, "ถูกต้อง! " + w.word + " = " + w.meaningTh);
+          showHmNext(true, "ถูกต้อง! " + w.word + (w.pinyin ? " (" + w.pinyin + ")" : "") + " = " + w.meaningTh);
         }
       } else {
         audio.playWrong();
@@ -810,7 +827,7 @@
           for (var j = 0; j < targetUpper.length; j++) {
             var sl = document.querySelector('#mgHmSlots [data-pos="' + j + '"]');
             if (sl && !sl.classList.contains("is-revealed")) {
-              sl.textContent = w.word[j];
+              sl.textContent = hmSource[j];
               sl.classList.add("is-missed-reveal");
             }
           }
@@ -959,7 +976,7 @@
           '<div class="mg-tf-eq">=</div>' +
           '<div class="mg-tf-side mg-tf-word-side">' +
           '<strong class="mg-tf-en">' + escapeHtml(shownWord.word) + "</strong>" +
-          (!ctx.hidePhonetics && shownWord.phoneticTh ? '<span class="mg-tf-phon">' + escapeHtml(shownWord.phoneticTh) + "</span>" : "") +
+          (!ctx.hidePhonetics && wordPronLine(shownWord) ? '<span class="mg-tf-phon">' + escapeHtml(wordPronLine(shownWord)) + "</span>" : "") +
           "</div>";
       }
       if ($("mgTfTimerBar")) {
@@ -1129,7 +1146,7 @@
           '<div class="mg-snap-th">' + escapeHtml(item.meaningTh) + "</div>" +
           '<div class="mg-snap-reveal" hidden>' +
             escapeHtml(item.word) +
-            (!ctx.hidePhonetics && item.phoneticTh ? " (" + escapeHtml(item.phoneticTh) + ")" : "") +
+            (!ctx.hidePhonetics && wordPronLine(item) ? " (" + escapeHtml(wordPronLine(item)) + ")" : "") +
           "</div>";
 
         card.addEventListener("click", function () {

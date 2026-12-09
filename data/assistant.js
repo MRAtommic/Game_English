@@ -1052,11 +1052,24 @@
     return all;
   }
 
+  function stripPinyinTones(str) {
+    return String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/ü/g, "u")
+      .replace(/Ü/g, "U");
+  }
+
   function findWordInQuery(queryLower) {
     var words = getAllAssistantWords();
-    var q = String(queryLower || "").trim().toLowerCase();
-    if (!q) return null;
+    var rawQ = String(queryLower || "").trim().toLowerCase();
+    if (!rawQ) return null;
 
+    var cleanedQ = rawQ.replace(/(?:ช่วย)?แปล|คำว่า|ภาษาจีน|ภาษาอังกฤษ|พินอิน|อ่านว่า|คืออะไร|\?/g, " ").replace(/\s+/g, " ").trim();
+    var q = cleanedQ || rawQ;
+    var qNoTones = stripPinyinTones(q).replace(/[^a-z0-9]/g, "");
+    var asciiMatches = stripPinyinTones(q).match(/[a-z][a-z\s'-]{1,}/g) || [];
+    var asciiCompact = asciiMatches.join("").replace(/\s+/g, "");
     var isAscii = /^[a-z0-9\s'-]+$/.test(q);
     var best = null;
     var bestScore = 0;
@@ -1064,17 +1077,25 @@
     for (var j = 0; j < words.length; j++) {
       var w = words[j];
       var en = String(w.word || "").toLowerCase();
+      var pinyinNoTone = w.pinyin ? stripPinyinTones(w.pinyin).toLowerCase() : "";
+      var pinyinCompact = pinyinNoTone.replace(/\s+/g, "");
       var thFull = String(w.meaningTh || "").toLowerCase();
       var thParts = thFull.split(/[\/,()]+/).map(function (s) { return s.trim(); }).filter(Boolean);
       var score = 0;
 
-      if (en === q) {
+      if (en === q || (pinyinNoTone && (pinyinNoTone === q || (qNoTones && pinyinCompact === qNoTones) || (asciiCompact && pinyinCompact === asciiCompact)))) {
         score = 1000;
-      } else if (isAscii && q.length >= 2) {
+      } else if ((isAscii && q.length >= 2) || asciiMatches.length > 0) {
+        var checkStr = isAscii ? q : asciiMatches.join(" ").trim();
         var escapedEn = en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        if (new RegExp("(^|\\b)" + escapedEn + "(\\b|$)", "i").test(q)) {
+        if (en && checkStr && /^[a-z]/.test(en) && new RegExp("(^|\\b)" + escapedEn + "(\\b|$)", "i").test(checkStr)) {
           score = 500 + en.length;
+        } else if (pinyinCompact && asciiCompact && (pinyinCompact === asciiCompact || (asciiCompact.length >= 3 && pinyinCompact.indexOf(asciiCompact) !== -1))) {
+          score = 450 + asciiCompact.length;
         }
+      }
+      if (score === 0 && /[\u4e00-\u9fff]/.test(rawQ) && en && rawQ.indexOf(en) !== -1) {
+        score = 800 + en.length;
       }
 
       if (score === 0) {
@@ -1136,19 +1157,21 @@
     if (lower.indexOf("สุ่มคำศัพท์") !== -1 || lower.indexOf("random") !== -1) {
       var rw = getRandomWord();
       var tip = getDialectTip(rw, lang);
+      var wordDisplay = rw.word + (rw.pinyin ? " (" + rw.pinyin + ")" : "");
+      var exDisplay = rw.exampleEn + (rw.examplePinyin ? " (" + rw.examplePinyin + ")" : "");
       return byLang(lang, {
         th: "สุ่มมาให้แล้วครับ คำนี้คือ \"",
         isan: "จัดให้เลย! คำนี้คือ \"",
         north: "สุ่มมาหื้อแล้วเน้อ คำนี้คือ \"",
         south: "สุ่มมาให้แล้วนะ คำนี้คือ \""
       }) +
-        rw.word +
+        wordDisplay +
         "\" อ่านว่า \"" +
         rw.phoneticTh +
         "\" แปลว่า \"" +
         rw.meaningTh +
         "\"\nตัวอย่าง: " +
-        rw.exampleEn +
+        exDisplay +
         "\nทริคบักแหล่: " +
         tip;
     }
@@ -1201,16 +1224,16 @@
     if (matched) {
       var mTip = getDialectTip(matched, lang);
       return "คำว่า \"" +
-        matched.word +
-        "\"\n• คำอ่าน: " +
+        matched.word + (matched.pinyin ? " (" + matched.pinyin + ")" : "") +
+        "\"\n• คำอ่านไทย: " +
         matched.phoneticTh +
         "\n• ความหมาย: " +
         matched.meaningTh +
         "\n• ตัวอย่าง: \"" +
-        matched.exampleEn +
-        "\" (" +
-        matched.exampleTh +
-        ")\n• ทริคบักแหล่: " +
+        matched.exampleEn + "\"" +
+        (matched.examplePinyin ? " [" + matched.examplePinyin + "]" : "") +
+        " (" + matched.exampleTh + ")" +
+        "\n• ทริคบักแหล่: " +
         mTip;
     }
 

@@ -2527,242 +2527,242 @@
   {
     "key": "en-male:hello",
     "lang": "en-male",
-    "text": "Hello"
+    "text": "hello"
   },
   {
     "key": "en-male:hello! how are you?",
     "lang": "en-male",
-    "text": "Hello! How are you?"
+    "text": "hello! how are you?"
   },
   {
     "key": "en-male:thank you",
     "lang": "en-male",
-    "text": "Thank you"
+    "text": "thank you"
   },
   {
     "key": "en-male:thank you very much.",
     "lang": "en-male",
-    "text": "Thank you very much."
+    "text": "thank you very much."
   },
   {
     "key": "en-male:please",
     "lang": "en-male",
-    "text": "Please"
+    "text": "please"
   },
   {
     "key": "en-male:water, please.",
     "lang": "en-male",
-    "text": "Water, please."
+    "text": "water, please."
   },
   {
     "key": "en-male:sorry",
     "lang": "en-male",
-    "text": "Sorry"
+    "text": "sorry"
   },
   {
     "key": "en-male:sorry, i am late.",
     "lang": "en-male",
-    "text": "Sorry, I am late."
+    "text": "sorry, i am late."
   },
   {
     "key": "en-male:water",
     "lang": "en-male",
-    "text": "Water"
+    "text": "water"
   },
   {
     "key": "en-male:i drink water.",
     "lang": "en-male",
-    "text": "I drink water."
+    "text": "i drink water."
   },
   {
     "key": "en-male:rice",
     "lang": "en-male",
-    "text": "Rice"
+    "text": "rice"
   },
   {
     "key": "en-male:i eat rice.",
     "lang": "en-male",
-    "text": "I eat rice."
+    "text": "i eat rice."
   },
   {
     "key": "en-male:eat",
     "lang": "en-male",
-    "text": "Eat"
+    "text": "eat"
   },
   {
     "key": "en-male:let's eat together.",
     "lang": "en-male",
-    "text": "Let's eat together."
+    "text": "let's eat together."
   },
   {
     "key": "en-male:sleep",
     "lang": "en-male",
-    "text": "Sleep"
+    "text": "sleep"
   },
   {
     "key": "en-male:time to sleep.",
     "lang": "en-male",
-    "text": "Time to sleep."
+    "text": "time to sleep."
   },
   {
     "key": "en-male:breakfast",
     "lang": "en-male",
-    "text": "Breakfast"
+    "text": "breakfast"
   },
   {
     "key": "en-male:i eat breakfast at 7.",
     "lang": "en-male",
-    "text": "I eat breakfast at 7."
+    "text": "i eat breakfast at 7."
   },
   {
     "key": "en-male:delicious",
     "lang": "en-male",
-    "text": "Delicious"
+    "text": "delicious"
   },
   {
     "key": "en-male:this dish is delicious.",
     "lang": "en-male",
-    "text": "This dish is delicious."
+    "text": "this dish is delicious."
   },
   {
     "key": "en-male:sticky rice",
     "lang": "en-male",
-    "text": "Sticky rice"
+    "text": "sticky rice"
   },
   {
     "key": "en-male:i love sticky rice.",
     "lang": "en-male",
-    "text": "I love sticky rice."
+    "text": "i love sticky rice."
   },
   {
     "key": "en-male:papaya salad",
     "lang": "en-male",
-    "text": "Papaya salad"
+    "text": "papaya salad"
   },
   {
     "key": "en-male:papaya salad is spicy.",
     "lang": "en-male",
-    "text": "Papaya salad is spicy."
+    "text": "papaya salad is spicy."
   },
   {
     "key": "en-male:grocery",
     "lang": "en-male",
-    "text": "Grocery"
+    "text": "grocery"
   },
   {
     "key": "en-male:i buy food at the grocery.",
     "lang": "en-male",
-    "text": "I buy food at the grocery."
+    "text": "i buy food at the grocery."
   },
   {
     "key": "en-male:schedule",
     "lang": "en-male",
-    "text": "Schedule"
+    "text": "schedule"
   },
   {
     "key": "en-male:check your schedule today.",
     "lang": "en-male",
-    "text": "Check your schedule today."
+    "text": "check your schedule today."
   },
   {
     "key": "en-male:exercise",
     "lang": "en-male",
-    "text": "Exercise"
+    "text": "exercise"
   },
   {
     "key": "en-male:i exercise every morning.",
     "lang": "en-male",
-    "text": "I exercise every morning."
+    "text": "i exercise every morning."
   },
   {
     "key": "en-male:relax",
     "lang": "en-male",
-    "text": "Relax"
+    "text": "relax"
   },
   {
     "key": "en-male:sit down and relax.",
     "lang": "en-male",
-    "text": "Sit down and relax."
+    "text": "sit down and relax."
   },
   {
     "key": "en-male:routine",
     "lang": "en-male",
-    "text": "Routine"
+    "text": "routine"
   },
   {
     "key": "en-male:exercise is part of my routine.",
     "lang": "en-male",
-    "text": "Exercise is part of my routine."
+    "text": "exercise is part of my routine."
   },
   {
     "key": "en-male:commute",
     "lang": "en-male",
-    "text": "Commute"
+    "text": "commute"
   },
   {
     "key": "en-male:my morning commute takes 30 minutes.",
     "lang": "en-male",
-    "text": "My morning commute takes 30 minutes."
+    "text": "my morning commute takes 30 minutes."
   },
   {
     "key": "en-male:errand",
     "lang": "en-male",
-    "text": "Errand"
+    "text": "errand"
   },
   {
     "key": "en-male:i need to run an errand.",
     "lang": "en-male",
-    "text": "I need to run an errand."
+    "text": "i need to run an errand."
   },
   {
     "key": "en-male:household",
     "lang": "en-male",
-    "text": "Household"
+    "text": "household"
   },
   {
     "key": "en-male:we share household chores.",
     "lang": "en-male",
-    "text": "We share household chores."
+    "text": "we share household chores."
   },
   {
     "key": "en-male:nutrition",
     "lang": "en-male",
-    "text": "Nutrition"
+    "text": "nutrition"
   },
   {
     "key": "en-male:good nutrition keeps us strong.",
     "lang": "en-male",
-    "text": "Good nutrition keeps us strong."
+    "text": "good nutrition keeps us strong."
   },
   {
     "key": "en-male:habit",
     "lang": "en-male",
-    "text": "Habit"
+    "text": "habit"
   },
   {
     "key": "en-male:reading daily is a good habit.",
     "lang": "en-male",
-    "text": "Reading daily is a good habit."
+    "text": "reading daily is a good habit."
   },
   {
     "key": "en-male:refreshing",
     "lang": "en-male",
-    "text": "Refreshing"
+    "text": "refreshing"
   },
   {
     "key": "en-male:cold water is very refreshing.",
     "lang": "en-male",
-    "text": "Cold water is very refreshing."
+    "text": "cold water is very refreshing."
   },
   {
     "key": "en-male:hospitality",
     "lang": "en-male",
-    "text": "Hospitality"
+    "text": "hospitality"
   },
   {
     "key": "en-male:thai hospitality is famous.",
     "lang": "en-male",
-    "text": "Thai hospitality is famous."
+    "text": "thai hospitality is famous."
   },
   {
     "key": "en:hello",
@@ -4648,5 +4648,455 @@
     "key": "en:compound interest grows wealth fast.",
     "lang": "en",
     "text": "Compound interest grows wealth fast."
+  },
+  {
+    "key": "zh:妈",
+    "lang": "zh",
+    "text": "妈"
+  },
+  {
+    "key": "zh-male:妈",
+    "lang": "zh-male",
+    "text": "妈"
+  },
+  {
+    "key": "zh:麻",
+    "lang": "zh",
+    "text": "麻"
+  },
+  {
+    "key": "zh-male:麻",
+    "lang": "zh-male",
+    "text": "麻"
+  },
+  {
+    "key": "zh:马",
+    "lang": "zh",
+    "text": "马"
+  },
+  {
+    "key": "zh-male:马",
+    "lang": "zh-male",
+    "text": "马"
+  },
+  {
+    "key": "zh:骂",
+    "lang": "zh",
+    "text": "骂"
+  },
+  {
+    "key": "zh-male:骂",
+    "lang": "zh-male",
+    "text": "骂"
+  },
+  {
+    "key": "zh:汤",
+    "lang": "zh",
+    "text": "汤"
+  },
+  {
+    "key": "zh-male:汤",
+    "lang": "zh-male",
+    "text": "汤"
+  },
+  {
+    "key": "zh:糖",
+    "lang": "zh",
+    "text": "糖"
+  },
+  {
+    "key": "zh-male:糖",
+    "lang": "zh-male",
+    "text": "糖"
+  },
+  {
+    "key": "zh:躺",
+    "lang": "zh",
+    "text": "躺"
+  },
+  {
+    "key": "zh-male:躺",
+    "lang": "zh-male",
+    "text": "躺"
+  },
+  {
+    "key": "zh:烫",
+    "lang": "zh",
+    "text": "烫"
+  },
+  {
+    "key": "zh-male:烫",
+    "lang": "zh-male",
+    "text": "烫"
+  },
+  {
+    "key": "zh:买",
+    "lang": "zh",
+    "text": "买"
+  },
+  {
+    "key": "zh-male:买",
+    "lang": "zh-male",
+    "text": "买"
+  },
+  {
+    "key": "zh:卖",
+    "lang": "zh",
+    "text": "卖"
+  },
+  {
+    "key": "zh-male:卖",
+    "lang": "zh-male",
+    "text": "卖"
+  },
+  {
+    "key": "zh:你好",
+    "lang": "zh",
+    "text": "你好"
+  },
+  {
+    "key": "zh-male:你好",
+    "lang": "zh-male",
+    "text": "你好"
+  },
+  {
+    "key": "zh:你好，很高兴认识你。",
+    "lang": "zh",
+    "text": "你好，很高兴认识你。"
+  },
+  {
+    "key": "zh-male:你好，很高兴认识你。",
+    "lang": "zh-male",
+    "text": "你好，很高兴认识你。"
+  },
+  {
+    "key": "zh:谢谢",
+    "lang": "zh",
+    "text": "谢谢"
+  },
+  {
+    "key": "zh-male:谢谢",
+    "lang": "zh-male",
+    "text": "谢谢"
+  },
+  {
+    "key": "zh:谢谢你的帮忙！",
+    "lang": "zh",
+    "text": "谢谢你的帮忙！"
+  },
+  {
+    "key": "zh-male:谢谢你的帮忙！",
+    "lang": "zh-male",
+    "text": "谢谢你的帮忙！"
+  },
+  {
+    "key": "zh:请",
+    "lang": "zh",
+    "text": "请"
+  },
+  {
+    "key": "zh-male:请",
+    "lang": "zh-male",
+    "text": "请"
+  },
+  {
+    "key": "zh:请问洗手间在哪里？",
+    "lang": "zh",
+    "text": "请问洗手间在哪里？"
+  },
+  {
+    "key": "zh-male:请问洗手间在哪里？",
+    "lang": "zh-male",
+    "text": "请问洗手间在哪里？"
+  },
+  {
+    "key": "zh:对不起",
+    "lang": "zh",
+    "text": "对不起"
+  },
+  {
+    "key": "zh-male:对不起",
+    "lang": "zh-male",
+    "text": "对不起"
+  },
+  {
+    "key": "zh:对不起，我来晚了。",
+    "lang": "zh",
+    "text": "对不起，我来晚了。"
+  },
+  {
+    "key": "zh-male:对不起，我来晚了。",
+    "lang": "zh-male",
+    "text": "对不起，我来晚了。"
+  },
+  {
+    "key": "zh:没关系",
+    "lang": "zh",
+    "text": "没关系"
+  },
+  {
+    "key": "zh-male:没关系",
+    "lang": "zh-male",
+    "text": "没关系"
+  },
+  {
+    "key": "zh:没关系，慢慢来。",
+    "lang": "zh",
+    "text": "没关系，慢慢来。"
+  },
+  {
+    "key": "zh-male:没关系，慢慢来。",
+    "lang": "zh-male",
+    "text": "没关系，慢慢来。"
+  },
+  {
+    "key": "zh:水",
+    "lang": "zh",
+    "text": "水"
+  },
+  {
+    "key": "zh-male:水",
+    "lang": "zh-male",
+    "text": "水"
+  },
+  {
+    "key": "zh:我想喝一点水。",
+    "lang": "zh",
+    "text": "我想喝一点水。"
+  },
+  {
+    "key": "zh-male:我想喝一点水。",
+    "lang": "zh-male",
+    "text": "我想喝一点水。"
+  },
+  {
+    "key": "zh:米饭",
+    "lang": "zh",
+    "text": "米饭"
+  },
+  {
+    "key": "zh-male:米饭",
+    "lang": "zh-male",
+    "text": "米饭"
+  },
+  {
+    "key": "zh:我每天都吃米饭。",
+    "lang": "zh",
+    "text": "我每天都吃米饭。"
+  },
+  {
+    "key": "zh-male:我每天都吃米饭。",
+    "lang": "zh-male",
+    "text": "我每天都吃米饭。"
+  },
+  {
+    "key": "zh:再见",
+    "lang": "zh",
+    "text": "再见"
+  },
+  {
+    "key": "zh-male:再见",
+    "lang": "zh-male",
+    "text": "再见"
+  },
+  {
+    "key": "zh:明天见，再见！",
+    "lang": "zh",
+    "text": "明天见，再见！"
+  },
+  {
+    "key": "zh-male:明天见，再见！",
+    "lang": "zh-male",
+    "text": "明天见，再见！"
+  },
+  {
+    "key": "zh:机场",
+    "lang": "zh",
+    "text": "机场"
+  },
+  {
+    "key": "zh-male:机场",
+    "lang": "zh-male",
+    "text": "机场"
+  },
+  {
+    "key": "zh:我坐出租车去机场。",
+    "lang": "zh",
+    "text": "我坐出租车去机场。"
+  },
+  {
+    "key": "zh-male:我坐出租车去机场。",
+    "lang": "zh-male",
+    "text": "我坐出租车去机场。"
+  },
+  {
+    "key": "zh:酒店",
+    "lang": "zh",
+    "text": "酒店"
+  },
+  {
+    "key": "zh-male:酒店",
+    "lang": "zh-male",
+    "text": "酒店"
+  },
+  {
+    "key": "zh:我们的酒店在市中心。",
+    "lang": "zh",
+    "text": "我们的酒店在市中心。"
+  },
+  {
+    "key": "zh-male:我们的酒店在市中心。",
+    "lang": "zh-male",
+    "text": "我们的酒店在市中心。"
+  },
+  {
+    "key": "zh:护照",
+    "lang": "zh",
+    "text": "护照"
+  },
+  {
+    "key": "zh-male:护照",
+    "lang": "zh-male",
+    "text": "护照"
+  },
+  {
+    "key": "zh:请出示您的护照。",
+    "lang": "zh",
+    "text": "请出示您的护照。"
+  },
+  {
+    "key": "zh-male:请出示您的护照。",
+    "lang": "zh-male",
+    "text": "请出示您的护照。"
+  },
+  {
+    "key": "zh:地铁",
+    "lang": "zh",
+    "text": "地铁"
+  },
+  {
+    "key": "zh-male:地铁",
+    "lang": "zh-male",
+    "text": "地铁"
+  },
+  {
+    "key": "zh:坐地铁又快又便宜。",
+    "lang": "zh",
+    "text": "坐地铁又快又便宜。"
+  },
+  {
+    "key": "zh-male:坐地铁又快又便宜。",
+    "lang": "zh-male",
+    "text": "坐地铁又快又便宜。"
+  },
+  {
+    "key": "zh:出租车",
+    "lang": "zh",
+    "text": "出租车"
+  },
+  {
+    "key": "zh-male:出租车",
+    "lang": "zh-male",
+    "text": "出租车"
+  },
+  {
+    "key": "zh:我想叫一辆出租车。",
+    "lang": "zh",
+    "text": "我想叫一辆出租车。"
+  },
+  {
+    "key": "zh-male:我想叫一辆出租车。",
+    "lang": "zh-male",
+    "text": "我想叫一辆出租车。"
+  },
+  {
+    "key": "zh:地图",
+    "lang": "zh",
+    "text": "地图"
+  },
+  {
+    "key": "zh-male:地图",
+    "lang": "zh-male",
+    "text": "地图"
+  },
+  {
+    "key": "zh:我看一下手机地图。",
+    "lang": "zh",
+    "text": "我看一下手机地图。"
+  },
+  {
+    "key": "zh-male:我看一下手机地图。",
+    "lang": "zh-male",
+    "text": "我看一下手机地图。"
+  },
+  {
+    "key": "zh:洗手间",
+    "lang": "zh",
+    "text": "洗手间"
+  },
+  {
+    "key": "zh-male:洗手间",
+    "lang": "zh-male",
+    "text": "洗手间"
+  },
+  {
+    "key": "zh:请问洗手间在哪儿？",
+    "lang": "zh",
+    "text": "请问洗手间在哪儿？"
+  },
+  {
+    "key": "zh-male:请问洗手间在哪儿？",
+    "lang": "zh-male",
+    "text": "请问洗手间在哪儿？"
+  },
+  {
+    "key": "zh:票",
+    "lang": "zh",
+    "text": "票"
+  },
+  {
+    "key": "zh-male:票",
+    "lang": "zh-male",
+    "text": "票"
+  },
+  {
+    "key": "zh:我买了一张火车票。",
+    "lang": "zh",
+    "text": "我买了一张火车票。"
+  },
+  {
+    "key": "zh-male:我买了一张火车票。",
+    "lang": "zh-male",
+    "text": "我买了一张火车票。"
+  },
+  {
+    "key": "zh:菜单",
+    "lang": "zh",
+    "text": "菜单"
+  },
+  {
+    "key": "zh-male:菜单",
+    "lang": "zh-male",
+    "text": "菜单"
+  },
+  {
+    "key": "zh:服务员，请给我菜单。",
+    "lang": "zh",
+    "text": "服务员，请给我菜单。"
+  },
+  {
+    "key": "zh-male:服务员，请给我菜单。",
+    "lang": "zh-male",
+    "text": "服务员，请给我菜单。"
+  },
+  {
+    "key": "zh:点菜",
+    "lang": "zh",
+    "text": "点菜"
+  },
+  {
+    "key": "zh-male:点菜",
+    "lang": "zh-male",
+    "text": "点菜"
   }
 ]

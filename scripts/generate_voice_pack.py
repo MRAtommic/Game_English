@@ -37,12 +37,16 @@ EDGE_VOICES = {
     "th": "th-TH-PremwadeeNeural",
     "th-female": "th-TH-PremwadeeNeural",
     "th-male": "th-TH-NiwatNeural",
+    "zh": "zh-CN-XiaoxiaoNeural",
+    "zh-female": "zh-CN-XiaoxiaoNeural",
+    "zh-male": "zh-CN-YunxiNeural",
 }
 
 EDGE_RATE_OVERRIDES = {
     "th-male": "-7%",
     "th-female": "-2%",
     "en-male": "-3%",
+    "zh-male": "-3%",
 }
 
 CORE_DATA_FILES = [
@@ -116,6 +120,25 @@ def _extract_beginner_words_from_js(file_path: str) -> Tuple[List[str], List[str
     return en_phrases, th_phrases
 
 
+def _extract_chinese_starter_phrases() -> List[str]:
+    zh_phrases: List[str] = ["妈", "麻", "马", "骂", "汤", "糖", "躺", "烫", "买", "卖"]
+    zh_vocab_path = os.path.join(ROOT, "data", "chinese-vocab.js")
+    if os.path.exists(zh_vocab_path):
+        with open(zh_vocab_path, "r", encoding="utf-8") as fh:
+            content = fh.read()
+        pat = re.compile(
+            r'zw\(\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*"[^"]*"\s*,\s*"[^"]*"\s*,\s*"[^"]*"\s*,\s*"[^"]*"\s*,\s*"([^"]+)"'
+        )
+        for m in pat.finditer(content):
+            wid, word, example_zh = m.group(1).strip(), m.group(2).strip(), m.group(3).strip()
+            if "-b" in wid:
+                if word:
+                    zh_phrases.append(word)
+                if example_zh:
+                    zh_phrases.append(example_zh)
+    return zh_phrases
+
+
 def build_targets(gender: str = "both") -> List[Dict[str, str]]:
     existing_pack: Dict[str, str] = {}
     if os.path.exists(PACK_PATH):
@@ -165,6 +188,13 @@ def build_targets(gender: str = "both") -> List[Dict[str, str]]:
         for phrase in en_list:
             add_target("en", phrase)
 
+    # 4. Add starter Mandarin Chinese clips (HSK 1 beginner words & 4 tones)
+    zh_starter = _extract_chinese_starter_phrases()
+    for phrase in zh_starter[:45]:
+        add_target("zh", phrase)
+        if gender in ("both", "male"):
+            add_target("zh-male", phrase)
+
     return targets
 
 
@@ -186,7 +216,12 @@ async def synthesize_with_edge(text: str, lang: str, voice: str, out_abs_path: s
 def synthesize_with_gtts(text: str, lang_prefix: str, out_abs_path: str) -> None:
     from gtts import gTTS
 
-    tts_lang = "en" if lang_prefix.startswith("en") else "th"
+    if lang_prefix.startswith("zh"):
+        tts_lang = "zh-CN"
+    elif lang_prefix.startswith("en"):
+        tts_lang = "en"
+    else:
+        tts_lang = "th"
     gTTS(text=text, lang=tts_lang, slow=False).save(out_abs_path)
 
 
@@ -234,7 +269,7 @@ async def run_generation(args: argparse.Namespace) -> None:
             continue
         if args.gender == "male" and lang in ("th", "th-female"):
             continue
-        if args.gender == "female" and lang in ("th-male", "en-male"):
+        if args.gender == "female" and lang in ("th-male", "en-male", "zh-male"):
             continue
 
         rel = pack.get(key) or target_output_relpath(lang, key)
@@ -259,12 +294,12 @@ async def run_generation(args: argparse.Namespace) -> None:
         key, lang, text, rel, out_abs = job
         async with sem:
             last_exc = None
-            max_attempts = 2 if (args.engine == "auto" and lang not in ("th-male", "en-male")) else 3
+            max_attempts = 2 if (args.engine == "auto" and lang not in ("th-male", "en-male", "zh-male")) else 3
             for attempt in range(max_attempts):
                 try:
                     if has_edge and lang in EDGE_VOICES:
                         await synthesize_with_edge(text, lang, EDGE_VOICES[lang], out_abs)
-                    elif lang in ("th-male", "en-male"):
+                    elif lang in ("th-male", "en-male", "zh-male"):
                         return key, rel, False
                     else:
                         synthesize_with_gtts(text, lang, out_abs)
@@ -279,7 +314,7 @@ async def run_generation(args: argparse.Namespace) -> None:
                         pass
                     await asyncio.sleep(0.8 + attempt * 0.6)
             print(f"FAIL {key}: {last_exc}")
-            if args.engine == "auto" and lang not in ("th-male", "en-male"):
+            if args.engine == "auto" and lang not in ("th-male", "en-male", "zh-male"):
                 try:
                     synthesize_with_gtts(text, lang, out_abs)
                     return key, rel, True

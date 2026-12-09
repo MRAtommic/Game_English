@@ -8321,3 +8321,111 @@ body.is-immersive .left-rail {
   color: var(--green-text);
   font-weight: 600;
 }
+
+/* ============================================
+   Target Language Switcher & Mandarin Pinyin
+   ============================================ */
+.target-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: 999px;
+  padding: 2px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-light);
+}
+
+.target-lang-switch .seg-btn {
+  padding: 5px 10px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.target-lang-switch .seg-btn.is-active[data-target-lang="zh"] {
+  background: #DC2626;
+  color: #FFFFFF;
+}
+
+.pinyin-pill,
+.word-showcase-pinyin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--bg-amber-soft);
+  color: #92400E;
+  font-family: var(--font-en);
+  font-weight: 800;
+  font-size: 0.96rem;
+  letter-spacing: 0.01em;
+  margin: 4px auto 4px;
+}
+
+.vocab-pinyin,
+.option-pinyin-sub,
+.survival-pinyin,
+.sentence-tile-pinyin {
+  display: block;
+  font-family: var(--font-en);
+  font-weight: 800;
+  font-size: 0.82rem;
+  color: var(--gold-dark);
+  line-height: 1.25;
+}
+
+.sentence-tile-pinyin {
+  font-size: 0.7rem;
+  margin-top: 1px;
+}
+
+.survival-big-pinyin {
+  font-family: var(--font-en);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--gold-dark);
+  margin: 0 0 6px;
+}
+
+.pinyin-legend {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.tone-1 { color: #0F766E; }
+.tone-2 { color: #15803D; }
+.tone-3 { color: #B45309; }
+.tone-4 { color: #DC2626; }
+.tone-0 { color: #64748B; }
+
+[data-theme="dark"] .pinyin-pill,
+[data-theme="dark"] .word-showcase-pinyin {
+  background: rgba(217, 119, 6, 0.22);
+  color: #FCD34D;
+}
+
+[data-theme="dark"] .vocab-pinyin,
+[data-theme="dark"] .option-pinyin-sub,
+[data-theme="dark"] .survival-pinyin,
+[data-theme="dark"] .sentence-tile-pinyin,
+[data-theme="dark"] .survival-big-pinyin {
+  color: #FCD34D;
+}
+
+[data-theme="dark"] .tone-1 { color: #5EEAD4; }
+[data-theme="dark"] .tone-2 { color: #86EFAC; }
+[data-theme="dark"] .tone-3 { color: #FCD34D; }
+[data-theme="dark"] .tone-4 { color: #FCA5A5; }
+[data-theme="dark"] .tone-0 { color: #CBD5E1; }
+
+@media (max-width: 760px) {
+  .target-lang-switch .seg-btn {
+    padding: 4px 8px;
+    font-size: 0.72rem;
+  }
+}

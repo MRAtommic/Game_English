@@ -278,6 +278,9 @@
       streakShields: sameDay
         ? Math.max(Number(localState.streakShields || 0), Number(cloudState.streakShields || 0))
         : Number(newer.streakShields !== undefined ? newer.streakShields : (older.streakShields || 0)),
+      targetLang: (newer.targetLang === "zh" || newer.targetLang === "en")
+        ? newer.targetLang
+        : ((older.targetLang === "zh" || older.targetLang === "en") ? older.targetLang : "en"),
       placementLevel: newer.placementLevel || older.placementLevel || "",
       cefrEstimate: newer.cefrEstimate || older.cefrEstimate || "",
       placementSkillScores: newer.placementSkillScores || older.placementSkillScores || {},

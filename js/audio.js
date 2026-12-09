@@ -4,6 +4,7 @@
   var baklaeVoiceEnabled = true;
   var preferredThaiVoiceURI = "";
   var voiceGender = "female";
+  var targetLang = "en";
   var speechSpeedMode = "normal";
   var SPEECH_SPEED_MAP = {
     slow: 0.80,
@@ -450,7 +451,103 @@
       });
   }
 
+  function isChineseText(str) {
+    return /[\u4e00-\u9fff]/.test(String(str || ""));
+  }
+
+  function stripChinesePinyinNote(raw) {
+    return String(raw || "")
+      .replace(/\s*\([A-Za-z\u00C0-\u024F\s'.,!?0-9\-•\u0E00-\u0E7F]+\)\s*/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function scoreChineseVoice(voice) {
+    var lang = (voice.lang || "").toLowerCase();
+    var name = (voice.name || "").toLowerCase();
+    var score = 0;
+    if (name.indexOf("natural") !== -1 || name.indexOf("neural") !== -1) score += 240;
+    if (name.indexOf("google") !== -1) score += 180;
+    if (name.indexOf("online") !== -1) score += 100;
+    if (lang === "zh-cn" || lang === "cmn-hans-cn") score += 60;
+    else if (lang.indexOf("zh") === 0) score += 20;
+    var isFemZh = /xiaoxiao|xiaoyi|ting-ting|tingting|meijia|female|google 普通话/.test(name);
+    var isMaleZh = /yunxi|yunyang|yunjian|yunze|kangkang|male/.test(name);
+    if (voiceGender === "male") {
+      if (isMaleZh) score += 90;
+      if (isFemZh) score -= 90;
+    } else {
+      if (isFemZh) score += 90;
+      if (isMaleZh) score -= 90;
+    }
+    return score;
+  }
+
+  function pickBestChineseVoice() {
+    var zhVoices = loadVoices().filter(function (v) {
+      var l = (v.lang || "").toLowerCase();
+      return l.indexOf("zh") === 0 || l.indexOf("cmn") === 0;
+    });
+    if (!zhVoices.length) return null;
+    zhVoices.sort(function (a, b) {
+      return scoreChineseVoice(b) - scoreChineseVoice(a);
+    });
+    return zhVoices[0];
+  }
+
+  function speakChineseWithSynth(cleanText, slow, skipCancel) {
+    if (!("speechSynthesis" in window) || !cleanText) return;
+    try {
+      if (!skipCancel) cancelSynthIfBusy();
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      var utter = new SpeechSynthesisUtterance(cleanText);
+      utter.lang = "zh-CN";
+      var baseRate = getSpeechRate();
+      utter.rate = slow ? Math.max(0.55, baseRate * 0.7) : baseRate;
+      var voice = pickBestChineseVoice();
+      if (voice) utter.voice = voice;
+      var isMaleZh = voice && /yunxi|yunyang|yunjian|yunze|kangkang|male/i.test(voice.name);
+      utter.pitch = voiceGender === "male" && !isMaleZh ? 0.95 : 1;
+      utter.volume = 1;
+      activeUtterance = utter;
+      window.speechSynthesis.speak(utter);
+    } catch (e) {}
+  }
+
+  function speakChinese(text, slow) {
+    if (typeof window.onLingoEnglishSpoken === "function") {
+      window.onLingoEnglishSpoken(text);
+    }
+    if (!text) return;
+    if (speakTimer) {
+      clearTimeout(speakTimer);
+      speakTimer = null;
+    }
+    stopAudioElement();
+    cancelSynthIfBusy();
+
+    var cleanText = stripChinesePinyinNote(text);
+    if (!cleanText) return;
+    var baseRate = getSpeechRate();
+    var rate = slow ? Math.max(0.58, baseRate * 0.72) : baseRate;
+
+    var packSrc = voiceGender === "male"
+      ? (voicePackMap["zh-male:" + cleanText] || voicePackMap["zh:" + cleanText] || voicePackMap["zh-female:" + cleanText])
+      : (voicePackMap["zh-female:" + cleanText] || voicePackMap["zh:" + cleanText]);
+    if (packSrc) {
+      playAudioFile(packSrc, rate, null, function () {
+        speakChineseWithSynth(cleanText, slow);
+      });
+      return;
+    }
+    speakChineseWithSynth(cleanText, slow, true);
+  }
+
   function speakEnglish(text, slow) {
+    if (isChineseText(text)) {
+      speakChinese(text, slow);
+      return;
+    }
     if (typeof window.onLingoEnglishSpoken === "function") {
       window.onLingoEnglishSpoken(text);
     }
@@ -636,6 +733,14 @@
     return voiceGender;
   }
 
+  function setTargetLang(lang) {
+    targetLang = lang === "zh" ? "zh" : "en";
+  }
+
+  function getTargetLang() {
+    return targetLang;
+  }
+
   function getActiveThaiVoiceInfo() {
     var voice = pickBestThaiVoice();
     return {
@@ -659,7 +764,7 @@
     try {
       stopSpeaking();
       var rec = new SR();
-      rec.lang = "en-US";
+      rec.lang = targetLang === "zh" ? "zh-CN" : "en-US";
       rec.interimResults = false;
       rec.maxAlternatives = 3;
       var finished = false;
@@ -700,7 +805,9 @@
     playComplete: playComplete,
     playPop: playPop,
     speakEnglish: speakEnglish,
+    speakChinese: speakChinese,
     speakThai: speakThai,
+    isChineseText: isChineseText,
     stopSpeaking: stopSpeaking,
     setSoundEnabled: setSoundEnabled,
     isSoundEnabled: isSoundEnabled,
@@ -711,6 +818,8 @@
     getSpeechSpeed: getSpeechSpeed,
     setVoiceGender: setVoiceGender,
     getVoiceGender: getVoiceGender,
+    setTargetLang: setTargetLang,
+    getTargetLang: getTargetLang,
     setCharacterName: setCharacterName,
     getActiveThaiVoiceInfo: getActiveThaiVoiceInfo,
     isSpeechRecognitionSupported: isSpeechRecognitionSupported,
