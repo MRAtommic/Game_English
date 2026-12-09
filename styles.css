@@ -5202,17 +5202,18 @@ html[data-theme="dark"] .admin-event-item {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: nowrap;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 6px 8px;
   }
 
   .left-rail-top {
+    order: 1;
     display: flex;
     flex-direction: row;
     align-items: center;
     gap: 8px;
     min-width: 0;
-    flex-shrink: 0;
+    flex: 1 1 auto;
   }
 
   .brand {
@@ -5236,15 +5237,7 @@ html[data-theme="dark"] .admin-event-item {
   }
 
   .left-rail-bottom {
-    border-top: none;
-    padding-top: 0;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 4px;
-    min-width: 0;
-    flex: 1;
+    display: contents;
   }
 
   #tabSurvival,
@@ -8424,8 +8417,47 @@ body.is-immersive .left-rail {
 [data-theme="dark"] .tone-0 { color: #CBD5E1; }
 
 @media (max-width: 760px) {
+  .left-rail-bottom .lang-menu-wrap {
+    order: 2;
+    flex-shrink: 0;
+  }
+
+  .left-rail-bottom .lang-menu-btn {
+    height: 38px;
+    min-height: 38px;
+    padding: 0 9px;
+    font-size: 0.78rem;
+  }
+
+  .left-rail-bottom .sound-pill-btn {
+    order: 3;
+    min-width: 38px;
+    min-height: 38px;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .left-rail-bottom #btnGuestRename {
+    order: 4;
+  }
+
+  .target-lang-switch {
+    order: 10;
+    flex: 0 0 100%;
+    width: 100%;
+    display: flex;
+    border-radius: 12px;
+    padding: 3px;
+  }
+
   .target-lang-switch .seg-btn {
-    padding: 4px 8px;
-    font-size: 0.72rem;
+    flex: 1 1 0;
+    justify-content: center;
+    text-align: center;
+    padding: 6px 10px;
+    font-size: 0.8rem;
   }
 }
