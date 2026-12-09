@@ -1,8 +1,8 @@
-const CACHE_NAME = "baklae-english-v63";
+const CACHE_NAME = "baklae-english-v64";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=63",
+  "./styles.css?v=64",
   "./manifest.json",
   "./icon.svg",
   "./assets/icons/icon-192.png",
@@ -16,7 +16,7 @@ const PRECACHE_ASSETS = [
   "./js/piccards.js?v=63",
   "./js/minigames.js",
   "./js/pronunciation.js",
-  "./js/app.js?v=63",
+  "./js/app.js?v=64",
   "./data/vocab.js",
   "./data/vocab-extra.js",
   "./data/vocab-more.js",

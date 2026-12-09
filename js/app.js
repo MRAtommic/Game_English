@@ -1329,7 +1329,12 @@
     if ($("shopHeroTitle")) $("shopHeroTitle").textContent = "ตู้เสื้อผ้าแต่งตัว" + name;
     if ($("btnHeroListen")) $("btnHeroListen").textContent = "ฟังเสียง" + name;
     if ($("btnOpenChatFromHero")) $("btnOpenChatFromHero").textContent = "ถาม" + name;
-    if ($("currentLangLabel")) $("currentLangLabel").textContent = name + ": " + dlg.langName;
+    var shortDialectMap = { th: "ไทยกลาง", isan: "อีสาน", north: "คำเมือง", south: "แหลงใต้" };
+    if ($("currentLangLabel")) {
+      $("currentLangLabel").innerHTML =
+        '<span class="lang-label-desktop">' + escapeHtml(name + ": " + dlg.langName) + "</span>" +
+        '<span class="lang-label-mobile">' + escapeHtml(shortDialectMap[lang] || dlg.langName) + "</span>";
+    }
     if ($("fabLabel")) $("fabLabel").textContent = withCharName(dlg.fabLabel);
     if ($("charNameInput") && document.activeElement !== $("charNameInput")) {
       $("charNameInput").value = name;
