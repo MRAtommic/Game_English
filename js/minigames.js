@@ -366,8 +366,9 @@
     }, 1000);
 
     var stage = $("miniGameStage");
+    var isZhDeck = (pairs || []).some(function (p) { return hasChineseChars(p && p.word); });
     stage.innerHTML =
-      '<div class="mg-hint-banner">พลิกไพ่ทีละ 2 ใบ เพื่อจับคู่ <strong>รูปภาพ</strong> กับ <strong>คำศัพท์ภาษาอังกฤษ</strong></div>' +
+      '<div class="mg-hint-banner">พลิกไพ่ทีละ 2 ใบ เพื่อจับคู่ <strong>รูปภาพ</strong> กับ <strong>' + (isZhDeck ? "คำศัพท์ภาษาจีน + พินอิน" : "คำศัพท์ภาษาอังกฤษ") + "</strong></div>" +
       '<div class="mg-memory-grid" id="mgMemoryGrid"></div>';
 
     var grid = $("mgMemoryGrid");
@@ -525,11 +526,12 @@
       var accuracy = Math.round((correctCount / Math.max(1, totalRounds)) * 100);
       var passed = lives > 0 && accuracy >= 50;
       var xp = passed ? (accuracy >= 85 ? 9 : (accuracy >= 65 ? 7 : 5)) : (correctCount >= 4 ? 3 : 0);
+      var isZhRain = (targets || []).some(function (p) { return hasChineseChars(p && p.word); });
       renderResult({
         passed: passed,
         title: passed ? "กันฝนคำศัพท์สำเร็จ!" : "คำศัพท์ตกถึงพื้นครบ 3 ครั้งแล้ว",
         subtitle: passed
-          ? "ไวมากครับ! อ่านศัพท์ภาษาอังกฤษแล้วแปลได้ทันใจเลย"
+          ? "ไวมากครับ! อ่านศัพท์" + (isZhRain ? "ภาษาจีน" : "ภาษาอังกฤษ") + "แล้วแปลได้ทันใจเลย"
           : "ไม่เป็นไรครับ ลองใหม่อีกรอบ รับรองไวขึ้นแน่นอน!",
         xp: xp,
         accuracy: accuracy,
@@ -1074,6 +1076,7 @@
     var locked = false;
 
     var stage = $("miniGameStage");
+    var isZhSnap = (targets || []).some(function (p) { return hasChineseChars(p && p.word); });
 
     function renderSnapRound() {
       if (roundIdx >= targets.length) {
@@ -1084,7 +1087,7 @@
           passed: passed,
           title: passed ? "หูเทพ! ฟังเสียงจับภาพสำเร็จ" : "จบด่านฟังเสียงจับภาพแล้ว",
           subtitle: passed
-            ? "ทักษะการฟังภาษาอังกฤษดีเยี่ยมเลยครับ จับภาพได้แม่นมาก!"
+            ? "ทักษะการฟัง" + (isZhSnap ? "ภาษาจีนกลาง" : "ภาษาอังกฤษ") + "ดีเยี่ยมเลยครับ จับภาพได้แม่นมาก!"
             : "กดฟังช้าๆ ช่วยได้เยอะเลย ลองใหม่อีกรอบนะ!",
           xp: xp,
           accuracy: accuracy,
@@ -1116,7 +1119,7 @@
       stage.innerHTML =
         '<div class="mg-snap-wrap">' +
         '<div class="mg-snap-audio-panel">' +
-        '<p class="mg-snap-prompt">ฟังเสียงภาษาอังกฤษแล้วแตะการ์ดรูปภาพให้ตรงกัน</p>' +
+        '<p class="mg-snap-prompt">ฟังเสียง' + (isZhSnap ? "ภาษาจีนกลาง" : "ภาษาอังกฤษ") + 'แล้วแตะการ์ดรูปภาพให้ตรงกัน</p>' +
         '<div class="mg-snap-audio-btns">' +
         '<button type="button" class="btn btn-primary mg-snap-play" id="btnSnapPlay">' +
         '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.5a9 9 0 0 1 0 13"/></svg>' +

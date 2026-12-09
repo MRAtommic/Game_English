@@ -1581,6 +1581,11 @@
         ? "ปูพื้น 4 เสียงวรรณยุกต์จีน & พินอิน"
         : "ปูพื้นจากศูนย์: สระ A E I O U & อ่านคำง่ายๆ";
     }
+    if ($("chatInput")) {
+      $("chatInput").placeholder = isZh
+        ? "ถามอิสระ หรือพิมพ์ประโยคจีน / พินอินให้บักแหล่ตรวจได้เลย..."
+        : "ถามอิสระ หรือพิมพ์ประโยคอังกฤษให้บักแหล่ตรวจได้เลย...";
+    }
     if ($("quickPrompts")) {
       $("quickPrompts").innerHTML = isZh
         ? '<button class="prompt-chip" data-prompt="ตรวจประโยคจีนนี้ให้หน่อย: 我很喜欢是茶" type="button">ตรวจประโยคจีน</button>' +
@@ -2484,7 +2489,12 @@
     if (chosen[4]) exercises.push({ type: "listen", word: chosen[4], options: shuffle([chosen[4]].concat(pickUniqueDistractors(distPool, chosen[4], 3, cat.id))) });
     if (chosen[5]) exercises.push({ type: "mc-th-to-en", word: chosen[5], options: shuffle([chosen[5]].concat(pickUniqueDistractors(distPool, chosen[5], 3, cat.id))) });
 
-    var spellPick = chosen.find(function (w) { return /^[A-Za-z]{3,8}$/.test(w.word); });
+    var spellPick = chosen.find(function (w) {
+      if (!w) return false;
+      if (/^[A-Za-z]{3,8}$/.test(w.word)) return true;
+      var py = w.pinyin ? stripPinyinTones(w.pinyin).replace(/[^A-Za-z]/g, "") : "";
+      return py.length >= 2 && py.length <= 8;
+    });
     if (spellPick) exercises.push({ type: "spell", word: spellPick });
 
     if (chosen.length >= 8) {
@@ -3625,7 +3635,13 @@
 
     var fourthWord = targetWords[3];
     var isCleanSpell = function (w) {
-      return w && /^[A-Za-z]{2,6}$/.test(w.word);
+      if (!w) return false;
+      if (/^[A-Za-z]{2,6}$/.test(w.word)) return true;
+      if (hasChineseChars(w.word) && w.pinyin) {
+        var pyClean = stripPinyinTones(w.pinyin).replace(/[^A-Za-z]/g, "");
+        return pyClean.length >= 2 && pyClean.length <= 8;
+      }
+      return false;
     };
     var spellCandidate =
       (isCleanSpell(fourthWord) ? fourthWord : null) ||
@@ -4171,7 +4187,7 @@
     };
 
     stage.innerHTML =
-      '<div class="exercise-prompt-label">แตะจับคู่คำศัพท์ภาษาอังกฤษกับคำแปลไทย</div>' +
+      '<div class="exercise-prompt-label">แตะจับคู่คำศัพท์' + (isChineseCourse() ? "ภาษาจีน" : "ภาษาอังกฤษ") + 'กับคำแปลไทย</div>' +
       '<h2 class="exercise-title">จับคู่คำศัพท์ให้ครบทั้ง ' + ex.pairs.length + ' คู่</h2>' +
       '<div class="match-columns">' +
       '<div class="match-col" id="matchLeftCol"></div>' +
@@ -4398,7 +4414,7 @@
     stage.innerHTML =
       '<div class="pic-match-head">' +
       '<div>' +
-      '<div class="exercise-prompt-label">เกมการ์ดจับคู่รูปภาพกับคำศัพท์ภาษาอังกฤษ' + roundBadge + "</div>" +
+      '<div class="exercise-prompt-label">เกมการ์ดจับคู่รูปภาพกับคำศัพท์' + (isChineseCourse() ? "ภาษาจีน" : "ภาษาอังกฤษ") + roundBadge + "</div>" +
       '<h2 class="exercise-title">แตะการ์ดรูปภาพแล้วจับคู่กับคำศัพท์ให้ครบ ' + ex.pairs.length + " คู่</h2>" +
       "</div>" +
       '<span class="pic-match-counter" id="picMatchCounter">จับคู่แล้ว 0 / ' + ex.pairs.length + " คู่</span>" +
@@ -4699,7 +4715,7 @@
   function renderListenExercise(stage, ex) {
     var w = ex.word;
     stage.innerHTML =
-      '<div class="exercise-prompt-label">ฝึกฟังเสียงภาษาอังกฤษแล้วเลือกคำแปล</div>' +
+      '<div class="exercise-prompt-label">ฝึกฟังเสียง' + (isChineseCourse() ? "ภาษาจีนกลาง" : "ภาษาอังกฤษ") + 'แล้วเลือกคำแปล</div>' +
       '<h2 class="exercise-title">คุณได้ยินคำว่าอะไร?</h2>' +
       '<div class="word-showcase">' +
       '<div class="word-showcase-phonetic" id="listenRevealText">กดฟังเสียงด้านล่าง (ซ่อนตัวหนังสือไว้ก่อน)</div>' +
@@ -5014,15 +5030,18 @@
 
     if (ex.type === "grammar-mc") {
       isCorrect = currentLesson.selection === ex.answer;
-      var completedSent = String(ex.q || "").replace(/_{2,}/, ex.options[ex.answer]);
+      var qStr = String(ex.q || "");
+      var ansStr = String(ex.options[ex.answer] || "");
+      var completedSent = qStr.indexOf("__") !== -1 ? qStr.replace(/_{2,}/, ansStr) : ansStr;
+      var speechClean = completedSent.replace(/\([^)]*\)/g, "").trim();
       correctLabel = ex.options[ex.answer] + " — " + ex.explain;
       document.querySelectorAll("#mcOptionsGrid .option-card").forEach(function (card) {
         var idx = parseInt(card.getAttribute("data-opt-idx"), 10);
         if (idx === ex.answer) card.classList.add("is-correct");
         else if (idx === currentLesson.selection && !isCorrect) card.classList.add("is-wrong");
       });
-      if (completedSent && /[A-Za-z]/.test(completedSent)) {
-        AUDIO.speakEnglish(completedSent, false);
+      if (speechClean && /[A-Za-z\u4e00-\u9fff]/.test(speechClean)) {
+        AUDIO.speakEnglish(speechClean, false);
       }
     } else if (ex.type === "tinglish-fix") {
       isCorrect = currentLesson.selection === ex.answerIdx;
@@ -5656,7 +5675,9 @@
     if (sub) {
       sub.textContent = isLive
         ? "ครู AI พร้อมช่วยอธิบายและตรวจประโยค 4 ภาค"
-        : "ถามคำศัพท์ วิธีใช้ หรือส่งประโยคอังกฤษมาให้ตรวจได้";
+        : (isChineseCourse()
+          ? "ถามคำศัพท์ พินอิน หรือส่งประโยคจีนมาให้ตรวจได้"
+          : "ถามคำศัพท์ วิธีใช้ หรือส่งประโยคอังกฤษมาให้ตรวจได้");
     }
     if (AI_TUTOR) {
       var cfg = AI_TUTOR.getConfig();
@@ -5947,7 +5968,7 @@
         var bigBtn = document.createElement("button");
         bigBtn.type = "button";
         bigBtn.className = "btn btn-outline btn-sm";
-        bigBtn.textContent = "จอใหญ่ให้ฝรั่งอ่าน";
+        bigBtn.textContent = isChineseCourse() ? "จอใหญ่ให้คนจีนอ่าน" : "จอใหญ่ให้ฝรั่งอ่าน";
         bigBtn.addEventListener("click", function () {
           openSurvivalBigModal(p);
         });
@@ -6416,7 +6437,7 @@
           ? "เล่นซ้ำได้ยอดเยี่ยม! รับโบนัส +2 XP ค่าทบทวนครับ"
           : "เล่นซ้ำจบแล้ว (ต้องได้คะแนน 80% ขึ้นไปจึงจะได้ +2 XP)")
       : (overallPct >= 80
-          ? "เก่งมากเลย! คุณสื่อสารภาษาอังกฤษได้ยอดเยี่ยม!"
+          ? "เก่งมากเลย! คุณสื่อสาร" + (isChineseCourse() ? "ภาษาจีน" : "ภาษาอังกฤษ") + "ได้ยอดเยี่ยม!"
           : storyPassed
           ? "ดีแล้ว! ลองฝึกอีกครั้งเพื่อให้คะแนนดีขึ้น"
           : "คะแนนยังไม่ถึง 50% เลยยังไม่ได้ XP นะครับ ลองใหม่อีกครั้งได้เลย!");
@@ -7084,7 +7105,7 @@
         if (resEl) {
           resEl.hidden = false;
           resEl.className = "story-mic-result";
-          resEl.textContent = "พูดประโยคภาษาอังกฤษใส่ไมค์ได้เลย...";
+          resEl.textContent = "พูดประโยค" + (isChineseCourse() ? "ภาษาจีน" : "ภาษาอังกฤษ") + "ใส่ไมค์ได้เลย...";
         }
         AUDIO.listenEnglishSpeech(
           function (alts) {
@@ -7541,14 +7562,15 @@
   }
 
   function renderTinglishExercise(stage, ex) {
+    var isZh = isChineseCourse();
     stage.innerHTML =
-      '<div class="exercise-prompt-label">แก้กับดักภาษาอังกฤษคนไทย (Tinglish Fixer)</div>' +
+      '<div class="exercise-prompt-label">' + (isZh ? "แก้กับดักไทยปนจีน" : "แก้กับดักภาษาอังกฤษคนไทย (Tinglish Fixer)") + "</div>" +
       '<div class="tinglish-wrong-box">' +
         '<span class="tinglish-tag-bad">แบบแปลตรงตัว (ไม่แนะนำ)</span>' +
         '<strong class="tinglish-wrong-en">' + escapeHtml(ex.wrongEn) + "</strong>" +
         '<span class="tinglish-intent">ความหมายที่อยากสื่อ: "' + escapeHtml(ex.intentTh) + '"</span>' +
       "</div>" +
-      '<h2 class="exercise-title">เลือกประโยคธรรมชาติที่ฝรั่งใช้จริง:</h2>' +
+      '<h2 class="exercise-title">' + (isZh ? "เลือกประโยคธรรมชาติที่คนจีนใช้จริง:" : "เลือกประโยคธรรมชาติที่ฝรั่งใช้จริง:") + "</h2>" +
       '<div class="options-grid" id="mcOptionsGrid"></div>';
 
     var grid = $("mcOptionsGrid");
@@ -7747,7 +7769,7 @@
             : "A1 (เริ่มต้นปูพื้นฐานจากศูนย์)";
       var levelTh = levelId === "advanced" ? "ก้าวหน้า (ระดับ 3)" : levelId === "intermediate" ? "พอมีพื้นฐาน (ระดับ 2)" : "มือใหม่ (ระดับ 1)";
 
-      var skillNames = { vocab: "คำศัพท์", grammar: "ไวยากรณ์", tinglish: "จับผิด Tinglish", listening: "การฟังจริง" };
+      var skillNames = { vocab: "คำศัพท์", grammar: "ไวยากรณ์", tinglish: isChineseCourse() ? "จับผิดไทยปนจีน" : "จับผิด Tinglish", listening: "การฟังจริง" };
       var skillSummary = {};
       var skillsHtml = Object.keys(skillNames).map(function (sk) {
         var stat = placementCat.skillStats[sk] || { hit: 0, tot: 0 };
@@ -7797,7 +7819,7 @@
     placementCat.usedIds.push(item.id);
 
     var tierTags = { 1: "ระดับ A1 (พื้นฐาน)", 2: "ระดับ A2 (ใช้จริง)", 3: "ระดับ B1 (กลาง)", 4: "ระดับ B2 (ก้าวหน้า)" };
-    var skillTags = { vocab: "คำศัพท์", grammar: "ไวยากรณ์", tinglish: "แก้กับดัก Tinglish", listening: "ฝึกฟัง" };
+    var skillTags = { vocab: "คำศัพท์", grammar: "ไวยากรณ์", tinglish: isChineseCourse() ? "แก้กับดักไทยปนจีน" : "แก้กับดัก Tinglish", listening: "ฝึกฟัง" };
     var listenHtml = item.speakEn
       ? '<div class="placement-listen-bar">' +
           '<button type="button" class="btn btn-secondary btn-sm" id="btnPlacementListen">🔊 ฟังเสียงโจทย์</button>' +

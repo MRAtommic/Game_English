@@ -484,8 +484,8 @@
           intentTh: "เข้าใจความหมายส่วนลดในร้านค้าจีนให้ถูกต้อง",
           options: ["ลด 80% จ่ายแค่ 20%", "ลด 20% จ่ายจริง 80%", "ลด 8 หยวนทุกชิ้น"],
           answerIdx: 1,
-          naturalEn: "打八折 (จ่าย 80% / ลด 20%)",
-          phoneticTh: "dǎ bā zhé • ต่า ปา เจ๋อ",
+          naturalEn: "打八折",
+          phoneticTh: "dǎ bā zhé • ต่า ปา เจ๋อ (จ่าย 80% = ลด 20%)",
           whyTh: "ป้ายส่วนลดจีนบอก 'เปอร์เซ็นต์ที่ต้องจ่าย' -> 打八折 คือคูณ 0.8 (จ่าย 80% = ลด 20%!) ถ้าลดครึ่งราคาคือ 打五折 ครับ"
         },
         {
@@ -532,7 +532,7 @@
         tipTh: "เสียง 2 (á) ไต่ขึ้นสูงทันทีเหมือนถาม 'ห๋า?' | เสียง 3 (ǎ) ลงต่ำลึกในลำคอก่อน แล้วค่อยตวัดขึ้น",
         pairs: [
           { left: { word: "买", pinyin: "mǎi", phoneticTh: "ใหม่ (เสียง 3)", meaningTh: "ซื้อ" }, right: { word: "卖", pinyin: "mài", phoneticTh: "ไม่ (เสียง 4)", meaningTh: "ขาย" } },
-          { left: { word: "茶", pinyin: "chá", phoneticTh: "ฉา? (เสียง 2)", meaningTh: "น้ำชา" }, right: { word: "查", pinyin: "chá", phoneticTh: "ฉา (เสียง 2)", meaningTh: "ตรวจสอบ" } },
+          { left: { word: "麻", pinyin: "má", phoneticTh: "หมา (เสียง 2)", meaningTh: "งา / อาการชา" }, right: { word: "马", pinyin: "mǎ", phoneticTh: "หม่า (เสียง 3)", meaningTh: "ม้า" } },
           { left: { word: "十", pinyin: "shí", phoneticTh: "สือ (เสียง 2)", meaningTh: "เลข 10" }, right: { word: "四", pinyin: "sì", phoneticTh: "ซื่อ (เสียง 4)", meaningTh: "เลข 4" } },
           { left: { word: "糖", pinyin: "táng", phoneticTh: "ถัง (เสียง 2)", meaningTh: "น้ำตาล" }, right: { word: "躺", pinyin: "tǎng", phoneticTh: "ถั่ง (เสียง 3)", meaningTh: "นอนเอนตัว" } }
         ]

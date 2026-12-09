@@ -9,10 +9,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="บักแหล่" />
   <title>ฝึกอังกฤษกับบักแหล่ — เกมเรียนภาษาอังกฤษสำหรับคนไทย</title>
-  <meta name="description" content="เกมเรียนภาษาอังกฤษพื้นฐานสำหรับคนไทย พร้อมผู้ช่วยบักแหล่พูดได้ 4 ภาค ฝึกคำศัพท์ แต่งประโยค และจำลองสถานการณ์" />
+  <meta name="description"
+    content="เกมเรียนภาษาอังกฤษพื้นฐานสำหรับคนไทย พร้อมผู้ช่วยบักแหล่พูดได้ 4 ภาค ฝึกคำศัพท์ แต่งประโยค และจำลองสถานการณ์" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="ฝึกอังกฤษกับบักแหล่ — เกมเรียนภาษาอังกฤษสำหรับคนไทย" />
-  <meta property="og:description" content="เกมเรียนภาษาอังกฤษพื้นฐานสำหรับคนไทย พร้อมผู้ช่วยบักแหล่พูดได้ 4 ภาค ฝึกคำศัพท์ แต่งประโยค และจำลองสถานการณ์" />
+  <meta property="og:description"
+    content="เกมเรียนภาษาอังกฤษพื้นฐานสำหรับคนไทย พร้อมผู้ช่วยบักแหล่พูดได้ 4 ภาค ฝึกคำศัพท์ แต่งประโยค และจำลองสถานการณ์" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
@@ -95,7 +97,8 @@
               <path
                 d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" />
             </svg>
-            <span class="nav-label-desktop" id="navShopLabel">แต่งตัวบักแหล่</span><span class="nav-label-mobile">แต่งตัว</span>
+            <span class="nav-label-desktop" id="navShopLabel">แต่งตัวบักแหล่</span><span
+              class="nav-label-mobile">แต่งตัว</span>
           </button>
           <button class="nav-tab" data-view="stats" id="tabStats" type="button">
             <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -111,7 +114,8 @@
 
       <div class="left-rail-bottom">
         <!-- สลับภาษาที่กำลังเรียน (อังกฤษ / จีน+พินอิน) -->
-        <div class="segmented-control target-lang-switch" id="targetLangControl" role="group" aria-label="เลือกภาษาที่ต้องการเรียน">
+        <div class="segmented-control target-lang-switch" id="targetLangControl" role="group"
+          aria-label="เลือกภาษาที่ต้องการเรียน">
           <button class="seg-btn is-active" data-target-lang="en" type="button">อังกฤษ</button>
           <button class="seg-btn" data-target-lang="zh" type="button">จีน • พินอิน</button>
         </div>
@@ -121,7 +125,8 @@
           <button class="lang-menu-btn" id="langMenuBtn" type="button" aria-haspopup="true" aria-expanded="false"
             title="เปลี่ยนภาษาที่บักแหล่ใช้พูด">
             <span class="lang-dot" id="currentLangDot"></span>
-            <span class="lang-label" id="currentLangLabel"><span class="lang-label-desktop">บักแหล่: ไทยกลาง</span><span class="lang-label-mobile">ไทยกลาง</span></span>
+            <span class="lang-label" id="currentLangLabel"><span class="lang-label-desktop">บักแหล่: ไทยกลาง</span><span
+                class="lang-label-mobile">ไทยกลาง</span></span>
             <svg class="ui-icon-sm" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
               <path fill-rule="evenodd"
                 d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
@@ -187,8 +192,8 @@
         <button class="sound-pill-btn guest-pill-btn" id="btnGuestRename" type="button"
           title="บัญชีผู้เล่น / เข้าสู่ระบบด้วย Google">
           <img class="guest-avatar-img" id="guestAvatarImg" alt="" referrerpolicy="no-referrer" hidden />
-          <svg class="ui-icon-sm" id="guestAvatarSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="ui-icon-sm" id="guestAvatarSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
             <circle cx="12" cy="7" r="4" />
           </svg>
@@ -207,7 +212,8 @@
           <div class="learn-center">
             <div class="assistant-hero-card">
               <div class="hero-avatar-col">
-                <div class="baklae-avatar-box is-pokeable" id="heroAvatarBox" role="button" tabindex="0" title="ลองจิ้มบักแหล่ดูสิ!" aria-label="แตะตัวบักแหล่"></div>
+                <div class="baklae-avatar-box is-pokeable" id="heroAvatarBox" role="button" tabindex="0"
+                  title="ลองจิ้มบักแหล่ดูสิ!" aria-label="แตะตัวบักแหล่"></div>
                 <span class="baklae-nametag" id="heroCharName">บักแหล่</span>
                 <span class="baklae-title-tag" id="heroTitleTag">มือใหม่ใจสู้</span>
               </div>
@@ -247,7 +253,8 @@
                   </div>
                   <div class="voice-speed-row">
                     <span>ความเร็วเสียง:</span>
-                    <div class="segmented-control" id="voiceSpeedControl" role="group" aria-label="ปรับความเร็วเสียงพูด">
+                    <div class="segmented-control" id="voiceSpeedControl" role="group"
+                      aria-label="ปรับความเร็วเสียงพูด">
                       <button class="seg-btn" data-speech-speed="slow" type="button">ช้า</button>
                       <button class="seg-btn is-active" data-speech-speed="normal" type="button">กลาง</button>
                       <button class="seg-btn" data-speech-speed="fast" type="button">เร็ว</button>
@@ -255,7 +262,8 @@
                   </div>
                   <div class="voice-speed-row">
                     <span>คำอ่านภาษาไทย:</span>
-                    <button class="btn btn-outline btn-sm" id="btnTogglePhonetics" type="button">คำอ่านไทย: แสดง</button>
+                    <button class="btn btn-outline btn-sm" id="btnTogglePhonetics" type="button">คำอ่านไทย:
+                      แสดง</button>
                   </div>
                   <div class="voice-settings-row" id="voiceSettingsRow">
                     <label for="thaiVoiceSelect">เสียงที่ใช้:</label>
@@ -275,7 +283,8 @@
               </div>
               <div class="guided-next-actions">
                 <button class="btn btn-primary btn-sm" id="btnGuidedNext" type="button">ไปเลย</button>
-                <button class="btn btn-ghost btn-xs" id="btnCycleGuidedNext" type="button" title="สลับดูคำแนะนำอื่น">ทางอื่น</button>
+                <button class="btn btn-ghost btn-xs" id="btnCycleGuidedNext" type="button"
+                  title="สลับดูคำแนะนำอื่น">ทางอื่น</button>
               </div>
             </div>
 
@@ -283,7 +292,8 @@
             <div class="daily-plan-card" id="dailyPlanCard">
               <div class="daily-plan-main">
                 <span class="daily-plan-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
                     <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                   </svg>
                 </span>
@@ -292,7 +302,8 @@
                     <h3 class="daily-plan-title">ฝึกด่วนประจำวัน 5 นาที</h3>
                     <span class="daily-plan-status" id="dailyPlanStatus">+15 XP</span>
                   </div>
-                  <p class="daily-plan-sub" id="dailyPlanSub">ทวนคำที่กำลังจะลืม • ศัพท์ใหม่ 4 คำ • จับคู่รูปและฝึกพูด</p>
+                  <p class="daily-plan-sub" id="dailyPlanSub">ทวนคำที่กำลังจะลืม • ศัพท์ใหม่ 4 คำ • จับคู่รูปและฝึกพูด
+                  </p>
                 </div>
               </div>
               <button class="btn btn-primary daily-plan-btn" id="btnStartDailyPlan" type="button">
@@ -319,7 +330,8 @@
             <div class="units-section-head">
               <div>
                 <h2 class="units-section-title" id="unitsSectionTitle">หมวดหมู่คำศัพท์ทั้งหมด</h2>
-                <p class="units-section-sub" id="unitsSectionSub">เลือกหมวดที่สนใจเพื่อเริ่มฝึกคำศัพท์ หรือกด "ท่องศัพท์" เพื่อดูคำอ่านก่อน</p>
+                <p class="units-section-sub" id="unitsSectionSub">เลือกหมวดที่สนใจเพื่อเริ่มฝึกคำศัพท์ หรือกด
+                  "ท่องศัพท์" เพื่อดูคำอ่านก่อน</p>
               </div>
               <div class="units-head-actions">
                 <button class="btn btn-outline btn-sm" id="btnOpenPlacement" type="button">วัดระดับ 1 นาที</button>
@@ -327,7 +339,8 @@
             </div>
             <div class="units-filter-bar">
               <div class="units-search-wrap">
-                <input type="search" id="unitSearchInput" class="units-search-input" placeholder="ค้นหาหมวดหมู่ เช่น ท่องเที่ยว อาหาร งาน..." aria-label="ค้นหาหมวดหมู่คำศัพท์" />
+                <input type="search" id="unitSearchInput" class="units-search-input"
+                  placeholder="ค้นหาหมวดหมู่ เช่น ท่องเที่ยว อาหาร งาน..." aria-label="ค้นหาหมวดหมู่คำศัพท์" />
               </div>
               <div class="unit-filter-pills" role="tablist" aria-label="กรองสถานะหมวดหมู่">
                 <button type="button" class="unit-filter-pill is-active" data-unit-filter="all">ทั้งหมด</button>
@@ -497,7 +510,8 @@
                 <h3 class="unit-games-title">มินิเกมสนุกๆ ประจำหมวดนี้</h3>
                 <p class="unit-games-sub" id="unitGamesSub">เลือกเกมที่อยากเล่นได้เลย ไม่เสียหัวใจและรับ XP เพิ่ม</p>
               </div>
-              <div class="unit-games-scope-toggle" id="unitGamesScopeToggle" role="group" aria-label="เลือกชุดคำศัพท์มินิเกม">
+              <div class="unit-games-scope-toggle" id="unitGamesScopeToggle" role="group"
+                aria-label="เลือกชุดคำศัพท์มินิเกม">
                 <button type="button" class="scope-pill is-active" data-scope="learned">คำที่เรียนแล้ว</button>
                 <button type="button" class="scope-pill" data-scope="all">สุ่มทั้งหมวด</button>
               </div>
@@ -526,7 +540,8 @@
             <span class="mg-hud-pill mg-hud-timer" id="miniGameTimer" hidden></span>
           </div>
           <div class="mg-companion-bar" id="miniGameCompanion">
-            <div class="mg-companion-avatar is-pokeable" id="mgCompanionAvatar" role="button" tabindex="0" title="ลองจิ้มบักแหล่ดูสิ!"></div>
+            <div class="mg-companion-avatar is-pokeable" id="mgCompanionAvatar" role="button" tabindex="0"
+              title="ลองจิ้มบักแหล่ดูสิ!"></div>
             <div class="mg-companion-bubble">
               <strong id="mgCompanionName">บักแหล่</strong>
               <p id="mgCompanionMsg">มาเลยครับ! บักแหล่เชียร์อยู่ข้างสนาม!</p>
@@ -555,7 +570,8 @@
               <option value="intermediate">ระดับ 2: พอมีพื้นฐาน</option>
               <option value="advanced">ระดับ 3: ก้าวหน้า</option>
             </select>
-            <button type="button" class="btn btn-outline btn-sm" id="btnVocabFilterBookmarked">☆ คำที่ปักหมุด (0)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnVocabFilterBookmarked">☆ คำที่ปักหมุด
+              (0)</button>
             <button type="button" class="btn btn-secondary btn-sm" id="btnVocabAudioLoop">🔊 ฟังทวนอัตโนมัติ</button>
           </div>
         </div>
@@ -575,7 +591,8 @@
         <div class="grammar-page-head">
           <div>
             <h1 id="grammarPageTitle">ด่านปูพื้นฐานแต่งประโยค (12 ด่าน)</h1>
-            <p class="muted" id="grammarPageSub">เรียนทีละเรื่องสั้นๆ แล้วเล่นเกมเรียงประโยค + เติมคำทันที เล่นจบรับ XP เหมือนด่านปกติเลย!</p>
+            <p class="muted" id="grammarPageSub">เรียนทีละเรื่องสั้นๆ แล้วเล่นเกมเรียงประโยค + เติมคำทันที เล่นจบรับ XP
+              เหมือนด่านปกติเลย!</p>
           </div>
           <span class="units-section-pill" id="grammarProgressPill">ผ่านแล้ว 0 / 6 ด่าน</span>
         </div>
@@ -584,7 +601,8 @@
         <div class="tinglish-section-head">
           <div>
             <h2 id="tinglishSectionTitle">แก้กับดักภาษาอังกฤษคนไทย (Tinglish Fixer)</h2>
-            <p class="muted" id="tinglishSectionSub">32 ประโยคที่คนไทยชอบแปลตรงตัวจนฝรั่งงง — มาฝึกแก้ให้พูดเป็นธรรมชาติเหมือนเจ้าของภาษา!</p>
+            <p class="muted" id="tinglishSectionSub">32 ประโยคที่คนไทยชอบแปลตรงตัวจนฝรั่งงง —
+              มาฝึกแก้ให้พูดเป็นธรรมชาติเหมือนเจ้าของภาษา!</p>
           </div>
           <span class="units-section-pill" id="tinglishProgressPill">ผ่านแล้ว 0 / 4 ชุด</span>
         </div>
@@ -596,9 +614,11 @@
           <div class="story-hub-header">
             <div>
               <h1 class="story-hub-title" id="storyHubTitle">จำลองสถานการณ์จริง</h1>
-              <p class="story-hub-sub" id="storyHubSub">เรียนภาษาอังกฤษผ่านเรื่องราวสมจริง ช่วยเหลือชาวต่างชาติ สัมภาษณ์งาน และอีกมากมาย</p>
+              <p class="story-hub-sub" id="storyHubSub">เรียนภาษาอังกฤษผ่านเรื่องราวสมจริง ช่วยเหลือชาวต่างชาติ
+                สัมภาษณ์งาน และอีกมากมาย</p>
             </div>
-            <button class="btn btn-outline btn-sm mobile-shortcut-btn" id="btnMobileToSurvival" type="button">เปิดประโยคเอาตัวรอด</button>
+            <button class="btn btn-outline btn-sm mobile-shortcut-btn" id="btnMobileToSurvival"
+              type="button">เปิดประโยคเอาตัวรอด</button>
           </div>
           <div class="campaign-strip" id="storyCampaignStrip"></div>
           <div class="story-cards-grid" id="storyCardsGrid"></div>
@@ -632,9 +652,9 @@
             <div class="story-npc-row">
               <div class="story-npc-avatar" id="storyNpcAvatar">
                 <svg viewBox="0 0 60 60" width="52" height="52" aria-hidden="true">
-                  <circle cx="30" cy="30" r="30" fill="#E3F2FD"/>
-                  <circle cx="30" cy="23" r="12" fill="#90CAF9"/>
-                  <ellipse cx="30" cy="52" rx="18" ry="12" fill="#90CAF9"/>
+                  <circle cx="30" cy="30" r="30" fill="#E3F2FD" />
+                  <circle cx="30" cy="23" r="12" fill="#90CAF9" />
+                  <ellipse cx="30" cy="52" rx="18" ry="12" fill="#90CAF9" />
                 </svg>
               </div>
               <div class="story-npc-bubble">
@@ -642,9 +662,10 @@
                 <p class="story-npc-line" id="storyNpcLine"></p>
                 <p class="story-npc-line-th" id="storyNpcLineTh"></p>
                 <button class="btn-speak-inline" id="btnSpeakNpcLine" type="button" title="ฟังเสียง">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
                   </svg>
                   ฟังเสียง
                 </button>
@@ -659,7 +680,8 @@
           <div class="story-task-card">
             <div class="story-task-head">
               <p class="story-task-label" id="storyTaskLabel"></p>
-              <button class="btn btn-outline btn-xs story-hint-toggle-btn" id="btnStoryHintToggle" type="button">ดูคำแปลตัวเลือก</button>
+              <button class="btn btn-outline btn-xs story-hint-toggle-btn" id="btnStoryHintToggle"
+                type="button">ดูคำแปลตัวเลือก</button>
             </div>
             <div class="story-choices" id="storyChoices"></div>
           </div>
@@ -740,7 +762,8 @@
           <div class="shop-custom-group">
             <span class="shop-custom-label">ชื่อตัวละคร:</span>
             <div class="char-name-row">
-              <input type="text" id="charNameInput" class="char-name-input" maxlength="20" placeholder="บักแหล่" aria-label="ชื่อตัวละคร" />
+              <input type="text" id="charNameInput" class="char-name-input" maxlength="20" placeholder="บักแหล่"
+                aria-label="ชื่อตัวละคร" />
               <button class="btn btn-primary btn-sm" id="btnSaveCharName" type="button">บันทึกชื่อ</button>
             </div>
           </div>
@@ -784,7 +807,8 @@
         <div class="data-backup-bar">
           <span class="muted">จัดการข้อมูลความคืบหน้าในเครื่อง:</span>
           <div class="data-backup-actions">
-            <button class="btn btn-secondary btn-sm mobile-shortcut-btn" id="btnMobileToStats" type="button">ดูสถิติการเรียน</button>
+            <button class="btn btn-secondary btn-sm mobile-shortcut-btn" id="btnMobileToStats"
+              type="button">ดูสถิติการเรียน</button>
             <button class="btn btn-outline btn-sm" id="btnExportProgress" type="button">สำรองข้อมูล (.json)</button>
             <label class="btn btn-outline btn-sm admin-import-label" for="importProgressFile">
               นำเข้าข้อมูล (.json)
@@ -913,12 +937,14 @@
               <div class="flashcard-top">
                 <span class="pos-badge" id="studyPos">คำนาม</span>
                 <div style="display:flex; gap:6px; align-items:center;">
-                  <button class="btn btn-outline btn-xs bookmark-toggle-btn" id="btnStudyBookmark" type="button">☆ ปักหมุดคำยาก</button>
+                  <button class="btn btn-outline btn-xs bookmark-toggle-btn" id="btnStudyBookmark" type="button">☆
+                    ปักหมุดคำยาก</button>
                   <span class="study-unit-pill" id="studyOrderTag">คำที่ 1</span>
                 </div>
               </div>
               <div class="flashcard-word" id="studyWord">Hello</div>
-              <div class="phonics-legend" id="studyPhonicsLegend">สีฟ้า = สระ (A E I O U) • สีจาง = ตัวใบ้ไม่ออกเสียง</div>
+              <div class="phonics-legend" id="studyPhonicsLegend">สีฟ้า = สระ (A E I O U) • สีจาง = ตัวใบ้ไม่ออกเสียง
+              </div>
               <div class="flashcard-phonetic" id="studyPhonetic">คำอ่าน: เฮล-โล่</div>
               <div class="flashcard-audio-row">
                 <button class="btn btn-secondary" id="btnStudySpeakNormal" type="button">
@@ -982,7 +1008,8 @@
             <h1>ประโยคเอาตัวรอดฉุกเฉิน</h1>
             <p class="muted">เปิดใช้งานจริงนอกบ้านได้ทันที กดฟังเสียงหรือขยายตัวหนังสือใหญ่ให้ชาวต่างชาติอ่าน</p>
           </div>
-          <button class="btn btn-primary btn-sm" id="btnOpenPronFromSurvival" type="button">ห้องฝึกออกเสียง &amp; Shadowing</button>
+          <button class="btn btn-primary btn-sm" id="btnOpenPronFromSurvival" type="button">ห้องฝึกออกเสียง &amp;
+            Shadowing</button>
         </div>
         <div class="survival-tabs" id="survivalTabs"></div>
         <div class="survival-grid" id="survivalGrid"></div>
@@ -994,12 +1021,14 @@
           <div class="pron-page-head">
             <div>
               <h1 id="pronPageTitle">ห้องฝึกออกเสียงจุดตายคนไทย &amp; Shadowing</h1>
-              <p class="muted" id="pronPageSub">ฝึกแยกคู่เสียง R/L, V/W, TH, SH/CH และพูดตามประโยคพร้อมไฮไลต์สีเขียว/ส้มทีละคำ</p>
+              <p class="muted" id="pronPageSub">ฝึกแยกคู่เสียง R/L, V/W, TH, SH/CH
+                และพูดตามประโยคพร้อมไฮไลต์สีเขียว/ส้มทีละคำ</p>
             </div>
             <button class="btn btn-outline btn-sm" id="btnBackFromPron" type="button">กลับหน้าหลัก</button>
           </div>
           <div class="pron-tabs-bar">
-            <button type="button" class="pron-tab-btn is-active" id="btnPronTabPairs">คู่เสียงจุดตาย (R/L, V/W, TH)</button>
+            <button type="button" class="pron-tab-btn is-active" id="btnPronTabPairs">คู่เสียงจุดตาย (R/L, V/W,
+              TH)</button>
             <button type="button" class="pron-tab-btn" id="btnPronTabShadow">Shadowing พูดตามทีละคำ</button>
           </div>
           <div id="pronLabStage"></div>
@@ -1052,9 +1081,12 @@
     <details class="ai-config-box" id="aiConfigBox">
       <summary>เชื่อมต่อ Gemini AI จริง (ถามอิสระ &amp; ตรวจแกรมมาร์ลึก)</summary>
       <div class="ai-config-body">
-        <p class="muted">ใส่ Gemini API Key ของคุณ (เก็บเฉพาะในเบราว์เซอร์เครื่องนี้) หรือ URL ของ Proxy Worker เพื่อให้บักแหล่ตอบได้ทุกเรื่องและตรวจทุกประโยคที่พิมพ์เอง</p>
-        <input type="password" id="geminiApiKeyInput" class="admin-search-input" placeholder="วาง Gemini API Key (AIza...) จาก Google AI Studio" autocomplete="off" />
-        <input type="url" id="geminiProxyUrlInput" class="admin-search-input" placeholder="หรือ Proxy URL (ตัวเลือกเสริม เช่น https://...workers.dev)" autocomplete="off" />
+        <p class="muted">ใส่ Gemini API Key ของคุณ (เก็บเฉพาะในเบราว์เซอร์เครื่องนี้) หรือ URL ของ Proxy Worker
+          เพื่อให้บักแหล่ตอบได้ทุกเรื่องและตรวจทุกประโยคที่พิมพ์เอง</p>
+        <input type="password" id="geminiApiKeyInput" class="admin-search-input"
+          placeholder="วาง Gemini API Key (AIza...) จาก Google AI Studio" autocomplete="off" />
+        <input type="url" id="geminiProxyUrlInput" class="admin-search-input"
+          placeholder="หรือ Proxy URL (ตัวเลือกเสริม เช่น https://...workers.dev)" autocomplete="off" />
         <div class="ai-config-row">
           <select id="geminiModelSelect" class="voice-select" aria-label="เลือกรุ่นโมเดล Gemini">
             <option value="gemini-2.5-flash">Gemini 2.5 Flash (แนะนำ เร็ว &amp; แม่น)</option>
@@ -1083,7 +1115,8 @@
     </div>
 
     <div class="quick-prompts" id="quickPrompts">
-      <button class="prompt-chip" data-prompt="ตรวจประโยคนี้ให้หน่อย: I very like Thai food yesterday" type="button">ช่วยตรวจประโยคอังกฤษ</button>
+      <button class="prompt-chip" data-prompt="ตรวจประโยคนี้ให้หน่อย: I very like Thai food yesterday"
+        type="button">ช่วยตรวจประโยคอังกฤษ</button>
       <button class="prompt-chip" data-prompt="make กับ do ต่างกันยังไง?" type="button">make กับ do ต่างยังไง?</button>
       <button class="prompt-chip" data-prompt="ขอประโยคสั่งกาแฟแบบสุภาพ" type="button">สั่งกาแฟแบบสุภาพ</button>
       <button class="prompt-chip" data-prompt="สุ่มคำศัพท์" type="button">สุ่มคำศัพท์ 1 คำ</button>
@@ -1142,10 +1175,12 @@
   </div>
 
   <!-- หน้าต่างแบบทดสอบวัดระดับปรับอัตโนมัติ (Adaptive CAT) -->
-  <div class="modal-backdrop" id="placementModal" role="dialog" aria-modal="true" aria-labelledby="placementTitle" hidden>
+  <div class="modal-backdrop" id="placementModal" role="dialog" aria-modal="true" aria-labelledby="placementTitle"
+    hidden>
     <div class="modal-card placement-card">
       <h2 id="placementTitle">วัดระดับอัจฉริยะ (ปรับความยากอัตโนมัติ)</h2>
-      <p class="muted" id="placementSubtitle">7 ข้อปรับความยากตามคำตอบจริง (ฟัง • ศัพท์ • ไวยากรณ์ • กับดักภาษาไทย) พร้อมข้ามบทง่ายให้อัตโนมัติ (+10 XP)</p>
+      <p class="muted" id="placementSubtitle">7 ข้อปรับความยากตามคำตอบจริง (ฟัง • ศัพท์ • ไวยากรณ์ • กับดักภาษาไทย)
+        พร้อมข้ามบทง่ายให้อัตโนมัติ (+10 XP)</p>
       <div id="placementBody"></div>
       <div class="modal-actions" style="margin-top:12px;">
         <button class="btn btn-outline btn-block" id="btnClosePlacement" type="button">ปิด</button>
@@ -1154,7 +1189,8 @@
   </div>
 
   <!-- หน้าต่างแสดงประโยคตัวใหญ่ให้ชาวต่างชาติอ่าน -->
-  <div class="modal-backdrop" id="survivalBigModal" role="dialog" aria-modal="true" aria-labelledby="survivalBigEn" hidden>
+  <div class="modal-backdrop" id="survivalBigModal" role="dialog" aria-modal="true" aria-labelledby="survivalBigEn"
+    hidden>
     <div class="modal-card survival-big-card">
       <p class="muted" id="survivalBigTh"></p>
       <h2 class="survival-big-en" id="survivalBigEn"></h2>
@@ -1170,10 +1206,12 @@
   <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" hidden>
     <div class="modal-card auth-modal-card">
       <h2 id="authModalTitle">บัญชีผู้เล่น</h2>
-      <p class="muted">ล็อกอินด้วยบัญชี Google เพื่อบันทึกด่านที่ผ่าน XP คำศัพท์ และชุดแต่งตัวข้ามเครื่อง (คอม / มือถือ) หรือเล่นต่อแบบ Guest ได้ทันที</p>
+      <p class="muted">ล็อกอินด้วยบัญชี Google เพื่อบันทึกด่านที่ผ่าน XP คำศัพท์ และชุดแต่งตัวข้ามเครื่อง (คอม / มือถือ)
+        หรือเล่นต่อแบบ Guest ได้ทันที</p>
 
       <div class="cloud-sync-row">
-        <span class="cloud-sync-badge is-guest" id="cloudSyncStatusBadge">โหมด Guest (ล็อกอิน Google เพื่อซิงก์ข้ามเครื่อง)</span>
+        <span class="cloud-sync-badge is-guest" id="cloudSyncStatusBadge">โหมด Guest (ล็อกอิน Google
+          เพื่อซิงก์ข้ามเครื่อง)</span>
         <button class="btn btn-outline btn-sm" id="btnSyncNow" type="button" hidden>ซิงก์เดี๋ยวนี้</button>
       </div>
 
@@ -1193,18 +1231,21 @@
         </p>
         <div class="auth-divider"><span>หรือตั้งชื่อเล่น (ไม่ต้องสมัครสมาชิก)</span></div>
         <form id="guestNicknameForm" class="auth-nick-form">
-          <input type="text" id="guestNickInput" class="admin-search-input" maxlength="24" placeholder="พิมพ์ชื่อเล่นของคุณ..." />
+          <input type="text" id="guestNickInput" class="admin-search-input" maxlength="24"
+            placeholder="พิมพ์ชื่อเล่นของคุณ..." />
           <button class="btn btn-primary btn-sm" type="submit">บันทึกชื่อ</button>
         </form>
       </div>
 
       <div class="modal-actions" style="margin-top:14px;">
-        <button class="btn btn-outline btn-block" id="btnCloseAuthModal" type="button">ข้าม / เล่นต่อโดยไม่ต้องล็อกอิน</button>
+        <button class="btn btn-outline btn-block" id="btnCloseAuthModal" type="button">ข้าม /
+          เล่นต่อโดยไม่ต้องล็อกอิน</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" hidden>
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle"
+    hidden>
     <div class="modal-card confirm-modal-card">
       <h2 id="confirmModalTitle">ยืนยันการดำเนินการ</h2>
       <p class="muted" id="confirmModalMessage"></p>
@@ -1215,15 +1256,18 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="onboardingModal" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle" hidden>
+  <div class="modal-backdrop" id="onboardingModal" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle"
+    hidden>
     <div class="modal-card onboarding-card">
       <span class="badge-pill">ยินดีต้อนรับสู่บักแหล่</span>
       <h2 id="onboardingTitle">พร้อมฝึกอังกฤษแบบคนไทยหรือยังครับ?</h2>
       <p class="muted">เลือกวิธีเริ่มต้นที่เหมาะกับคุณ (เปลี่ยนระดับทีหลังได้ตลอด)</p>
       <div class="modal-actions" style="margin-top:14px;">
-        <button class="btn btn-primary btn-block" id="btnOnboardPhonics" type="button">ปูพื้นจากศูนย์: สระ A E I O U &amp; อ่านคำง่ายๆ</button>
+        <button class="btn btn-primary btn-block" id="btnOnboardPhonics" type="button">ปูพื้นจากศูนย์: สระ A E I O U
+          &amp; อ่านคำง่ายๆ</button>
         <button class="btn btn-secondary btn-block" id="btnOnboardStart" type="button">เริ่มจากบทคำศัพท์ 1 เลย</button>
-        <button class="btn btn-outline btn-block" id="btnOnboardPlacement" type="button">วัดระดับ 1 นาที (+10 XP)</button>
+        <button class="btn btn-outline btn-block" id="btnOnboardPlacement" type="button">วัดระดับ 1 นาที (+10
+          XP)</button>
         <button class="btn btn-ghost btn-block" id="btnOnboardClose" type="button">สำรวจหน้าหลักเอง</button>
       </div>
     </div>
@@ -1253,8 +1297,8 @@
   <script defer src="data/pronunciation.js"></script>
   <script defer src="data/stories.js"></script>
   <script defer src="data/survival.js"></script>
-  <script defer src="data/chinese-vocab.js?v=66"></script>
-  <script defer src="data/chinese-modules.js?v=66"></script>
+  <script defer src="data/chinese-vocab.js?v=68"></script>
+  <script defer src="data/chinese-modules.js?v=68"></script>
   <script defer src="data/assistant.js?v=66"></script>
   <script defer src="data/placement.js?v=66"></script>
   <script defer src="data/dialect-tips.js?v=66"></script>
@@ -1266,10 +1310,10 @@
   <script defer src="js/audio.js?v=66"></script>
   <script defer src="js/ai-tutor.js?v=66"></script>
   <script defer src="js/account.js"></script>
-  <script defer src="js/piccards.js?v=67"></script>
-  <script defer src="js/minigames.js?v=66"></script>
+  <script defer src="js/piccards.js?v=68"></script>
+  <script defer src="js/minigames.js?v=68"></script>
   <script defer src="js/pronunciation.js?v=66"></script>
-  <script defer src="js/app.js?v=66"></script>
+  <script defer src="js/app.js?v=68"></script>
 </body>
 
 </html>
