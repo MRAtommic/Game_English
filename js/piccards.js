@@ -314,6 +314,10 @@
     check: {
       bg: "#DCFCE7",
       draw: '<circle cx="40" cy="40" r="22" fill="#22C55E"/><path d="M29 40 L37 48 L52 32" stroke="#FFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+    },
+    trash: {
+      bg: "#F1F5F9",
+      draw: '<rect x="27" y="29" width="26" height="31" rx="4" fill="#64748B"/><rect x="23" y="23" width="34" height="5" rx="2.5" fill="#475569"/><rect x="34" y="18" width="12" height="5" rx="2" fill="#475569"/><line x1="34" y1="36" x2="34" y2="53" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round"/><line x1="40" y1="36" x2="40" y2="53" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round"/><line x1="46" y1="36" x2="46" y2="53" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round"/>'
     }
   };
 
@@ -325,7 +329,7 @@
     ["rice", /\b(rice|sticky rice|porridge|bowl|noodle|soup|curry)\b|米饭|面条|饺子|ข้าว|ก๋วยเตี๋ยว|ซุป|แกง/i],
     ["fruit", /\b(fruit|apple|mango|banana|orange|salad|vegetable|fresh)\b|水果|新鲜|สดใหม่|ผลไม้|ผัก|ของสด|อาหารสด|สลัด/i],
     ["cake", /\b(cake|sweet|dessert|sugar|bakery|bread|cookie|snack)\b|เค้ก|ขนม|หวาน|น้ำตาล|ปัง/i],
-    ["food", /\b(eat|food|meal|breakfast|lunch|dinner|delicious|hungry|menu|restaurant|kitchen|cook|chef|dish|plate|meat|chicken|fish)\b|菜单|服务员|好吃|餐厅|筷子|味道|地道|吃|ตะเกียบ|รสชาติ|อาหาร|กิน|มื้อ|อร่อย|หิว|ครัว|ปรุง/i],
+    ["food", /\b(eat|food|meal|breakfast|lunch|dinner|delicious|hungry|menu|restaurant|kitchen|cook|chef|dish|plate|meat|chicken|fish|nutrition|diet|nutrient)\b|菜单|服务员|好吃|餐厅|筷子|味道|地道|吃|ตะเกียบ|รสชาติ|อาหาร|โภชนาการ|กิน|มื้อ|อร่อย|หิว|ครัว|ปรุง/i],
     ["sun", /\b(sun|sunny|hot|warm|morning|day|bright|summer|solar)\b|晴天|夏天|暖和|早上|太阳|ร้อน|อบอุ่น|แดด|อาทิตย์|ตอนเช้า|สว่าง/i],
     ["moon", /\b(moon|night|sleep|dark|evening|dream|midnight)\b|晚安|睡觉|晚上|月亮|กลางคืน|หลับ|นอน|มืด|ความฝัน|พระจันทร์/i],
     ["star", /\b(star|galaxy|space|special|favorite|best|great|awesome)\b|推荐|机会|แนะนำ|โอกาส|ดวงดาว|พิเศษ|ยอดเยี่ยม|โปรด/i],
@@ -346,7 +350,8 @@
     ["map", /\b(map|location|direction|landmark|destination|route|gps|navigation|lost|way|north|south|east|west)\b|地图|哪里|左|右|直走|แผนที่|ทิศทาง|เส้นทาง|ตำแหน่ง|หลงทาง/i],
     ["compass", /\b(explore|adventure|guide|compass|tour|journey)\b|旅游|导游|สำรวจ|ผจญภัย|นำทาง|ท่องเที่ยว/i],
     ["ticket", /\b(ticket|passport|visa|boarding pass|coupon|voucher)\b|护照|签证|门票|ตั๋ว|พาสปอร์ต|หนังสือเดินทาง|วีซ่า|คูปอง/i],
-    ["house", /\b(house|home|room|hotel|roof|door|gate)\b|酒店|房间|家|บ้าน|ห้อง|โรงแรม|ประตู|หลังคา/i],
+    ["trash", /\b(trash|garbage|waste|rubbish|litter)\b|垃圾|ขยะ/i],
+    ["house", /\b(house|home|room|hotel|roof|door|gate|lease|rent|rental|apartment)\b|酒店|房间|家|สัญญาเช่า|เช่าระยะยาว|บ้าน|ห้อง|โรงแรม|ประตู|หลังคา/i],
     ["building", /\b(building|city|town|office|tower|mall|apartment|condo)\b|公司|办公室|城市|ตึก|อาคาร|เมือง|สำนักงาน|ห้าง|คอนโด/i],
     ["bed", /\b(bed|bedroom|pillow|blanket|rest|nap|stay)\b|休息|床|เตียง|หมอน|ผ้าห่ม|พักผ่อน|งีบ/i],
     ["chair", /\b(chair|sofa|desk|table|furniture|sit)\b|坐|桌子|เก้าอี้|โซฟา|โต๊ะ|เฟอร์นิเจอร์|นั่ง/i],
@@ -364,7 +369,7 @@
     ["card", /\b(card|credit|debit|wallet|account|receipt|bill|invoice)\b|买单|结账|信用卡|支付宝|บัตร|กระเป๋าเงิน|บัญชี|ใบเสร็จ|บิล/i],
     ["bag", /\b(bag|luggage|suitcase|backpack|shop|shopping|buy|sell|store|market)\b|袋子|买|卖|商店|行李|包|市场|ถุง|กระเป๋า|สัมภาระ|ซื้อ|ขาย|ตลาด|ร้าน/i],
     ["gift", /\b(gift|present|surprise|reward|bonus|birthday|celebrate)\b|免费|划算|礼物|惊喜|ฟรี|คุ้มค่า|ของขวัญ|เซอร์ไพรส์|รางวัล|วันเกิด|ฉลอง/i],
-    ["shirt", /\b(shirt|t-shirt|clothes|dress|pants|coat|fashion|wear|outfit|hat|shoe)\b|衣服|尺码|穿|颜色|号码|เสื้อผ้า|กางเกง|ชุด|สวมใส่|หมวก|รองเท้า/i],
+    ["shirt", /\b(shirt|t-shirt|clothes|dress|pants|coat|fashion|wear|outfit|hat|shoe|laundry|towel)\b|衣服|尺码|穿|颜色|号码|ซักผ้า|ผ้าที่ซัก|ผ้าเช็ดตัว|เสื้อผ้า|กางเกง|ชุด|สวมใส่|หมวก|รองเท้า/i],
     ["hospital", /\b(hospital|clinic|doctor|nurse|emergency|ambulance|patient)\b|医院|医生|护士|โรงพยาบาล|คลินิก|คุณหมอ|แพทย์|พยาบาล|ฉุกเฉิน/i],
     ["medicine", /\b(medicine|pill|drug|vitamin|vaccine|pharmacy|sick|pain|health)\b|吃药|药店|感冒|头疼|肚子疼|疼|生病|健康|ยารักษา|กินยา|วิตามิน|วัคซีน|ป่วย|เจ็บ|สุขภาพ/i],
     ["heart", /\b(heart|love|care|caring|kind|friendly|pulse|thank|thanks|thank you|grateful)\b|谢谢|感谢|照顾|爱|喜欢|ดูแล|ขอบคุณ|ขอบใจ|หัวใจ|ความรัก|ห่วงใย|ใจดี/i],

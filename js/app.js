@@ -2490,7 +2490,7 @@
   function initVocabFilter() {
     var sel = $("vocabUnitFilter");
     if (!sel) return;
-    sel.innerHTML = '<option value="all">ทุกหมวดหมู่ (' + getAllWords().length + " คำ)</option>";
+    sel.innerHTML = '<option value="all">ทุกหมวดหมู่ (' + (DATA.categories || []).length + ' หมวด • ' + getUniqueWordCount() + " คำ)</option>";
     (DATA.categories || []).forEach(function (cat) {
       var opt = document.createElement("option");
       opt.value = cat.id;

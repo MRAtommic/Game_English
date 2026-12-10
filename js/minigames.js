@@ -480,7 +480,7 @@
   function runWordRainGame(ctx) {
     var audio = getAudio();
     var pool = ctx.words.length >= 6 ? ctx.words : ctx.allCatWords;
-    var distPool = ctx.allCatWords.length >= 8 ? ctx.allCatWords : pool;
+    var distPool = pool.length >= 6 ? pool : ctx.allCatWords;
     var totalRounds = Math.min(15, Math.max(8, pool.length));
     var queue = shuffle(pool).slice(0, totalRounds);
 
@@ -649,19 +649,24 @@
   function runHangmanGame(ctx) {
     var audio = getAudio();
     var catId = ctx.cat.id;
-    var pool = ctx.words.concat(ctx.allCatWords);
     var seen = {};
     var cleanWords = [];
-    pool.forEach(function (w) {
-      if (!w || !w.word || seen[w.id]) return;
-      var guessSrc = w.pinyin ? stripPinyinTones(w.pinyin).replace(/[^A-Za-z]/g, "") : w.word.trim();
-      if (/^[A-Za-z]{3,12}$/.test(guessSrc)) {
-        seen[w.id] = true;
-        cleanWords.push(w);
-      }
-    });
+    function collectHangmanWords(srcList) {
+      (srcList || []).forEach(function (w) {
+        if (!w || !w.word || seen[w.id]) return;
+        var guessSrc = w.pinyin ? stripPinyinTones(w.pinyin).replace(/[^A-Za-z]/g, "") : w.word.trim();
+        if (/^[A-Za-z]{3,12}$/.test(guessSrc)) {
+          seen[w.id] = true;
+          cleanWords.push(w);
+        }
+      });
+    }
+    collectHangmanWords(ctx.words);
+    if (cleanWords.length < 4) {
+      collectHangmanWords(ctx.allCatWords);
+    }
     if (cleanWords.length < 3) {
-      pool.forEach(function (w) {
+      ctx.words.concat(ctx.allCatWords).forEach(function (w) {
         if (!w || !w.word || seen[w.id]) return;
         var alphaOnly = (w.pinyin ? stripPinyinTones(w.pinyin) : w.word).replace(/[^A-Za-z]/g, "");
         if (alphaOnly.length >= 2 && alphaOnly.length <= 14) {
@@ -890,7 +895,7 @@
     var audio = getAudio();
     var catId = ctx.cat.id;
     var pool = ctx.words.length >= 6 ? ctx.words : ctx.allCatWords;
-    var distPool = ctx.allCatWords.length >= 8 ? ctx.allCatWords : pool;
+    var distPool = pool.length >= 6 ? pool : ctx.allCatWords;
     var totalRounds = Math.min(15, Math.max(10, pool.length));
     var questions = shuffle(pool).slice(0, totalRounds);
 
@@ -1069,7 +1074,7 @@
     var audio = getAudio();
     var catId = ctx.cat.id;
     var pool = ctx.words.length >= 6 ? ctx.words : ctx.allCatWords;
-    var distPool = ctx.allCatWords.length >= 8 ? ctx.allCatWords : pool;
+    var distPool = pool.length >= 6 ? pool : ctx.allCatWords;
     var totalRounds = Math.min(8, Math.max(5, pool.length));
     var targets = pickVisualWords(pool, totalRounds, catId);
 
