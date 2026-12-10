@@ -653,12 +653,60 @@
 
   // 4. Interactive Chinese Story Scenes
   zh.STORY_SCENES_META = {
-    "zh-story-tea": { img: "assets/stories/cafe.jpg", tint: "rgba(225, 29, 72, 0.16)" },
-    "zh-story-hotel": { img: "assets/stories/hotel.jpg", tint: "rgba(15, 118, 110, 0.18)" },
-    "zh-story-subway": { img: "assets/stories/airport.jpg", tint: "rgba(2, 132, 199, 0.18)" },
-    "zh-story-market": { img: "assets/stories/market.jpg", tint: "rgba(217, 119, 6, 0.18)" },
-    "zh-story-train": { img: "assets/stories/airport.jpg", tint: "rgba(37, 99, 235, 0.16)" },
-    "zh-story-clinic": { img: "assets/stories/hospital.jpg", tint: "rgba(5, 150, 105, 0.16)" }
+    "zh-story-tea": {
+      img: "assets/stories/cafe.jpg",
+      tint: "linear-gradient(135deg, rgba(225,29,72,0.22) 0%, rgba(251,113,133,0.08) 55%, rgba(15,23,42,0.44) 100%)",
+      shirt: "#E11D48",
+      pants: "#1E293B",
+      hair: "#1F1918",
+      skin: "#F7D2B3",
+      prop: "menu"
+    },
+    "zh-story-hotel": {
+      img: "assets/stories/hotel.jpg",
+      tint: "linear-gradient(135deg, rgba(15,118,110,0.22) 0%, rgba(45,212,191,0.08) 55%, rgba(15,23,42,0.46) 100%)",
+      shirt: "#0F766E",
+      pants: "#0F172A",
+      hair: "#271C19",
+      skin: "#F6CBA8",
+      prop: "badge"
+    },
+    "zh-story-subway": {
+      img: "assets/stories/airport.jpg",
+      tint: "linear-gradient(135deg, rgba(2,132,199,0.22) 0%, rgba(56,189,248,0.08) 55%, rgba(15,23,42,0.44) 100%)",
+      shirt: "#0284C7",
+      pants: "#1E3A8A",
+      hair: "#1C1917",
+      skin: "#F5C9A5",
+      prop: "folder"
+    },
+    "zh-story-market": {
+      img: "assets/stories/market.jpg",
+      tint: "linear-gradient(135deg, rgba(217,119,6,0.24) 0%, rgba(245,158,11,0.08) 55%, rgba(24,14,10,0.48) 100%)",
+      shirt: "#D97706",
+      pants: "#27272A",
+      hair: "#2C1D15",
+      skin: "#F2C099",
+      prop: "menu"
+    },
+    "zh-story-train": {
+      img: "assets/stories/airport.jpg",
+      tint: "linear-gradient(135deg, rgba(37,99,235,0.22) 0%, rgba(96,165,250,0.08) 55%, rgba(15,23,42,0.46) 100%)",
+      shirt: "#1D4ED8",
+      pants: "#1E293B",
+      hair: "#1F1918",
+      skin: "#F6CBA8",
+      prop: "suitcase"
+    },
+    "zh-story-clinic": {
+      img: "assets/stories/hospital.jpg",
+      tint: "linear-gradient(135deg, rgba(5,150,105,0.20) 0%, rgba(52,211,153,0.08) 55%, rgba(15,23,42,0.42) 100%)",
+      shirt: "#F8FAFC",
+      pants: "#0F766E",
+      hair: "#271C19",
+      skin: "#F7D2B3",
+      prop: "badge"
+    }
   };
 
   zh.stories = [

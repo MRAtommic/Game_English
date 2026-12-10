@@ -3845,6 +3845,7 @@
     currentLesson.checked = false;
     currentLesson.selection = null;
     currentLesson.idleTicks = 0;
+    AUDIO.stopSpeaking();
     $("feedbackBanner").hidden = true;
     $("lessonFooter").className = "lesson-footer";
     $("lessonFooter").hidden = ex.type !== "intro" && ex.type !== "grammar-teach";
@@ -5124,8 +5125,7 @@
       });
       $("feedbackDetail").textContent = correctLabel;
       if (ex.type === "sentence") {
-        AUDIO.speakEnglish(ex.sentence.words.join(" "), false);
-        AUDIO.speakThai(correctLine, 1800);
+        AUDIO.speakEnglishThenThai(ex.sentence.words.join(" "), correctLine, false);
       } else {
         AUDIO.speakThai(correctLine, 0);
       }
@@ -5192,8 +5192,7 @@
         });
       $("feedbackDetail").textContent = correctLabel + (willRequeue ? " • เดี๋ยวท้ายด่านบักแหล่พากลับมาแก้ตัวอีกทีนะ!" : "");
       if (ex.type === "sentence") {
-        AUDIO.speakEnglish(ex.sentence.words.join(" "), false);
-        AUDIO.speakThai(wrongLine, 1800);
+        AUDIO.speakEnglishThenThai(ex.sentence.words.join(" "), wrongLine, false);
       } else {
         AUDIO.speakThai(wrongLine, 0);
       }
@@ -6044,12 +6043,43 @@
     var meta = metaMap[story.id] || { img: "assets/stories/airport.jpg", tint: "none" };
     var scene = story.scenes[sceneIdx];
     var npcLabel = scene ? scene.npcName.split("(")[0].trim() : "NPC";
+    var playerSvg = typeof ASSISTANT.getFullBodySvg === "function"
+      ? ASSISTANT.getFullBodySvg(mood || "happy", state.equippedOutfit)
+      : ASSISTANT.getAvatarSvg(mood || "happy", state.equippedOutfit);
+    var npcSvg = typeof DATA.getStoryNpcFullBodySvg === "function"
+      ? DATA.getStoryNpcFullBodySvg(story.id)
+      : "";
+    var isEntrance = !mood || mood === "happy";
 
     stage.innerHTML =
       '<img class="story-bg-photo" src="' + meta.img + '" alt="" />' +
       '<div class="story-light-overlay" style="background:' + meta.tint + '"></div>' +
       '<div class="story-floor-vignette"></div>' +
-      '<span class="story-scene-badge">' + escapeHtml(npcLabel) + " • ฉาก " + (sceneIdx + 1) + "/" + story.scenes.length + "</span>";
+      '<span class="story-scene-badge">' + escapeHtml(npcLabel) + " • ฉาก " + (sceneIdx + 1) + "/" + story.scenes.length + "</span>" +
+      '<div class="story-particles">' +
+        '<span class="story-mote m1"></span><span class="story-mote m2"></span>' +
+        '<span class="story-mote m3"></span><span class="story-mote m4"></span>' +
+        '<span class="story-mote m5"></span>' +
+      "</div>" +
+      '<div class="story-stage-actors">' +
+        '<div class="story-actor story-actor-player' + (isEntrance ? " is-walking" : "") + '">' +
+          '<div class="story-actor-full">' + playerSvg + "</div>" +
+          '<span class="story-actor-tag">' + escapeHtml(getCharName()) + "</span>" +
+        "</div>" +
+        '<div class="story-actor story-actor-npc' + (isEntrance ? " is-walking-npc" : "") + '">' +
+          '<div class="story-actor-full">' + npcSvg + "</div>" +
+          '<span class="story-actor-tag is-npc">' + escapeHtml(npcLabel) + "</span>" +
+        "</div>" +
+      "</div>";
+
+    if (isEntrance) {
+      setTimeout(function () {
+        var actors = stage.querySelectorAll(".story-actor");
+        actors.forEach(function (a) {
+          a.classList.remove("is-walking", "is-walking-npc");
+        });
+      }, 1550);
+    }
   }
 
   function renderStoryScene() {
@@ -7485,19 +7515,51 @@
     });
   }
 
+  function resolveGrammarSpeakTarget(rawPrompt) {
+    var raw = String(rawPrompt || "").trim();
+    if (!raw) return null;
+    var hasThai = /[\u0E00-\u0E7F]/.test(raw);
+    if (!hasThai) {
+      // Pure English or Chinese sentence: replace blanks with a natural pause (not "dot dot dot")
+      var cleanForeign = raw.replace(/_{2,}/g, ", ").replace(/\s{2,}/g, " ").trim();
+      return { lang: "target", text: cleanForeign, label: "ฟังเสียงประโยค" };
+    }
+    // Thai prompt with Chinese target word/phrase (e.g. "ทำไมคำว่า 你好 (nǐ + hǎo)...")
+    var zhMatch = raw.match(/[\u4E00-\u9FFF][\u4E00-\u9FFF，。？！\s]{0,24}/);
+    if (zhMatch && zhMatch[0].trim()) {
+      var zhText = zhMatch[0].trim();
+      return { lang: "target", text: zhText, label: 'ฟังเสียงคำว่า "' + zhText + '"' };
+    }
+    // Thai prompt with quoted English target word (e.g. "คำว่า 'Sun' (พระอาทิตย์)...")
+    var enQuoteMatch = raw.match(/['"“]([A-Za-z][A-Za-z\s'-]{0,28})['"”]/);
+    if (enQuoteMatch && enQuoteMatch[1].trim()) {
+      var enWord = enQuoteMatch[1].trim();
+      return { lang: "target", text: enWord, label: 'ฟังเสียงคำว่า "' + enWord + '"' };
+    }
+    // Pure Thai question (e.g. "10,000 ภาษาอังกฤษอ่านว่าอะไร?", "ข้อใดพูดถูกไวยากรณ์จีน?")
+    var cleanThai = raw.replace(/_{2,}/g, " ช่องว่าง ").replace(/\s{2,}/g, " ").trim();
+    return { lang: "th", text: cleanThai, label: "ฟังเสียงโจทย์ (ภาษาไทย)" };
+  }
+
   function renderGrammarMcExercise(stage, ex) {
-    var cleanSpeakPrompt = String(ex.q || "").replace(/_{2,}/g, " ... ");
+    var speakTarget = resolveGrammarSpeakTarget(ex.q);
     stage.innerHTML =
       '<div class="exercise-prompt-label">เลือกคำที่ถูกต้องเพื่อแต่งประโยค</div>' +
       (ex.sit ? '<div class="intro-situation-pill">กรณีใช้: ' + ex.sit + "</div>" : "") +
       '<h2 class="exercise-title">' + ex.q + "</h2>" +
       (ex.qTh ? '<p class="grammar-q-th">' + ex.qTh + "</p>" : "") +
-      '<div class="grammar-mc-audio-row"><button type="button" class="btn btn-outline btn-xs" id="btnGrammarMcSpeak">ฟังเสียงโจทย์</button></div>' +
+      (speakTarget
+        ? '<div class="grammar-mc-audio-row"><button type="button" class="btn btn-outline btn-xs" id="btnGrammarMcSpeak">' + escapeHtml(speakTarget.label) + "</button></div>"
+        : "") +
       '<div class="options-grid" id="mcOptionsGrid"></div>';
 
-    if ($("btnGrammarMcSpeak")) {
+    if ($("btnGrammarMcSpeak") && speakTarget) {
       $("btnGrammarMcSpeak").addEventListener("click", function () {
-        AUDIO.speakEnglish(cleanSpeakPrompt, false);
+        if (speakTarget.lang === "th") {
+          AUDIO.speakThai(speakTarget.text, 0);
+        } else {
+          AUDIO.speakEnglish(speakTarget.text, false);
+        }
       });
     }
 

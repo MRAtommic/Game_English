@@ -19,6 +19,8 @@
   var speakTimer = null;
   var activeUtterance = null;
   var activeAudioEl = null;
+  var activeAudioCancel = null;
+  var speechGen = 0;
   var speakingResetTimer = null;
   var voicePackMap = {};
   var enAudioUrlCache = {};
@@ -28,9 +30,7 @@
   function cancelSynthIfBusy() {
     if (!("speechSynthesis" in window)) return;
     try {
-      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-        window.speechSynthesis.cancel();
-      }
+      window.speechSynthesis.cancel();
     } catch (e) {}
   }
 
@@ -69,8 +69,16 @@
   loadVoicePackManifest();
 
   function stopAudioElement() {
+    if (activeAudioCancel) {
+      var cancelFn = activeAudioCancel;
+      activeAudioCancel = null;
+      try { cancelFn(); } catch (e) {}
+    }
     if (activeAudioEl) {
       try {
+        activeAudioEl.onplaying = null;
+        activeAudioEl.onended = null;
+        activeAudioEl.onerror = null;
         activeAudioEl.pause();
         activeAudioEl.currentTime = 0;
       } catch (e) {}
@@ -78,9 +86,10 @@
     }
   }
 
-  function playAudioFile(src, rate, onEnd, onFail) {
+  function playAudioFile(src, rate, onEnd, onFail, gen) {
     try {
       stopAudioElement();
+      var myGen = typeof gen === "number" ? gen : speechGen;
       var audio = getCachedAudio(src);
       var settled = false;
       var started = false;
@@ -93,14 +102,33 @@
         }
       }
 
+      function detachHandlers() {
+        audio.onplaying = null;
+        audio.onended = null;
+        audio.onerror = null;
+      }
+
+      activeAudioCancel = function () {
+        settled = true;
+        clearStartTimer();
+        detachHandlers();
+        try {
+          audio.pause();
+          audio.currentTime = 0;
+        } catch (e) {}
+      };
+
       function failOnce() {
         if (settled) return;
         settled = true;
         clearStartTimer();
+        detachHandlers();
         if (activeAudioEl === audio) {
           try { audio.pause(); } catch (e) {}
           activeAudioEl = null;
         }
+        activeAudioCancel = null;
+        if (myGen !== speechGen) return;
         if (onFail) onFail();
       }
 
@@ -111,21 +139,28 @@
       activeAudioEl = audio;
 
       audio.onplaying = function () {
+        if (settled || myGen !== speechGen) {
+          try { audio.pause(); } catch (e) {}
+          return;
+        }
         started = true;
         clearStartTimer();
       };
       audio.onended = function () {
         clearStartTimer();
+        detachHandlers();
         if (settled) return;
         settled = true;
         if (activeAudioEl === audio) activeAudioEl = null;
+        activeAudioCancel = null;
+        if (myGen !== speechGen) return;
         if (onEnd) onEnd();
       };
       audio.onerror = failOnce;
 
       // Give local/network audio enough startup headroom before falling back
       startTimer = setTimeout(function () {
-        if (!started) failOnce();
+        if (!started && !settled && myGen === speechGen) failOnce();
       }, 1200);
 
       var playPromise = audio.play();
@@ -134,7 +169,7 @@
       }
       return true;
     } catch (e) {
-      if (onFail) onFail();
+      if (onFail && (typeof gen !== "number" || gen === speechGen)) onFail();
       return false;
     }
   }
@@ -391,8 +426,12 @@
       .filter(Boolean);
   }
 
-  function speakEnglishWithSynth(text, slow, skipCancel) {
-    if (!("speechSynthesis" in window) || !text) return;
+  function speakEnglishWithSynth(text, slow, skipCancel, onEnd, gen) {
+    var myGen = typeof gen === "number" ? gen : speechGen;
+    if (!("speechSynthesis" in window) || !text) {
+      if (onEnd && myGen === speechGen) onEnd();
+      return;
+    }
     try {
       if (!skipCancel) cancelSynthIfBusy();
       if (window.speechSynthesis.paused) window.speechSynthesis.resume();
@@ -411,10 +450,20 @@
         ? 0.95
         : (voiceGender === "female" && voice && isMaleVoiceName(voice.name) && !naturalEn ? 1.08 : 1);
       utter.volume = 1;
+      if (onEnd) {
+        var ended = false;
+        var doneOnce = function () {
+          if (ended) return;
+          ended = true;
+          if (myGen === speechGen) onEnd();
+        };
+        utter.onend = doneOnce;
+        utter.onerror = doneOnce;
+      }
       activeUtterance = utter;
       window.speechSynthesis.speak(utter);
     } catch (e) {
-      // Ignore speech errors
+      if (onEnd && myGen === speechGen) onEnd();
     }
   }
 
@@ -495,8 +544,12 @@
     return zhVoices[0];
   }
 
-  function speakChineseWithSynth(cleanText, slow, skipCancel) {
-    if (!("speechSynthesis" in window) || !cleanText) return;
+  function speakChineseWithSynth(cleanText, slow, skipCancel, onEnd, gen) {
+    var myGen = typeof gen === "number" ? gen : speechGen;
+    if (!("speechSynthesis" in window) || !cleanText) {
+      if (onEnd && myGen === speechGen) onEnd();
+      return;
+    }
     try {
       if (!skipCancel) cancelSynthIfBusy();
       if (window.speechSynthesis.paused) window.speechSynthesis.resume();
@@ -509,20 +562,35 @@
       var isMaleZh = voice && /yunxi|yunyang|yunjian|yunze|kangkang|male/i.test(voice.name);
       utter.pitch = voiceGender === "male" && !isMaleZh ? 0.95 : 1;
       utter.volume = 1;
+      if (onEnd) {
+        var ended = false;
+        var doneOnce = function () {
+          if (ended) return;
+          ended = true;
+          if (myGen === speechGen) onEnd();
+        };
+        utter.onend = doneOnce;
+        utter.onerror = doneOnce;
+      }
       activeUtterance = utter;
       window.speechSynthesis.speak(utter);
-    } catch (e) {}
+    } catch (e) {
+      if (onEnd && myGen === speechGen) onEnd();
+    }
   }
 
-  function speakChinese(text, slow) {
+  function speakChinese(text, slow, onEnd) {
     if (typeof window.onLingoEnglishSpoken === "function") {
       window.onLingoEnglishSpoken(text);
     }
     if (!text) return;
+    speechGen += 1;
+    var myGen = speechGen;
     if (speakTimer) {
       clearTimeout(speakTimer);
       speakTimer = null;
     }
+    notifySpeaking(false);
     stopAudioElement();
     cancelSynthIfBusy();
 
@@ -535,27 +603,31 @@
       ? (voicePackMap["zh-male:" + cleanText] || voicePackMap["zh:" + cleanText] || voicePackMap["zh-female:" + cleanText])
       : (voicePackMap["zh-female:" + cleanText] || voicePackMap["zh:" + cleanText]);
     if (packSrc) {
-      playAudioFile(packSrc, rate, null, function () {
-        speakChineseWithSynth(cleanText, slow);
-      });
+      playAudioFile(packSrc, rate, onEnd || null, function () {
+        if (myGen !== speechGen) return;
+        speakChineseWithSynth(cleanText, slow, false, onEnd, myGen);
+      }, myGen);
       return;
     }
-    speakChineseWithSynth(cleanText, slow, true);
+    speakChineseWithSynth(cleanText, slow, true, onEnd, myGen);
   }
 
-  function speakEnglish(text, slow) {
+  function speakEnglish(text, slow, onEnd) {
     if (isChineseText(text)) {
-      speakChinese(text, slow);
+      speakChinese(text, slow, onEnd);
       return;
     }
     if (typeof window.onLingoEnglishSpoken === "function") {
       window.onLingoEnglishSpoken(text);
     }
     if (!text) return;
+    speechGen += 1;
+    var myGen = speechGen;
     if (speakTimer) {
       clearTimeout(speakTimer);
       speakTimer = null;
     }
+    notifySpeaking(false);
     stopAudioElement();
     cancelSynthIfBusy();
 
@@ -572,14 +644,25 @@
     var enVoice = pickBestEnglishVoice();
     var useMaleSynthOverPack = voiceGender === "male" && !enMalePackMatched && enVoice && isMaleVoiceName(enVoice.name) && isVoiceNatural(enVoice);
     if (packSrc && !useMaleSynthOverPack) {
-      playAudioFile(packSrc, rate, null, function () {
-        speakEnglishWithSynth(cleanText, slow);
-      });
+      playAudioFile(packSrc, rate, onEnd || null, function () {
+        if (myGen !== speechGen) return;
+        speakEnglishWithSynth(cleanText, slow, false, onEnd, myGen);
+      }, myGen);
       return;
     }
 
     // 2) Instant Web Speech Synthesis (local/neural browser voice, 0ms network wait, no ORB-blocked external audio)
-    speakEnglishWithSynth(cleanText, slow, true);
+    speakEnglishWithSynth(cleanText, slow, true, onEnd, myGen);
+  }
+
+  function speakEnglishThenThai(enText, thText, slow) {
+    if (!enText) {
+      if (thText) speakThai(thText, 0);
+      return;
+    }
+    speakEnglish(enText, Boolean(slow), function () {
+      if (thText) speakThai(thText, 220);
+    });
   }
 
   function speakThaiWithSynth(cleaned) {
@@ -632,6 +715,8 @@
   function speakThai(text, delayMs, force) {
     if (!text) return;
     if (!force && (!soundEnabled || !baklaeVoiceEnabled)) return;
+    speechGen += 1;
+    var myGen = speechGen;
     if (speakTimer) {
       clearTimeout(speakTimer);
       speakTimer = null;
@@ -652,6 +737,7 @@
     }
 
     function doSpeak() {
+      if (myGen !== speechGen) return;
       stopAudioElement();
       cancelSynthIfBusy();
       var packHit = lookupThaiPack(cleaned);
@@ -666,8 +752,9 @@
         playAudioFile(
           packHit.src,
           getSpeechRate(),
-          function () { notifySpeaking(false); },
-          function () { speakThaiWithSynth(cleaned); }
+          function () { if (myGen === speechGen) notifySpeaking(false); },
+          function () { if (myGen === speechGen) speakThaiWithSynth(cleaned); },
+          myGen
         );
         return;
       }
@@ -682,6 +769,7 @@
   }
 
   function stopSpeaking() {
+    speechGen += 1;
     notifySpeaking(false);
     stopAudioElement();
     if (speakTimer) {
@@ -807,6 +895,7 @@
     speakEnglish: speakEnglish,
     speakChinese: speakChinese,
     speakThai: speakThai,
+    speakEnglishThenThai: speakEnglishThenThai,
     isChineseText: isChineseText,
     stopSpeaking: stopSpeaking,
     setSoundEnabled: setSoundEnabled,

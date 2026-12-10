@@ -829,7 +829,15 @@
   };
 
   window.LINGO_DATA.getStoryNpcFullBodySvg = function (storyId) {
-    var cfg = window.LINGO_DATA.STORY_SCENES_META[storyId] || window.LINGO_DATA.STORY_SCENES_META["story-airport"];
+    var metaMap = window.LINGO_DATA.STORY_SCENES_META || {};
+    var raw = metaMap[storyId] || metaMap["story-airport"] || {};
+    var cfg = {
+      shirt: raw.shirt || "#0F766E",
+      pants: raw.pants || "#1E293B",
+      hair: raw.hair || "#2D1E17",
+      skin: raw.skin || "#F6CBA8",
+      prop: raw.prop || "menu"
+    };
     var propSvg = "";
     if (cfg.prop === "camera") {
       propSvg = '<rect x="50" y="92" width="20" height="13" rx="3" fill="#1E293B" stroke="#94A3B8" stroke-width="1.2"/><circle cx="60" cy="98.5" r="3.6" fill="#38BDF8"/>';

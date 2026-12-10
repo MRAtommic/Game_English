@@ -124,7 +124,11 @@ async function run() {
     // 1. Mobile 375x812 viewport check
     await cdp.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 812, deviceScaleFactor: 2, mobile: true });
     await cdp.send("Page.navigate", { url: `http://127.0.0.1:${HTTP_PORT}/?nocache=e2e` });
-    await sleep(900);
+    for (let w = 0; w < 25; w++) {
+      await sleep(250);
+      const readyCount = await cdp.eval(`document.querySelectorAll('#unitsContainer .unit-summary-card').length`);
+      if (readyCount > 0) break;
+    }
 
     const mobileEnAudit = await cdp.eval(`(() => {
       const boxes = ['.brand', '#targetLangControl', '#langMenuBtn', '#btnSoundToggle', '#btnThemeToggle', '#btnGuestRename'].map(sel => {
@@ -153,6 +157,10 @@ async function run() {
 
     assert(mobileEnAudit.scrollWidth <= mobileEnAudit.innerWidth, `Mobile EN overflow: ${mobileEnAudit.scrollWidth} > ${mobileEnAudit.innerWidth}`);
     assert.strictEqual(mobileEnAudit.overlaps.length, 0, `Mobile header overlap detected: ${mobileEnAudit.overlaps.join(", ")}`);
+    if (mobileEnAudit.enUnitCount !== 32) {
+      const diag = await cdp.eval(`({ href: location.href, readyState: document.readyState, hasData: Boolean(window.LINGO_DATA), hasAudio: Boolean(window.LINGO_AUDIO), hasApp: Boolean(document.querySelector('#unitsContainer')) })`);
+      console.error("DIAG:", diag, "CDP errors:", cdp.errors);
+    }
     assert.strictEqual(mobileEnAudit.enUnitCount, 32, "Chrome Mobile rendered 32 EN unit cards");
 
     // 2. Click Chinese switch on Mobile & verify zero overlap + Pinyin rendering + Matrix tab
@@ -211,13 +219,45 @@ async function run() {
     assert.strictEqual(desktopAudit.storyCount, 6, "Desktop Story hub renders 6 Chinese stories");
     assert.strictEqual(desktopAudit.trapCount, 3, "Desktop Trap section renders 3 sets");
 
+    // 4. Verify Story Stage renders BOTH animated Player & NPC full-body characters (ZH + EN)
+    await cdp.eval(`document.querySelector('#storyCardsGrid .story-card-btn')?.click();`);
+    await sleep(250);
+    const zhStoryActors = await cdp.eval(`(() => {
+      const p = document.querySelector('#storyVisualStage .story-actor-player svg');
+      const n = document.querySelector('#storyVisualStage .story-actor-npc svg');
+      const pr = p ? p.getBoundingClientRect() : null;
+      const nr = n ? n.getBoundingClientRect() : null;
+      return {
+        hasPlayer: Boolean(pr && pr.width > 20 && pr.height > 20),
+        hasNpc: Boolean(nr && nr.width > 20 && nr.height > 20)
+      };
+    })()`);
+    assert(zhStoryActors.hasPlayer && zhStoryActors.hasNpc, "ZH Story scene renders both Player and NPC characters");
+
+    await cdp.eval(`document.querySelector('[data-target-lang="en"]').click(); document.getElementById('tabStory').click();`);
+    await sleep(200);
+    await cdp.eval(`document.querySelector('#storyCardsGrid .story-card-btn')?.click();`);
+    await sleep(250);
+    const enStoryActors = await cdp.eval(`(() => {
+      const p = document.querySelector('#storyVisualStage .story-actor-player svg');
+      const n = document.querySelector('#storyVisualStage .story-actor-npc svg');
+      const pr = p ? p.getBoundingClientRect() : null;
+      const nr = n ? n.getBoundingClientRect() : null;
+      return {
+        hasPlayer: Boolean(pr && pr.width > 20 && pr.height > 20),
+        hasNpc: Boolean(nr && nr.width > 20 && nr.height > 20)
+      };
+    })()`);
+    assert(enStoryActors.hasPlayer && enStoryActors.hasNpc, "EN Story scene renders both Player and NPC characters");
+
     // Ignore harmless 404/network log if favicon/telemetry not configured offline; verify 0 JS exceptions
     assert.strictEqual(cdp.errors.length, 0, "Zero Chrome console/runtime errors: " + cdp.errors.join("; "));
     console.log("CHROME HEADLESS E2E + MOBILE PIXEL QA PASSED:", {
       mobileEn: `${mobileEnAudit.innerWidth}px (0 overlaps, ${mobileEnAudit.enUnitCount} units)`,
       mobileZh: `${mobileZhAudit.innerWidth}px (0 overlaps, ${mobileZhAudit.zhUnitCount} units, row2 below brand: ${mobileZhAudit.targetRowBelowBrand})`,
       pinyinMatrixTiles: matrixCount,
-      desktop: `${desktopAudit.innerWidth}px (${desktopAudit.grammarCount} grammar, ${desktopAudit.storyCount} stories, ${desktopAudit.trapCount} traps)`
+      desktop: `${desktopAudit.innerWidth}px (${desktopAudit.grammarCount} grammar, ${desktopAudit.storyCount} stories, ${desktopAudit.trapCount} traps)`,
+      storyActors: { en: enStoryActors, zh: zhStoryActors }
     });
   } finally {
     if (cdp) cdp.close();
