@@ -5020,6 +5020,7 @@
   function checkExerciseAnswer(ex) {
     var isCorrect = false;
     var correctLabel = "";
+    var answerSpeechText = "";
 
     if (ex.type === "grammar-mc") {
       isCorrect = currentLesson.selection === ex.answer;
@@ -5034,7 +5035,7 @@
         else if (idx === currentLesson.selection && !isCorrect) card.classList.add("is-wrong");
       });
       if (speechClean && /[A-Za-z\u4e00-\u9fff]/.test(speechClean)) {
-        AUDIO.speakEnglish(speechClean, false);
+        answerSpeechText = speechClean;
       }
     } else if (ex.type === "tinglish-fix") {
       isCorrect = currentLesson.selection === ex.answerIdx;
@@ -5044,7 +5045,7 @@
         if (idx === ex.answerIdx) card.classList.add("is-correct");
         else if (idx === currentLesson.selection && !isCorrect) card.classList.add("is-wrong");
       });
-      if (ex.naturalEn) AUDIO.speakEnglish(ex.naturalEn, false);
+      if (ex.naturalEn) answerSpeechText = ex.naturalEn;
     } else if (ex.type === "mc-en-to-th" || ex.type === "listen") {
       isCorrect = currentLesson.selection === ex.word.id;
       var pickedEnToTh = (ex.options || []).find(function (o) { return o.id === currentLesson.selection; });
@@ -5066,7 +5067,7 @@
         if (id === ex.word.id) card.classList.add("is-correct");
         else if (id === currentLesson.selection && !isCorrect) card.classList.add("is-wrong");
       });
-      if (ex.fullSentence) AUDIO.speakEnglish(ex.fullSentence, false);
+      if (ex.fullSentence) answerSpeechText = ex.fullSentence;
     } else if (ex.type === "mc-th-to-en") {
       isCorrect = currentLesson.selection === ex.word.id;
       var pickedThToEn = (ex.options || []).find(function (o) { return o.id === currentLesson.selection; });
@@ -5160,7 +5161,9 @@
         south: "ถูกแล้วนะ!"
       });
       $("feedbackDetail").textContent = correctLabel;
-      if (ex.type === "sentence") {
+      if (answerSpeechText) {
+        AUDIO.speakEnglishThenThai(answerSpeechText, correctLine, false);
+      } else if (ex.type === "sentence" && ex.sentence && Array.isArray(ex.sentence.words)) {
         AUDIO.speakEnglishThenThai(ex.sentence.words.join(" "), correctLine, false);
       } else {
         AUDIO.speakThai(correctLine, 0);
@@ -5227,7 +5230,9 @@
           south: "คำตอบที่ถูกคือ:"
         });
       $("feedbackDetail").textContent = correctLabel + (willRequeue ? " • เดี๋ยวท้ายด่านบักแหล่พากลับมาแก้ตัวอีกทีนะ!" : "");
-      if (ex.type === "sentence") {
+      if (answerSpeechText) {
+        AUDIO.speakEnglishThenThai(answerSpeechText, wrongLine, false);
+      } else if (ex.type === "sentence" && ex.sentence && Array.isArray(ex.sentence.words)) {
         AUDIO.speakEnglishThenThai(ex.sentence.words.join(" "), wrongLine, false);
       } else {
         AUDIO.speakThai(wrongLine, 0);

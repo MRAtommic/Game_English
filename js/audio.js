@@ -51,7 +51,7 @@
   function loadVoicePackManifest() {
     if (voicePackLoaded || typeof fetch !== "function") return;
     voicePackLoaded = true;
-    fetch("./assets/audio/pack.json?v=77")
+    fetch("./assets/audio/pack.json?v=78")
       .then(function (res) {
         if (!res.ok) return null;
         return res.json();
@@ -164,7 +164,16 @@
       }, 1200);
 
       var playPromise = audio.play();
-      if (playPromise && typeof playPromise.catch === "function") {
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise.then(function () {
+          if (settled || myGen !== speechGen) {
+            try {
+              audio.pause();
+              audio.currentTime = 0;
+            } catch (e) {}
+          }
+        }).catch(failOnce);
+      } else if (playPromise && typeof playPromise.catch === "function") {
         playPromise.catch(failOnce);
       }
       return true;
@@ -738,6 +747,7 @@
 
     function doSpeak() {
       if (myGen !== speechGen) return;
+      var wasSynthActive = ("speechSynthesis" in window) && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
       stopAudioElement();
       cancelSynthIfBusy();
       var packHit = lookupThaiPack(cleaned);
@@ -758,7 +768,13 @@
         );
         return;
       }
-      speakThaiWithSynth(cleaned);
+      if (wasSynthActive) {
+        speakTimer = setTimeout(function () {
+          if (myGen === speechGen) speakThaiWithSynth(cleaned);
+        }, 60);
+      } else {
+        speakThaiWithSynth(cleaned);
+      }
     }
 
     if (typeof delayMs === "number" && delayMs > 0) {
