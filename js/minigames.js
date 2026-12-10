@@ -212,6 +212,25 @@
     return res;
   }
 
+  function buildShortChoiceMeanings(options) {
+    var list = Array.isArray(options) ? options : [];
+    var counts = {};
+    var shorts = list.map(function (o) {
+      var s = String((o && o.meaningTh) || "").trim();
+      var noParens = s.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim() || s;
+      var primary = noParens.split(/\s*\/\s*/)[0].trim();
+      var sh = primary.length >= 2 ? primary : noParens;
+      var k = sh.toLowerCase();
+      counts[k] = (counts[k] || 0) + 1;
+      return sh;
+    });
+    return list.map(function (o, i) {
+      var sh = shorts[i];
+      if (!sh || counts[sh.toLowerCase()] > 1) return String((o && o.meaningTh) || sh || "");
+      return sh;
+    });
+  }
+
   function getGameMeta(gameId) {
     for (var i = 0; i < GAMES.length; i++) {
       if (GAMES[i].id === gameId) return GAMES[i];
@@ -578,11 +597,12 @@
       var choicesEl = $("mgRainChoices");
       if (!choicesEl) return;
       choicesEl.innerHTML = "";
-      options.forEach(function (opt) {
+      var choiceLabels = buildShortChoiceMeanings(options);
+      options.forEach(function (opt, idx) {
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "mg-rain-btn";
-        btn.textContent = opt.meaningTh;
+        btn.textContent = choiceLabels[idx];
         btn.addEventListener("click", function () {
           if (roundLocked) return;
           roundLocked = true;

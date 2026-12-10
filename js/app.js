@@ -439,6 +439,32 @@
       .replace(/"/g, "&quot;");
   }
 
+  function stripChoiceMeaningExtras(raw) {
+    var s = String(raw || "").trim();
+    if (!s) return "";
+    var noParens = s.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+    if (!noParens) noParens = s;
+    var primary = noParens.split(/\s*\/\s*/)[0].trim();
+    return primary.length >= 2 ? primary : noParens;
+  }
+
+  function buildChoiceLabelMap(options) {
+    var list = Array.isArray(options) ? options : [];
+    var counts = {};
+    var shorts = list.map(function (o) {
+      var sh = stripChoiceMeaningExtras(o && o.meaningTh);
+      var key = sh.toLowerCase();
+      counts[key] = (counts[key] || 0) + 1;
+      return sh;
+    });
+    return list.map(function (o, i) {
+      var sh = shorts[i];
+      var key = sh.toLowerCase();
+      if (!sh || counts[key] > 1) return String((o && o.meaningTh) || sh || "");
+      return sh;
+    });
+  }
+
   function hasChineseChars(str) {
     return COURSE_UI ? COURSE_UI.hasChineseChars(str) : /[\u4e00-\u9fff]/.test(String(str || ""));
   }
@@ -4101,6 +4127,7 @@
     $("mcAudioRow").appendChild(b1);
 
     var grid = $("mcOptionsGrid");
+    var choiceLabels = buildChoiceLabelMap(ex.options);
     ex.options.forEach(function (opt, idx) {
       var btn = document.createElement("button");
       btn.type = "button";
@@ -4108,7 +4135,7 @@
       btn.setAttribute("data-opt-id", opt.id);
       btn.innerHTML =
         '<span class="option-key">' + (idx + 1) + "</span>" +
-        "<span>" + opt.meaningTh + "</span>";
+        "<span>" + escapeHtml(choiceLabels[idx]) + "</span>";
       btn.addEventListener("click", function () {
         if (currentLesson.checked) return;
         currentLesson.selection = opt.id;
@@ -4736,6 +4763,7 @@
     $("listenAudioRow").appendChild(b2);
 
     var grid = $("mcOptionsGrid");
+    var listenLabels = buildChoiceLabelMap(ex.options);
     ex.options.forEach(function (opt, idx) {
       var btn = document.createElement("button");
       btn.type = "button";
@@ -4743,7 +4771,7 @@
       btn.setAttribute("data-opt-id", opt.id);
       btn.innerHTML =
         '<span class="option-key">' + (idx + 1) + "</span>" +
-        "<span>" + opt.meaningTh + "</span>";
+        "<span>" + escapeHtml(listenLabels[idx]) + "</span>";
       btn.addEventListener("click", function () {
         if (currentLesson.checked) return;
         currentLesson.selection = opt.id;
@@ -5570,12 +5598,13 @@
     }
 
     var grid = $("speedOptionsGrid");
+    var speedLabels = buildChoiceLabelMap(opts);
     opts.forEach(function (opt, idx) {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "option-card";
       btn.setAttribute("data-opt-id", opt.id);
-      btn.innerHTML = '<span class="option-key">' + (idx + 1) + "</span><span>" + opt.meaningTh + "</span>";
+      btn.innerHTML = '<span class="option-key">' + (idx + 1) + "</span><span>" + escapeHtml(speedLabels[idx]) + "</span>";
       btn.addEventListener("click", function () {
         if (!speedState.active || answered) return;
         answered = true;
