@@ -26,7 +26,15 @@ def sync_versions(target_ver: int) -> None:
     with open(SW_PATH, "w", encoding="utf-8") as fh:
         fh.write(sw_new)
 
-    print(f"Synced version v{target_ver} across index.html and sw.js")
+    audio_path = os.path.join(ROOT, "js", "audio.js")
+    if os.path.exists(audio_path):
+        with open(audio_path, "r", encoding="utf-8") as fh:
+            audio_js = fh.read()
+        audio_new = re.sub(r'pack\.json\?v=\d+', f'pack.json?v={target_ver}', audio_js)
+        with open(audio_path, "w", encoding="utf-8") as fh:
+            fh.write(audio_new)
+
+    print(f"Synced version v{target_ver} across index.html, sw.js, and js/audio.js")
 
 
 if __name__ == "__main__":

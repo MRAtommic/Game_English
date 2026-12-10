@@ -1,24 +1,24 @@
-const CACHE_NAME = "baklae-english-v73";
+const CACHE_NAME = "baklae-english-v74";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=73",
+  "./styles.css?v=74",
   "./manifest.json",
   "./icon.svg",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
   "./assets/icons/apple-touch-icon.png",
   "./js/firebase-config.js",
-  "./js/cloud-sync.js?v=73",
-  "./js/audio.js?v=73",
-  "./js/ai-tutor.js?v=73",
-  "./js/account.js?v=73",
-  "./js/piccards.js?v=73",
-  "./js/minigames.js?v=73",
-  "./js/pronunciation.js?v=73",
-  "./js/course-ui.js?v=73",
-  "./js/placement-engine.js?v=73",
-  "./js/app.js?v=73",
+  "./js/cloud-sync.js?v=74",
+  "./js/audio.js?v=74",
+  "./js/ai-tutor.js?v=74",
+  "./js/account.js?v=74",
+  "./js/piccards.js?v=74",
+  "./js/minigames.js?v=74",
+  "./js/pronunciation.js?v=74",
+  "./js/course-ui.js?v=74",
+  "./js/placement-engine.js?v=74",
+  "./js/app.js?v=74",
   "./data/vocab.js",
   "./data/vocab-extra.js",
   "./data/vocab-more.js",
@@ -39,13 +39,13 @@ const PRECACHE_ASSETS = [
   "./data/grammar-stages.js",
   "./data/tinglish.js",
   "./data/pronunciation.js",
-  "./data/stories.js?v=73",
+  "./data/stories.js?v=74",
   "./data/survival.js",
-  "./data/chinese-vocab.js?v=73",
-  "./data/chinese-modules.js?v=73",
-  "./data/assistant.js?v=73",
-  "./data/placement.js?v=73",
-  "./data/dialect-tips.js?v=73"
+  "./data/chinese-vocab.js?v=74",
+  "./data/chinese-modules.js?v=74",
+  "./data/assistant.js?v=74",
+  "./data/placement.js?v=74",
+  "./data/dialect-tips.js?v=74"
 ];
 
 self.addEventListener("install", function (event) {
@@ -103,10 +103,10 @@ self.addEventListener("fetch", function (event) {
   }
   if (url.origin !== self.location.origin) return;
 
-  // Cache-first for on-demand media (story illustrations & audio pack)
+  // Cache-first for on-demand media (story illustrations & MP3 audio clips — never cache-first for pack.json!)
   if (
     url.pathname.indexOf("/assets/stories/") !== -1 ||
-    url.pathname.indexOf("/assets/audio/") !== -1
+    (url.pathname.indexOf("/assets/audio/") !== -1 && url.pathname.indexOf("pack.json") === -1)
   ) {
     event.respondWith(
       caches.match(req).then(function (cached) {

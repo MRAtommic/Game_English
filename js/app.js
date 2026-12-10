@@ -7324,6 +7324,14 @@
       var tag = document.activeElement ? document.activeElement.tagName : "";
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if ($("assistantDrawer") && !$("assistantDrawer").hidden) return;
+      var hasBlockingModal = Boolean(
+        ($("authModal") && !$("authModal").hidden) ||
+        ($("welcomeModal") && !$("welcomeModal").hidden) ||
+        ($("aiSettingsModal") && !$("aiSettingsModal").hidden) ||
+        ($("placementModal") && !$("placementModal").hidden) ||
+        ($("survivalBigModal") && !$("survivalBigModal").hidden)
+      );
+      if (hasBlockingModal) return;
 
       if (currentView === "lesson" && currentLesson) {
         if (e.key >= "1" && e.key <= "4" && !currentLesson.checked) {
