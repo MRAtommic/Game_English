@@ -83,7 +83,7 @@ class CdpClient {
     return res.result ? res.result.value : undefined;
   }
   close() {
-    try { this.ws.close(); } catch (e) {}
+    try { this.ws.close(); } catch (e) { }
   }
 }
 
@@ -113,7 +113,7 @@ async function run() {
           targetWs = page.webSocketDebuggerUrl;
           break;
         }
-      } catch (e) {}
+      } catch (e) { }
       await sleep(200);
     }
     if (!targetWs) throw new Error("Chrome CDP did not start in time");
@@ -223,16 +223,20 @@ async function run() {
     await cdp.eval(`document.querySelector('#storyCardsGrid .story-card-btn')?.click();`);
     await sleep(250);
     const zhStoryActors = await cdp.eval(`(() => {
+      const stage = document.getElementById('storyVisualStage').getBoundingClientRect();
       const p = document.querySelector('#storyVisualStage .story-actor-player svg');
       const n = document.querySelector('#storyVisualStage .story-actor-npc svg');
+      const tag = document.querySelector('#storyVisualStage .story-actor-tag');
       const pr = p ? p.getBoundingClientRect() : null;
       const nr = n ? n.getBoundingClientRect() : null;
+      const tr = tag ? tag.getBoundingClientRect() : null;
       return {
         hasPlayer: Boolean(pr && pr.width > 20 && pr.height > 20),
-        hasNpc: Boolean(nr && nr.width > 20 && nr.height > 20)
+        hasNpc: Boolean(nr && nr.width > 20 && nr.height > 20),
+        tagNotClipped: Boolean(tr && tr.bottom <= stage.bottom + 1)
       };
     })()`);
-    assert(zhStoryActors.hasPlayer && zhStoryActors.hasNpc, "ZH Story scene renders both Player and NPC characters");
+    assert(zhStoryActors.hasPlayer && zhStoryActors.hasNpc && zhStoryActors.tagNotClipped, "ZH Story scene renders Player, NPC, and unclipped name tags");
 
     await cdp.eval(`document.querySelector('[data-target-lang="en"]').click(); document.getElementById('tabStory').click();`);
     await sleep(200);
@@ -261,9 +265,9 @@ async function run() {
     });
   } finally {
     if (cdp) cdp.close();
-    try { browser.kill("SIGKILL"); } catch (e) {}
-    try { srv.kill("SIGKILL"); } catch (e) {}
-    try { fs.rmSync(TMP_PROFILE, { recursive: true, force: true }); } catch (e) {}
+    try { browser.kill("SIGKILL"); } catch (e) { }
+    try { srv.kill("SIGKILL"); } catch (e) { }
+    try { fs.rmSync(TMP_PROFILE, { recursive: true, force: true }); } catch (e) { }
   }
 }
 

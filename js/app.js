@@ -1190,7 +1190,9 @@
     if (Number((state.dailyMetrics && state.dailyMetrics.pronXpToday) || 0) === 0) {
       recs.push({
         kicker: goalTag + " ฝึกพูด & ออกเสียง",
-        title: "ห้องฝึกออกเสียงจุดตาย R/L, V/W, TH & Shadowing",
+        title: isChineseCourse()
+          ? "ห้องฝึก 4 เสียงวรรณยุกต์จีน (Pinyin) & Shadowing"
+          : "ห้องฝึกออกเสียงจุดตาย R/L, V/W, TH & Shadowing",
         sub: "ฝึกแยกเสียงและพูดตามทีละคำ เก็บโบนัสสูงสุด +30 XP/วัน",
         btnLabel: "เข้าห้องฝึกพูด",
         run: function () {
@@ -3251,6 +3253,23 @@
       currentStudy.wordIndex === total - 1 ? "เริ่มทำแบบฝึกหัด" : "คำถัดไป";
   }
 
+  var MEANING_SYNONYM_GROUPS = [
+    ["สวัสดี", "หวัดดี", "เฮ้"],
+    ["ขอบคุณ", "ขอบใจ", "ขอบพระคุณ"],
+    ["ขอโทษ", "ขออภัย", "เสียใจ"],
+    ["ไม่เป็นไร", "ไม่มีปัญหา"],
+    ["กิน", "ทาน", "รับประทาน"],
+    ["นอน", "นอนหลับ", "หลับ"],
+    ["เดิน", "ย่าง"],
+    ["ดี", "ยอดเยี่ยม", "เยี่ยม", "เก่ง"],
+    ["สวย", "งดงาม", "งาม"],
+    ["เร็ว", "ไว", "รวดเร็ว"],
+    ["ใหญ่", "โต"],
+    ["เล็ก", "น้อย"],
+    ["ร้อน", "อบอ้าว"],
+    ["หนาว", "เย็น"]
+  ];
+
   function extractMeaningTokens(meaningStr) {
     var raw = String(meaningStr || "").trim().toLowerCase();
     if (!raw) return [];
@@ -3258,6 +3277,21 @@
       return s.trim();
     }).filter(Boolean);
     if (parts.indexOf(raw) === -1) parts.unshift(raw);
+    for (var g = 0; g < MEANING_SYNONYM_GROUPS.length; g++) {
+      var grp = MEANING_SYNONYM_GROUPS[g];
+      var hit = false;
+      for (var p = 0; p < parts.length && !hit; p++) {
+        for (var k = 0; k < grp.length; k++) {
+          if (parts[p].indexOf(grp[k]) !== -1) {
+            hit = true;
+            break;
+          }
+        }
+      }
+      if (hit) {
+        parts.push("__syn_" + g);
+      }
+    }
     return parts;
   }
 
@@ -7690,7 +7724,7 @@
         '<span class="unit-num-pill" style="background:' + st.color + '">ด่านที่ ' + st.order + "</span>" +
         '<span class="unit-status-badge ' + (isDone ? "is-done" : "is-active") + '">' + (isDone ? "ผ่านแล้ว ✓" : "5 ขั้นตอน • +10 XP") + "</span>" +
         "</div>" +
-        '<h3 class="unit-summary-title">' + st.title.replace(/^ด่านที่ \d+:\s*/, "") + "</h3>" +
+        '<h3 class="unit-summary-title">' + st.title.replace(/^ด่านที่ \d+(?:\.\d+)?:\s*/, "") + "</h3>" +
         '<p class="unit-summary-sub">' + st.subtitle + "</p>";
 
       var btn = document.createElement("button");

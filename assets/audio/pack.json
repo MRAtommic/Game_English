@@ -938,5 +938,7 @@
   "zh:雨伞": "./assets/audio/zh_d1d701fd133a.mp3",
   "zh:彩虹": "./assets/audio/zh_115b061523cd.mp3",
   "zh:凉快": "./assets/audio/zh_f9474b0d09f6.mp3",
-  "zh:环境": "./assets/audio/zh_9b22e2d4ab81.mp3"
+  "zh:环境": "./assets/audio/zh_9b22e2d4ab81.mp3",
+  "zh:康复": "./assets/audio/zh_e303c7873f40.mp3",
+  "zh-male:康复": "./assets/audio/zh_m_83181ec7c5b7.mp3"
 }
