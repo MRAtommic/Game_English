@@ -1585,11 +1585,23 @@
     applyTargetLanguageDatasets(nextLang);
     initVocabFilter();
     saveState(true);
+    AUDIO.stopSpeaking();
     AUDIO.playPop();
     updateHud();
     renderLearningPath();
     renderVocabBook(true);
-    if (currentView === "unit") {
+    var inActiveSession =
+      currentView === "lesson" ||
+      currentView === "study" ||
+      currentView === "storyscene" ||
+      currentView === "storyquiz" ||
+      currentView === "storycomplete" ||
+      currentView === "minigame" ||
+      currentView === "speed";
+    if (inActiveSession) {
+      currentLesson = null;
+      switchView("learn");
+    } else if (currentView === "unit") {
       openUnitDetail(0, currentLevelId);
     } else if (currentView === "grammar") {
       renderGrammarView();
@@ -3131,24 +3143,9 @@
   }
 
   function buildClozeRegex(rawWord) {
+    // Match exact word form only so base-form options never create ungrammatical sentences (e.g. "She Walk yesterday")
     var escaped = rawWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    var patterns = [escaped];
-    if (rawWord.indexOf(" ") === -1 && rawWord.length >= 3) {
-      patterns.push(escaped + "(?:s|es|ed|d|ing)");
-      if (/e$/i.test(rawWord) && rawWord.length >= 4) {
-        var noE = rawWord.slice(0, -1).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        patterns.push(noE + "(?:ed|ing|es)");
-      }
-      if (/y$/i.test(rawWord) && rawWord.length >= 4) {
-        var noY = rawWord.slice(0, -1).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        patterns.push(noY + "(?:ies|ied)");
-      }
-      if (/[bcdfghjklmnpqrstvwxz]$/i.test(rawWord) && rawWord.length >= 3) {
-        var lastCh = rawWord.slice(-1).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        patterns.push(escaped + lastCh + "(?:ed|ing)");
-      }
-    }
-    return new RegExp("\\b(?:" + patterns.join("|") + ")\\b", "i");
+    return new RegExp("\\b" + escaped + "\\b", "i");
   }
 
   function buildClozeExercise(w, pool, unitId) {
@@ -3933,7 +3930,7 @@
       '<div class="cloze-sentence-en">' + escapeHtml(ex.blankSentence) + "</div>" +
       (ex.blankPinyin ? '<div class="word-showcase-pinyin">' + formatPinyinHtml(ex.blankPinyin) + "</div>" : "") +
       '<p class="grammar-q-th" style="margin:6px 0 10px;">แปลว่า: "' + escapeHtml(ex.sentenceTh) + '"</p>' +
-      '<div class="word-showcase-audio"><button type="button" class="btn btn-outline btn-xs" id="btnClozeSpeak">🔊 ฟังเสียงประโยคเต็ม</button></div>' +
+      '<div class="word-showcase-audio"><button type="button" class="btn btn-outline btn-xs" id="btnClozeSpeak" hidden>🔊 ฟังเสียงประโยคเต็ม</button></div>' +
       "</div>" +
       '<div class="options-grid" id="mcOptionsGrid"></div>';
 
@@ -4615,7 +4612,9 @@
     var listenBtn = document.createElement("button");
     listenBtn.type = "button";
     listenBtn.className = "btn btn-secondary btn-sm";
-    listenBtn.textContent = "ฟังเสียงคำใบ้ (" + w.phoneticTh + ")";
+    listenBtn.textContent = (!state.hidePhonetics && w.phoneticTh)
+      ? "ฟังเสียงคำใบ้ (" + w.phoneticTh + ")"
+      : "ฟังเสียงคำใบ้";
     listenBtn.addEventListener("click", function () {
       AUDIO.speakEnglish(w.word, true);
     });
@@ -5074,6 +5073,9 @@
     }
 
     currentLesson.checked = true;
+    if (ex.type === "cloze" && $("btnClozeSpeak")) {
+      $("btnClozeSpeak").hidden = false;
+    }
     if (!ex._isRetry) {
       currentLesson.gradableCount += 1;
     }
@@ -5097,7 +5099,7 @@
         recordSrsReview(ex.word.id, true);
         markWordMastered(ex.word);
         var mIdx = state.mistakeIds.indexOf(ex.word.id);
-        if (isReviewMode && mIdx !== -1) {
+        if ((isReviewMode || !ex._isRetry) && mIdx !== -1) {
           state.mistakeIds.splice(mIdx, 1);
         }
       }
@@ -6057,19 +6059,19 @@
       '<div class="story-floor-vignette"></div>' +
       '<span class="story-scene-badge">' + escapeHtml(npcLabel) + " • ฉาก " + (sceneIdx + 1) + "/" + story.scenes.length + "</span>" +
       '<div class="story-particles">' +
-        '<span class="story-mote m1"></span><span class="story-mote m2"></span>' +
-        '<span class="story-mote m3"></span><span class="story-mote m4"></span>' +
-        '<span class="story-mote m5"></span>' +
+      '<span class="story-mote m1"></span><span class="story-mote m2"></span>' +
+      '<span class="story-mote m3"></span><span class="story-mote m4"></span>' +
+      '<span class="story-mote m5"></span>' +
       "</div>" +
       '<div class="story-stage-actors">' +
-        '<div class="story-actor story-actor-player' + (isEntrance ? " is-walking" : "") + '">' +
-          '<div class="story-actor-full">' + playerSvg + "</div>" +
-          '<span class="story-actor-tag">' + escapeHtml(getCharName()) + "</span>" +
-        "</div>" +
-        '<div class="story-actor story-actor-npc' + (isEntrance ? " is-walking-npc" : "") + '">' +
-          '<div class="story-actor-full">' + npcSvg + "</div>" +
-          '<span class="story-actor-tag is-npc">' + escapeHtml(npcLabel) + "</span>" +
-        "</div>" +
+      '<div class="story-actor story-actor-player' + (isEntrance ? " is-walking" : "") + '">' +
+      '<div class="story-actor-full">' + playerSvg + "</div>" +
+      '<span class="story-actor-tag">' + escapeHtml(getCharName()) + "</span>" +
+      "</div>" +
+      '<div class="story-actor story-actor-npc' + (isEntrance ? " is-walking-npc" : "") + '">' +
+      '<div class="story-actor-full">' + npcSvg + "</div>" +
+      '<span class="story-actor-tag is-npc">' + escapeHtml(npcLabel) + "</span>" +
+      "</div>" +
       "</div>";
 
     if (isEntrance) {
