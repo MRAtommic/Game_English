@@ -5900,7 +5900,7 @@
     if ($("survivalBigTh")) $("survivalBigTh").textContent = p.th;
     if ($("survivalBigEn")) $("survivalBigEn").textContent = p.en;
     if ($("survivalBigPh")) {
-      $("survivalBigPh").innerHTML = (p.pinyin ? '<span class="survival-big-pinyin">' + escapeHtml(p.pinyin) + "</span>" : "") + escapeHtml(p.ph || "");
+      $("survivalBigPh").innerHTML = (p.pinyin ? '<span class="survival-big-pinyin">' + formatPinyinHtml(p.pinyin) + "</span>" : "") + escapeHtml(p.ph || "");
     }
     if ($("survivalBigModal")) $("survivalBigModal").hidden = false;
     AUDIO.speakEnglish(p.en, false);
@@ -7859,8 +7859,11 @@
     }).length;
 
     var testedOutCnt = Array.isArray(state.testedOutLessons) ? state.testedOutLessons.length : 0;
+    var levelBadgeVal = state.cefrEstimate
+      ? state.cefrEstimate.replace(/\s*\(.*$/, "").trim()
+      : (state.placementLevel ? state.placementLevel.toUpperCase() : "ยังไม่วัด");
     var cards = [
-      { label: "ระดับความสามารถ (CEFR)", val: state.cefrEstimate ? state.cefrEstimate.split(" ")[0] : (state.placementLevel ? state.placementLevel.toUpperCase() : "ยังไม่วัด"), sub: state.cefrEstimate || "กด 'วัดระดับอัจฉริยะ' เพื่อประเมินระดับ" },
+      { label: isChineseCourse() ? "ระดับความสามารถ (HSK)" : "ระดับความสามารถ (CEFR)", val: levelBadgeVal, sub: state.cefrEstimate || "กด 'วัดระดับอัจฉริยะ' เพื่อประเมินระดับ" },
       { label: "XP สะสมทั้งหมด", val: state.totalXp + " XP", sub: "วันนี้ +" + state.dailyXp + " XP" },
       { label: "เรียนต่อเนื่อง", val: state.streak + " วัน", sub: "ยันต์กันไฟ: " + Number(state.streakShields || 0) + " ชิ้น" },
       { label: "คำศัพท์ที่จำได้", val: masteredCount + " / " + uniqueTotal, sub: "คำไม่ซ้ำ • คิดเป็น " + masteredPct + "% ของคลัง" },

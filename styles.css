@@ -5145,6 +5145,13 @@ html[data-theme="dark"] .admin-event-item {
   }
 }
 
+@media (min-width: 761px) and (max-width: 1020px) {
+  .nav-tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+
 @media (max-width: 760px) {
   .app-layout {
     flex-direction: column;
@@ -5236,7 +5243,14 @@ html[data-theme="dark"] .admin-event-item {
     display: none;
   }
 
-  .left-rail-bottom {
+  @media (min-width: 761px) and (max-width: 1020px) {
+  .nav-tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+
+.left-rail-bottom {
     display: contents;
   }
 
@@ -8378,6 +8392,7 @@ body.is-immersive .left-rail {
 }
 
 .survival-big-pinyin {
+  display: block;
   font-family: var(--font-en);
   font-size: 1.15rem;
   font-weight: 800;

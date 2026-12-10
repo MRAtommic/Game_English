@@ -5,6 +5,7 @@
   var quizTargetSide = null; // "left" | "right"
   var quizPair = null;
   var quizLocked = false;
+  var lastRenderLang = "";
 
   function $(id) {
     return document.getElementById(id);
@@ -432,6 +433,14 @@
 
   window.LINGO_PRONUNCIATION = {
     open: function (opts) {
+      var audio = getAudio();
+      var langNow = (audio && typeof audio.getTargetLang === "function") ? audio.getTargetLang() : "en";
+      if (lastRenderLang && lastRenderLang !== langNow) {
+        activeTab = "pairs";
+        activeGroupIdx = 0;
+        activeShadowIdx = 0;
+      }
+      lastRenderLang = langNow;
       bindTabs(opts || {});
       render(opts || {});
     },
