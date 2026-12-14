@@ -21,8 +21,8 @@
   var lastWinAnim = "";
   var lastWrongAnim = "";
 
-  var WIN_TYPES = ["fireworks", "kneeSlide", "giantThumbsUp", "trophyLift", "partyPopper"];
-  var WRONG_TYPES = ["cryingRain", "bananaSplat", "backflipCrash", "mockingWalk", "dramaticFaint"];
+  var WIN_TYPES = ["fireworks", "victoryJump", "giantThumbsUp", "trophyLift", "partyPopper"];
+  var WRONG_TYPES = ["cryingRain", "bananaSplat", "facepalmSigh", "mockingWalk", "dramaticFaint"];
 
   var PALETTES = [
     ["#FDE047", "#F59E0B", "#FB923C", "#FFFFFF"],
@@ -39,11 +39,11 @@
       north: ["ม่วนแต๊ๆ จุดพลุเลยเน้อ!", "สุดยอด จุดพลุฉลองเจ้า!"],
       south: ["หรอยแรง จุดพลุเลยเหอ!", "เก่งจังหู จุดพลุโลด!"]
     },
-    kneeSlide: {
-      th: ["สไลด์เข่าฉลอง! เข้าเป้าเต็มๆ!", "เยส! สไลด์ดีใจไปเลย!"],
-      isan: ["สไลด์เข่าคักๆ! แม่นอีหลีเด้อ!", "เข้าเป้าเต็มๆ ลุยโลด!"],
-      north: ["สไลด์ดีใจ๋ขนาด! เป๊ะแต๊ๆ เน้อ!", "เก่งขนาด ลุยต่อเลยเจ้า!"],
-      south: ["สไลด์เข่าหรอยแรง! เป๊ะจังหู!", "เยส! แม่นแรงเลยเหอ!"]
+    victoryJump: {
+      th: ["เย้! กระโดดดีใจไปเลย!", "เข้าเป้าเต็มๆ เก่งมากครับ!"],
+      isan: ["เย้! โดดดีใจคักๆ เลยเด้อ!", "แม่นอีหลี ลุยโลดพี่น้อง!"],
+      north: ["เย้! ดีใจ๋ขนาด เป๊ะแต๊ๆ เน้อ!", "เก่งขนาด ลุยต่อเลยเจ้า!"],
+      south: ["เย้! ดีใจจังหู แม่นแรงเลยเหอ!", "หรอยแรง ลุยต่อเลยต๊ะ!"]
     },
     giantThumbsUp: {
       th: ["เยี่ยมมาก! เอาโป้งใหญ่ไปเลย!", "สุดยอด! สิบเต็มสิบครับ!"],
@@ -81,20 +81,20 @@
       north: ["แผละ! กล้วยแปะจอเลยเน้อ!", "อุ๊ย! มือลั่นลื่นกล้วยเจ้า!"],
       south: ["แผละ! ปากล้วยติดจอเลยเหอ!", "อุ๊ย! ลื่นเปลือกกล้วยจังหู!"]
     },
-    backflipCrash: {
-      th: ["โอ๊ย! ตีลังกาพลาด มึนตึ้บเลย!", "แอ๊ค! ม้วนหน้าสะดุดนิดเดียว!"],
-      isan: ["โอ๊ย! ตีลังกาคว่ำเลยเด้อ มึนคัก!", "แอ๊ค! สะดุดยอดหญ้าเลย!"],
-      north: ["โอ๊ย! ตีลังกาพลาด มึนหัวแต๊ๆ เน้อ!", "อุ๊ย! ม้วนตัวหลุดโค้งเลย!"],
-      south: ["โอ๊ย! ตีลังกาคว่ำเลยเหอ มึนจังหู!", "แอ๊ค! สะดุดนิดเดียวเอง!"]
+    facepalmSigh: {
+      th: ["โอ๊ย... กุมขมับเลย ข้อนี้พลาดนิดเดียว!", "แฮ่ๆ มือลั่นอีกแล้ว ดูเฉลยกันนะ!"],
+      isan: ["โอ๊ย... กุมขมับเลยเด้อ พลาดนิดเดียวเอง!", "เอ๊า มือลั่นอีกแล้ว เบิ่งเฉลยโลด!"],
+      north: ["โอ๊ย... กุมขมับเลยเน้อ เกือบถูกแล้ว!", "อุ๊ย พลาดไปหน้อย ผ่อเฉลยก่อนเน้อ!"],
+      south: ["โอ๊ย... กุมขมับเลยเหอ พลาดไปนิดเดียว!", "อ้าว มือลั่นอีกแล้ว แลเฉลยก่อนนะ!"]
     },
     mockingWalk: {
-      th: ["แบร่~ เกือบถูกแล้วนะ แต่ยังจ้า!", "อ้าวๆ มือลั่นอีกแล้วเหรอ~ เดินแซวเลย!"],
-      isan: ["แบร่~ เกือบถืกแล้วเด้อ แต่ยังบ่แม่น!", "เอ๊าๆ นิ้วลื่นอีกแล้วบ้อ~"],
-      north: ["แบร่~ เกือบถูกแล้วเน้อ แต่ยังก่อนจ้า!", "เอ๊าๆ มือลั่นแหมแล้วก๋า~"],
-      south: ["แบร่~ เกือบถูกแล้วนะ แต่ยังเหอ!", "อ้าวๆ มือลั่นอีกแล้วหม้าย~"]
+      th: ["แบร่ เกือบถูกแล้วนะ แต่ยังจ้า!", "อ้าวๆ มือลั่นอีกแล้วเหรอ เดินแซวเลย!"],
+      isan: ["แบร่ เกือบถืกแล้วเด้อ แต่ยังบ่แม่น!", "เอ๊าๆ นิ้วลื่นอีกแล้วบ้อ"],
+      north: ["แบร่ เกือบถูกแล้วเน้อ แต่ยังก่อนจ้า!", "เอ๊าๆ มือลั่นแหมแล้วก๋า"],
+      south: ["แบร่ เกือบถูกแล้วนะ แต่ยังเหอ!", "อ้าวๆ มือลั่นอีกแล้วหม้าย"]
     },
     dramaticFaint: {
-      th: ["วิญญาณจะหลุด... ขอชาร์จพลังแป๊บ!", "หมดแรงเลย... ขอฮึดอีกรอบนะ!"],
+      th: ["วิญญาณจะหลุด ขอชาร์จพลังแป๊บ!", "หมดแรงเลย ขอฮึดอีกรอบนะ!"],
       isan: ["วิญญาณสิหลุดออกจากร่างแล้วเด้อ!", "โอ๊ย หมดแฮง ขอตั้งหลักก่อน!"],
       north: ["วิญญาณจะหลุดแล้วเน้อ ขอพักแป๊บ!", "หมดแฮงแต๊ๆ ขอสูดหายใจ๋ก่อน!"],
       south: ["วิญญาณจะหลุดแล้วเหอ ขอพักแป๊บ!", "หมดแรงจังหู ขอตั้งสติก่อนนะ!"]
@@ -145,6 +145,11 @@
     };
   }
 
+  function extractSleeveColor(svgMarkup) {
+    var m = String(svgMarkup || "").match(/class="walk-arm-l"[^>]*><path[^>]*stroke="([^"]+)"/);
+    return (m && m[1]) || "#1E3A8A";
+  }
+
   function getFullBodyMarkup(mood, outfit) {
     var asst = window.LINGO_DATA && window.LINGO_DATA.assistant;
     if (asst && typeof asst.getFullBodySvg === "function") {
@@ -154,196 +159,200 @@
   }
 
   // =========================================================================
-  // 3D-SHADED ANATOMICALLY GRIPPED SVG PROPS (with Gradients & Rim Lighting)
+  // STRICT 2-ARM ANATOMY ENGINE: Replaces Baklae's REAL left/right arm groups
+  // so there are NEVER 3 or 4 arms, and every prop sits cleanly in his real hand!
   // =========================================================================
-  function injectSvgBeforeClose(svgMarkup, extra) {
+  function replaceArm(svgMarkup, armClass, innerSvg) {
+    var re = new RegExp('<g class="' + armClass + '">[\\s\\S]*?<\\/g>');
+    if (!re.test(svgMarkup)) return svgMarkup;
+    return svgMarkup.replace(re, '<g class="' + armClass + '">' + innerSvg + '</g>');
+  }
+
+  function appendSvgContent(svgMarkup, defsOrOverlay) {
     if (!svgMarkup || svgMarkup.indexOf("</svg>") === -1) return svgMarkup;
-    return svgMarkup.replace("</svg>", extra + "</svg>");
+    return svgMarkup.replace("</svg>", defsOrOverlay + "</svg>");
   }
 
-  function injectFireworkProp(svgMarkup, skin) {
-    var prop =
-      '<defs>' +
-        '<linearGradient id="bfxFwTube" x1="0" y1="0" x2="1" y2="0">' +
-          '<stop offset="0%" stop-color="#991B1B"/><stop offset="35%" stop-color="#EF4444"/><stop offset="65%" stop-color="#F87171"/><stop offset="100%" stop-color="#7F1D1D"/>' +
-        '</linearGradient>' +
-        '<linearGradient id="bfxGold3d" x1="0" y1="0" x2="1" y2="1">' +
-          '<stop offset="0%" stop-color="#FEF08A"/><stop offset="45%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/>' +
-        '</linearGradient>' +
-      '</defs>' +
+  function buildPoseFireworks(svg, skin) {
+    var sl = extractSleeveColor(svg);
+    var leftArm =
+      '<path d="M40 82 Q26 66 22 48" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="22" cy="46" r="5" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.7"/>';
+    var rightArm =
+      '<path d="M80 82 Q96 74 98 56" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      // Firework stick & 3D rocket gripped directly inside his REAL right hand at (98, 56)!
       '<g class="bfx-wand-prop">' +
-        // Wooden stick behind gripping fingers
-        '<line x1="89" y1="108" x2="115" y2="48" stroke="#78350F" stroke-width="4.6" stroke-linecap="round"/>' +
-        '<line x1="88" y1="107" x2="114" y2="47" stroke="#B45309" stroke-width="1.5" stroke-linecap="round"/>' +
-        // 3D Rocket body with specular sheen
-        '<g transform="translate(111, 46) rotate(24)">' +
-          '<ellipse cx="0" cy="11" rx="7" ry="2.6" fill="#78350F"/>' +
-          '<rect x="-7.5" y="-14" width="15" height="25" rx="3.5" fill="url(#bfxFwTube)" stroke="#7F1D1D" stroke-width="0.9"/>' +
-          '<rect x="-4" y="-12" width="3" height="21" rx="1.5" fill="#FFFFFF" opacity="0.28"/>' +
-          '<rect x="-7.5" y="-5" width="15" height="4.2" fill="url(#bfxGold3d)"/>' +
-          '<rect x="-7.5" y="3" width="15" height="2.6" fill="url(#bfxGold3d)"/>' +
-          '<polygon points="0,-26 -9.5,-13 9.5,-13" fill="url(#bfxGold3d)" stroke="#B45309" stroke-width="0.8"/>' +
-          '<polygon points="-1,-24 -4,-14 0,-14" fill="#FFFFFF" opacity="0.4"/>' +
-          '<circle class="bfx-spark-tip" cx="0" cy="-27" r="6.5" fill="#FEF08A"/>' +
+        '<line x1="97" y1="62" x2="114" y2="20" stroke="#78350F" stroke-width="4.2" stroke-linecap="round"/>' +
+        '<g transform="translate(112, 18) rotate(22)">' +
+          '<rect x="-7" y="-13" width="14" height="23" rx="3.2" fill="url(#bfxFwTube)" stroke="#7F1D1D" stroke-width="0.9"/>' +
+          '<rect x="-3.5" y="-11" width="2.8" height="19" rx="1.4" fill="#FFFFFF" opacity="0.3"/>' +
+          '<rect x="-7" y="-4" width="14" height="4" fill="url(#bfxGold3d)"/>' +
+          '<polygon points="0,-24 -9,-12 9,-12" fill="url(#bfxGold3d)" stroke="#B45309" stroke-width="0.8"/>' +
+          '<circle class="bfx-spark-tip" cx="0" cy="-25" r="6" fill="#FEF08A"/>' +
         '</g>' +
-        // Curled fingers & thumb wrapping IN FRONT of the stick for proper 3D grip!
-        '<g transform="translate(91, 102)">' +
-          '<ellipse cx="0" cy="0" rx="5.6" ry="5" fill="' + skin.shadow + '"/>' +
-          '<rect x="-4.5" y="-3.8" width="9" height="2.6" rx="1.3" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.6"/>' +
-          '<rect x="-4.5" y="-0.8" width="9.2" height="2.6" rx="1.3" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.6"/>' +
-          '<rect x="-4.2" y="2.2" width="8.4" height="2.5" rx="1.2" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.6"/>' +
-          '<ellipse cx="-4.2" cy="-2.2" rx="3.2" ry="2" transform="rotate(-24 -4.2 -2.2)" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.6"/>' +
-        '</g>' +
+        // Curled fingers wrapping IN FRONT of the wooden stick
+        '<ellipse cx="98" cy="56" rx="5.5" ry="5" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.8"/>' +
+        '<path d="M94 54 L102 54 M94 57 L102 57" stroke="' + skin.shadow + '" stroke-width="0.9" stroke-linecap="round"/>' +
       '</g>';
-    return injectSvgBeforeClose(svgMarkup, prop);
+    var defs =
+      '<defs>' +
+        '<linearGradient id="bfxFwTube" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#991B1B"/><stop offset="40%" stop-color="#EF4444"/><stop offset="100%" stop-color="#7F1D1D"/></linearGradient>' +
+        '<linearGradient id="bfxGold3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FEF08A"/><stop offset="50%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/></linearGradient>' +
+      '</defs>';
+    return appendSvgContent(replaceArm(replaceArm(svg, "walk-arm-l", leftArm), "walk-arm-r", rightArm), defs);
   }
 
-  function injectTrophyProp(svgMarkup, skin) {
-    var prop =
-      '<defs>' +
-        '<linearGradient id="bfxCupMetal" x1="0" y1="0" x2="1" y2="0">' +
-          '<stop offset="0%" stop-color="#B45309"/><stop offset="28%" stop-color="#FEF08A"/><stop offset="55%" stop-color="#F59E0B"/><stop offset="85%" stop-color="#D97706"/><stop offset="100%" stop-color="#92400E"/>' +
-        '</linearGradient>' +
-        '<linearGradient id="bfxCupBase" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0%" stop-color="#78350F"/><stop offset="100%" stop-color="#451A03"/>' +
-        '</linearGradient>' +
-      '</defs>' +
-      '<g class="bfx-trophy-prop">' +
-        // Left & right raised hands gripping trophy handles
-        '<path d="M40 82 Q36 52 44 38" stroke="' + skin.neck + '" stroke-width="7.5" stroke-linecap="round" fill="none"/>' +
-        '<path d="M80 82 Q84 52 76 38" stroke="' + skin.face + '" stroke-width="7.5" stroke-linecap="round" fill="none"/>' +
-        // 3D Golden Champion Cup held overhead
-        '<g transform="translate(60, 26)">' +
-          '<path d="M-16,-14 C-26,-12 -25,4 -14,5" fill="none" stroke="url(#bfxCupMetal)" stroke-width="3.6" stroke-linecap="round"/>' +
-          '<path d="M16,-14 C26,-12 25,4 14,5" fill="none" stroke="url(#bfxCupMetal)" stroke-width="3.6" stroke-linecap="round"/>' +
-          '<path d="M-17,-18 L17,-18 L13,4 C11,13 5,16 0,16 C-5,16 -11,13 -13,4 Z" fill="url(#bfxCupMetal)" stroke="#B45309" stroke-width="1"/>' +
-          '<ellipse cx="0" cy="-18" rx="17" ry="4" fill="#92400E" stroke="#FEF08A" stroke-width="1"/>' +
-          '<path d="M-10,-12 L-7,4" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5"/>' +
-          '<polygon points="0,-10 2.2,-4 8.5,-4 3.4,-0.5 5.2,5.5 0,2 -5.2,5.5 -3.4,-0.5 -8.5,-4 -2.2,-4" fill="#FFFBEB"/>' +
-          '<rect x="-4" y="15" width="8" height="7" fill="url(#bfxCupMetal)"/>' +
-          '<rect x="-12" y="21" width="24" height="6" rx="2" fill="url(#bfxCupBase)" stroke="#F59E0B" stroke-width="0.9"/>' +
-        '</g>' +
-        // Curled fingers gripping both handles!
-        '<circle cx="42" cy="24" r="4.6" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.8"/>' +
-        '<circle cx="78" cy="24" r="4.6" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.8"/>' +
-      '</g>';
-    return injectSvgBeforeClose(svgMarkup, prop);
+  function buildPoseVictoryJump(svg, skin) {
+    var sl = extractSleeveColor(svg);
+    var leftArm =
+      '<path d="M40 82 Q24 62 18 42" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="18" cy="40" r="5.2" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.8"/>';
+    var rightArm =
+      '<path d="M80 82 Q96 62 102 42" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="102" cy="40" r="5.2" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.8"/>';
+    return replaceArm(replaceArm(svg, "walk-arm-l", leftArm), "walk-arm-r", rightArm);
   }
 
-  function injectPartyPopperProp(svgMarkup, skin) {
-    var prop =
+  function buildPoseGiantThumbsUp(svg, skin) {
+    var sl = extractSleeveColor(svg);
+    // Left arm rests naturally on his hip
+    var leftArm =
+      '<path d="M40 82 Q26 94 40 106" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="40" cy="106" r="4.8" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.7"/>';
+    // Right arm extends forward into a foreshortened 3D comic Thumbs-Up hand (STRICTLY 2 ARMS TOTAL!)
+    var rightArm =
+      '<path d="M80 82 Q92 84 96 74" stroke="' + sl + '" stroke-width="9" stroke-linecap="round" fill="none"/>' +
+      '<g class="bfx-giant-thumb-wrap" transform="translate(86, 40) scale(0.38)">' +
+        '<g class="bfx-thumb-rays" stroke="#F59E0B" stroke-width="4.5" stroke-linecap="round">' +
+          '<line x1="74" y1="2" x2="74" y2="16"/><line x1="120" y1="18" x2="108" y2="28"/>' +
+          '<line x1="34" y1="20" x2="44" y2="30"/><line x1="138" y1="58" x2="124" y2="62"/>' +
+        '</g>' +
+        '<path d="M40 76 C50 64 56 44 60 24 C63 14 78 13 84 22 C88 28 83 48 80 62 L116 62 C126 62 130 70 127 78 C131 84 129 94 121 97 C125 103 121 112 113 114 C115 121 108 128 98 128 L40 128 Z" fill="url(#bfxHandGlow)" stroke="' + skin.shadow + '" stroke-width="3.2" stroke-linejoin="round"/>' +
+        '<path d="M68 23 C72 20 77 21 78 27 C79 32 74 36 69 35 C66 34 66 26 68 23 Z" fill="#FFFBEB" opacity="0.78"/>' +
+        '<path d="M88 78 L121 78 M88 96 L118 96 M86 113 L111 113" stroke="' + skin.shadow + '" stroke-width="3.2" stroke-linecap="round"/>' +
+        '<polygon class="bfx-star-glint" points="118,28 122,38 132,42 122,46 118,56 114,46 104,42 114,38" fill="#FEF08A" stroke="#F59E0B" stroke-width="1.5"/>' +
+      '</g>';
+    var defs =
       '<defs>' +
-        '<linearGradient id="bfxConeGrad" x1="0" y1="0" x2="1" y2="1">' +
-          '<stop offset="0%" stop-color="#EC4899"/><stop offset="45%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#3B82F6"/>' +
-        '</linearGradient>' +
+        '<radialGradient id="bfxHandGlow" cx="35%" cy="30%" r="72%"><stop offset="0%" stop-color="#FFF7ED"/><stop offset="42%" stop-color="' + skin.face + '"/><stop offset="100%" stop-color="' + skin.shadow + '"/></radialGradient>' +
+      '</defs>';
+    return appendSvgContent(replaceArm(replaceArm(svg, "walk-arm-l", leftArm), "walk-arm-r", rightArm), defs);
+  }
+
+  function buildPoseTrophyLift(svg, skin) {
+    var sl = extractSleeveColor(svg);
+    // BOTH real arms raised overhead gripping the trophy handles (NO extra hanging arms!)
+    var leftArm =
+      '<path d="M40 82 Q30 50 42 18" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="42" cy="17" r="4.8" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.8"/>';
+    var rightArm =
+      '<path d="M80 82 Q90 50 78 18" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="78" cy="17" r="4.8" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.8"/>';
+    var cup =
+      '<defs>' +
+        '<linearGradient id="bfxCupMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#B45309"/><stop offset="30%" stop-color="#FEF08A"/><stop offset="60%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#92400E"/></linearGradient>' +
+        '<linearGradient id="bfxCupBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#78350F"/><stop offset="100%" stop-color="#451A03"/></linearGradient>' +
       '</defs>' +
+      '<g class="bfx-trophy-prop" transform="translate(60, 12)">' +
+        '<path d="M-15,-12 C-25,-10 -24,6 -13,7" fill="none" stroke="url(#bfxCupMetal)" stroke-width="3.6" stroke-linecap="round"/>' +
+        '<path d="M15,-12 C25,-10 24,6 13,7" fill="none" stroke="url(#bfxCupMetal)" stroke-width="3.6" stroke-linecap="round"/>' +
+        '<path d="M-16,-16 L16,-16 L12,5 C10,13 5,16 0,16 C-5,16 -10,13 -12,5 Z" fill="url(#bfxCupMetal)" stroke="#B45309" stroke-width="1"/>' +
+        '<ellipse cx="0" cy="-16" rx="16" ry="3.8" fill="#92400E" stroke="#FEF08A" stroke-width="1"/>' +
+        '<path d="M-9,-10 L-6,4" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" opacity="0.5"/>' +
+        '<polygon points="0,-9 2,-3 8,-3 3,0 5,6 0,2.5 -5,6 -3,0 -8,-3 -2,-3" fill="#FFFBEB"/>' +
+        '<rect x="-4" y="15" width="8" height="6" fill="url(#bfxCupMetal)"/>' +
+        '<rect x="-11" y="20" width="22" height="5.5" rx="2" fill="url(#bfxCupBase)" stroke="#F59E0B" stroke-width="0.9"/>' +
+      '</g>';
+    return appendSvgContent(replaceArm(replaceArm(svg, "walk-arm-l", leftArm), "walk-arm-r", rightArm), cup);
+  }
+
+  function buildPosePartyPopper(svg, skin) {
+    var sl = extractSleeveColor(svg);
+    var leftArm =
+      '<path d="M40 82 Q56 96 74 88" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="75" cy="88" r="4.6" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.7"/>';
+    var rightArm =
+      '<path d="M80 82 Q92 78 94 64" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
       '<g class="bfx-popper-prop">' +
-        '<g transform="translate(89, 96) rotate(-32)">' +
+        '<g transform="translate(94, 62) rotate(-28)">' +
           '<polygon points="0,12 -10,-16 10,-16" fill="url(#bfxConeGrad)" stroke="#4C1D95" stroke-width="1"/>' +
           '<line x1="-6" y1="-8" x2="7" y2="-4" stroke="#FDE047" stroke-width="2.5"/>' +
-          '<line x1="-4" y1="1" x2="5" y2="4" stroke="#FFFFFF" stroke-width="2" opacity="0.7"/>' +
           '<ellipse cx="0" cy="-16" rx="10" ry="3.5" fill="#1E1B4B" stroke="#FDE047" stroke-width="1.2"/>' +
-          '<path d="M0,12 Q-6,20 -12,18" stroke="#FDE047" stroke-width="2" fill="none" stroke-linecap="round"/>' +
-          '<circle cx="-12" cy="18" r="2.6" fill="#F59E0B"/>' +
+          '<path d="M0,12 Q-8,22 -16,24" stroke="#FDE047" stroke-width="2" fill="none" stroke-linecap="round"/>' +
         '</g>' +
-        // Right hand firmly gripping the popper body
-        '<ellipse cx="88" cy="100" rx="5.5" ry="4.8" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.8"/>' +
+        '<ellipse cx="94" cy="66" rx="5.2" ry="4.6" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.8"/>' +
       '</g>';
-    return injectSvgBeforeClose(svgMarkup, prop);
+    var defs = '<defs><linearGradient id="bfxConeGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EC4899"/><stop offset="50%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#3B82F6"/></linearGradient></defs>';
+    return appendSvgContent(replaceArm(replaceArm(svg, "walk-arm-l", leftArm), "walk-arm-r", rightArm), defs);
   }
 
-  function injectCryingTears(svgMarkup) {
+  function buildPoseCrying(svg) {
     var tears =
       '<g class="bfx-tear-streams">' +
-        '<path class="bfx-tear-flow t1" d="M47 54 Q45 64 46 74" stroke="#38BDF8" stroke-width="3.2" stroke-linecap="round" fill="none"/>' +
-        '<path class="bfx-tear-flow t2" d="M73 54 Q75 64 74 74" stroke="#38BDF8" stroke-width="3.2" stroke-linecap="round" fill="none"/>' +
-        '<circle class="bfx-tear-drop d1" cx="45" cy="76" r="3" fill="#7DD3FC"/>' +
-        '<circle class="bfx-tear-drop d2" cx="75" cy="76" r="3" fill="#7DD3FC"/>' +
+        '<path class="bfx-tear-flow t1" d="M47 54 Q45 64 46 74" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+        '<path class="bfx-tear-flow t2" d="M73 54 Q75 64 74 74" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+        '<circle class="bfx-tear-drop d1" cx="45" cy="76" r="2.8" fill="#7DD3FC"/>' +
+        '<circle class="bfx-tear-drop d2" cx="75" cy="76" r="2.8" fill="#7DD3FC"/>' +
       '</g>';
-    return injectSvgBeforeClose(svgMarkup, tears);
+    return appendSvgContent(svg, tears);
   }
 
-  function injectBananaInHand(svgMarkup, skin) {
-    var prop =
-      '<defs>' +
-        '<linearGradient id="bfxBan3d" x1="0" y1="0" x2="1" y2="1">' +
-          '<stop offset="0%" stop-color="#FEF08A"/><stop offset="50%" stop-color="#FACC15"/><stop offset="100%" stop-color="#CA8A04"/>' +
-        '</linearGradient>' +
-      '</defs>' +
+  function buildPoseBananaThrow(svg, skin) {
+    var sl = extractSleeveColor(svg);
+    var leftArm =
+      '<path d="M40 82 Q28 94 26 106" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="26" cy="107" r="4.6" fill="' + skin.face + '"/>';
+    var rightArm =
+      '<path d="M80 82 Q96 72 100 54" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
       '<g class="bfx-banana-hand">' +
-        '<path d="M90 88 C100 72 114 66 116 74 C118 83 106 96 92 98 Z" fill="url(#bfxBan3d)" stroke="#A16207" stroke-width="1"/>' +
-        '<path d="M96 86 C104 76 110 74 111 76" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.6"/>' +
-        '<rect x="112" y="68" width="4" height="5" rx="1" transform="rotate(28 114 70)" fill="#713F12"/>' +
-        '<ellipse cx="92" cy="94" rx="5.2" ry="4.5" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.8"/>' +
-      '</g>';
-    return injectSvgBeforeClose(svgMarkup, prop);
+        '<path d="M98 52 C106 38 118 34 120 42 C121 50 110 60 98 60 Z" fill="url(#bfxBan3d)" stroke="#A16207" stroke-width="1"/>' +
+        '<rect x="116" y="36" width="3.5" height="4.5" rx="1" transform="rotate(26 118 38)" fill="#713F12"/>' +
+      '</g>' +
+      '<circle cx="100" cy="54" r="5" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.8"/>';
+    var defs = '<defs><linearGradient id="bfxBan3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FEF08A"/><stop offset="50%" stop-color="#FACC15"/><stop offset="100%" stop-color="#CA8A04"/></linearGradient></defs>';
+    return appendSvgContent(replaceArm(replaceArm(svg, "walk-arm-l", leftArm), "walk-arm-r", rightArm), defs);
   }
 
-  function buildGiant3dThumbsUpSvg(skin) {
-    return (
-      '<svg class="bfx-giant-thumb-svg" viewBox="0 0 150 150" width="124" height="124" aria-hidden="true">' +
-        '<defs>' +
-          '<radialGradient id="bfxHandGlow" cx="35%" cy="30%" r="72%">' +
-            '<stop offset="0%" stop-color="#FFF7ED"/><stop offset="40%" stop-color="' + skin.face + '"/><stop offset="100%" stop-color="' + skin.shadow + '"/>' +
-          '</radialGradient>' +
-          '<linearGradient id="bfxCuff3d" x1="0" y1="0" x2="0" y2="1">' +
-            '<stop offset="0%" stop-color="#14B8A6"/><stop offset="100%" stop-color="#0F766E"/>' +
-          '</linearGradient>' +
-          '<filter id="bfxDrop3d" x="-20%" y="-20%" width="140%" height="140%">' +
-            '<feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="rgba(15,23,42,0.28)"/>' +
-          '</filter>' +
-        '</defs>' +
-        '<g filter="url(#bfxDrop3d)">' +
-          // Sunburst gleam rays behind giant hand
-          '<g class="bfx-thumb-rays" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round">' +
-            '<line x1="74" y1="6" x2="74" y2="18"/><line x1="118" y1="20" x2="108" y2="30"/>' +
-            '<line x1="34" y1="22" x2="44" y2="32"/><line x1="136" y1="58" x2="124" y2="62"/>' +
-          '</g>' +
-          // Wrist cuff
-          '<rect x="14" y="74" width="32" height="52" rx="10" fill="url(#bfxCuff3d)" stroke="#115E59" stroke-width="2"/>' +
-          '<circle cx="30" cy="108" r="4" fill="#FDE047"/>' +
-          // 3D Palm + Erect Giant Thumb
-          '<path d="M44 74 C52 64 58 46 61 28 C63 18 76 16 82 24 C86 30 82 48 79 62 L114 62 C123 62 128 69 125 77 C129 82 127 92 120 95 C124 101 120 110 112 112 C114 119 108 126 98 126 L44 126 Z" fill="url(#bfxHandGlow)" stroke="' + skin.shadow + '" stroke-width="2.4" stroke-linejoin="round"/>' +
-          // Thumb highlight & nail sheen
-          '<path d="M68 25 C71 22 76 23 77 28 C78 33 74 37 69 36 C66 35 66 28 68 25 Z" fill="#FFFBEB" opacity="0.72"/>' +
-          '<path d="M56 76 C60 66 64 52 66 42" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.45"/>' +
-          // Sculpted curled finger creases with 3D shading
-          '<path d="M88 77 L120 77" stroke="' + skin.shadow + '" stroke-width="2.6" stroke-linecap="round"/>' +
-          '<path d="M88 94 L117 94" stroke="' + skin.shadow + '" stroke-width="2.6" stroke-linecap="round"/>' +
-          '<path d="M86 111 L110 111" stroke="' + skin.shadow + '" stroke-width="2.6" stroke-linecap="round"/>' +
-          // Gleaming comic star sparkle
-          '<polygon class="bfx-star-glint" points="116,32 120,40 128,44 120,48 116,56 112,48 104,44 112,40" fill="#FEF08A" stroke="#F59E0B" stroke-width="1.2"/>' +
-        '</g>' +
-      '</svg>'
-    );
+  function buildPoseFacepalm(svg, skin) {
+    var sl = extractSleeveColor(svg);
+    var leftArm =
+      '<path d="M40 82 Q28 96 40 108" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="40" cy="108" r="4.6" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.7"/>';
+    // Real right arm bent naturally up to forehead (classic Facepalm!)
+    var rightArm =
+      '<path d="M80 82 Q92 64 70 46" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      '<ellipse cx="67" cy="45" rx="6.5" ry="5.2" transform="rotate(-18 67 45)" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.8"/>';
+    var sweat = '<path class="bfx-sweat-drop" d="M34 40 C31 46 31 50 34 50 C37 50 37 46 34 40 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="0.9"/>';
+    return appendSvgContent(replaceArm(replaceArm(svg, "walk-arm-l", leftArm), "walk-arm-r", rightArm), sweat);
+  }
+
+  function buildPoseMockingHips(svg, skin) {
+    var sl = extractSleeveColor(svg);
+    // Classic playful hands-on-hips cheeky strut!
+    var leftArm =
+      '<path d="M40 82 Q24 96 40 108" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="40" cy="108" r="4.6" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.7"/>';
+    var rightArm =
+      '<path d="M80 82 Q96 96 80 108" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="80" cy="108" r="4.6" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.7"/>';
+    return replaceArm(replaceArm(svg, "walk-arm-l", leftArm), "walk-arm-r", rightArm);
   }
 
   function buildBananaSplatSvg() {
     return (
       '<svg class="bfx-splat-svg" viewBox="0 0 220 200" width="196" height="178" aria-hidden="true">' +
         '<defs>' +
-          '<radialGradient id="bfxMashGrad" cx="42%" cy="38%" r="62%">' +
-            '<stop offset="0%" stop-color="#FEF9C3"/><stop offset="52%" stop-color="#FDE047"/><stop offset="100%" stop-color="#CA8A04"/>' +
-          '</radialGradient>' +
-          '<linearGradient id="bfxPeelGrad" x1="0" y1="0" x2="1" y2="1">' +
-            '<stop offset="0%" stop-color="#FEF08A"/><stop offset="55%" stop-color="#EAB308"/><stop offset="100%" stop-color="#A16207"/>' +
-          '</linearGradient>' +
-          '<filter id="bfxSplatShadow" x="-15%" y="-15%" width="130%" height="130%">' +
-            '<feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="rgba(120,53,15,0.32)"/>' +
-          '</filter>' +
+          '<radialGradient id="bfxMashGrad" cx="42%" cy="38%" r="62%"><stop offset="0%" stop-color="#FEF9C3"/><stop offset="52%" stop-color="#FDE047"/><stop offset="100%" stop-color="#CA8A04"/></radialGradient>' +
+          '<linearGradient id="bfxPeelGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FEF08A"/><stop offset="55%" stop-color="#EAB308"/><stop offset="100%" stop-color="#A16207"/></linearGradient>' +
+          '<filter id="bfxSplatShadow" x="-15%" y="-15%" width="130%" height="130%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="rgba(120,53,15,0.32)"/></filter>' +
         '</defs>' +
         '<g filter="url(#bfxSplatShadow)">' +
-          // Organic juicy splat blob with glossy drips
           '<path d="M108 32 C126 28 134 52 152 46 C170 40 184 58 172 76 C192 84 196 108 176 118 C184 136 164 152 146 142 C142 164 126 178 118 152 C104 168 88 186 84 154 C64 162 46 146 56 126 C32 122 26 96 48 86 C36 66 56 46 76 58 C84 36 94 34 108 32 Z" fill="url(#bfxMashGrad)" stroke="#A16207" stroke-width="2" opacity="0.93"/>' +
-          // Glossy wet highlights
           '<ellipse cx="86" cy="76" rx="14" ry="7" transform="rotate(-22 86 76)" fill="#FFFFFF" opacity="0.58"/>' +
-          '<ellipse cx="134" cy="96" rx="9" ry="4.5" transform="rotate(18 134 96)" fill="#FFFFFF" opacity="0.48"/>' +
-          // Curled 3D banana peel petals stuck right in the center
           '<path d="M106 86 C86 64 62 72 56 92 C72 86 88 90 100 102 Z" fill="url(#bfxPeelGrad)" stroke="#854D0E" stroke-width="1.6"/>' +
           '<path d="M112 88 C134 62 158 68 164 90 C148 84 132 88 118 102 Z" fill="url(#bfxPeelGrad)" stroke="#854D0E" stroke-width="1.6"/>' +
           '<path d="M108 98 C100 124 108 144 124 148 C118 132 118 116 116 100 Z" fill="url(#bfxPeelGrad)" stroke="#854D0E" stroke-width="1.6"/>' +
           '<rect x="104" y="76" width="10" height="14" rx="3" fill="#713F12"/>' +
-          // Satellite droplets
           '<circle cx="28" cy="60" r="6" fill="#FACC15"/><circle cx="192" cy="62" r="5" fill="#FDE047"/>' +
           '<circle cx="176" cy="162" r="7" fill="#EAB308"/><circle cx="46" cy="158" r="5" fill="#FDE047"/>' +
         '</g>' +
@@ -403,9 +412,6 @@
     }
   }
 
-  // =========================================================================
-  // CANVAS PARTICLE GENERATORS (Fireworks, Confetti Cannon, Splat Drops, Stars)
-  // =========================================================================
   function spawnFireworkExplosion(x, y, palette, style, scale) {
     var sc = scale || 1;
     var reduced = prefersReducedMotion();
@@ -442,10 +448,7 @@
         particles.push({ kind: "spark", x: x, y: y, vx: Math.cos(a2) * sp2, vy: Math.sin(a2) * sp2, drag: 0.955, gravity: 0.05, color: "#FFFFFF", size: 2.0, alpha: 1, decay: 0.018 + Math.random() * 0.008, twinkle: true, trailMax: 5, trail: [] });
       }
     }
-
-    if (!reduced) {
-      spawnConfettiBurst(x, y, palette, Math.round(10 * sc), 3.6);
-    }
+    if (!reduced) spawnConfettiBurst(x, y, palette, Math.round(10 * sc), 3.6);
     if (window.LINGO_AUDIO && typeof window.LINGO_AUDIO.playFireworkBurst === "function") {
       window.LINGO_AUDIO.playFireworkBurst();
     }
@@ -454,17 +457,11 @@
   function spawnConfettiBurst(x, y, palette, count, spread) {
     for (var r = 0; r < count; r++) {
       ribbons.push({
-        x: x + (Math.random() - 0.5) * 32,
-        y: y + (Math.random() - 0.5) * 20,
-        vx: (Math.random() - 0.5) * (spread || 5),
-        vy: -2.2 - Math.random() * 4.2,
-        rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.28,
-        w: 8 + Math.random() * 6,
-        h: 4 + Math.random() * 3,
-        color: palette[r % palette.length],
-        alpha: 1,
-        decay: 0.008 + Math.random() * 0.006
+        x: x + (Math.random() - 0.5) * 32, y: y + (Math.random() - 0.5) * 20,
+        vx: (Math.random() - 0.5) * (spread || 5), vy: -2.2 - Math.random() * 4.2,
+        rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.28,
+        w: 8 + Math.random() * 6, h: 4 + Math.random() * 3,
+        color: palette[r % palette.length], alpha: 1, decay: 0.008 + Math.random() * 0.006
       });
     }
     startLoop();
@@ -476,19 +473,7 @@
     for (var i = 0; i < n; i++) {
       var ang = -Math.PI * 0.78 + (Math.random() - 0.5) * 0.78;
       var spd = 5 + Math.random() * 10;
-      ribbons.push({
-        x: x,
-        y: y,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd,
-        rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.34,
-        w: 9 + Math.random() * 6,
-        h: 4.2 + Math.random() * 3,
-        color: cols[i % cols.length],
-        alpha: 1,
-        decay: 0.007 + Math.random() * 0.005
-      });
+      ribbons.push({ x: x, y: y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.34, w: 9 + Math.random() * 6, h: 4.2 + Math.random() * 3, color: cols[i % cols.length], alpha: 1, decay: 0.007 + Math.random() * 0.005 });
     }
     for (var j = 0; j < 26; j++) {
       var a2 = -Math.PI * 0.78 + (Math.random() - 0.5) * 0.65;
@@ -503,16 +488,7 @@
     for (var i = 0; i < 28; i++) {
       var ang = Math.random() * Math.PI * 2;
       var spd = 2.5 + Math.random() * 6.5;
-      particles.push({
-        kind: "blob",
-        x: cx,
-        y: cy,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd,
-        radius: 3 + Math.random() * 6,
-        color: cols[i % cols.length],
-        alpha: 0.95
-      });
+      particles.push({ kind: "blob", x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, radius: 3 + Math.random() * 6, color: cols[i % cols.length], alpha: 0.95 });
     }
     startLoop();
   }
@@ -529,16 +505,8 @@
 
   function spawnRainAndDust(x, y, isDust, dirX) {
     if (isDust) {
-      for (var i = 0; i < 5; i++) {
-        particles.push({
-          kind: "dust",
-          x: x + (Math.random() - 0.5) * 14,
-          y: y + (Math.random() - 0.5) * 6,
-          vx: (dirX || 1) * (1.0 + Math.random() * 1.8),
-          vy: -0.6 - Math.random() * 1.1,
-          radius: 4.5 + Math.random() * 5.5,
-          alpha: 0.45
-        });
+      for (var i = 0; i < 4; i++) {
+        particles.push({ kind: "dust", x: x + (Math.random() - 0.5) * 14, y: y + (Math.random() - 0.5) * 6, vx: (dirX || 1) * (1.0 + Math.random() * 1.6), vy: -0.6 - Math.random() * 0.9, radius: 4.5 + Math.random() * 5, alpha: 0.42 });
       }
     } else {
       for (var r = 0; r < 4; r++) {
@@ -569,44 +537,29 @@
       var rk = rockets[r];
       rk.trail.push({ x: rk.x, y: rk.y });
       if (rk.trail.length > 9) rk.trail.shift();
-      rk.x += rk.vx;
-      rk.y += rk.vy;
-      rk.vy += rk.gravity;
-      rk.framesLeft -= 1;
+      rk.x += rk.vx; rk.y += rk.vy; rk.vy += rk.gravity; rk.framesLeft -= 1;
       for (var t = 0; t < rk.trail.length; t++) {
         var pt = rk.trail[t];
         var ratio = (t + 1) / rk.trail.length;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 1.5 + ratio * 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(253, 224, 71, " + (ratio * 0.88) + ")";
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, 1.5 + ratio * 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(253, 224, 71, " + (ratio * 0.88) + ")"; ctx.fill();
       }
-      ctx.beginPath();
-      ctx.arc(rk.x, rk.y, 3.8, 0, Math.PI * 2);
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fill();
-      if (rk.framesLeft <= 0) {
-        spawnFireworkExplosion(rk.x, rk.y, rk.palette, rk.style, rk.scale);
-        rockets.splice(r, 1);
-      }
+      ctx.beginPath(); ctx.arc(rk.x, rk.y, 3.8, 0, Math.PI * 2); ctx.fillStyle = "#FFFFFF"; ctx.fill();
+      if (rk.framesLeft <= 0) { spawnFireworkExplosion(rk.x, rk.y, rk.palette, rk.style, rk.scale); rockets.splice(r, 1); }
     }
 
     for (var i = particles.length - 1; i >= 0; i--) {
       var p = particles[i];
       if (p.kind === "halo") {
-        p.radius += (p.maxRadius - p.radius) * 0.22;
-        p.alpha -= 0.042;
+        p.radius += (p.maxRadius - p.radius) * 0.22; p.alpha -= 0.042;
         if (p.alpha <= 0.01) { particles.splice(i, 1); continue; }
         var grad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.radius);
-        grad.addColorStop(0, "#FFFFFF");
-        grad.addColorStop(0.35, p.color);
-        grad.addColorStop(1, "rgba(255,255,255,0)");
+        grad.addColorStop(0, "#FFFFFF"); grad.addColorStop(0.35, p.color); grad.addColorStop(1, "rgba(255,255,255,0)");
         ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         continue;
       }
       if (p.kind === "ring") {
-        p.radius += (p.maxRadius - p.radius) * 0.18;
-        p.alpha -= 0.05;
+        p.radius += (p.maxRadius - p.radius) * 0.18; p.alpha -= 0.05;
         if (p.alpha <= 0.01) { particles.splice(i, 1); continue; }
         ctx.save(); ctx.globalAlpha = p.alpha; ctx.strokeStyle = p.color; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
         continue;
@@ -653,22 +606,13 @@
 
     for (var rb = ribbons.length - 1; rb >= 0; rb--) {
       var cf = ribbons[rb];
-      cf.x += cf.vx + Math.sin(cf.rot) * 0.55;
-      cf.y += cf.vy;
-      cf.vy = Math.min(3.1, cf.vy + 0.065);
-      cf.vx *= 0.985;
-      cf.rot += cf.vrot;
-      cf.alpha -= cf.decay;
+      cf.x += cf.vx + Math.sin(cf.rot) * 0.55; cf.y += cf.vy; cf.vy = Math.min(3.1, cf.vy + 0.065); cf.vx *= 0.985; cf.rot += cf.vrot; cf.alpha -= cf.decay;
       if (cf.alpha <= 0.02) { ribbons.splice(rb, 1); continue; }
       ctx.save(); ctx.translate(cf.x, cf.y); ctx.rotate(cf.rot); ctx.globalAlpha = cf.alpha; ctx.fillStyle = cf.color; ctx.fillRect(-cf.w / 2, -cf.h / 2, cf.w, cf.h); ctx.restore();
     }
 
-    if (rockets.length > 0 || particles.length > 0 || ribbons.length > 0) {
-      rafId = requestAnimationFrame(tick);
-    } else {
-      ctx.clearRect(0, 0, vw, vh);
-      rafId = null;
-    }
+    if (rockets.length > 0 || particles.length > 0 || ribbons.length > 0) rafId = requestAnimationFrame(tick);
+    else { ctx.clearRect(0, 0, vw, vh); rafId = null; }
   }
 
   function clearFxTimers() {
@@ -694,12 +638,12 @@
       if (actor) actor.classList.add("is-leaving");
       hideActorTimer = setTimeout(function () {
         if (stageEl && stageEl.querySelector(selector)) stageEl.innerHTML = "";
-      }, removeDelay || 380);
+      }, removeDelay || 420);
     }, leaveDelay);
   }
 
   // =========================================================================
-  // 5 RANDOMIZED CELEBRATION ANIMATIONS (ตอบถูก!)
+  // 5 RANDOMIZED CELEBRATION POSES (STRICTLY 2 REAL ARMS!)
   // =========================================================================
   function celebrate(opts) {
     if (!ensureLayer()) return;
@@ -719,7 +663,7 @@
 
     if (animType === "fireworks") {
       var quote = pickQuote(isGrand ? "grand" : "fireworks", lang);
-      var svgFw = injectFireworkProp(getFullBodyMarkup("cheer", info.outfit), skin);
+      var svgFw = buildPoseFireworks(getFullBodyMarkup("cheer", info.outfit), skin);
       setSkyMood(isGrand ? "grand" : "win", isGrand ? 3800 : 3200);
       speakReaction(quote);
       stageEl.innerHTML =
@@ -727,9 +671,8 @@
           '<div class="bfx-speech-bubble is-win">' + escapeHtml(quote) + '</div>' +
           '<div class="bfx-char-rig is-firework"><div class="bfx-fullbody-wrap">' + svgFw + '</div></div>' +
         '</div>';
-
-      var ox = Math.max(70, vw - (isMob ? 36 : 48));
-      var oy = Math.max(120, vh - (isMob ? 195 : 148));
+      var ox = Math.max(70, vw - (isMob ? 34 : 44));
+      var oy = Math.max(120, vh - (isMob ? 210 : 172));
       [0, 220, 480, 760, 1050].forEach(function (ms) {
         fxTimers.push(setTimeout(function () { spawnHandSparkler(ox, oy, 8); }, ms));
       });
@@ -757,46 +700,39 @@
       return;
     }
 
-    if (animType === "kneeSlide") {
-      var qSlide = pickQuote("kneeSlide", lang);
-      var svgSlide = getFullBodyMarkup("cheer", info.outfit);
+    if (animType === "victoryJump") {
+      var qJump = pickQuote("victoryJump", lang);
+      var svgJump = buildPoseVictoryJump(getFullBodyMarkup("cheer", info.outfit), skin);
       setSkyMood("win", 3100);
-      speakReaction(qSlide);
+      speakReaction(qJump);
       stageEl.innerHTML =
-        '<div class="bfx-slide-actor">' +
-          '<div class="bfx-speech-bubble is-win">' + escapeHtml(qSlide) + '</div>' +
-          '<div class="bfx-char-rig is-sliding"><div class="bfx-fullbody-wrap is-knee-slide">' + svgSlide + '</div></div>' +
+        '<div class="bfx-celebrate-actor">' +
+          '<div class="bfx-speech-bubble is-win">' + escapeHtml(qJump) + '</div>' +
+          '<div class="bfx-char-rig is-victory-jump"><div class="bfx-fullbody-wrap">' + svgJump + '</div></div>' +
         '</div>';
-      var baseY = vh - (isMob ? 90 : 32);
-      for (var s = 0; s < 8; s++) {
-        (function (idx) {
-          fxTimers.push(setTimeout(function () {
-            var act = stageEl && stageEl.querySelector(".bfx-slide-actor");
-            if (!act) return;
-            var rc = act.getBoundingClientRect();
-            spawnHandSparkler(rc.right - 12, baseY, 7);
-            if (idx % 2 === 0) spawnConfettiBurst(rc.left + rc.width * 0.5, baseY - 60, PALETTES[idx % PALETTES.length], 8, 5.2);
-          }, 140 + idx * 280));
-        })(s);
-      }
-      scheduleActorCleanup(".bfx-slide-actor", 3200, 480);
+      var jx = vw - (isMob ? 64 : 84);
+      var jy = vh - (isMob ? 210 : 175);
+      [120, 560, 1020].forEach(function (ms, idx) {
+        fxTimers.push(setTimeout(function () {
+          spawnConfettiBurst(jx, jy, PALETTES[idx % PALETTES.length], 16, 7.5);
+          spawnHandSparkler(jx, jy, 9);
+        }, ms));
+      });
+      scheduleActorCleanup(".bfx-celebrate-actor", 3200, 480);
       return;
     }
 
     if (animType === "giantThumbsUp") {
       var qThumb = pickQuote("giantThumbsUp", lang);
-      var svgThumb = getFullBodyMarkup("cheer", info.outfit);
+      var svgThumb = buildPoseGiantThumbsUp(getFullBodyMarkup("cheer", info.outfit), skin);
       speakReaction(qThumb);
       stageEl.innerHTML =
         '<div class="bfx-thumb-actor">' +
           '<div class="bfx-speech-bubble is-win">' + escapeHtml(qThumb) + '</div>' +
-          '<div class="bfx-thumb-stage">' +
-            '<div class="bfx-fullbody-wrap is-thumb-body">' + svgThumb + '</div>' +
-            '<div class="bfx-giant-thumb-wrap">' + buildGiant3dThumbsUpSvg(skin) + '</div>' +
-          '</div>' +
+          '<div class="bfx-char-rig is-trophy-lift"><div class="bfx-fullbody-wrap">' + svgThumb + '</div></div>' +
         '</div>';
       fxTimers.push(setTimeout(function () {
-        spawnFireworkExplosion(vw - (isMob ? 120 : 190), vh - (isMob ? 220 : 185), PALETTES[0], "star", 0.9);
+        spawnFireworkExplosion(vw - (isMob ? 90 : 140), vh - (isMob ? 230 : 195), PALETTES[0], "star", 0.85);
       }, 240));
       scheduleActorCleanup(".bfx-thumb-actor", 3200, 480);
       return;
@@ -804,7 +740,7 @@
 
     if (animType === "trophyLift") {
       var qTrophy = pickQuote("trophyLift", lang);
-      var svgTrophy = injectTrophyProp(getFullBodyMarkup("cheer", info.outfit), skin);
+      var svgTrophy = buildPoseTrophyLift(getFullBodyMarkup("cheer", info.outfit), skin);
       setSkyMood("win", 3200);
       speakReaction(qTrophy);
       stageEl.innerHTML =
@@ -824,9 +760,9 @@
       return;
     }
 
-    // 5) partyPopper — Confetti Cannon Blast!
+    // 5) partyPopper — STRICTLY 2 real arms gripping cone + string!
     var qPop = pickQuote("partyPopper", lang);
-    var svgPop = injectPartyPopperProp(getFullBodyMarkup("cheer", info.outfit), skin);
+    var svgPop = buildPosePartyPopper(getFullBodyMarkup("cheer", info.outfit), skin);
     speakReaction(qPop);
     stageEl.innerHTML =
       '<div class="bfx-celebrate-actor">' +
@@ -834,8 +770,8 @@
         '<div class="bfx-char-rig is-firework"><div class="bfx-fullbody-wrap">' + svgPop + '</div></div>' +
       '</div>';
     fxTimers.push(setTimeout(function () {
-      var px = vw - (isMob ? 50 : 68);
-      var py = vh - (isMob ? 190 : 152);
+      var px = vw - (isMob ? 46 : 62);
+      var py = vh - (isMob ? 200 : 168);
       spawnDirectionalCannon(px, py);
       if (window.LINGO_AUDIO && typeof window.LINGO_AUDIO.playPartyPop === "function") {
         window.LINGO_AUDIO.playPartyPop();
@@ -845,7 +781,7 @@
   }
 
   // =========================================================================
-  // 5 RANDOMIZED WRONG ANIMATIONS (ตอบผิด — สุ่มไม่ซ้ำรอบติดกัน!)
+  // 5 RANDOMIZED WRONG POSES (STRICTLY 2 REAL ARMS!)
   // =========================================================================
   function walkOff() {
     if (!ensureLayer()) return;
@@ -864,7 +800,7 @@
 
     if (animType === "cryingRain") {
       var qCry = pickQuote("cryingRain", lang);
-      var svgCry = injectCryingTears(getFullBodyMarkup("oops", info.outfit));
+      var svgCry = buildPoseCrying(getFullBodyMarkup("oops", info.outfit));
       setSkyMood("sad", 3500);
       speakReaction(qCry);
       stageEl.innerHTML =
@@ -904,7 +840,7 @@
 
     if (animType === "bananaSplat") {
       var qBan = pickQuote("bananaSplat", lang);
-      var svgBan = injectBananaInHand(getFullBodyMarkup("oops", info.outfit), skin);
+      var svgBan = buildPoseBananaThrow(getFullBodyMarkup("oops", info.outfit), skin);
       speakReaction(qBan);
       stageEl.innerHTML =
         '<div class="bfx-banana-actor">' +
@@ -915,7 +851,6 @@
           '<svg viewBox="0 0 64 64" width="54" height="54"><path d="M10 46 C18 22 44 12 52 22 C56 32 42 52 14 54 Z" fill="#FACC15" stroke="#A16207" stroke-width="2.5"/><path d="M20 42 C28 28 40 24 44 26" stroke="#FEF9C3" stroke-width="3" stroke-linecap="round" fill="none"/></svg>' +
         '</div>' +
         '<div class="bfx-banana-splat" id="bfxSplatLayer" hidden>' + buildBananaSplatSvg() + '</div>';
-
       fxTimers.push(setTimeout(function () {
         var splat = stageEl && stageEl.querySelector("#bfxSplatLayer");
         if (splat) splat.hidden = false;
@@ -924,47 +859,28 @@
           window.LINGO_AUDIO.playSplat();
         }
       }, 540));
-
       hideActorTimer = setTimeout(function () {
         if (stageEl) stageEl.innerHTML = "";
       }, 3650);
       return;
     }
 
-    if (animType === "backflipCrash") {
-      var qFlip = pickQuote("backflipCrash", lang);
-      var svgFlip = getFullBodyMarkup("oops", info.outfit);
-      speakReaction(qFlip);
+    if (animType === "facepalmSigh") {
+      var qFp = pickQuote("facepalmSigh", lang);
+      var svgFp = buildPoseFacepalm(getFullBodyMarkup("oops", info.outfit), skin);
+      speakReaction(qFp);
       stageEl.innerHTML =
         '<div class="bfx-backflip-actor">' +
-          '<div class="bfx-speech-bubble is-sad">' + escapeHtml(qFlip) + '</div>' +
-          '<div class="bfx-dizzy-stars" aria-hidden="true">' +
-            '<svg viewBox="0 0 90 28" width="84" height="26">' +
-              '<ellipse cx="45" cy="14" rx="34" ry="8" fill="none" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.65"/>' +
-              '<polygon points="14,10 16,15 21,15 17,18 18,23 14,20 10,23 11,18 7,15 12,15" fill="#FBBF24"/>' +
-              '<polygon points="76,8 78,13 83,13 79,16 80,21 76,18 72,21 73,16 69,13 74,13" fill="#FDE047"/>' +
-            '</svg>' +
-          '</div>' +
-          '<div class="bfx-char-rig is-backflip"><div class="bfx-fullbody-wrap">' + svgFlip + '</div></div>' +
+          '<div class="bfx-speech-bubble is-sad">' + escapeHtml(qFp) + '</div>' +
+          '<div class="bfx-char-rig is-facepalm"><div class="bfx-fullbody-wrap">' + svgFp + '</div></div>' +
         '</div>';
-      fxTimers.push(setTimeout(function () {
-        var act = stageEl && stageEl.querySelector(".bfx-backflip-actor");
-        if (act) {
-          var rc = act.getBoundingClientRect();
-          spawnRainAndDust(rc.left + rc.width * 0.5, vh - (isMob ? 88 : 28), true, 1);
-          spawnRainAndDust(rc.left + rc.width * 0.5, vh - (isMob ? 88 : 28), true, -1);
-        }
-        if (window.LINGO_AUDIO && typeof window.LINGO_AUDIO.playBoing === "function") {
-          window.LINGO_AUDIO.playBoing();
-        }
-      }, 920));
-      scheduleActorCleanup(".bfx-backflip-actor", 3350, 480);
+      scheduleActorCleanup(".bfx-backflip-actor", 3200, 480);
       return;
     }
 
     if (animType === "mockingWalk") {
       var qMock = pickQuote("mockingWalk", lang);
-      var svgMock = getFullBodyMarkup("cheer", info.outfit);
+      var svgMock = buildPoseMockingHips(getFullBodyMarkup("cheer", info.outfit), skin);
       speakReaction(qMock);
       stageEl.innerHTML =
         '<div class="bfx-mock-actor">' +
@@ -987,7 +903,7 @@
       return;
     }
 
-    // 5) dramaticFaint — Kneel + cute translucent soul floating up!
+    // 5) dramaticFaint — Natural gentle slump + translucent soul rising!
     var qFaint = pickQuote("dramaticFaint", lang);
     var svgFaint = getFullBodyMarkup("oops", info.outfit);
     setSkyMood("sad", 3300);
@@ -1021,6 +937,23 @@
   window.BAKLAE_FX = {
     celebrate: celebrate,
     walkOff: walkOff,
-    clear: clear
+    clear: clear,
+    _testBuildPoses: function (outfit) {
+      var base = getFullBodyMarkup("cheer", outfit);
+      var sad = getFullBodyMarkup("oops", outfit);
+      var skin = getSkinColors(outfit);
+      return {
+        fireworks: buildPoseFireworks(base, skin),
+        victoryJump: buildPoseVictoryJump(base, skin),
+        giantThumbsUp: buildPoseGiantThumbsUp(base, skin),
+        trophyLift: buildPoseTrophyLift(base, skin),
+        partyPopper: buildPosePartyPopper(base, skin),
+        cryingRain: buildPoseCrying(sad),
+        bananaSplat: buildPoseBananaThrow(sad, skin),
+        facepalmSigh: buildPoseFacepalm(sad, skin),
+        mockingWalk: buildPoseMockingHips(base, skin),
+        dramaticFaint: sad
+      };
+    }
   };
 })();
