@@ -320,14 +320,82 @@
     };
   }
 
+  var ALLOWED_STATE_KEYS = {
+    xp: 1, totalXp: 1, dailyXp: 1, streak: 1, hearts: 1, lastHeartRegenAt: 1,
+    completedLessons: 1, masteredIds: 1, mistakeIds: 1, ownedItems: 1,
+    unlockedBadges: 1, activeBadge: 1, srsMap: 1, equippedOutfit: 1,
+    dailyMetrics: 1, lastDate: 1, updatedAt: 1, speedBestScore: 1,
+    characterName: 1, charName: 1, assistantLang: 1, theme: 1,
+    soundEnabled: 1, baklaeVoiceEnabled: 1, preferredThaiVoiceURI: 1,
+    voiceGender: 1, speechSpeed: 1, hidePhonetics: 1,
+    placementLevel: 1, placementRewarded: 1, cefrEstimate: 1,
+    testedOutLessons: 1, placementSkillScores: 1, streakShields: 1,
+    lastStreakDate: 1, mistakeGrammarIds: 1, bookmarkedIds: 1,
+    weeklyXp: 1, lastWeekKey: 1, targetLang: 1, courseMeta: 1
+  };
+  var ALLOWED_OUTFIT_KEYS = {
+    gender: 1, shirt: 1, head: 1, accessory: 1, bg: 1, skin: 1, hairStyle: 1, hairColor: 1
+  };
+  var ALLOWED_METRIC_KEYS = {
+    lessonsToday: 1, maxComboToday: 1, audioToday: 1, speedRunsToday: 1,
+    dailyPlanRunsToday: 1, freeHeartRefillsToday: 1, pronXpToday: 1,
+    roleplayDoneToday: 1, claimedQuests: 1
+  };
+
   function sanitizeStateForCloud(stateObj) {
     var clean = {};
     if (!stateObj || typeof stateObj !== "object") return clean;
     Object.keys(stateObj).forEach(function (k) {
-      if (k && k.charAt(0) !== "_" && stateObj[k] !== undefined) {
-        clean[k] = stateObj[k];
+      if (!k || k.charAt(0) === "_" || !ALLOWED_STATE_KEYS[k]) return;
+      var val = stateObj[k];
+      if (val === undefined || val === null) return;
+      if (k === "placementSkillScores") {
+        if (typeof val === "object" && !Array.isArray(val)) clean[k] = val;
+        return;
       }
+      if (k === "equippedOutfit" && typeof val === "object") {
+        var outfit = {};
+        Object.keys(val).forEach(function (ok) {
+          if (ALLOWED_OUTFIT_KEYS[ok] && typeof val[ok] === "string") {
+            outfit[ok] = val[ok].slice(0, 60);
+          }
+        });
+        clean[k] = outfit;
+        return;
+      }
+      if (k === "dailyMetrics" && typeof val === "object") {
+        var dm = {};
+        Object.keys(val).forEach(function (mk) {
+          if (!ALLOWED_METRIC_KEYS[mk]) return;
+          if (mk === "claimedQuests") {
+            dm[mk] = Array.isArray(val[mk]) ? val[mk].slice(0, 50) : [];
+          } else if (typeof val[mk] === "number" && isFinite(val[mk])) {
+            dm[mk] = Math.max(0, Math.min(100000, Math.round(val[mk])));
+          }
+        });
+        clean[k] = dm;
+        return;
+      }
+      if (k === "courseMeta" && typeof val === "object") {
+        var cm = {};
+        ["en", "zh"].forEach(function (langKey) {
+          if (val[langKey] && typeof val[langKey] === "object") {
+            var entry = Object.assign({}, val[langKey]);
+            if (entry.placementSkillScores === null) delete entry.placementSkillScores;
+            cm[langKey] = entry;
+          }
+        });
+        clean[k] = cm;
+        return;
+      }
+      clean[k] = val;
     });
+    if (typeof clean.hearts === "number") {
+      clean.hearts = Math.max(0, Math.min(10, Math.round(clean.hearts)));
+    }
+    if (typeof clean.updatedAt !== "number" || !isFinite(clean.updatedAt)) {
+      clean.updatedAt = Date.now();
+    }
     return clean;
   }
 
