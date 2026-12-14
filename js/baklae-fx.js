@@ -72,12 +72,31 @@
     return list[Math.floor(Math.random() * list.length)];
   }
 
-  function getAvatarMarkup(mood, outfit) {
+  function getFullBodyMarkup(mood, outfit) {
     var asst = window.LINGO_DATA && window.LINGO_DATA.assistant;
+    if (asst && typeof asst.getFullBodySvg === "function") {
+      return asst.getFullBodySvg(mood, outfit || undefined);
+    }
     if (asst && typeof asst.getAvatarSvg === "function") {
       return asst.getAvatarSvg(mood, outfit || undefined);
     }
     return "";
+  }
+
+  function injectFireworkProp(svgMarkup) {
+    if (!svgMarkup || svgMarkup.indexOf("</svg>") === -1) return svgMarkup;
+    // Place a festival firework rocket launcher cleanly in Baklae's raised right hand (around x=90, y=102 in 120x172 viewBox)
+    var prop =
+      '<g class="bfx-wand-prop">' +
+        '<line x1="88" y1="106" x2="112" y2="56" stroke="#92400E" stroke-width="4" stroke-linecap="round"/>' +
+        '<g transform="translate(107, 54) rotate(24)">' +
+          '<rect x="-6" y="-12" width="12" height="20" rx="3" fill="#DC2626" stroke="#FDE047" stroke-width="1.6"/>' +
+          '<polygon points="0,-20 -7,-11 7,-11" fill="#F59E0B"/>' +
+          '<line x1="-6" y1="-2" x2="6" y2="-2" stroke="#FDE047" stroke-width="2"/>' +
+          '<circle class="bfx-spark-tip" cx="0" cy="-21" r="4.8" fill="#FEF08A"/>' +
+        '</g>' +
+      '</g>';
+    return svgMarkup.replace("</svg>", prop + "</svg>");
   }
 
   function ensureLayer() {
@@ -346,32 +365,18 @@
 
     var info = getContext();
     var quote = pickQuote(isGrand ? GRAND_QUOTES : WIN_QUOTES, info.lang || "th");
-    var avatarSvg = getAvatarMarkup(isGrand ? "fire" : "cheer", info.outfit);
+    var fullBodySvg = injectFireworkProp(getFullBodyMarkup("cheer", info.outfit));
 
     stageEl.innerHTML =
       '<div class="bfx-celebrate-actor' + (isGrand ? ' is-grand' : '') + '">' +
         '<div class="bfx-speech-bubble is-win">' + escapeHtml(quote) + '</div>' +
         '<div class="bfx-char-rig is-firework">' +
-          '<div class="bfx-head-wrap">' + avatarSvg + '</div>' +
-          '<svg class="bfx-body-svg" viewBox="0 0 120 82" width="108" height="74" aria-hidden="true">' +
-            '<ellipse cx="56" cy="76" rx="30" ry="5" fill="rgba(15,23,42,0.16)"/>' +
-            '<path d="M40 16 C40 6 72 6 72 16 L76 46 C76 52 70 54 56 54 C42 54 36 52 36 46 Z" fill="#0F766E"/>' +
-            '<path d="M48 16 L64 16 L60 54 L52 54 Z" fill="#F59E0B" opacity="0.9"/>' +
-            '<rect x="44" y="52" width="10" height="20" rx="5" fill="#1E293B"/>' +
-            '<rect x="58" y="52" width="10" height="20" rx="5" fill="#1E293B"/>' +
-            '<path d="M38 22 C26 26 22 36 26 42" fill="none" stroke="#F6CBA8" stroke-width="8" stroke-linecap="round"/>' +
-            '<g class="bfx-launcher-arm">' +
-              '<path d="M72 22 C84 18 92 12 96 6" fill="none" stroke="#F6CBA8" stroke-width="8" stroke-linecap="round"/>' +
-              '<line x1="94" y1="10" x2="112" y2="-10" stroke="#92400E" stroke-width="4.5" stroke-linecap="round"/>' +
-              '<rect x="103" y="-12" width="10" height="16" rx="3" transform="rotate(35 108 -4)" fill="#DC2626" stroke="#FDE047" stroke-width="1.5"/>' +
-              '<circle class="bfx-spark-tip" cx="113" cy="-12" r="5" fill="#FEF08A"/>' +
-            '</g>' +
-          '</svg>' +
+          '<div class="bfx-fullbody-wrap">' + fullBodySvg + '</div>' +
         '</div>' +
       '</div>';
 
-    var originX = Math.max(80, vw - 76);
-    var originY = Math.max(120, vh - 128);
+    var originX = Math.max(80, vw - 52);
+    var originY = Math.max(120, vh - 148);
 
     // Hand sparkler shimmer while lighting
     spawnHandSparkler(originX, originY);
@@ -422,35 +427,19 @@
 
     var info = getContext();
     var quote = pickQuote(SAD_QUOTES, info.lang || "th");
-    var avatarSvg = getAvatarMarkup("cry", info.outfit);
+    var fullBodySvg = getFullBodyMarkup("oops", info.outfit);
 
     stageEl.innerHTML =
       '<div class="bfx-walkoff-actor">' +
         '<div class="bfx-sigh-cloud" aria-hidden="true">' +
-          '<svg viewBox="0 0 46 32" width="40" height="28">' +
+          '<svg viewBox="0 0 46 32" width="38" height="26">' +
             '<path d="M12 22 C7 22 4 19 4 15 C4 11 7 8 11 8 C13 4 17 2 22 2 C28 2 33 6 34 11 C38 11 42 14 42 18 C42 21 39 22 35 22 Z" fill="#CBD5E1"/>' +
             '<path d="M16 25 L14 30 M24 25 L22 30 M32 25 L30 30" stroke="#60A5FA" stroke-width="2" stroke-linecap="round"/>' +
           '</svg>' +
         '</div>' +
         '<div class="bfx-speech-bubble is-sad">' + escapeHtml(quote) + '</div>' +
         '<div class="bfx-char-rig is-walking">' +
-          '<div class="bfx-head-wrap is-droop">' + avatarSvg + '</div>' +
-          '<svg class="bfx-body-svg" viewBox="0 0 110 86" width="100" height="78" aria-hidden="true">' +
-            '<ellipse class="bfx-walk-shadow" cx="55" cy="80" rx="28" ry="5" fill="rgba(15,23,42,0.18)"/>' +
-            '<g class="bfx-leg-back">' +
-              '<rect x="44" y="48" width="11" height="26" rx="5.5" fill="#334155"/>' +
-              '<ellipse cx="47" cy="74" rx="8" ry="4" fill="#0F172A"/>' +
-            '</g>' +
-            '<g class="bfx-leg-front">' +
-              '<rect x="55" y="48" width="11" height="26" rx="5.5" fill="#1E293B"/>' +
-              '<ellipse cx="58" cy="74" rx="8" ry="4" fill="#0F172A"/>' +
-            '</g>' +
-            '<path d="M39 14 C39 5 71 5 71 14 L74 47 C74 52 68 54 55 54 C42 54 36 52 36 47 Z" fill="#475569"/>' +
-            '<path d="M47 14 L63 14 L60 54 L50 54 Z" fill="#94A3B8" opacity="0.65"/>' +
-            '<g class="bfx-arm-droop">' +
-              '<path d="M44 22 C37 32 36 44 40 53" fill="none" stroke="#F6CBA8" stroke-width="7.5" stroke-linecap="round"/>' +
-            '</g>' +
-          '</svg>' +
+          '<div class="bfx-fullbody-wrap is-sad-walk">' + fullBodySvg + '</div>' +
           '<div class="bfx-dust-wrap" aria-hidden="true">' +
             '<span class="bfx-dust d1"></span><span class="bfx-dust d2"></span>' +
           '</div>' +

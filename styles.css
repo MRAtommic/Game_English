@@ -12679,3 +12679,84 @@ button,
     animation: bfxBubblePop 0.3s ease-out both;
   }
 }
+
+/* v93: Seamless Full-Body Baklae SVG Rig (replaces round avatar head) */
+.bfx-fullbody-wrap {
+  width: 118px;
+  height: 168px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  filter: drop-shadow(0 8px 16px rgba(15, 23, 42, 0.22));
+}
+
+.bfx-fullbody-wrap svg.fullbody-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+
+.bfx-char-rig.is-firework .walk-arm-r {
+  transform-origin: 80px 82px;
+  transform: rotate(-34deg);
+}
+
+.bfx-char-rig.is-firework .walk-arm-l {
+  transform-origin: 40px 82px;
+  animation: bfxCheerArmL 0.52s ease-in-out infinite alternate;
+}
+
+.bfx-wand-prop {
+  transform-origin: 88px 106px;
+  animation: bfxWandWave 0.48s ease-in-out infinite alternate;
+}
+
+/* Real articulated full-body walking stride using Baklae's built-in leg & arm groups */
+.bfx-fullbody-wrap.is-sad-walk .walk-leg-l {
+  transform-origin: 51px 122px;
+  animation: bfxLegStrideA 0.44s ease-in-out 0.24s infinite;
+}
+
+.bfx-fullbody-wrap.is-sad-walk .walk-leg-r {
+  transform-origin: 68px 122px;
+  animation: bfxLegStrideB 0.44s ease-in-out 0.24s infinite;
+}
+
+.bfx-fullbody-wrap.is-sad-walk .walk-arm-l {
+  transform-origin: 40px 82px;
+  animation: bfxLegStrideB 0.44s ease-in-out 0.24s infinite;
+}
+
+.bfx-fullbody-wrap.is-sad-walk .walk-arm-r {
+  transform-origin: 80px 82px;
+  animation: bfxLegStrideA 0.44s ease-in-out 0.24s infinite;
+}
+
+@keyframes bfxCheerArmL {
+  0% { transform: rotate(12deg); }
+  100% { transform: rotate(36deg); }
+}
+
+@keyframes bfxWandWave {
+  0% { transform: rotate(-6deg); }
+  100% { transform: rotate(8deg); }
+}
+
+@media (max-width: 768px) {
+  .bfx-fullbody-wrap {
+    width: 96px;
+    height: 138px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bfx-fullbody-wrap.is-sad-walk .walk-leg-l,
+  .bfx-fullbody-wrap.is-sad-walk .walk-leg-r,
+  .bfx-fullbody-wrap.is-sad-walk .walk-arm-l,
+  .bfx-fullbody-wrap.is-sad-walk .walk-arm-r,
+  .bfx-wand-prop,
+  .bfx-char-rig.is-firework .walk-arm-l {
+    animation: none;
+  }
+}
