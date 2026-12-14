@@ -10270,3 +10270,273 @@ body.is-immersive .left-rail {
   display: flex;
   gap: 8px;
 }
+
+/* ==========================================================================
+   V86 Tactile Game-Feel UI Polish (Zero Layout Shift, 42 Cat Icons, Juice)
+   ========================================================================== */
+
+/* 1. Native Touch Feel & Zero-Layout-Shift 3D Tactile Buttons */
+button,
+.option-card,
+.nav-tab,
+.unit-summary-card,
+.speak-tpl-chip {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-primary {
+  box-shadow: 0 3px 0 #0A4F4A;
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 #0A4F4A;
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0A4F4A;
+}
+
+.btn-secondary {
+  box-shadow: 0 3px 0 #26226A;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 #26226A;
+}
+
+.btn-secondary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #26226A;
+}
+
+.btn-outline {
+  box-shadow: 0 2px 0 var(--border-strong);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background: var(--bg-soft);
+}
+
+.btn-outline:active:not(:disabled) {
+  transform: translateY(1.5px);
+  box-shadow: 0 0.5px 0 var(--border-strong);
+}
+
+.btn-sm.btn-primary,
+.btn-xs.btn-primary {
+  box-shadow: 0 2px 0 #0A4F4A;
+}
+
+.btn-sm.btn-primary:active:not(:disabled),
+.btn-xs.btn-primary:active:not(:disabled) {
+  transform: translateY(1.5px);
+  box-shadow: 0 0.5px 0 #0A4F4A;
+}
+
+.btn-sm.btn-secondary,
+.btn-xs.btn-secondary {
+  box-shadow: 0 2px 0 #26226A;
+}
+
+.btn-sm.btn-secondary:active:not(:disabled),
+.btn-xs.btn-secondary:active:not(:disabled) {
+  transform: translateY(1.5px);
+  box-shadow: 0 0.5px 0 #26226A;
+}
+
+[data-theme="dark"] .btn-outline {
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+.option-card {
+  transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.option-card:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+/* 2. Color-Coded Category Cards + Thematic SVG Icon Badge */
+.unit-summary-card {
+  border-top: 4px solid var(--unit-color, var(--green));
+}
+
+.unit-summary-top-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.unit-cat-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .unit-cat-icon {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(148, 163, 184, 0.18);
+}
+
+/* 3. Lesson & Stage Game Juice Animations */
+@keyframes uiCardPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.028); }
+  100% { transform: scale(1); }
+}
+
+@keyframes uiCardShake {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-5px); }
+  48% { transform: translateX(5px); }
+  74% { transform: translateX(-3px); }
+}
+
+@keyframes uiProgressShimmer {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(240%); }
+}
+
+@keyframes uiNodePulse {
+  0% { transform: scale(0.96); opacity: 0.72; }
+  70% { transform: scale(1.18); opacity: 0; }
+  100% { transform: scale(1.18); opacity: 0; }
+}
+
+.option-card.is-correct {
+  animation: uiCardPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.option-card.is-wrong {
+  animation: uiCardShake 0.28s ease;
+}
+
+#lessonProgressFill {
+  position: relative;
+  overflow: hidden;
+}
+
+#lessonProgressFill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.38) 50%, transparent 100%);
+  animation: uiProgressShimmer 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.lesson-node-btn.is-next-up {
+  position: relative;
+  overflow: visible;
+}
+
+.lesson-node-btn.is-next-up::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 3px solid rgba(15, 118, 110, 0.45);
+  animation: uiNodePulse 2s ease-out infinite;
+  pointer-events: none;
+}
+
+.lesson-node-btn.is-next-up.is-in-progress::after {
+  border-color: rgba(245, 158, 11, 0.55);
+}
+
+/* 4. Collectible Flashcard Upgrade */
+.flashcard {
+  position: relative;
+  overflow: hidden;
+  padding-top: 26px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.flashcard::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--green) 0%, #14B8A6 55%, var(--indigo) 100%);
+}
+
+.flashcard-word {
+  font-size: clamp(1.85rem, 6vw, 2.6rem);
+  letter-spacing: -0.01em;
+}
+
+.flashcard-meaning-box {
+  border: 1px solid rgba(15, 118, 110, 0.16);
+}
+
+.flashcard-example {
+  border: 1px solid var(--border-light);
+}
+
+.flashcard-audio-row .btn {
+  border-radius: 999px;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+/* 5. Native-Feel Mobile Bottom Nav Indicator & Tap Feedback */
+@media (max-width: 960px) {
+  .nav-tab {
+    position: relative;
+    transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+  }
+
+  .nav-tab:active {
+    transform: scale(0.93);
+  }
+
+  .nav-tab.is-active .ui-icon {
+    transform: scale(1.08);
+    transition: transform 0.15s ease;
+  }
+
+  .nav-tab.is-active::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--green);
+  }
+}
+
+/* Accessibility: Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .option-card.is-correct,
+  .option-card.is-wrong,
+  #lessonProgressFill::after,
+  .lesson-node-btn.is-next-up::after {
+    animation: none !important;
+  }
+
+  .btn,
+  .option-card,
+  .nav-tab,
+  .unit-summary-card {
+    transition: none !important;
+  }
+}

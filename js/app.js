@@ -2605,6 +2605,68 @@
     }
   ];
 
+  var CAT_ICON_PATHS = {
+    daily: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    travel: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+    transport: '<rect x="3" y="6" width="18" height="11" rx="2"/><path d="M7 17v2"/><path d="M17 17v2"/><path d="M3 11h18"/><circle cx="7.5" cy="14" r="1"/><circle cx="16.5" cy="14" r="1"/>',
+    food: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+    shopping: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+    work: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+    finance: '<line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+    study: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+    science: '<path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/>',
+    tech: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>',
+    health: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 7v6"/><path d="M9 10h6"/>',
+    emergency: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+    family: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    chat: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+    weather: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+    nature: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+    sports: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+    media: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+    city: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/>',
+    fashion: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+    verbs: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    grammar: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+    numbers: '<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>',
+    politics: '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-8h6v8"/>'
+  };
+
+  var CAT_ID_TO_ICON = {
+    "cat-daily": "daily", "zh-daily": "daily",
+    "cat-travel": "travel", "zh-travel": "travel",
+    "cat-transport": "transport",
+    "cat-food": "food", "cat-restaurant": "food", "zh-food": "food",
+    "cat-shopping": "shopping", "zh-shopping": "shopping",
+    "cat-work": "work", "zh-work": "work", "cat-business": "work",
+    "cat-invest": "finance",
+    "cat-study": "study",
+    "cat-science": "science",
+    "cat-tech": "tech",
+    "cat-health": "health", "zh-health": "health",
+    "cat-emergency": "emergency",
+    "cat-family": "family", "zh-family": "family", "cat-social": "family", "cat-appearance": "family",
+    "cat-chat": "chat",
+    "cat-weather": "weather", "zh-weather": "weather",
+    "cat-nature": "nature",
+    "cat-sports": "sports",
+    "cat-hobbies": "media", "cat-media": "media",
+    "cat-home": "home",
+    "cat-city": "city",
+    "cat-fashion": "fashion",
+    "cat-verbs": "verbs", "zh-verbs": "verbs", "cat-phrasal": "verbs",
+    "cat-adjectives": "grammar", "cat-grammar": "grammar",
+    "cat-numbers": "numbers", "zh-numbers": "numbers",
+    "cat-politics": "politics"
+  };
+
+  function getCategoryIconSvg(catId) {
+    var key = CAT_ID_TO_ICON[catId] || "daily";
+    var body = CAT_ICON_PATHS[key] || CAT_ICON_PATHS.daily;
+    return '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + "</svg>";
+  }
+
   function renderLearningPath() {
     renderDailyPlanCard();
     var container = $("unitsContainer");
@@ -2705,16 +2767,27 @@
       var topRow = document.createElement("div");
       topRow.className = "unit-summary-top";
 
+      var topLeft = document.createElement("div");
+      topLeft.className = "unit-summary-top-left";
+
+      var catIcon = document.createElement("span");
+      catIcon.className = "unit-cat-icon";
+      catIcon.style.color = cat.color;
+      catIcon.innerHTML = getCategoryIconSvg(cat.id);
+
       var numPill = document.createElement("span");
       numPill.className = "unit-num-pill";
       numPill.style.backgroundColor = cat.color;
       numPill.textContent = "หมวดที่ " + cat.order;
 
+      topLeft.appendChild(catIcon);
+      topLeft.appendChild(numPill);
+
       var statusBadge = document.createElement("span");
       statusBadge.className = "unit-status-badge " + statusClass;
       statusBadge.textContent = statusText;
 
-      topRow.appendChild(numPill);
+      topRow.appendChild(topLeft);
       topRow.appendChild(statusBadge);
 
       var title = document.createElement("h3");
@@ -3022,6 +3095,7 @@
 
         var row = document.createElement("div");
         row.className = "chapter-stages-row";
+        var nextUpAssigned = false;
 
         ch.lessons.forEach(function (meta) {
           var unlocked = isLessonUnlocked(meta.id);
@@ -3037,6 +3111,10 @@
           if (!unlocked) btn.classList.add("is-locked");
           if (done) btn.classList.add("is-done");
           if (savedCp) btn.classList.add("is-in-progress");
+          if (unlocked && !done && !nextUpAssigned) {
+            btn.classList.add("is-next-up");
+            nextUpAssigned = true;
+          }
           btn.style.backgroundColor = cat.color;
           btn.style.borderColor = cat.colorDark;
           btn.disabled = !unlocked;
