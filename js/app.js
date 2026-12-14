@@ -82,6 +82,326 @@
     return STORAGE_KEY + "::" + (accountKey || getActiveAccountKey());
   }
 
+  // =========================================================================
+  // MID-SESSION AUTO-SAVE & RESUME (จำจุดที่เล่นค้างไว้เมื่อออกกลางคัน)
+  // =========================================================================
+  var MID_SESSION_KEY = "baklae_mid_session_v1";
+  var MID_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 วัน
+
+  function getMidSessionStorageKey(accountKey) {
+    return MID_SESSION_KEY + "::" + (accountKey || getActiveAccountKey());
+  }
+
+  function loadMidSessions() {
+    var empty = { latest: null, lessons: {}, stories: {} };
+    try {
+      var raw = localStorage.getItem(getMidSessionStorageKey());
+      if (!raw) return empty;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return empty;
+      var now = Date.now();
+      var lessons = {};
+      var stories = {};
+      if (parsed.lessons && typeof parsed.lessons === "object") {
+        Object.keys(parsed.lessons).forEach(function (k) {
+          var cp = parsed.lessons[k];
+          if (cp && cp.exercises && cp.exercises.length && cp.index > 0 && cp.index < cp.exercises.length && (now - (cp.savedAt || 0)) < MID_SESSION_TTL_MS) {
+            lessons[k] = cp;
+          }
+        });
+      }
+      if (parsed.stories && typeof parsed.stories === "object") {
+        Object.keys(parsed.stories).forEach(function (k) {
+          var cp = parsed.stories[k];
+          if (cp && cp.storyId && (now - (cp.savedAt || 0)) < MID_SESSION_TTL_MS) {
+            stories[k] = cp;
+          }
+        });
+      }
+      var latest = parsed.latest || null;
+      if (latest && latest.kind === "lesson" && !lessons[latest.key]) latest = null;
+      if (latest && latest.kind === "story" && !stories[latest.key]) latest = null;
+      return { latest: latest, lessons: lessons, stories: stories };
+    } catch (e) {
+      return empty;
+    }
+  }
+
+  function trimMidMap(mapObj, maxKeep) {
+    var keys = Object.keys(mapObj || {});
+    if (keys.length <= maxKeep) return mapObj;
+    keys.sort(function (a, b) { return (mapObj[b].savedAt || 0) - (mapObj[a].savedAt || 0); });
+    var kept = {};
+    keys.slice(0, maxKeep).forEach(function (k) { kept[k] = mapObj[k]; });
+    return kept;
+  }
+
+  function pickMostRecentMidEntry(store) {
+    var best = null;
+    Object.keys(store.lessons || {}).forEach(function (k) {
+      var cp = store.lessons[k];
+      if (!best || (cp.savedAt || 0) > (best.savedAt || 0)) {
+        best = { kind: "lesson", key: k, savedAt: cp.savedAt || 0 };
+      }
+    });
+    Object.keys(store.stories || {}).forEach(function (k) {
+      var cp = store.stories[k];
+      if (!best || (cp.savedAt || 0) > (best.savedAt || 0)) {
+        best = { kind: "story", key: k, savedAt: cp.savedAt || 0 };
+      }
+    });
+    return best;
+  }
+
+  function saveMidSessions(store) {
+    try {
+      store.lessons = trimMidMap(store.lessons, 12);
+      store.stories = trimMidMap(store.stories, 12);
+      if (store.latest) {
+        if (store.latest.kind === "lesson" && !store.lessons[store.latest.key]) store.latest = pickMostRecentMidEntry(store);
+        if (store.latest.kind === "story" && !store.stories[store.latest.key]) store.latest = pickMostRecentMidEntry(store);
+      } else {
+        store.latest = pickMostRecentMidEntry(store);
+      }
+      localStorage.setItem(getMidSessionStorageKey(), JSON.stringify(store));
+    } catch (e) { }
+  }
+
+  function getLessonCheckpointKey(lessonId, lang) {
+    return (lang || (state && state.targetLang) || "en") + "::" + String(lessonId || "");
+  }
+
+  function getStoryCheckpointKey(storyId, lang) {
+    return (lang || (state && state.targetLang) || "en") + "::" + String(storyId || "");
+  }
+
+  function getLessonCheckpoint(lessonId, lang) {
+    if (!lessonId) return null;
+    var store = loadMidSessions();
+    return store.lessons[getLessonCheckpointKey(lessonId, lang)] || null;
+  }
+
+  function getStoryCheckpoint(storyId, lang) {
+    if (!storyId) return null;
+    var store = loadMidSessions();
+    return store.stories[getStoryCheckpointKey(storyId, lang)] || null;
+  }
+
+  function saveLessonCheckpoint() {
+    if (!currentLesson || !currentLesson.meta || !currentLesson.meta.id) return false;
+    if (!Array.isArray(currentLesson.exercises) || !currentLesson.exercises.length) return false;
+    var ex = currentLesson.exercises[currentLesson.index];
+    var isTeachCard = Boolean(ex && (ex.type === "intro" || ex.type === "grammar-teach"));
+    var resumeIdx = (currentLesson.checked && !isTeachCard) ? currentLesson.index + 1 : currentLesson.index;
+    if (resumeIdx <= 0) return false;
+    if (resumeIdx >= currentLesson.exercises.length) {
+      clearLessonCheckpoint(currentLesson.meta.id);
+      return false;
+    }
+    var lang = (state && state.targetLang) || "en";
+    var key = getLessonCheckpointKey(currentLesson.meta.id, lang);
+    var unitTitle = (currentLesson.unit && currentLesson.unit.title) ? currentLesson.unit.title : "";
+    var metaLabel = currentLesson.meta.label || (currentLesson.meta.num ? ("ด่าน " + currentLesson.meta.num) : "");
+    var displayTitle = (unitTitle && metaLabel && unitTitle !== metaLabel)
+      ? (unitTitle + " • " + metaLabel)
+      : (metaLabel || unitTitle || "บทเรียนที่เล่นค้างไว้");
+    var store = loadMidSessions();
+    var now = Date.now();
+    store.lessons[key] = {
+      kind: "lesson",
+      key: key,
+      targetLang: lang,
+      lessonId: currentLesson.meta.id,
+      title: displayTitle,
+      unitId: currentLesson.unit && currentLesson.unit.id ? currentLesson.unit.id : "",
+      unitTitle: unitTitle,
+      unitColor: currentLesson.unit && currentLesson.unit.color ? currentLesson.unit.color : "",
+      unitColorDark: currentLesson.unit && currentLesson.unit.colorDark ? currentLesson.unit.colorDark : "",
+      unitIndex: currentUnitIndex,
+      levelId: (currentLesson.meta && currentLesson.meta.levelId) || currentLevelId || "beginner",
+      chapterNum: (currentLesson.meta && currentLesson.meta.chapterNum) || currentChapterNum || 1,
+      meta: currentLesson.meta,
+      exercises: currentLesson.exercises,
+      index: resumeIdx,
+      total: currentLesson.exercises.length,
+      correctCount: currentLesson.correctCount || 0,
+      gradableCount: currentLesson.gradableCount || 0,
+      combo: currentLesson.combo || 0,
+      maxCombo: currentLesson.maxCombo || 0,
+      wrongStreak: currentLesson.wrongStreak || 0,
+      savedAt: now
+    };
+    store.latest = { kind: "lesson", key: key, savedAt: now };
+    saveMidSessions(store);
+    return true;
+  }
+
+  function clearLessonCheckpoint(lessonId, lang) {
+    if (!lessonId) return;
+    var store = loadMidSessions();
+    var key = getLessonCheckpointKey(lessonId, lang);
+    if (store.lessons[key]) {
+      delete store.lessons[key];
+      saveMidSessions(store);
+    }
+    renderResumeSessionCard();
+  }
+
+  function saveStoryCheckpoint(phaseOverride) {
+    if (!currentStoryId) return false;
+    var story = typeof getCurrentStory === "function" ? getCurrentStory() : null;
+    if (!story || !story.scenes || !story.scenes.length) return false;
+    var phase = phaseOverride || (currentView === "storyquiz" ? "quiz" : "scene");
+    var nextSceneIdx = currentSceneIdx;
+    var nextQuizIdx = currentQuizIdx;
+    var totalScenes = story.scenes.length;
+    var totalQuiz = story.quiz ? story.quiz.length : 0;
+
+    if (phase === "scene") {
+      if (storyAnswered) {
+        if (currentSceneIdx + 1 >= totalScenes) {
+          if (totalQuiz > 0) {
+            phase = "quiz";
+            nextQuizIdx = 0;
+          } else {
+            clearStoryCheckpoint(story.id);
+            return false;
+          }
+        } else {
+          nextSceneIdx = currentSceneIdx + 1;
+        }
+      }
+      if (phase === "scene" && nextSceneIdx <= 0) return false;
+    } else if (phase === "quiz") {
+      if (storyQuizAnswered) {
+        if (currentQuizIdx + 1 >= totalQuiz) {
+          clearStoryCheckpoint(story.id);
+          return false;
+        }
+        nextQuizIdx = currentQuizIdx + 1;
+      }
+    }
+
+    var lang = (state && state.targetLang) || "en";
+    var key = getStoryCheckpointKey(story.id, lang);
+    var store = loadMidSessions();
+    var now = Date.now();
+    store.stories[key] = {
+      kind: "story",
+      key: key,
+      targetLang: lang,
+      storyId: story.id,
+      title: "สถานการณ์: " + (story.titleTh || story.id),
+      phase: phase,
+      sceneIdx: nextSceneIdx,
+      quizIdx: nextQuizIdx,
+      totalScenes: totalScenes,
+      totalQuiz: totalQuiz,
+      storySceneScore: storySceneScore || 0,
+      storyQuizScore: storyQuizScore || 0,
+      savedAt: now
+    };
+    store.latest = { kind: "story", key: key, savedAt: now };
+    saveMidSessions(store);
+    return true;
+  }
+
+  function clearStoryCheckpoint(storyId, lang) {
+    if (!storyId) return;
+    var store = loadMidSessions();
+    var key = getStoryCheckpointKey(storyId, lang);
+    if (store.stories[key]) {
+      delete store.stories[key];
+      saveMidSessions(store);
+    }
+    renderResumeSessionCard();
+  }
+
+  function getLatestMidSessionForCurrentLang() {
+    var lang = (state && state.targetLang) || "en";
+    var store = loadMidSessions();
+    var best = null;
+    Object.keys(store.lessons || {}).forEach(function (k) {
+      var cp = store.lessons[k];
+      if (cp && cp.targetLang === lang && (!best || (cp.savedAt || 0) > (best.savedAt || 0))) {
+        best = cp;
+      }
+    });
+    Object.keys(store.stories || {}).forEach(function (k) {
+      var cp = store.stories[k];
+      if (cp && cp.targetLang === lang && (!best || (cp.savedAt || 0) > (best.savedAt || 0))) {
+        best = cp;
+      }
+    });
+    return best;
+  }
+
+  function renderResumeSessionCard() {
+    var card = $("resumeSessionCard");
+    if (!card) return;
+    var cp = getLatestMidSessionForCurrentLang();
+    if (!cp) {
+      card.hidden = true;
+      return;
+    }
+    var titleEl = $("resumeSessionTitle");
+    var stepEl = $("resumeSessionStep");
+    var subEl = $("resumeSessionSub");
+    var fillEl = $("resumeProgressFill");
+    if (cp.kind === "lesson") {
+      var pct = Math.max(5, Math.min(99, Math.round((cp.index / cp.total) * 100)));
+      if (titleEl) titleEl.textContent = cp.title || "บทเรียนที่เล่นค้างไว้";
+      if (stepEl) stepEl.textContent = "ข้อ " + (cp.index + 1) + " / " + cp.total;
+      if (subEl) {
+        subEl.textContent = "ทำไปแล้ว " + cp.index + " ข้อ" +
+          (cp.correctCount > 0 ? " • ตอบถูก " + cp.correctCount + " ข้อ" : "") +
+          " — กดเล่นต่อจากจุดเดิมได้เลยไม่ต้องเริ่มใหม่";
+      }
+      if (fillEl) fillEl.style.width = pct + "%";
+    } else if (cp.kind === "story") {
+      var totalSteps = (cp.totalScenes || 0) + (cp.totalQuiz || 0);
+      var doneSteps = cp.phase === "quiz" ? (cp.totalScenes || 0) + (cp.quizIdx || 0) : (cp.sceneIdx || 0);
+      var pctS = totalSteps > 0 ? Math.max(8, Math.min(99, Math.round((doneSteps / totalSteps) * 100))) : 50;
+      if (titleEl) titleEl.textContent = cp.title || "สถานการณ์ที่เล่นค้างไว้";
+      if (stepEl) {
+        stepEl.textContent = cp.phase === "quiz"
+          ? ("ทดสอบข้อ " + ((cp.quizIdx || 0) + 1) + " / " + (cp.totalQuiz || 1))
+          : ("ฉาก " + ((cp.sceneIdx || 0) + 1) + " / " + (cp.totalScenes || 1));
+      }
+      if (subEl) subEl.textContent = "กดเล่นต่อจากฉากที่ค้างไว้ได้เลย ไม่ต้องเริ่มบทสนทนาใหม่";
+      if (fillEl) fillEl.style.width = pctS + "%";
+    }
+    card.hidden = false;
+  }
+
+  function resumeLatestMidSession() {
+    var cp = getLatestMidSessionForCurrentLang();
+    if (!cp) {
+      renderResumeSessionCard();
+      return;
+    }
+    if (cp.kind === "story") {
+      openStory(cp.storyId);
+      return;
+    }
+    var resolvedUnit = null;
+    if (cp.unitId && DATA && Array.isArray(DATA.categories)) {
+      resolvedUnit = DATA.categories.find(function (c) { return c.id === cp.unitId; }) || null;
+    }
+    if (!resolvedUnit) {
+      resolvedUnit = {
+        id: cp.unitId || cp.lessonId,
+        title: cp.unitTitle || cp.title || "บทเรียน",
+        color: cp.unitColor || "#0F766E",
+        colorDark: cp.unitColorDark || "#115E59"
+      };
+    }
+    if (typeof cp.unitIndex === "number" && cp.unitIndex >= 0) currentUnitIndex = cp.unitIndex;
+    if (cp.levelId) currentLevelId = cp.levelId;
+    if (cp.chapterNum) currentChapterNum = cp.chapterNum;
+    startLesson(resolvedUnit, cp.meta);
+  }
+
   function buildDefaultState() {
     return {
       xp: 0,
@@ -277,6 +597,7 @@
     updateHud();
     renderAvatars("happy");
     renderLearningPath();
+    renderResumeSessionCard();
     if (currentView === "unit") renderUnitDetail(currentUnitIndex, currentLevelId);
     if (currentView === "shop") renderWardrobeShop();
     if (currentView === "stats") renderStatsView();
@@ -1256,6 +1577,7 @@
   }
 
   function renderGuidedNextCard() {
+    renderResumeSessionCard();
     var card = $("guidedNextCard");
     var kickerEl = $("guidedNextKicker");
     var titleEl = $("guidedNextTitle");
@@ -1672,6 +1994,12 @@
 
   function switchView(viewName, options) {
     var prevView = currentView;
+    if (prevView === "lesson" && viewName !== "lesson") {
+      saveLessonCheckpoint();
+    }
+    if ((prevView === "storyscene" || prevView === "storyquiz") && viewName !== "storyscene" && viewName !== "storyquiz" && viewName !== "storycomplete") {
+      saveStoryCheckpoint(prevView === "storyquiz" ? "quiz" : "scene");
+    }
     if (currentView === "speed" && viewName !== "speed") {
       stopSpeedTimer();
     }
@@ -1721,6 +2049,7 @@
     if ($("btnOpenChatFab")) $("btnOpenChatFab").hidden = !showFab;
     document.body.classList.toggle("is-immersive", isImmersive);
     document.body.classList.toggle("is-learn-view", viewName === "learn");
+    if (viewName === "learn") renderResumeSessionCard();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -2400,6 +2729,7 @@
         ch.lessons.forEach(function (meta) {
           var unlocked = isLessonUnlocked(meta.id);
           var done = state.completedLessons.indexOf(meta.id) !== -1;
+          var savedCp = getLessonCheckpoint(meta.id);
 
           var stageItem = document.createElement("div");
           stageItem.className = "chapter-stage-item";
@@ -2409,10 +2739,11 @@
           btn.className = "lesson-node-btn";
           if (!unlocked) btn.classList.add("is-locked");
           if (done) btn.classList.add("is-done");
+          if (savedCp) btn.classList.add("is-in-progress");
           btn.style.backgroundColor = cat.color;
           btn.style.borderColor = cat.colorDark;
           btn.disabled = !unlocked;
-          btn.textContent = done ? "ผ่าน" : meta.num;
+          btn.textContent = savedCp ? "ต่อ" : (done ? "ผ่าน" : meta.num);
           btn.setAttribute("aria-label", ch.title + " - " + meta.label);
           btn.addEventListener("click", function () {
             startLesson(cat, meta);
@@ -2420,15 +2751,17 @@
 
           var label = document.createElement("div");
           label.className = "lesson-node-label";
-          var statusText = done
-            ? "เรียนจบแล้ว (ฝึกซ้ำได้)"
-            : unlocked
-              ? "พร้อมฝึกแล้ว"
-              : "ผ่านด่านก่อนหน้าเพื่อปลดล็อก";
+          var statusText = savedCp
+            ? ("ค้างไว้ ข้อ " + (savedCp.index + 1) + "/" + savedCp.total + " (กดเพื่อเล่นต่อ)")
+            : done
+              ? "เรียนจบแล้ว (ฝึกซ้ำได้)"
+              : unlocked
+                ? "พร้อมฝึกแล้ว"
+                : "ผ่านด่านก่อนหน้าเพื่อปลดล็อก";
           label.innerHTML =
             meta.label +
             '<span class="lesson-node-status ' +
-            (done ? "is-done" : "") +
+            (savedCp ? "is-in-progress" : (done ? "is-done" : "")) +
             '">' +
             statusText +
             "</span>";
@@ -3704,7 +4037,7 @@
     return exercises;
   }
 
-  function startLesson(unit, meta) {
+  function startLesson(unit, meta, options) {
     syncHeartRegen(true);
     var isPractice = Boolean(meta && (meta.isMistakeReview || meta.isSrsReview || meta.isPicMatchGame || meta.isDailyPlan));
     if (state.hearts <= 0 && !isPractice) {
@@ -3721,29 +4054,43 @@
     if (meta && meta.levelId) currentLevelId = meta.levelId;
     if (meta && meta.chapterNum) currentChapterNum = meta.chapterNum;
 
-    var exercises = buildExercises(unit, meta);
+    var forceFresh = Boolean(options && options.forceFresh);
+    var savedCp = (!forceFresh && meta && meta.id) ? getLessonCheckpoint(meta.id) : null;
+    if (forceFresh && meta && meta.id) {
+      clearLessonCheckpoint(meta.id);
+    }
+
+    var exercises = savedCp ? savedCp.exercises : buildExercises(unit, meta);
     currentLesson = {
       unit: unit,
       meta: meta,
       exercises: exercises,
-      index: 0,
+      index: savedCp ? savedCp.index : 0,
       checked: false,
-      correctCount: 0,
-      gradableCount: 0,
-      combo: 0,
-      maxCombo: 0,
-      wrongStreak: 0,
+      correctCount: savedCp ? (savedCp.correctCount || 0) : 0,
+      gradableCount: savedCp ? (savedCp.gradableCount || 0) : 0,
+      combo: savedCp ? (savedCp.combo || 0) : 0,
+      maxCombo: savedCp ? (savedCp.maxCombo || 0) : 0,
+      wrongStreak: savedCp ? (savedCp.wrongStreak || 0) : 0,
       idleTicks: 0,
       selection: null,
       spellPlaced: [],
       spellBank: [],
       sentencePlaced: [],
       sentenceBank: [],
-      matchState: null
+      matchState: null,
+      isResumed: Boolean(savedCp)
     };
 
     switchView("lesson");
     renderCurrentExercise();
+    if (savedCp) {
+      showToast(
+        "เล่นต่อจากที่ค้างไว้!",
+        "กลับมาที่ข้อ " + (savedCp.index + 1) + " จาก " + exercises.length + " ข้อแล้ว (กด 'เริ่มใหม่' ด้านบนได้ถ้าอยากเริ่มข้อ 1)",
+        "trophy"
+      );
+    }
   }
 
   function startMistakeReview() {
@@ -3897,9 +4244,11 @@
     $("lessonProgressFill").style.width = pct + "%";
     $("lessonStepLabel").textContent = (currentLesson.index + 1) + " / " + total;
     $("lessonHearts").textContent = state.hearts;
+    if ($("btnRestartLesson")) $("btnRestartLesson").hidden = !(currentLesson.index > 0);
     updateComboUi();
 
     currentLesson.checked = false;
+    if (currentLesson.index > 0) saveLessonCheckpoint();
     currentLesson.selection = null;
     currentLesson.idleTicks = 0;
     AUDIO.stopSpeaking();
@@ -5276,6 +5625,7 @@
       : currentLesson.index === currentLesson.exercises.length - 1
         ? "ดูสรุปผล"
         : "ไปข้อถัดไป";
+    saveLessonCheckpoint();
   }
 
   function calculateEarnedXp(accuracy, isReplay, isReview) {
@@ -5289,6 +5639,9 @@
   }
 
   function finishLesson() {
+    if (currentLesson && currentLesson.meta && currentLesson.meta.id) {
+      clearLessonCheckpoint(currentLesson.meta.id);
+    }
     var accuracy =
       currentLesson.gradableCount > 0
         ? Math.round((currentLesson.correctCount / currentLesson.gradableCount) * 100)
@@ -6084,26 +6437,53 @@
         '<span class="story-xp-pill">+' + story.xpReward + ' XP</span>' +
         '</div>' +
         '</div>';
+      var storyCp = getStoryCheckpoint(story.id);
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn btn-primary btn-sm story-card-btn";
-      btn.textContent = isDone ? "เล่นอีกครั้ง" : "เริ่มเลย";
+      btn.textContent = storyCp
+        ? (storyCp.phase === "quiz"
+          ? ("เล่นต่อ (ทดสอบ " + ((storyCp.quizIdx || 0) + 1) + "/" + (storyCp.totalQuiz || 1) + ")")
+          : ("เล่นต่อ (ฉาก " + ((storyCp.sceneIdx || 0) + 1) + "/" + (storyCp.totalScenes || 1) + ")"))
+        : (isDone ? "เล่นอีกครั้ง" : "เริ่มเลย");
       btn.addEventListener("click", function () { openStory(story.id); });
       card.appendChild(btn);
       grid.appendChild(card);
     });
   }
 
-  function openStory(storyId) {
+  function openStory(storyId, options) {
+    var forceFresh = Boolean(options && options.forceFresh);
+    var savedCp = !forceFresh ? getStoryCheckpoint(storyId) : null;
+    if (forceFresh) clearStoryCheckpoint(storyId);
+
     currentStoryId = storyId;
-    currentSceneIdx = 0;
-    currentQuizIdx = 0;
-    storySceneScore = 0;
-    storyQuizScore = 0;
+    currentSceneIdx = savedCp ? (savedCp.sceneIdx || 0) : 0;
+    currentQuizIdx = savedCp ? (savedCp.quizIdx || 0) : 0;
+    storySceneScore = savedCp ? (savedCp.storySceneScore || 0) : 0;
+    storyQuizScore = savedCp ? (savedCp.storyQuizScore || 0) : 0;
     storyAnswered = false;
     storyQuizAnswered = false;
+
+    if (savedCp && savedCp.phase === "quiz") {
+      var story = getCurrentStory();
+      if (story && story.quiz && story.quiz.length) {
+        var titleEl = $("storyQuizTitle");
+        var subEl = $("storyQuizSubtitle");
+        if (titleEl) titleEl.textContent = story.titleTh + " — ทดสอบ";
+        if (subEl) subEl.textContent = "ตอบให้ถูกต้อง " + story.quiz.length + " ข้อ เพื่อรับ XP เต็ม";
+        renderStoryQuizQuestion();
+        switchView("storyquiz");
+        showToast("เล่นต่อจากที่ค้างไว้!", "กลับมาที่ช่วงทดสอบข้อ " + (currentQuizIdx + 1) + " แล้ว", "trophy");
+        return;
+      }
+    }
+
     renderStoryScene();
     switchView("storyscene");
+    if (savedCp && currentSceneIdx > 0) {
+      showToast("เล่นต่อจากที่ค้างไว้!", "กลับมาที่ฉาก " + (currentSceneIdx + 1) + " แล้ว", "trophy");
+    }
   }
 
   function renderStoryVisualStage(story, sceneIdx, mood) {
@@ -6158,6 +6538,7 @@
     var scene = story.scenes[currentSceneIdx];
     if (!scene) { startStoryQuiz(); return; }
     storyAnswered = false;
+    if (currentSceneIdx > 0) saveStoryCheckpoint("scene");
     renderStoryVisualStage(story, currentSceneIdx, "happy");
 
     var total = story.scenes.length;
@@ -6363,6 +6744,7 @@
 
     $("storyFeedbackPanel").hidden = false;
     $("btnNextScene").disabled = false;
+    saveStoryCheckpoint("scene");
     AUDIO[ch.isCorrect ? "playCorrect" : "playWrong"]();
   }
 
@@ -6386,6 +6768,7 @@
     var q = story.quiz[currentQuizIdx];
     if (!q) { showStoryComplete(); return; }
     storyQuizAnswered = false;
+    saveStoryCheckpoint("quiz");
     var pct = Math.round((currentQuizIdx / story.quiz.length) * 100);
     $("storyQuizFill").style.width = pct + "%";
     $("storyQuizCounter").textContent = "ข้อ " + (currentQuizIdx + 1) + " / " + story.quiz.length;
@@ -6442,6 +6825,7 @@
       nextBtn.textContent = isLast ? "ดูผลลัพธ์" : "ข้อถัดไป";
     }
     AUDIO[correct ? "playCorrect" : "playWrong"]();
+    saveStoryCheckpoint("quiz");
   }
 
   function makeStoryStar(filled) {
@@ -6460,6 +6844,7 @@
   function showStoryComplete() {
     var story = getCurrentStory();
     if (!story) return;
+    clearStoryCheckpoint(story.id);
     var totalScenes = story.scenes.length;
     var totalQuiz = story.quiz ? story.quiz.length : 0;
     var pctScene = totalScenes > 0 ? Math.round((storySceneScore / totalScenes) * 100) : 100;
@@ -7059,6 +7444,7 @@
 
     // Lesson arena
     $("btnExitLesson").addEventListener("click", function () {
+      var didSave = saveLessonCheckpoint();
       if (currentLesson && currentLesson.meta && (currentLesson.meta.isGrammarStage || currentLesson.meta.isTinglishStage)) {
         renderGrammarView();
         switchView("grammar");
@@ -7067,7 +7453,46 @@
       } else {
         switchView("learn");
       }
+      if (didSave) {
+        showToast("บันทึกจุดที่เล่นค้างไว้แล้ว", "กลับมาเล่นต่อจากข้อเดิมได้ทุกเมื่อ ไม่ต้องเริ่มใหม่!", "info");
+      }
     });
+
+    if ($("btnRestartLesson")) {
+      $("btnRestartLesson").addEventListener("click", function () {
+        if (!currentLesson || !currentLesson.meta) return;
+        startLesson(currentLesson.unit, currentLesson.meta, { forceFresh: true });
+        showToast("เริ่มด่านใหม่ตั้งแต่ข้อ 1 แล้ว", "ลุยใหม่ให้เต็มร้อยเลย!", "info");
+      });
+    }
+
+    if ($("btnResumeSession")) {
+      $("btnResumeSession").addEventListener("click", function () {
+        resumeLatestMidSession();
+      });
+    }
+
+    if ($("btnDiscardSession")) {
+      $("btnDiscardSession").addEventListener("click", function () {
+        var cp = getLatestMidSessionForCurrentLang();
+        if (!cp) return;
+        if (cp.kind === "story") {
+          clearStoryCheckpoint(cp.storyId, cp.targetLang);
+        } else {
+          clearLessonCheckpoint(cp.lessonId, cp.targetLang);
+        }
+        if (currentView === "unit") renderUnitDetail(currentUnitIndex, currentLevelId);
+        showToast("ล้างจุดที่เล่นค้างไว้แล้ว", "สามารถเริ่มเล่นด่านใหม่ตั้งแต่ข้อแรกได้เลย", "info");
+      });
+    }
+
+    var flushMidSessionOnUnload = function () {
+      if (currentView === "lesson") saveLessonCheckpoint();
+      else if (currentView === "storyscene") saveStoryCheckpoint("scene");
+      else if (currentView === "storyquiz") saveStoryCheckpoint("quiz");
+    };
+    window.addEventListener("pagehide", flushMidSessionOnUnload);
+    window.addEventListener("beforeunload", flushMidSessionOnUnload);
 
     $("btnLessonAction").addEventListener("click", handleLessonAction);
 
