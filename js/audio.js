@@ -807,7 +807,7 @@
     stopSpeaking();
     activeSequenceId += 1;
     var mySeq = activeSequenceId;
-    var pauseDefault = typeof o.pauseMs === "number" ? o.pauseMs : 380;
+    var pauseDefault = typeof o.pauseMs === "number" ? o.pauseMs : 580;
     var savedGender = voiceGender;
     var idx = 0;
     var safetyTimer = null;
@@ -869,9 +869,28 @@
           setTimeout(step, pauseMs);
         }
       };
-      // Safety timeout so broken/silent TTS never hangs a sequence forever
-      var estMs = Math.min(14000, Math.max(2600, text.length * (slow ? 140 : 95) + 1200));
-      safetyTimer = setTimeout(advance, estMs);
+      var isZhLine = isChineseText(text);
+      var rateScale = 1 / Math.max(0.55, getSpeechRate());
+      var msPerChar = isZhLine ? (slow ? 620 : 420) : (slow ? 170 : 115);
+      var estMs = Math.min(30000, Math.max(4500, Math.round(text.length * msPerChar * rateScale) + 3200));
+      var extraChecks = 0;
+
+      function onSafetyCheck() {
+        if (advanced || mySeq !== activeSequenceId) return;
+        var stillSpeaking = false;
+        try {
+          if (activeAudioEl && !activeAudioEl.paused && !activeAudioEl.ended) stillSpeaking = true;
+          else if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) stillSpeaking = true;
+        } catch (e) {}
+        if (stillSpeaking && extraChecks < 6) {
+          extraChecks += 1;
+          safetyTimer = setTimeout(onSafetyCheck, 1800);
+          return;
+        }
+        advance();
+      }
+
+      safetyTimer = setTimeout(onSafetyCheck, estMs);
       speakEnglish(text, slow, advance);
     }
 
