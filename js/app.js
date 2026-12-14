@@ -337,6 +337,17 @@
     if (!ENGAGEMENT || typeof ENGAGEMENT.buildQuickWinWords !== "function") return;
     var isZh = isChineseCourse();
     var words = ENGAGEMENT.buildQuickWinWords(isZh);
+    var quickExercises = [];
+    words.forEach(function (w) {
+      quickExercises.push({ type: "intro", word: w });
+    });
+    words.forEach(function (w) {
+      quickExercises.push({
+        type: "mc-en-to-th",
+        word: w,
+        options: shuffle(words.slice())
+      });
+    });
     startLesson(
       { id: "quick-win", title: isZh ? "มินิด่านเปิดหัว 30 วิ (จีน)" : "มินิด่านเปิดหัว 30 วิ" },
       {
@@ -344,6 +355,7 @@
         num: "30 วิ",
         label: "มินิด่านเปิดหัว 30 วิ",
         words: words,
+        customExercises: quickExercises,
         isQuickWin: true
       },
       { forceFresh: true }
@@ -1157,7 +1169,7 @@
 
   function addEarnedXp(amount) {
     var val = Math.max(0, Number(amount || 0));
-    if (!val) return;
+    if (!val) return 0;
     if (isXpBoostActive()) {
       val = val * 2;
     }
@@ -1184,6 +1196,7 @@
     state.totalXp += val;
     state.dailyXp += val;
     state.weeklyXp = Number(state.weeklyXp || 0) + val;
+    return val;
   }
 
   function isLessonUnlocked(lessonId) {
@@ -2237,6 +2250,7 @@
     saveState(true);
     AUDIO.stopSpeaking();
     AUDIO.playPop();
+    syncLanguageUI(false);
     updateHud();
     renderLearningPath();
     renderVocabBook(true);
@@ -4235,7 +4249,7 @@
 
   // Exercise Generator (scaffolding: always introduce every new word BEFORE testing it)
   function buildExercises(unit, meta) {
-    if (meta && (meta.isGrammarStage || meta.isPicMatchGame || meta.isDailyPlan || meta.isTinglishStage || meta.isBossStage) && Array.isArray(meta.customExercises)) {
+    if (meta && (meta.isGrammarStage || meta.isPicMatchGame || meta.isDailyPlan || meta.isTinglishStage || meta.isBossStage || meta.isQuickWin) && Array.isArray(meta.customExercises)) {
       return meta.customExercises.slice();
     }
     var targetWords = meta.words || [];
@@ -6064,7 +6078,8 @@
     }
 
     var wasFirstLessonToday = (state.dailyMetrics.lessonsToday || 0) === 0;
-    addEarnedXp(earnedXp);
+    var boostWasActive = isXpBoostActive();
+    var creditedXp = addEarnedXp(earnedXp);
     if (passed && isStreakRepair) {
       var prevS = Number(currentLesson.meta.repairPrevStreak || 1);
       state.streak = Math.max(Number(state.streak || 1), prevS + 1);
@@ -6268,7 +6283,7 @@
       var completeMood = !passed ? "cry" : (accuracy === 100 ? "fire" : "cheer");
       $("completeAvatar").innerHTML = ASSISTANT.getAvatarSvg(completeMood, state.equippedOutfit);
     }
-    $("rewardXp").textContent = "+" + earnedXp + " XP";
+    $("rewardXp").textContent = "+" + creditedXp + " XP" + (boostWasActive && creditedXp > earnedXp ? " (x2!)" : "");
     $("rewardAccuracy").textContent = accuracy + "%";
     $("completeModal").hidden = false;
     if (passed) {
@@ -7589,12 +7604,19 @@
         playPop: function () { AUDIO.playPop(); },
         playComplete: function () { AUDIO.playComplete(); },
         onRewardXp: function (xpAmt, exam, results) {
-          addEarnedXp(xpAmt);
+          var credited = addEarnedXp(xpAmt);
           saveState(true);
           updateHud();
-          if (results && results.passed) {
-            showToast("สอบผ่าน " + exam.badge + "!", "ได้ " + results.totalScore + "/" + results.maxScore + " คะแนน (+ " + xpAmt + " XP)", "trophy");
+          if (results && results.passed && credited > 0) {
+            showToast("สอบผ่าน " + exam.badge + "!", "ได้ " + results.totalScore + "/" + results.maxScore + " คะแนน (+" + credited + " XP)", "trophy");
           }
+        },
+        confirmSubmit: function (unansweredCount, onConfirm) {
+          showAppConfirm(
+            "ยืนยันการส่งข้อสอบ HSK",
+            "ยังมีข้อที่ไม่ได้ตอบอีก " + unansweredCount + " ข้อ ต้องการส่งข้อสอบตอนนี้เลยใช่ไหมครับ?",
+            onConfirm
+          );
         },
         onExit: function () {
           if (AUDIO && typeof AUDIO.setTargetLang === "function") AUDIO.setTargetLang(state.targetLang || "en");
@@ -8007,7 +8029,7 @@
       if (currentLesson && currentLesson.meta && (currentLesson.meta.isGrammarStage || currentLesson.meta.isTinglishStage)) {
         renderGrammarView();
         switchView("grammar");
-      } else if (currentLesson && !currentLesson.meta.isMistakeReview && !currentLesson.meta.isSrsReview && !currentLesson.meta.isDailyPlan) {
+      } else if (currentLesson && !currentLesson.meta.isMistakeReview && !currentLesson.meta.isSrsReview && !currentLesson.meta.isDailyPlan && !currentLesson.meta.isStreakRepair && !currentLesson.meta.isQuickWin) {
         openUnitDetail(currentUnitIndex);
       } else {
         switchView("learn");
@@ -8114,7 +8136,7 @@
       } else if (meta && meta.isTinglishStage) {
         if (typeof renderTinglishSets === "function") renderTinglishSets();
         switchView("grammar");
-      } else if (meta && !meta.isMistakeReview && !meta.isSrsReview && !meta.isDailyPlan) {
+      } else if (meta && !meta.isMistakeReview && !meta.isSrsReview && !meta.isDailyPlan && !meta.isStreakRepair && !meta.isQuickWin) {
         openUnitDetail(currentUnitIndex);
       } else {
         switchView("learn");
@@ -8891,7 +8913,7 @@
         placementLevel: state.placementLevel,
         isZh: isChineseCourse()
       });
-      if ($("baklaeScoreNum")) $("baklaeScoreNum").textContent = sc.score;
+      if ($("baklaeScoreNum")) $("baklaeScoreNum").textContent = String(sc.score);
       if ($("baklaeScoreCefr")) $("baklaeScoreCefr").textContent = sc.cefr;
       if ($("baklaeScoreLabel")) $("baklaeScoreLabel").textContent = sc.label;
       if ($("baklaeScoreCanDo")) $("baklaeScoreCanDo").textContent = sc.canDo;

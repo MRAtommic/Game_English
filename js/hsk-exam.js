@@ -12,6 +12,7 @@
     playPop: function () {},
     playComplete: function () {},
     onRewardXp: function () {},
+    confirmSubmit: null,
     onExit: function () {}
   };
 
@@ -98,21 +99,29 @@
     return mm + ":" + ss;
   }
 
-  function playDialogueLines(lines, slow) {
+  function playDialogueLines(lines, slow, statusEl) {
     clearAudioTimers();
     if (!Array.isArray(lines) || !lines.length) return;
     var delay = 0;
+    var totalLines = lines.length;
     lines.forEach(function (ln, idx) {
       var text = ln && ln.text ? ln.text : "";
       if (!text) return;
       var t = setTimeout(function () {
+        if (statusEl) {
+          var spk = ln.speaker ? (" (" + ln.speaker + ")") : "";
+          statusEl.textContent = "กำลังเล่นเสียงประโยคที่ " + (idx + 1) + "/" + totalLines + spk + "...";
+        }
         hooks.speakChinese(text, Boolean(slow));
       }, delay);
       audioQueueTimers.push(t);
-      // Estimate natural spoken duration for Mandarin chars + pause between speakers
       var estMs = Math.max(1600, Math.min(6200, text.length * (slow ? 270 : 195) + 750));
       delay += estMs;
     });
+    var doneT = setTimeout(function () {
+      if (statusEl) statusEl.textContent = "เล่นเสียงจบแล้ว เลือกคำตอบได้เลย";
+    }, delay);
+    audioQueueTimers.push(doneT);
   }
 
   function isQuestionAnswered(q, ans) {
@@ -445,6 +454,7 @@
     });
 
     var playBtn = containerEl.querySelector("#btnHskPlayAudio");
+    var audioHintEl = containerEl.querySelector(".hsk-audio-hint");
     if (playBtn) {
       playBtn.addEventListener("click", function () {
         if (isExamMode) {
@@ -455,13 +465,13 @@
           playBtn.textContent = "เล่นเสียงข้อนี้ (เหลือ " + rem + "/2 รอบ)";
           if (rem <= 0) playBtn.disabled = true;
         }
-        playDialogueLines(q.audioLines, false);
+        playDialogueLines(q.audioLines, false, audioHintEl);
       });
     }
     var slowBtn = containerEl.querySelector("#btnHskPlaySlow");
     if (slowBtn) {
       slowBtn.addEventListener("click", function () {
-        playDialogueLines(q.audioLines, true);
+        playDialogueLines(q.audioLines, true, audioHintEl);
       });
     }
 
@@ -550,15 +560,31 @@
   // =========================================================================
   // VIEW 3: OFFICIAL-STYLE SCORE REPORT & FULL EXPLANATION REVIEW
   // =========================================================================
-  function submitExam(isTimeout) {
+  function submitExam(isTimeout, skipConfirm) {
     if (!session) return;
-    stopAll();
     var exam = session.exam;
-    var results = computeExamResults(exam, session.answers);
-    saveBestScore(exam.id, results.totalScore, results.maxScore, results.passed);
+    var answeredCount = 0;
+    exam.questions.forEach(function (q, i) {
+      if (isQuestionAnswered(q, session.answers[i])) answeredCount += 1;
+    });
+    var unanswered = exam.questions.length - answeredCount;
+    if (!isTimeout && !skipConfirm && unanswered > 0 && typeof hooks.confirmSubmit === "function") {
+      hooks.confirmSubmit(unanswered, function () { submitExam(false, true); });
+      return;
+    }
 
-    var xpAwarded = results.passed ? exam.xpReward : Math.max(5, Math.round(exam.xpReward * 0.3));
-    if (typeof hooks.onRewardXp === "function") {
+    stopAll();
+    var results = computeExamResults(exam, session.answers);
+    if (answeredCount > 0) {
+      saveBestScore(exam.id, results.totalScore, results.maxScore, results.passed);
+    }
+
+    var minAnsweredForXp = Math.ceil(exam.questions.length * 0.5);
+    var scoreRatio = results.maxScore > 0 ? (results.totalScore / results.maxScore) : 0;
+    var xpAwarded = results.passed
+      ? exam.xpReward
+      : (answeredCount >= minAnsweredForXp && scoreRatio >= 0.3 ? 5 : 0);
+    if (xpAwarded > 0 && typeof hooks.onRewardXp === "function") {
       hooks.onRewardXp(xpAwarded, exam, results);
     }
     if (results.passed) hooks.playComplete();
@@ -566,6 +592,7 @@
     session.results = results;
     session.isTimeout = Boolean(isTimeout);
     session.xpAwarded = xpAwarded;
+    session.answeredCount = answeredCount;
     renderReport();
   }
 
