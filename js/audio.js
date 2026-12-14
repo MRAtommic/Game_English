@@ -246,27 +246,44 @@
     osc.stop(start + duration + 0.02);
   }
 
-  function playFireworkPop(delay) {
+  function playFireworkBurst() {
     if (!soundEnabled) return;
     var ctx = getAudioCtx();
     if (!ctx) return;
     try {
-      var start = ctx.currentTime + (delay || 0);
-      var bufSize = Math.floor(ctx.sampleRate * 0.14);
+      var start = ctx.currentTime;
+      // 1) Warm deep bass thump (sky shell detonation)
+      var boom = ctx.createOscillator();
+      var boomGain = ctx.createGain();
+      boom.type = "sine";
+      boom.frequency.setValueAtTime(92, start);
+      boom.frequency.exponentialRampToValueAtTime(34, start + 0.22);
+      boomGain.gain.setValueAtTime(0.001, start);
+      boomGain.gain.linearRampToValueAtTime(0.14, start + 0.015);
+      boomGain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
+      boom.connect(boomGain);
+      boomGain.connect(ctx.destination);
+      boom.start(start);
+      boom.stop(start + 0.26);
+
+      // 2) Crisp sparkling crackle shimmer
+      var bufSize = Math.floor(ctx.sampleRate * 0.22);
       var buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
       var data = buffer.getChannelData(0);
       for (var i = 0; i < bufSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 2.2);
+        var env = Math.pow(1 - i / bufSize, 1.9);
+        var sparkle = Math.random() < 0.14 ? 1.8 : 0.65;
+        data[i] = (Math.random() * 2 - 1) * env * sparkle;
       }
       var noise = ctx.createBufferSource();
       noise.buffer = buffer;
       var filter = ctx.createBiquadFilter();
       filter.type = "bandpass";
-      filter.frequency.setValueAtTime(1600, start);
-      filter.Q.setValueAtTime(1.2, start);
+      filter.frequency.setValueAtTime(2100, start);
+      filter.Q.setValueAtTime(0.9, start);
       var gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.08, start);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
+      gain.gain.setValueAtTime(0.075, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
       noise.connect(filter);
       filter.connect(gain);
       gain.connect(ctx.destination);
@@ -275,17 +292,18 @@
   }
 
   function playCorrect() {
-    playTone(523.25, 0.14, "triangle", 0, 0.14);
-    playTone(659.25, 0.22, "triangle", 0.09, 0.15);
-    playFireworkPop(0.32);
+    playTone(523.25, 0.13, "triangle", 0, 0.14);
+    playTone(659.25, 0.18, "triangle", 0.08, 0.15);
+    playTone(783.99, 0.22, "triangle", 0.16, 0.12);
     if (window.BAKLAE_FX && typeof window.BAKLAE_FX.celebrate === "function") {
       window.BAKLAE_FX.celebrate({ grand: false });
     }
   }
 
   function playWrong() {
-    playTone(260, 0.15, "sine", 0, 0.12);
-    playTone(210, 0.22, "sine", 0.11, 0.12);
+    playTone(293.66, 0.15, "sine", 0, 0.11);
+    playTone(246.94, 0.16, "sine", 0.12, 0.11);
+    playTone(196.0, 0.26, "sine", 0.25, 0.1);
     if (window.BAKLAE_FX && typeof window.BAKLAE_FX.walkOff === "function") {
       window.BAKLAE_FX.walkOff();
     }
@@ -295,9 +313,7 @@
     playTone(523.25, 0.14, "triangle", 0, 0.14);
     playTone(659.25, 0.14, "triangle", 0.1, 0.14);
     playTone(783.99, 0.16, "triangle", 0.2, 0.14);
-    playTone(1046.5, 0.34, "triangle", 0.32, 0.15);
-    playFireworkPop(0.35);
-    playFireworkPop(0.6);
+    playTone(1046.5, 0.36, "triangle", 0.32, 0.15);
     if (window.BAKLAE_FX && typeof window.BAKLAE_FX.celebrate === "function") {
       window.BAKLAE_FX.celebrate({ grand: true });
     }
@@ -1051,6 +1067,7 @@
     playWrong: playWrong,
     playComplete: playComplete,
     playPop: playPop,
+    playFireworkBurst: playFireworkBurst,
     speakEnglish: speakEnglish,
     speakChinese: speakChinese,
     speakThai: speakThai,
