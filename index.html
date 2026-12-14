@@ -23,7 +23,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Prompt:wght@500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=84" />
+  <link rel="stylesheet" href="styles.css?v=85" />
 </head>
 
 <body>
@@ -390,21 +390,39 @@
               <div class="progress-track">
                 <div class="progress-fill" id="dailyGoalFill" style="width: 0%"></div>
               </div>
+              <div class="xp-boost-pill" id="xpBoostPill" hidden>
+                <strong>โบนัส XP x2</strong>
+                <span id="xpBoostTimer">10:00</span>
+              </div>
+              <div class="streak-repair-banner" id="streakRepairBanner" hidden>
+                <div class="streak-repair-copy">
+                  <strong id="streakRepairTitle">ไฟต่อเนื่องเกือบดับ!</strong>
+                  <span id="streakRepairSub">เล่นด่านสั้น 5 ข้อเพื่อกู้ไฟคืนได้เลย</span>
+                </div>
+                <button class="btn btn-primary btn-xs" id="btnStartStreakRepair" type="button">กู้ไฟเลย</button>
+              </div>
             </div>
 
-            <!-- กล่องที่ 2: โหมดฝึกด่วน (รวมทวนคำผิด + จับเวลา + ออกเสียง) -->
+            <!-- กล่องที่ 2: โหมดฝึกด่วน (รวมวลีเด็ด + ทวนคำผิด + จับเวลา + ออกเสียง) -->
             <div class="quick-hub-card">
               <div class="quick-hub-head">
                 <strong>โหมดฝึกด่วน</strong>
                 <span class="muted">คลิกเริ่มได้ทันที</span>
               </div>
               <div class="quick-hub-rows">
+                <div class="quick-hub-row is-highlight">
+                  <div class="quick-hub-copy">
+                    <strong>วลีเด็ดวันนี้ (30 วิ)</strong>
+                    <p class="muted" id="dailyExprPreview">ฝึกพูดประโยคฮิตเจ้าของภาษา รับเกรด A/B/C</p>
+                  </div>
+                  <button class="btn btn-primary btn-xs" id="btnOpenDailyExpr" type="button">ฝึกพูด</button>
+                </div>
                 <div class="quick-hub-row">
                   <div class="quick-hub-copy">
                     <strong>ทบทวนอัจฉริยะ</strong>
                     <p class="muted" id="weakDrillLabel">ทวนคำผิดและคำใกล้ลืมในจุดเดียว</p>
                   </div>
-                  <button class="btn btn-primary btn-xs" id="btnStartWeakDrill" type="button">ทวนเลย</button>
+                  <button class="btn btn-secondary btn-xs" id="btnStartWeakDrill" type="button">ทวนเลย</button>
                 </div>
                 <div class="quick-hub-row">
                   <div class="quick-hub-copy">
@@ -779,6 +797,23 @@
             <p class="muted">สรุปความคืบหน้า คำศัพท์ที่จำได้ และความถนัดในแต่ละหมวดหมู่</p>
           </div>
         </div>
+        <div class="baklae-score-card" id="baklaeScoreCard">
+          <div class="baklae-score-main">
+            <div class="baklae-score-ring">
+              <strong id="baklaeScoreNum">0</strong>
+              <small>/ 100</small>
+            </div>
+            <div class="baklae-score-copy">
+              <div class="baklae-score-head">
+                <span class="baklae-score-kicker">คะแนนความเก่งบักแหล่</span>
+                <span class="baklae-score-cefr" id="baklaeScoreCefr">A0</span>
+              </div>
+              <strong class="baklae-score-label" id="baklaeScoreLabel">มือใหม่พร้อมลุย</strong>
+              <p class="muted" id="baklaeScoreCanDo"></p>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnShareScoreCard" type="button">เซฟการ์ดอวดเพื่อน (PNG)</button>
+        </div>
         <div class="stats-summary-grid" id="statsSummaryGrid"></div>
         <div class="stats-section-card" id="statsLeaderboardCard">
           <div class="leaderboard-head">
@@ -962,7 +997,16 @@
             <p class="muted">เปิดใช้งานจริงนอกบ้านได้ทันที กดฟังเสียงหรือขยายตัวหนังสือใหญ่ให้ชาวต่างชาติอ่าน</p>
           </div>
           <button class="btn btn-primary btn-sm" id="btnOpenPronFromSurvival" type="button">ห้องฝึกออกเสียง &amp;
-            Shadowing</button>
+            พูดตาม</button>
+        </div>
+        <div class="speak-templates-section" id="speakTemplatesSection">
+          <div class="speak-templates-head">
+            <div>
+              <h2>สูตรลัดสลับคำพูดจริง (แตะเปลี่ยนคำได้ทันที)</h2>
+              <p class="muted">เลือกคำในช่องว่างแล้วกดฟังเสียง ฝึกพูดเป็นก้อนประโยคใช้ได้จริงทันที</p>
+            </div>
+          </div>
+          <div class="speak-templates-grid" id="speakTemplatesGrid"></div>
         </div>
         <div class="survival-tabs" id="survivalTabs"></div>
         <div class="survival-grid" id="survivalGrid"></div>
@@ -973,7 +1017,7 @@
         <div class="pron-page-wrap">
           <div class="pron-page-head">
             <div>
-              <h1 id="pronPageTitle">ห้องฝึกออกเสียงจุดตายคนไทย &amp; Shadowing</h1>
+              <h1 id="pronPageTitle">ห้องฝึกออกเสียง &amp; พูดตาม</h1>
               <p class="muted" id="pronPageSub">ฝึกแยกคู่เสียง R/L, V/W, TH, SH/CH
                 และพูดตามประโยคพร้อมไฮไลต์สีเขียว/ส้มทีละคำ</p>
             </div>
@@ -1217,12 +1261,14 @@
       <h2 id="onboardingTitle">พร้อมฝึกอังกฤษแบบคนไทยหรือยังครับ?</h2>
       <p class="muted">เลือกวิธีเริ่มต้นที่เหมาะกับคุณ (เปลี่ยนระดับทีหลังได้ตลอด)</p>
       <div class="modal-actions" style="margin-top:14px;">
-        <button class="btn btn-primary btn-block" id="btnOnboardPhonics" type="button">ปูพื้นจากศูนย์: สระ A E I O U
+        <button class="btn btn-primary btn-block" id="btnOnboardQuickWin" type="button">ลองเล่น 30 วิกับบักแหล่เลย
+          (+10 XP)</button>
+        <button class="btn btn-secondary btn-block" id="btnOnboardPhonics" type="button">ปูพื้นจากศูนย์: สระ A E I O U
           &amp; อ่านคำง่ายๆ</button>
-        <button class="btn btn-secondary btn-block" id="btnOnboardStart" type="button">เริ่มจากบทคำศัพท์ 1 เลย</button>
+        <button class="btn btn-outline btn-block" id="btnOnboardStart" type="button">เริ่มจากบทคำศัพท์ 1 เลย</button>
         <button class="btn btn-outline btn-block" id="btnOnboardPlacement" type="button">วัดระดับ 1 นาที (+10
           XP)</button>
-        <button class="btn btn-ghost btn-block" id="btnOnboardClose" type="button">สำรวจหน้าหลักเอง</button>
+        <button class="btn btn-outline btn-block" id="btnOnboardClose" type="button">สำรวจหน้าหลักเอง</button>
       </div>
     </div>
   </div>
@@ -1265,6 +1311,49 @@
     </div>
   </div>
 
+  <!-- หน้าต่างวลีเด็ดวันนี้กับบักแหล่ (Cake-style 3-Step Repeat Drill) -->
+  <div class="modal-backdrop" id="dailyExprModal" role="dialog" aria-modal="true" aria-labelledby="dailyExprTitle"
+    hidden>
+    <div class="modal-card daily-expr-modal-card">
+      <div class="daily-expr-top">
+        <span class="badge-pill" id="dailyExprCourseBadge">วลีเด็ดวันนี้ (30 วิ)</span>
+        <button class="btn btn-outline btn-xs" id="btnDailyExprNext" type="button">สุ่มวลีอื่น</button>
+      </div>
+      <div class="daily-expr-hero">
+        <div class="daily-expr-avatar" id="dailyExprAvatar"></div>
+        <div class="daily-expr-main">
+          <h2 class="daily-expr-phrase" id="dailyExprPhrase">No way!</h2>
+          <div class="daily-expr-pinyin" id="dailyExprPinyin" hidden></div>
+          <div class="daily-expr-phonetic" id="dailyExprPhonetic">คำอ่าน: โน เว!</div>
+          <div class="daily-expr-meaning" id="dailyExprMeaning">ไม่มีทาง! / จริงดิ!</div>
+        </div>
+      </div>
+      <div class="daily-expr-dialect-box">
+        <strong id="dailyExprDialectLabel">บักแหล่แปลแบบไทยกลาง:</strong>
+        <p id="dailyExprDialectText"></p>
+        <small class="muted" id="dailyExprContext"></small>
+      </div>
+      <div class="daily-expr-drill-actions">
+        <button class="btn btn-secondary btn-block" id="btnExprRepeat3" type="button">ฟังวน 3 จังหวะ (ปกติ &rarr;
+          ช้า &rarr; พูดตาม)</button>
+        <div class="daily-expr-btn-row">
+          <button class="btn btn-primary" id="btnExprSpeakMic" type="button">กดไมค์พูดตาม (รับเกรด A/B/C)</button>
+          <button class="btn btn-outline" id="btnExprSlow" type="button">ฟังช้าๆ</button>
+        </div>
+      </div>
+      <div class="daily-expr-grade-box" id="dailyExprGradeBox" hidden>
+        <span class="daily-expr-grade-badge" id="dailyExprGradeBadge">A</span>
+        <div>
+          <strong id="dailyExprGradeTitle">ยอดเยี่ยม!</strong>
+          <p id="dailyExprGradeDetail"></p>
+        </div>
+      </div>
+      <div class="modal-actions" style="margin-top:12px;">
+        <button class="btn btn-outline btn-block" id="btnCloseDailyExpr" type="button">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <script defer src="data/vocab.js"></script>
@@ -1287,27 +1376,28 @@
   <script defer src="data/grammar-stages.js"></script>
   <script defer src="data/tinglish.js"></script>
   <script defer src="data/pronunciation.js"></script>
-  <script defer src="data/stories.js?v=84"></script>
+  <script defer src="data/stories.js?v=85"></script>
   <script defer src="data/survival.js"></script>
-  <script defer src="data/chinese-vocab.js?v=84"></script>
-  <script defer src="data/chinese-modules.js?v=84"></script>
-  <script defer src="data/assistant.js?v=84"></script>
-  <script defer src="data/placement.js?v=84"></script>
-  <script defer src="data/dialect-tips.js?v=84"></script>
+  <script defer src="data/chinese-vocab.js?v=85"></script>
+  <script defer src="data/chinese-modules.js?v=85"></script>
+  <script defer src="data/assistant.js?v=85"></script>
+  <script defer src="data/placement.js?v=85"></script>
+  <script defer src="data/dialect-tips.js?v=85"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script defer src="js/firebase-config.js"></script>
-  <script defer src="js/cloud-sync.js?v=84"></script>
-  <script defer src="js/audio.js?v=84"></script>
-  <script defer src="js/ai-tutor.js?v=84"></script>
-  <script defer src="js/account.js?v=84"></script>
-  <script defer src="js/piccards.js?v=84"></script>
-  <script defer src="js/minigames.js?v=84"></script>
-  <script defer src="js/pronunciation.js?v=84"></script>
-  <script defer src="js/course-ui.js?v=84"></script>
-  <script defer src="js/placement-engine.js?v=84"></script>
-  <script defer src="js/app.js?v=84"></script>
+  <script defer src="js/cloud-sync.js?v=85"></script>
+  <script defer src="js/audio.js?v=85"></script>
+  <script defer src="js/ai-tutor.js?v=85"></script>
+  <script defer src="js/account.js?v=85"></script>
+  <script defer src="js/piccards.js?v=85"></script>
+  <script defer src="js/minigames.js?v=85"></script>
+  <script defer src="js/pronunciation.js?v=85"></script>
+  <script defer src="js/course-ui.js?v=85"></script>
+  <script defer src="js/placement-engine.js?v=85"></script>
+  <script defer src="js/engagement.js?v=85"></script>
+  <script defer src="js/app.js?v=85"></script>
 </body>
 
 </html>

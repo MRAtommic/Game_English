@@ -13,6 +13,7 @@
   var AI_TUTOR = window.BAKLAE_AI_TUTOR || null;
   var COURSE_UI = window.LINGO_COURSE_UI || null;
   var PLACEMENT_ENGINE = window.LINGO_PLACEMENT || null;
+  var ENGAGEMENT = window.BAKLAE_ENGAGEMENT || null;
   var ASSISTANT = DATA.assistant;
 
   var state = loadState();
@@ -90,6 +91,262 @@
 
   function getMidSessionStorageKey(accountKey) {
     return MID_SESSION_KEY + "::" + (accountKey || getActiveAccountKey());
+  }
+
+  // =========================================================================
+  // ENGAGEMENT STORE (XP x2 Boost, Streak Repair, Daily Expression, Absence)
+  // =========================================================================
+  var ENGAGEMENT_KEY = "baklae_engagement_v1";
+  var dailyExprOffset = 0;
+  var dailyExprRepeatTimers = [];
+
+  function getEngagementStorageKey(accountKey) {
+    return ENGAGEMENT_KEY + "::" + (accountKey || getActiveAccountKey());
+  }
+
+  function loadEngagementStore() {
+    try {
+      var raw = localStorage.getItem(getEngagementStorageKey());
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") return parsed;
+      }
+    } catch (e) { }
+    return {};
+  }
+
+  function saveEngagementStore(obj) {
+    try {
+      localStorage.setItem(getEngagementStorageKey(), JSON.stringify(obj || {}));
+    } catch (e) { }
+  }
+
+  function isXpBoostActive() {
+    var st = loadEngagementStore();
+    return Boolean(st.xpBoostUntil && st.xpBoostUntil > Date.now());
+  }
+
+  function activateXpBoost(minutes) {
+    var st = loadEngagementStore();
+    var durMs = (minutes || 10) * 60 * 1000;
+    st.xpBoostUntil = Date.now() + durMs;
+    st.lastBoostDate = todayKey();
+    saveEngagementStore(st);
+    renderEngagementHud();
+  }
+
+  function getActiveStreakRepairOffer() {
+    var st = loadEngagementStore();
+    var offer = st.brokenStreakOffer;
+    if (!offer || !offer.prevStreak || offer.dateKey !== todayKey()) return null;
+    return offer;
+  }
+
+  function renderEngagementHud() {
+    var st = loadEngagementStore();
+    // 1. XP x2 Boost countdown pill
+    var boostPill = $("xpBoostPill");
+    var boostTimer = $("xpBoostTimer");
+    if (boostPill && boostTimer) {
+      var remainMs = (st.xpBoostUntil || 0) - Date.now();
+      if (remainMs > 0) {
+        var sec = Math.ceil(remainMs / 1000);
+        var mm = String(Math.floor(sec / 60)).padStart(2, "0");
+        var ss = String(sec % 60).padStart(2, "0");
+        boostTimer.textContent = mm + ":" + ss;
+        boostPill.hidden = false;
+      } else {
+        boostPill.hidden = true;
+      }
+    }
+    // 2. Streak Repair banner
+    var repairBanner = $("streakRepairBanner");
+    var offer = getActiveStreakRepairOffer();
+    if (repairBanner) {
+      if (offer) {
+        if ($("streakRepairTitle")) {
+          $("streakRepairTitle").textContent = "ไฟ " + offer.prevStreak + " วันเกือบดับ!";
+        }
+        repairBanner.hidden = false;
+      } else {
+        repairBanner.hidden = true;
+      }
+    }
+    // 3. Daily Expression preview inside Quick Hub
+    var previewEl = $("dailyExprPreview");
+    if (previewEl && ENGAGEMENT && typeof ENGAGEMENT.getDailyExpression === "function") {
+      var expr = ENGAGEMENT.getDailyExpression(isChineseCourse() ? "zh" : "en", 0);
+      if (expr) {
+        var doneToday = st.dailyExprDoneDate === todayKey();
+        previewEl.textContent = (doneToday ? "ฝึกแล้ววันนี้ ✓ • " : "") + '"' + expr.phrase + '" — ' + expr.meaningTh;
+      }
+    }
+  }
+
+  function clearDailyExprTimers() {
+    dailyExprRepeatTimers.forEach(function (t) { clearTimeout(t); });
+    dailyExprRepeatTimers = [];
+  }
+
+  function renderDailyExprModal(moodOverride) {
+    if (!ENGAGEMENT || typeof ENGAGEMENT.getDailyExpression !== "function") return;
+    var isZh = isChineseCourse();
+    var expr = ENGAGEMENT.getDailyExpression(isZh ? "zh" : "en", dailyExprOffset);
+    if (!expr) return;
+    var lang = state.assistantLang || "th";
+    var dlg = ASSISTANT.dialogue[lang] || ASSISTANT.dialogue.th;
+
+    if ($("dailyExprCourseBadge")) {
+      $("dailyExprCourseBadge").textContent = isZh ? "วลีเด็ดจีนวันนี้ (30 วิ)" : "วลีเด็ดอังกฤษวันนี้ (30 วิ)";
+    }
+    if ($("dailyExprAvatar")) {
+      $("dailyExprAvatar").innerHTML = ASSISTANT.getAvatarSvg(moodOverride || "happy", state.equippedOutfit);
+    }
+    if ($("dailyExprPhrase")) $("dailyExprPhrase").textContent = expr.phrase;
+    if ($("dailyExprPinyin")) {
+      if (expr.pinyin) {
+        $("dailyExprPinyin").innerHTML = formatPinyinHtml(expr.pinyin);
+        $("dailyExprPinyin").hidden = false;
+      } else {
+        $("dailyExprPinyin").hidden = true;
+      }
+    }
+    if ($("dailyExprPhonetic")) {
+      $("dailyExprPhonetic").textContent = state.hidePhonetics
+        ? "คำอ่าน: (ซ่อนเพื่อฝึกอ่านจริง)"
+        : "คำอ่าน: " + expr.phoneticTh;
+    }
+    if ($("dailyExprMeaning")) $("dailyExprMeaning").textContent = expr.meaningTh;
+    if ($("dailyExprDialectLabel")) {
+      $("dailyExprDialectLabel").textContent = getCharName() + "แปลแบบ" + dlg.langName + ":";
+    }
+    if ($("dailyExprDialectText")) {
+      $("dailyExprDialectText").textContent = (expr.dialects && (expr.dialects[lang] || expr.dialects.th)) || expr.meaningTh;
+    }
+    if ($("dailyExprContext")) $("dailyExprContext").textContent = expr.contextTh || "";
+    if ($("dailyExprGradeBox")) $("dailyExprGradeBox").hidden = true;
+  }
+
+  function openDailyExprModal() {
+    clearDailyExprTimers();
+    renderDailyExprModal("happy");
+    if ($("dailyExprModal")) $("dailyExprModal").hidden = false;
+    var expr = ENGAGEMENT && ENGAGEMENT.getDailyExpression(isChineseCourse() ? "zh" : "en", dailyExprOffset);
+    if (expr) AUDIO.speakEnglish(expr.phrase, false);
+  }
+
+  function awardDailyExprXp() {
+    var st = loadEngagementStore();
+    if (st.dailyExprDoneDate === todayKey()) return 0;
+    st.dailyExprDoneDate = todayKey();
+    saveEngagementStore(st);
+    addEarnedXp(5);
+    saveState(true);
+    updateHud();
+    return 5;
+  }
+
+  function showDailyExprGrade(grade, pct, spokenText) {
+    var box = $("dailyExprGradeBox");
+    var badge = $("dailyExprGradeBadge");
+    var titleEl = $("dailyExprGradeTitle");
+    var detailEl = $("dailyExprGradeDetail");
+    if (!box || !badge || !titleEl || !detailEl) return;
+
+    var bonus = awardDailyExprXp();
+    var mood = grade === "A" ? "cheer" : grade === "B" ? "happy" : "tease";
+    if ($("dailyExprAvatar")) {
+      $("dailyExprAvatar").innerHTML = ASSISTANT.getAvatarSvg(mood, state.equippedOutfit);
+    }
+    badge.textContent = grade;
+    badge.className = "daily-expr-grade-badge is-grade-" + grade.toLowerCase();
+    titleEl.textContent = grade === "A"
+      ? "เป๊ะระดับเจ้าของภาษา!" + (bonus ? " (+5 XP)" : "")
+      : grade === "B"
+        ? "พูดรู้เรื่องแล้ว เยี่ยมเลย!" + (bonus ? " (+5 XP)" : "")
+        : "เกือบเป๊ะแล้ว ลองฟังช้าๆ แล้วพูดซ้ำอีกทีนะ!" + (bonus ? " (+5 XP)" : "");
+    detailEl.textContent = spokenText
+      ? ('ได้ยินว่า: "' + spokenText + '" • ความแม่นยำ ' + pct + "%")
+      : ("ความแม่นยำ " + pct + "%");
+    box.hidden = false;
+    AUDIO[grade === "C" ? "playPop" : "playCorrect"]();
+  }
+
+  function runDailyExprMic() {
+    if (!ENGAGEMENT) return;
+    var expr = ENGAGEMENT.getDailyExpression(isChineseCourse() ? "zh" : "en", dailyExprOffset);
+    if (!expr) return;
+    var btn = $("btnExprSpeakMic");
+    if (!AUDIO.isSpeechRecognitionSupported()) {
+      showDailyExprGrade("B", 80, "");
+      if ($("dailyExprGradeDetail")) {
+        $("dailyExprGradeDetail").textContent = "เบราว์เซอร์นี้ไม่รองรับไมค์ — บันทึกการฝึกออกเสียงให้แล้วครับ (แนะนำ Chrome/Edge เพื่อตรวจเสียงจริง)";
+      }
+      return;
+    }
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "กำลังฟัง... พูดได้เลย!";
+    }
+    AUDIO.listenEnglishSpeech(
+      function (alts) {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "กดไมค์พูดตาม (รับเกรด A/B/C)";
+        }
+        var best = { pct: 0, text: alts[0] || "" };
+        alts.forEach(function (a) {
+          var sc = scoreSpokenWords(expr.phrase, a);
+          if (sc.pct > best.pct) best = { pct: sc.pct, text: a };
+        });
+        var grade = best.pct >= 80 ? "A" : best.pct >= 50 ? "B" : "C";
+        showDailyExprGrade(grade, best.pct, best.text);
+      },
+      function () {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "กดไมค์พูดตาม (รับเกรด A/B/C)";
+        }
+        showToast("ไม่ได้ยินเสียงพูด", "ลองกดปุ่มไมค์แล้วพูดใกล้ๆ อีกทีนะครับ", "info");
+      }
+    );
+  }
+
+  function startStreakRepairLesson() {
+    var offer = getActiveStreakRepairOffer();
+    if (!offer) return;
+    var pool = getAllWords();
+    if (!pool.length) return;
+    var picked = shuffle(pool).slice(0, 5);
+    startLesson(
+      { id: "streak-repair", title: "ภารกิจกู้ไฟต่อเนื่อง " + offer.prevStreak + " วัน" },
+      {
+        id: "streak-repair",
+        num: "กู้ไฟ",
+        label: "ภารกิจกู้ไฟ " + offer.prevStreak + " วัน",
+        words: picked,
+        isStreakRepair: true,
+        repairPrevStreak: offer.prevStreak
+      },
+      { forceFresh: true }
+    );
+  }
+
+  function startQuickWinLesson() {
+    if (!ENGAGEMENT || typeof ENGAGEMENT.buildQuickWinWords !== "function") return;
+    var isZh = isChineseCourse();
+    var words = ENGAGEMENT.buildQuickWinWords(isZh);
+    startLesson(
+      { id: "quick-win", title: isZh ? "มินิด่านเปิดหัว 30 วิ (จีน)" : "มินิด่านเปิดหัว 30 วิ" },
+      {
+        id: "quick-win-" + (isZh ? "zh" : "en"),
+        num: "30 วิ",
+        label: "มินิด่านเปิดหัว 30 วิ",
+        words: words,
+        isQuickWin: true
+      },
+      { forceFresh: true }
+    );
   }
 
   function loadMidSessions() {
@@ -532,6 +789,18 @@
           merged.lastStreakDate = yest.getFullYear() + "-" + (yest.getMonth() + 1) + "-" + yest.getDate();
           merged._shieldSavedNotice = merged.streak;
         } else if (dayDiff > 1) {
+          var prevBrokenStreak = Number(merged.streak || 0);
+          if (dayDiff === 2 && prevBrokenStreak >= 2) {
+            var engOffer = loadEngagementStore();
+            engOffer.brokenStreakOffer = { prevStreak: prevBrokenStreak, dateKey: todayKey() };
+            saveEngagementStore(engOffer);
+          }
+          if (dayDiff >= 3) {
+            var engAbs = loadEngagementStore();
+            engAbs.daysAbsent = dayDiff;
+            engAbs.daysAbsentDate = todayKey();
+            saveEngagementStore(engAbs);
+          }
           merged.streak = 0;
         }
       }
@@ -888,6 +1157,9 @@
   function addEarnedXp(amount) {
     var val = Math.max(0, Number(amount || 0));
     if (!val) return;
+    if (isXpBoostActive()) {
+      val = val * 2;
+    }
     ensureTodayRollover();
     var tk = todayKey();
     if (state.lastStreakDate !== tk) {
@@ -1087,7 +1359,10 @@
       updateHud();
       return;
     }
-    renderHeartTimerElements();
+    if ($("heartRegenTimer")) {
+      renderHeartTimerElements();
+    }
+    renderEngagementHud();
   }
 
   function startHeartRegenLoop() {
@@ -1111,7 +1386,10 @@
     $("statXp").textContent = state.xp;
     $("statHearts").textContent = state.hearts;
     $("lessonHearts").textContent = state.hearts;
-    renderHeartTimerElements();
+    if ($("heartRegenTimer")) {
+      renderHeartTimerElements();
+    }
+    renderEngagementHud();
 
     var pct = Math.min(100, Math.round((state.dailyXp / DAILY_GOAL_XP) * 100));
     $("dailyGoalCount").textContent = state.dailyXp + " / " + DAILY_GOAL_XP + " XP";
@@ -1801,9 +2079,25 @@
     $("heroDialectBadge").textContent = dlg.badge;
     $("heroDialectBadge").setAttribute("data-lang", lang);
     $("heroDialectBadge").classList.toggle("is-isan", lang === "isan");
-    $("heroSpeechText").textContent = withCharName(
-      announceInChat ? dlg.switchedToast : ASSISTANT.pickRandom(dlg.heroGreetings)
-    );
+    var isContextGreet = !announceInChat && ENGAGEMENT && typeof ENGAGEMENT.getContextGreeting === "function";
+    if (isContextGreet) {
+      var engSt = loadEngagementStore();
+      var absDays = (engSt.daysAbsentDate === todayKey()) ? Number(engSt.daysAbsent || 0) : 0;
+      var ctxGreet = ENGAGEMENT.getContextGreeting({
+        lang: lang,
+        daysAbsent: absDays,
+        dailyXp: Number(state.dailyXp || 0),
+        dailyGoal: DAILY_GOAL_XP,
+        targetLang: state.targetLang || "en",
+        charName: getCharName()
+      });
+      $("heroSpeechText").textContent = ctxGreet.text;
+      if (ctxGreet.mood) setHeroMood(ctxGreet.mood);
+    } else {
+      $("heroSpeechText").textContent = withCharName(
+        announceInChat ? dlg.switchedToast : ASSISTANT.pickRandom(dlg.heroGreetings)
+      );
+    }
 
     $("lessonDialectTag").textContent = dlg.tinyTag;
     $("lessonDialectTag").setAttribute("data-lang", lang);
@@ -4044,7 +4338,7 @@
 
   function startLesson(unit, meta, options) {
     syncHeartRegen(true);
-    var isPractice = Boolean(meta && (meta.isMistakeReview || meta.isSrsReview || meta.isPicMatchGame || meta.isDailyPlan));
+    var isPractice = Boolean(meta && (meta.isMistakeReview || meta.isSrsReview || meta.isPicMatchGame || meta.isDailyPlan || meta.isStreakRepair || meta.isQuickWin));
     if (state.hearts <= 0 && !isPractice) {
       var dlg = ASSISTANT.dialogue[state.assistantLang];
       $("heroSpeechText").textContent = withCharName(dlg.noHearts);
@@ -5657,12 +5951,18 @@
     var isDailyPlan = Boolean(currentLesson.meta.isDailyPlan);
     var isBossStage = Boolean(currentLesson.meta.isBossStage);
     var isTinglishStage = Boolean(currentLesson.meta.isTinglishStage);
-    var isPractice = isMistakeReview || isSrsReview || isPicMatchGame || isDailyPlan;
+    var isStreakRepair = Boolean(currentLesson.meta.isStreakRepair);
+    var isQuickWin = Boolean(currentLesson.meta.isQuickWin);
+    var isPractice = isMistakeReview || isSrsReview || isPicMatchGame || isDailyPlan || isStreakRepair || isQuickWin;
     var isReplay = !isPractice && state.completedLessons.indexOf(currentLesson.meta.id) !== -1;
     var isReview = currentLesson.meta.num === "ทวน";
     var passed = isBossStage ? accuracy >= 80 : accuracy >= 60;
     var dailyPlanFirstToday = isDailyPlan && ((state.dailyMetrics.dailyPlanRunsToday || 0) === 0);
-    var earnedXp = isBossStage
+    var earnedXp = isQuickWin
+      ? 10
+      : isStreakRepair
+        ? (passed ? 8 : 0)
+        : isBossStage
       ? (passed ? (isReplay ? 5 : 20) : 0)
       : isTinglishStage
         ? (passed ? (isReplay ? 2 : 8) : 0)
@@ -5678,7 +5978,24 @@
       earnedXp += 1; // โบนัสคอมโบ
     }
 
+    var wasFirstLessonToday = (state.dailyMetrics.lessonsToday || 0) === 0;
     addEarnedXp(earnedXp);
+    if (passed && isStreakRepair) {
+      var prevS = Number(currentLesson.meta.repairPrevStreak || 1);
+      state.streak = Math.max(Number(state.streak || 1), prevS + 1);
+      state.lastStreakDate = todayKey();
+      var engRep = loadEngagementStore();
+      delete engRep.brokenStreakOffer;
+      saveEngagementStore(engRep);
+      showToast("กู้ไฟต่อเนื่องสำเร็จ!", "สถิติไฟ " + state.streak + " วันของคุณกลับมาแล้ว!", "trophy");
+    }
+    if (passed && (isDailyPlan || wasFirstLessonToday)) {
+      var engB = loadEngagementStore();
+      if (engB.lastBoostDate !== todayKey()) {
+        activateXpBoost(10);
+        showToast("ปลดล็อกโบนัส XP x2 (10 นาที)!", "เล่นต่อตอนนี้ได้รับ XP คูณสองทันที!", "trophy");
+      }
+    }
     if (passed && isDailyPlan) {
       state.dailyMetrics.dailyPlanRunsToday = (state.dailyMetrics.dailyPlanRunsToday || 0) + 1;
       state.dailyMetrics.lessonsToday += 1;
@@ -6303,6 +6620,14 @@
     var tabsEl = $("survivalTabs");
     var gridEl = $("survivalGrid");
     if (!tabsEl || !gridEl) return;
+
+    if (ENGAGEMENT && typeof ENGAGEMENT.renderSpeakTemplates === "function" && $("speakTemplatesGrid")) {
+      ENGAGEMENT.renderSpeakTemplates($("speakTemplatesGrid"), {
+        isZh: isChineseCourse(),
+        hidePhonetics: Boolean(state.hidePhonetics),
+        onSpeak: function (txt, slow) { AUDIO.speakEnglish(txt, slow); }
+      });
+    }
 
     tabsEl.innerHTML = "";
     var allBtn = document.createElement("button");
@@ -7071,6 +7396,94 @@
           }
         });
       }
+    }
+
+    if ($("btnOpenDailyExpr")) {
+      $("btnOpenDailyExpr").addEventListener("click", openDailyExprModal);
+    }
+    if ($("btnCloseDailyExpr") && $("dailyExprModal")) {
+      $("btnCloseDailyExpr").addEventListener("click", function () {
+        clearDailyExprTimers();
+        $("dailyExprModal").hidden = true;
+      });
+    }
+    if ($("dailyExprModal")) {
+      $("dailyExprModal").addEventListener("click", function (e) {
+        if (e.target === $("dailyExprModal")) {
+          clearDailyExprTimers();
+          $("dailyExprModal").hidden = true;
+        }
+      });
+    }
+    if ($("btnDailyExprNext")) {
+      $("btnDailyExprNext").addEventListener("click", function () {
+        clearDailyExprTimers();
+        dailyExprOffset += 1;
+        renderDailyExprModal("happy");
+        var expr = ENGAGEMENT && ENGAGEMENT.getDailyExpression(isChineseCourse() ? "zh" : "en", dailyExprOffset);
+        if (expr) AUDIO.speakEnglish(expr.phrase, false);
+      });
+    }
+    if ($("btnExprSlow")) {
+      $("btnExprSlow").addEventListener("click", function () {
+        var expr = ENGAGEMENT && ENGAGEMENT.getDailyExpression(isChineseCourse() ? "zh" : "en", dailyExprOffset);
+        if (expr) AUDIO.speakEnglish(expr.phrase, true);
+      });
+    }
+    if ($("btnExprRepeat3")) {
+      $("btnExprRepeat3").addEventListener("click", function () {
+        clearDailyExprTimers();
+        var expr = ENGAGEMENT && ENGAGEMENT.getDailyExpression(isChineseCourse() ? "zh" : "en", dailyExprOffset);
+        if (!expr) return;
+        AUDIO.speakEnglish(expr.phrase, false);
+        dailyExprRepeatTimers.push(setTimeout(function () {
+          AUDIO.speakEnglish(expr.phrase, true);
+        }, 2100));
+        dailyExprRepeatTimers.push(setTimeout(function () {
+          if ($("dailyExprModal") && !$("dailyExprModal").hidden) {
+            runDailyExprMic();
+          }
+        }, 4600));
+      });
+    }
+    if ($("btnExprSpeakMic")) {
+      $("btnExprSpeakMic").addEventListener("click", runDailyExprMic);
+    }
+    if ($("btnStartStreakRepair")) {
+      $("btnStartStreakRepair").addEventListener("click", startStreakRepairLesson);
+    }
+    if ($("btnShareScoreCard")) {
+      $("btnShareScoreCard").addEventListener("click", function () {
+        if (!ENGAGEMENT || typeof ENGAGEMENT.exportScoreCardPng !== "function") return;
+        var scoreInfo = ENGAGEMENT.computeBaklaeScore({
+          masteredCount: getUniqueMasteredCount(),
+          totalWords: getUniqueWordCount(),
+          completedCourseLessons: state.completedLessons.filter(function (id) {
+            return id.indexOf("story-") !== 0 && id.indexOf("camp-") !== 0;
+          }).length,
+          totalCourseLessons: Math.max(1, (DATA.categories || []).length * 3),
+          storiesDone: (DATA.stories || []).filter(function (s) {
+            return state.completedLessons.indexOf("story-" + s.id) !== -1;
+          }).length,
+          totalStories: (DATA.stories || []).length || 1,
+          placementLevel: state.placementLevel,
+          isZh: isChineseCourse()
+        });
+        var profileName = ($("guestProfileLabel") && $("guestProfileLabel").textContent) || "ผู้เรียนบักแหล่";
+        ENGAGEMENT.exportScoreCardPng({
+          isZh: isChineseCourse(),
+          playerName: profileName,
+          charName: getCharName(),
+          scoreInfo: scoreInfo,
+          streak: state.streak,
+          xp: state.totalXp || state.xp || 0,
+          avatarSvg: ASSISTANT.getAvatarSvg("cheer", state.equippedOutfit)
+        }).then(function () {
+          showToast("บันทึกการ์ดคะแนนแล้ว!", "ส่งรูปอวดเพื่อนใน LINE หรือ IG Story ได้เลยครับ", "trophy");
+        }).catch(function () {
+          showToast("ไม่สามารถบันทึกภาพได้", "ลองแคปหน้าจอการ์ดนี้แทนได้ครับ", "info");
+        });
+      });
     }
 
     if ($("btnHomeToPronunciation")) {
@@ -8343,6 +8756,23 @@
       return id.indexOf("story-") !== 0 && id.indexOf("camp-") !== 0;
     }).length;
 
+    if (ENGAGEMENT && typeof ENGAGEMENT.computeBaklaeScore === "function" && $("baklaeScoreCard")) {
+      var sc = ENGAGEMENT.computeBaklaeScore({
+        masteredCount: masteredCount,
+        totalWords: uniqueTotal,
+        completedCourseLessons: lessonDone,
+        totalCourseLessons: Math.max(1, (DATA.categories || []).length * 3),
+        storiesDone: storyDone,
+        totalStories: (DATA.stories || []).length || 1,
+        placementLevel: state.placementLevel,
+        isZh: isChineseCourse()
+      });
+      if ($("baklaeScoreNum")) $("baklaeScoreNum").textContent = sc.score;
+      if ($("baklaeScoreCefr")) $("baklaeScoreCefr").textContent = sc.cefr;
+      if ($("baklaeScoreLabel")) $("baklaeScoreLabel").textContent = sc.label;
+      if ($("baklaeScoreCanDo")) $("baklaeScoreCanDo").textContent = sc.canDo;
+    }
+
     var testedOutCnt = Array.isArray(state.testedOutLessons) ? state.testedOutLessons.length : 0;
     var levelBadgeVal = state.cefrEstimate
       ? state.cefrEstimate.replace(/\s*\(.*$/, "").trim()
@@ -8451,6 +8881,12 @@
         onb.hidden = true;
         try { localStorage.setItem("baklae_onboarded_v1", "1"); } catch (e) { }
       };
+      if ($("btnOnboardQuickWin")) {
+        $("btnOnboardQuickWin").addEventListener("click", function () {
+          markDone();
+          startQuickWinLesson();
+        });
+      }
       if ($("btnOnboardPhonics")) {
         $("btnOnboardPhonics").addEventListener("click", function () {
           markDone();

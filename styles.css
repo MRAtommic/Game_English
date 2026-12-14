@@ -9828,3 +9828,445 @@ body.is-immersive .left-rail {
     flex: 1;
   }
 }
+
+/* ==========================================================================
+   V85 Duolingo & Cake Inspired Engagement Suite (Baklae 4-Dialect Edition)
+   ========================================================================== */
+
+.xp-boost-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #FEF3C7 0%, #E6F4F1 100%);
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  font-size: 0.78rem;
+  color: #92400E;
+}
+
+.xp-boost-pill span {
+  font-family: var(--font-en);
+  font-weight: 900;
+  color: var(--green-text);
+}
+
+[data-theme="dark"] .xp-boost-pill {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.22) 0%, rgba(20, 184, 166, 0.22) 100%);
+  color: #FDE68A;
+}
+
+[data-theme="dark"] .xp-boost-pill span {
+  color: #5EEAD4;
+}
+
+.streak-repair-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: #FFFBEB;
+  border: 1.5px solid #F59E0B;
+}
+
+[data-theme="dark"] .streak-repair-banner {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.48);
+}
+
+.streak-repair-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.streak-repair-copy strong {
+  font-size: 0.82rem;
+  color: #92400E;
+}
+
+.streak-repair-copy span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .streak-repair-copy strong {
+  color: #FDE68A;
+}
+
+.quick-hub-row.is-highlight {
+  background: linear-gradient(135deg, var(--bg-green-soft) 0%, var(--bg-surface) 100%);
+  border-color: rgba(15, 118, 110, 0.28);
+}
+
+/* Daily Expression Modal (Cake-style 3-Step Repeat Drill) */
+.daily-expr-modal-card {
+  max-width: 480px;
+  text-align: left;
+}
+
+.daily-expr-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.daily-expr-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.daily-expr-avatar {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+}
+
+.daily-expr-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.daily-expr-phrase {
+  margin: 0 0 2px;
+  font-family: var(--font-en);
+  font-size: 1.38rem;
+  font-weight: 900;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+.daily-expr-pinyin {
+  font-family: var(--font-en);
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.daily-expr-phonetic {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--green-text);
+}
+
+.daily-expr-meaning {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-top: 2px;
+}
+
+.daily-expr-dialect-box {
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: var(--bg-amber-soft);
+  border: 1px solid rgba(217, 119, 6, 0.25);
+  margin-bottom: 12px;
+}
+
+[data-theme="dark"] .daily-expr-dialect-box {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.32);
+}
+
+.daily-expr-dialect-box strong {
+  display: block;
+  font-size: 0.76rem;
+  color: #92400E;
+}
+
+[data-theme="dark"] .daily-expr-dialect-box strong {
+  color: #FDE68A;
+}
+
+.daily-expr-dialect-box p {
+  margin: 2px 0 4px;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.daily-expr-drill-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.daily-expr-btn-row {
+  display: flex;
+  gap: 8px;
+}
+
+.daily-expr-btn-row .btn-primary {
+  flex: 1;
+}
+
+.daily-expr-grade-box {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--bg-soft);
+  border: 1.5px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.daily-expr-grade-box p {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.daily-expr-grade-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-en);
+  font-size: 1.4rem;
+  font-weight: 900;
+  flex-shrink: 0;
+  color: #FFFFFF;
+  background: var(--green);
+}
+
+.daily-expr-grade-badge.is-grade-a {
+  background: #0F766E;
+}
+
+.daily-expr-grade-badge.is-grade-b {
+  background: #3730A3;
+}
+
+.daily-expr-grade-badge.is-grade-c {
+  background: #D97706;
+}
+
+/* Baklae Score Card (0-100) in Stats View */
+.baklae-score-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--bg-green-soft) 0%, var(--bg-surface) 100%);
+  border: 1.5px solid rgba(15, 118, 110, 0.30);
+  box-shadow: var(--shadow-card);
+}
+
+[data-theme="dark"] .baklae-score-card {
+  background: linear-gradient(135deg, #132C2A 0%, var(--bg-surface) 100%);
+  border-color: rgba(45, 212, 191, 0.30);
+}
+
+.baklae-score-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+  min-width: 220px;
+}
+
+.baklae-score-ring {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  border: 4px solid var(--green);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1.05;
+}
+
+.baklae-score-ring strong {
+  font-family: var(--font-en);
+  font-size: 1.65rem;
+  font-weight: 900;
+  color: var(--green-text);
+}
+
+.baklae-score-ring small {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.baklae-score-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.baklae-score-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.baklae-score-kicker {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--green-text);
+}
+
+.baklae-score-cefr {
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-family: var(--font-en);
+  font-size: 0.72rem;
+  font-weight: 900;
+  background: var(--green);
+  color: #FFFFFF;
+}
+
+.baklae-score-label {
+  font-size: 1.05rem;
+  color: var(--text-main);
+}
+
+.baklae-score-copy p {
+  font-size: 0.82rem;
+}
+
+/* Speak Templates / Chunking in Survival View */
+.speak-templates-section {
+  margin-bottom: 18px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-light);
+  box-shadow: var(--shadow-card);
+}
+
+.speak-templates-head h2 {
+  margin: 0 0 2px;
+  font-size: 1.05rem;
+}
+
+.speak-templates-head p {
+  font-size: 0.82rem;
+  margin-bottom: 12px;
+}
+
+.speak-templates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.speak-tpl-card {
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.speak-tpl-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+}
+
+.speak-tpl-badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  background: var(--bg-green-soft);
+  color: var(--green-text);
+}
+
+.speak-tpl-preview {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+}
+
+.speak-tpl-sentence {
+  font-family: var(--font-en);
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.speak-tpl-slot {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--bg-green-soft);
+  color: var(--green-text);
+  border-bottom: 2px solid var(--green);
+}
+
+.speak-tpl-pinyin {
+  font-family: var(--font-en);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--indigo-text);
+  margin-top: 2px;
+}
+
+.speak-tpl-ph {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.speak-tpl-th {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-top: 2px;
+}
+
+.speak-tpl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.speak-tpl-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.speak-tpl-chip.is-active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #FFFFFF;
+}
+
+.speak-tpl-actions {
+  display: flex;
+  gap: 8px;
+}
