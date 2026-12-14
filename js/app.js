@@ -342,7 +342,7 @@
     var cp = getLatestMidSessionForCurrentLang();
     if (!cp) {
       card.hidden = true;
-      return;
+      return false;
     }
     var titleEl = $("resumeSessionTitle");
     var stepEl = $("resumeSessionStep");
@@ -372,6 +372,7 @@
       if (fillEl) fillEl.style.width = pctS + "%";
     }
     card.hidden = false;
+    return true;
   }
 
   function resumeLatestMidSession() {
@@ -1146,7 +1147,7 @@
     var voiceBtn = $("btnToggleBaklaeVoice");
     if (voiceBtn) {
       voiceBtn.textContent =
-        "เสียงพูดอัตโนมัติ: " + (state.baklaeVoiceEnabled ? "เปิด" : "ปิด");
+        "เสียงพูด: " + (state.baklaeVoiceEnabled ? "เปิด" : "ปิด");
     }
 
     var placeBtn = $("btnOpenPlacement");
@@ -1312,18 +1313,16 @@
       }
     }
     renderGuidedNextCard();
-    // Consolidated Smart Review card (eliminates 3-card clutter)
+    // Consolidated Smart Review row inside Quick Practice Hub
     var dueWords = getDueSrsWords();
     var cMistakes = getCourseMistakeIds();
-    if ($("mistakeCard")) $("mistakeCard").hidden = true;
-    if ($("srsReviewCard")) $("srsReviewCard").hidden = true;
     if ($("weakDrillLabel")) {
       var gMistakes = getCourseGrammarMistakeIds().length;
       if (cMistakes.length > 0 || gMistakes > 0 || dueWords.length > 0) {
         $("weakDrillLabel").textContent =
-          "ศัพท์ผิด " + cMistakes.length + (gMistakes ? " • ไวยากรณ์ " + gMistakes : "") + " • รอทวน " + dueWords.length + " คำ";
+          "ศัพท์ผิด " + cMistakes.length + (gMistakes ? " • แต่งประโยค " + gMistakes : "") + " • รอทวน " + dueWords.length + " คำ";
       } else {
-        $("weakDrillLabel").textContent = "ทวน 6 คำสำคัญ • เติมหัวใจฟรี";
+        $("weakDrillLabel").textContent = "ทวนคำผิดและคำใกล้ลืมในจุดเดียว";
       }
     }
 
@@ -1507,7 +1506,7 @@
     if (nextTinglish && vocabDoneCount >= 2) {
       recs.push({
         kicker: goalTag + " แก้กับดักคนไทย",
-        title: "Tinglish Fixer: " + nextTinglish.title,
+        title: "แก้ประโยคแปลตรงตัว: " + nextTinglish.title,
         sub: nextTinglish.subtitle,
         btnLabel: "แก้ 8 กับดัก",
         run: function () { startTinglishSet(nextTinglish); }
@@ -1538,8 +1537,8 @@
       recs.push({
         kicker: goalTag + " ฝึกพูด & ออกเสียง",
         title: isChineseCourse()
-          ? "ห้องฝึก 4 เสียงวรรณยุกต์จีน (Pinyin) & Shadowing"
-          : "ห้องฝึกออกเสียงจุดตาย R/L, V/W, TH & Shadowing",
+          ? "ห้องฝึก 4 เสียงวรรณยุกต์จีน (พินอิน) & พูดตาม"
+          : "ห้องฝึกออกเสียงจุดตาย R/L, V/W, TH & พูดตาม",
         sub: "ฝึกแยกเสียงและพูดตามทีละคำ เก็บโบนัสสูงสุด +30 XP/วัน",
         btnLabel: "เข้าห้องฝึกพูด",
         run: function () {
@@ -1577,7 +1576,7 @@
   }
 
   function renderGuidedNextCard() {
-    renderResumeSessionCard();
+    var hasResume = renderResumeSessionCard();
     var card = $("guidedNextCard");
     var kickerEl = $("guidedNextKicker");
     var titleEl = $("guidedNextTitle");
@@ -1585,6 +1584,10 @@
     var btn = $("btnGuidedNext");
     var cycleBtn = $("btnCycleGuidedNext");
     if (!card || !titleEl || !subEl || !btn) return;
+    if (hasResume) {
+      card.hidden = true;
+      return;
+    }
 
     cachedSmartRecs = computeSmartRecommendations();
     if (!cachedSmartRecs.length) {
@@ -1764,7 +1767,7 @@
     var shortDialectMap = { th: "ไทยกลาง", isan: "อีสาน", north: "คำเมือง", south: "แหลงใต้" };
     if ($("currentLangLabel")) {
       $("currentLangLabel").innerHTML =
-        '<span class="lang-label-desktop">' + escapeHtml(name + ": " + dlg.langName) + "</span>" +
+        '<span class="lang-label-desktop">' + escapeHtml("สำเนียง: " + dlg.langName) + "</span>" +
         '<span class="lang-label-mobile">' + escapeHtml(shortDialectMap[langKey] || dlg.langName) + "</span>";
     }
     if ($("fabLabel")) $("fabLabel").textContent = withCharName(dlg.fabLabel);
@@ -2874,7 +2877,7 @@
     var bar = $("vocabAudioLoopBar");
     if (bar) bar.hidden = true;
     var btn = $("btnVocabAudioLoop");
-    if (btn) btn.textContent = "🔊 ฟังทวนอัตโนมัติ";
+    if (btn) btn.textContent = "ฟังทวนอัตโนมัติ";
     document.querySelectorAll(".vocab-card.is-loop-playing").forEach(function (el) {
       el.classList.remove("is-loop-playing");
     });
@@ -2922,7 +2925,7 @@
     vocabLoopState.list = words.slice(0, 60);
     vocabLoopState.idx = 0;
     if ($("vocabAudioLoopBar")) $("vocabAudioLoopBar").hidden = false;
-    if ($("btnVocabAudioLoop")) $("btnVocabAudioLoop").textContent = "⏹ หยุดฟังวน";
+    if ($("btnVocabAudioLoop")) $("btnVocabAudioLoop").textContent = "หยุดฟังวน";
     stepVocabAudioLoop();
   }
 
@@ -2936,7 +2939,7 @@
     var bmIds = Array.isArray(state.bookmarkedIds) ? state.bookmarkedIds : [];
     if ($("btnVocabFilterBookmarked")) {
       $("btnVocabFilterBookmarked").classList.toggle("is-saved", vocabBookmarkedOnly);
-      $("btnVocabFilterBookmarked").textContent = (vocabBookmarkedOnly ? "★ " : "☆ ") + "คำที่ปักหมุด (" + bmIds.length + ")";
+      $("btnVocabFilterBookmarked").textContent = (vocabBookmarkedOnly ? "แสดงทั้งหมด • ปักหมุด (" : "คำที่ปักหมุด (") + bmIds.length + ")";
     }
 
     var grid = $("vocabGrid");
@@ -2997,7 +3000,7 @@
     if (words.length === 0) {
       grid.innerHTML =
         '<p class="muted">' +
-        (vocabBookmarkedOnly ? "ยังไม่มีคำที่ปักหมุดไว้ กด ☆ ปักหมุดคำยากจากหน้าเรียนหรือสมุดศัพท์ได้เลยครับ" : "ไม่พบคำศัพท์ที่ค้นหา ลองพิมพ์คำอื่นดูนะครับ") +
+        (vocabBookmarkedOnly ? "ยังไม่มีคำที่ปักหมุดไว้ กดปุ่มปักหมุดคำยากจากหน้าเรียนหรือสมุดศัพท์ได้เลยครับ" : "ไม่พบคำศัพท์ที่ค้นหา ลองพิมพ์คำอื่นดูนะครับ") +
         "</p>";
       return;
     }
@@ -3060,19 +3063,21 @@
         AUDIO.speakEnglish(w.word, true);
       });
 
+      var STAR_SVG_OUTLINE = '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+      var STAR_SVG_FILLED = '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
       var btnBm = document.createElement("button");
       btnBm.type = "button";
       btnBm.className = "btn btn-outline btn-sm bookmark-toggle-btn" + (isSaved ? " is-saved" : "");
-      btnBm.textContent = isSaved ? "★" : "☆";
+      btnBm.innerHTML = isSaved ? STAR_SVG_FILLED : STAR_SVG_OUTLINE;
       btnBm.title = isSaved ? "นำออกจากคำที่ปักหมุด" : "ปักหมุดคำนี้";
       btnBm.setAttribute("aria-label", btnBm.title);
       btnBm.addEventListener("click", function () {
         var nowSaved = toggleWordBookmark(w.id);
         btnBm.classList.toggle("is-saved", nowSaved);
-        btnBm.textContent = nowSaved ? "★" : "☆";
+        btnBm.innerHTML = nowSaved ? STAR_SVG_FILLED : STAR_SVG_OUTLINE;
         if (vocabBookmarkedOnly) renderVocabBook(false);
         else if ($("btnVocabFilterBookmarked")) {
-          $("btnVocabFilterBookmarked").textContent = "☆ คำที่ปักหมุด (" + (state.bookmarkedIds || []).length + ")";
+          $("btnVocabFilterBookmarked").textContent = "คำที่ปักหมุด (" + (state.bookmarkedIds || []).length + ")";
         }
       });
 
@@ -3599,11 +3604,11 @@
     if (bmBtn) {
       var isBm = (state.bookmarkedIds || []).indexOf(word.id) !== -1;
       bmBtn.classList.toggle("is-saved", isBm);
-      bmBtn.textContent = isBm ? "★ ปักหมุดแล้ว" : "☆ ปักหมุดคำยาก";
+      bmBtn.textContent = isBm ? "ปักหมุดแล้ว ✓" : "ปักหมุดคำยาก";
       bmBtn.onclick = function () {
         var saved = toggleWordBookmark(word.id);
         bmBtn.classList.toggle("is-saved", saved);
-        bmBtn.textContent = saved ? "★ ปักหมุดแล้ว" : "☆ ปักหมุดคำยาก";
+        bmBtn.textContent = saved ? "ปักหมุดแล้ว ✓" : "ปักหมุดคำยาก";
       };
     }
 
@@ -7184,6 +7189,23 @@
       updateHud();
     });
 
+    if ($("btnOpenVoiceSettings") && $("voiceSettingsModal")) {
+      $("btnOpenVoiceSettings").addEventListener("click", function () {
+        renderThaiVoiceSelector();
+        $("voiceSettingsModal").hidden = false;
+      });
+    }
+    if ($("btnCloseVoiceSettings") && $("voiceSettingsModal")) {
+      $("btnCloseVoiceSettings").addEventListener("click", function () {
+        $("voiceSettingsModal").hidden = true;
+      });
+    }
+    if ($("voiceSettingsModal")) {
+      $("voiceSettingsModal").addEventListener("click", function (e) {
+        if (e.target === $("voiceSettingsModal")) $("voiceSettingsModal").hidden = true;
+      });
+    }
+
     $("btnHeroListen").addEventListener("click", function () {
       AUDIO.speakThai($("heroSpeechText").textContent, 30, true);
     });
@@ -7649,11 +7671,15 @@
       stopSpeedTimer();
       switchView("learn");
     });
-    $("btnViewMasteryVocab").addEventListener("click", function () {
-      renderVocabBook();
-      switchView("vocab");
-    });
-    $("btnStartMistakeReview").addEventListener("click", startMistakeReview);
+    if ($("btnViewMasteryVocab")) {
+      $("btnViewMasteryVocab").addEventListener("click", function () {
+        renderVocabBook();
+        switchView("vocab");
+      });
+    }
+    if ($("btnStartMistakeReview")) {
+      $("btnStartMistakeReview").addEventListener("click", startMistakeReview);
+    }
     if ($("btnStartSrsReview")) {
       $("btnStartSrsReview").addEventListener("click", startSrsReview);
     }

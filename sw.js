@@ -1,8 +1,8 @@
-const CACHE_NAME = "baklae-english-v82";
+const CACHE_NAME = "baklae-english-v83";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=82",
+  "./styles.css?v=83",
   "./manifest.json",
   "./icon.svg",
   "./assets/icons/icon-192.png",
@@ -11,16 +11,16 @@ const PRECACHE_ASSETS = [
   "./assets/brand/baklae-handsome.jpg",
   "./assets/brand/baklae-hero-scene.jpg",
   "./js/firebase-config.js",
-  "./js/cloud-sync.js?v=82",
-  "./js/audio.js?v=82",
-  "./js/ai-tutor.js?v=82",
-  "./js/account.js?v=82",
-  "./js/piccards.js?v=82",
-  "./js/minigames.js?v=82",
-  "./js/pronunciation.js?v=82",
-  "./js/course-ui.js?v=82",
-  "./js/placement-engine.js?v=82",
-  "./js/app.js?v=82",
+  "./js/cloud-sync.js?v=83",
+  "./js/audio.js?v=83",
+  "./js/ai-tutor.js?v=83",
+  "./js/account.js?v=83",
+  "./js/piccards.js?v=83",
+  "./js/minigames.js?v=83",
+  "./js/pronunciation.js?v=83",
+  "./js/course-ui.js?v=83",
+  "./js/placement-engine.js?v=83",
+  "./js/app.js?v=83",
   "./data/vocab.js",
   "./data/vocab-extra.js",
   "./data/vocab-more.js",
@@ -41,13 +41,13 @@ const PRECACHE_ASSETS = [
   "./data/grammar-stages.js",
   "./data/tinglish.js",
   "./data/pronunciation.js",
-  "./data/stories.js?v=82",
+  "./data/stories.js?v=83",
   "./data/survival.js",
-  "./data/chinese-vocab.js?v=82",
-  "./data/chinese-modules.js?v=82",
-  "./data/assistant.js?v=82",
-  "./data/placement.js?v=82",
-  "./data/dialect-tips.js?v=82"
+  "./data/chinese-vocab.js?v=83",
+  "./data/chinese-modules.js?v=83",
+  "./data/assistant.js?v=83",
+  "./data/placement.js?v=83",
+  "./data/dialect-tips.js?v=83"
 ];
 
 self.addEventListener("install", function (event) {

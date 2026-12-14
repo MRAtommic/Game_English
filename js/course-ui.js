@@ -61,7 +61,8 @@
   ];
 
   var COURSE_TEXTS = {
-    brandCourseSub: { zh: "ฝึกจีนกลาง + พินอิน", en: "ฝึกอังกฤษพื้นฐาน" },
+    brandCourseSub: { zh: "คอร์สภาษาจีนกลาง", en: "คอร์สภาษาอังกฤษ" },
+    heroCourseKicker: { zh: "คอร์สภาษาจีนกลาง • พูดได้ 4 ภาค", en: "คอร์สภาษาอังกฤษ • พูดได้ 4 ภาค" },
     unitsSectionSub: {
       zh: 'เลือกหมวดภาษาจีนที่สนใจเพื่อเริ่มฝึกคำศัพท์ พินอิน หรือกด "ท่องศัพท์" ก่อน',
       en: 'เลือกหมวดที่สนใจเพื่อเริ่มฝึกคำศัพท์ หรือกด "ท่องศัพท์" เพื่อดูคำอ่านก่อน'
@@ -71,7 +72,7 @@
       zh: "เริ่มจาก 4 เสียงวรรณยุกต์จีน พินอิน แล้วฝึกเรียงประโยค SVO + คำลักษณะนามทันที!",
       en: "เรียนทีละเรื่องสั้นๆ แล้วเล่นเกมเรียงประโยค + เติมคำทันที เล่นจบรับ XP เหมือนด่านปกติเลย!"
     },
-    tinglishSectionTitle: { zh: "แก้กับดักภาษาจีนที่คนไทยสับสนบ่อย", en: "แก้กับดักภาษาอังกฤษคนไทย (Tinglish Fixer)" },
+    tinglishSectionTitle: { zh: "แก้ประโยคแปลตรงตัว (จีนกลาง)", en: "แก้ประโยคแปลตรงตัว" },
     tinglishSectionSub: {
       zh: "ประโยคที่คนไทยมักแปลตรงตัวแบบไทยจนคนจีนงง เช่น ไม่เอาคำว่า 是 หน้าคำคุณศัพท์ หรือลืมคำลักษณะนาม",
       en: "32 ประโยคที่คนไทยชอบแปลตรงตัวจนฝรั่งงง — มาฝึกแก้ให้พูดเป็นธรรมชาติเหมือนเจ้าของภาษา!"
@@ -85,15 +86,15 @@
       en: "ความคืบหน้าแยกตามหมวดหมู่ (32 หมวด)"
     },
     pronPageTitle: {
-      zh: "ห้องฝึก 4 เสียงวรรณยุกต์จีน (Pinyin) & Shadowing",
-      en: "ห้องฝึกออกเสียงจุดตายคนไทย & Shadowing"
+      zh: "ห้องฝึก 4 เสียงวรรณยุกต์จีน & พูดตาม",
+      en: "ห้องฝึกออกเสียง & พูดตาม"
     },
     pronPageSub: {
-      zh: "ฝึกแยกเสียงคู่ยาก จีนกลาง Q/X, ZH/CH/SH, ป/พ และ 4 เสียงวรรณยุกต์ (mā má mǎ mà) พร้อมฝึกพูดตาม",
+      zh: "ฝึกแยกเสียงคู่ยาก จีนกลาง Q/X, ZH/CH/SH, ป/พ และ 4 เสียงวรรณยุกต์ (mā má mǎ mà) พร้อมฝึกพูดตามทีละคำ",
       en: "ฝึกแยกคู่เสียง R/L, V/W, TH, SH/CH และพูดตามประโยคพร้อมไฮไลต์สีเขียว/ส้มทีละคำ"
     },
     btnPronTabPairs: { zh: "คู่เสียงจีนยาก & วรรณยุกต์", en: "คู่เสียงจุดตาย (R/L, V/W, TH)" },
-    btnPronTabMatrix: { zh: "ตารางพินอิน & 4 เสียง (แตะฟัง)", en: "ตารางสระ & เสียง Phonics (แตะฟัง)" },
+    btnPronTabMatrix: { zh: "ตารางพินอิน & 4 เสียง (แตะฟัง)", en: "ตารางสระ & เสียงผสม (แตะฟัง)" },
     studyPhonicsLegend: {
       zh: "สีพินอิน: เสียง 1 (สามัญเข้ม) • 2 (จัตวา) • 3 (เอกต่ำ) • 4 (โทตก)",
       en: "สีฟ้า = สระ (A E I O U) • สีจาง = ตัวใบ้ไม่ออกเสียง"
@@ -103,8 +104,8 @@
       en: "7 ข้อปรับความยากตามคำตอบจริง (ฟัง • ศัพท์ • ไวยากรณ์ • กับดักภาษาไทย) พร้อมข้ามบทง่ายให้อัตโนมัติ (+10 XP)"
     },
     pronSidebarSub: {
-      zh: "ตารางพินอิน 4 วรรณยุกต์ + พูดตามทีละคำ",
-      en: "จุดตาย R/L, V/W, TH + พูดตามทีละคำ"
+      zh: "พินอิน 4 วรรณยุกต์ + พูดตาม",
+      en: "จุดตาย R/L, V/W, TH + พูดตาม"
     },
     onboardingTitle: {
       zh: "พร้อมฝึกจีนกลางแบบคนไทยหรือยังครับ?",
@@ -118,6 +119,11 @@
 
   function syncCourseDomLabels(isZh) {
     var langKey = isZh ? "zh" : "en";
+    if (typeof document !== "undefined") {
+      document.title = isZh
+        ? "ฝึกจีนกลางกับบักแหล่ — เกมเรียนภาษาจีนและพินอินสำหรับคนไทย"
+        : "ฝึกอังกฤษกับบักแหล่ — เกมเรียนภาษาอังกฤษสำหรับคนไทย";
+    }
     Object.keys(COURSE_TEXTS).forEach(function (id) {
       var el = $(id);
       if (el) el.textContent = COURSE_TEXTS[id][langKey];
@@ -145,14 +151,14 @@
     }
     if ($("roleplayScenarioBtns")) {
       $("roleplayScenarioBtns").innerHTML = isZh
-        ? '<button class="prompt-chip" data-roleplay="zh-cafe" type="button">🧋 สั่งชานมจีน</button>' +
-          '<button class="prompt-chip" data-roleplay="zh-hotel" type="button">🏨 เช็กอินจีน</button>' +
-          '<button class="prompt-chip" data-roleplay="zh-airport" type="button">✈️ สนามบินจีน</button>' +
-          '<button class="prompt-chip" data-roleplay="zh-market" type="button">🏮 ต่อราคาตลาด</button>'
-        : '<button class="prompt-chip" data-roleplay="cafe" type="button">☕ สั่งกาแฟ</button>' +
-          '<button class="prompt-chip" data-roleplay="hotel" type="button">🏨 เช็กอินโรงแรม</button>' +
-          '<button class="prompt-chip" data-roleplay="airport" type="button">✈️ ถามทางสนามบิน</button>' +
-          '<button class="prompt-chip" data-roleplay="interview" type="button">💼 สัมภาษณ์งาน</button>';
+        ? '<button class="prompt-chip" data-roleplay="zh-cafe" type="button">สั่งชานมจีน</button>' +
+          '<button class="prompt-chip" data-roleplay="zh-hotel" type="button">เช็กอินโรงแรมจีน</button>' +
+          '<button class="prompt-chip" data-roleplay="zh-airport" type="button">ถามทางสนามบินจีน</button>' +
+          '<button class="prompt-chip" data-roleplay="zh-market" type="button">ต่อราคาตลาด</button>'
+        : '<button class="prompt-chip" data-roleplay="cafe" type="button">สั่งกาแฟ</button>' +
+          '<button class="prompt-chip" data-roleplay="hotel" type="button">เช็กอินโรงแรม</button>' +
+          '<button class="prompt-chip" data-roleplay="airport" type="button">ถามทางสนามบิน</button>' +
+          '<button class="prompt-chip" data-roleplay="interview" type="button">สัมภาษณ์งาน</button>';
     }
   }
 
