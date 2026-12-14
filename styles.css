@@ -12363,3 +12363,319 @@ button,
     flex-direction: row;
   }
 }
+
+/* =========================================================================
+   v92: Baklae Fireworks Celebration & Disappointed Walk-Off FX
+   ========================================================================= */
+.baklae-fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 950;
+}
+
+.baklae-fx-stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 951;
+  overflow: hidden;
+}
+
+/* Shared Speech Bubble */
+.bfx-speech-bubble {
+  position: relative;
+  padding: 7px 13px;
+  border-radius: 14px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+  margin-bottom: 6px;
+}
+
+.bfx-speech-bubble.is-win {
+  background: linear-gradient(135deg, #FEF3C7 0%, #FFFFFF 100%);
+  border: 1.5px solid #F59E0B;
+  color: #92400E;
+  animation: bfxBubblePop 0.34s cubic-bezier(0.22, 1.35, 0.36, 1) both;
+}
+
+.bfx-speech-bubble.is-sad {
+  background: #F8FAFC;
+  border: 1.5px solid #94A3B8;
+  color: #334155;
+  animation: bfxBubblePop 0.32s ease-out both;
+}
+
+.bfx-char-rig {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bfx-head-wrap {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+  background: #FEF3C7;
+  margin-bottom: -14px;
+  position: relative;
+  z-index: 2;
+}
+
+.bfx-head-wrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bfx-body-svg {
+  overflow: visible;
+  display: block;
+}
+
+/* === CELEBRATE: BAKLAE LAUNCHING FIREWORKS (Bottom-Right) === */
+.bfx-celebrate-actor {
+  position: fixed;
+  right: 22px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: bfxCelebrateEnter 0.52s cubic-bezier(0.22, 1.32, 0.36, 1) both;
+  transition: transform 0.34s ease-in, opacity 0.34s ease-in;
+}
+
+.bfx-celebrate-actor.is-leaving {
+  transform: translateY(130px) scale(0.92);
+  opacity: 0;
+}
+
+.bfx-char-rig.is-firework {
+  animation: bfxFireworkHop 0.78s ease-in-out 0.12s 2;
+}
+
+.bfx-launcher-arm {
+  transform-origin: 72px 22px;
+  animation: bfxArmWave 0.55s ease-in-out infinite alternate;
+}
+
+.bfx-spark-tip {
+  animation: bfxSparkPulse 0.18s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 6px #F59E0B);
+}
+
+/* === WALK-OFF: BAKLAE DISAPPOINTED WALKING OFF-SCREEN (Left Exit) === */
+.bfx-walkoff-actor {
+  position: fixed;
+  left: 24%;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: bfxWalkAcrossExit 2.25s cubic-bezier(0.32, 0.04, 0.62, 0.96) forwards;
+}
+
+.bfx-sigh-cloud {
+  margin-bottom: -4px;
+  animation: bfxCloudFloat 0.9s ease-in-out infinite alternate;
+}
+
+.bfx-char-rig.is-walking {
+  animation: bfxWalkBob 0.42s ease-in-out 0.25s infinite;
+}
+
+.bfx-head-wrap.is-droop {
+  background: #E2E8F0;
+  transform-origin: center bottom;
+  animation: bfxHeadDroop 2.2s ease-in-out forwards;
+}
+
+.bfx-leg-front {
+  transform-origin: 60px 48px;
+  animation: bfxLegStrideA 0.42s ease-in-out 0.24s infinite;
+}
+
+.bfx-leg-back {
+  transform-origin: 50px 48px;
+  animation: bfxLegStrideB 0.42s ease-in-out 0.24s infinite;
+}
+
+.bfx-arm-droop {
+  transform-origin: 44px 22px;
+  animation: bfxArmSway 0.84s ease-in-out 0.24s infinite;
+}
+
+.bfx-walk-shadow {
+  transform-origin: 55px 80px;
+  animation: bfxShadowPulse 0.42s ease-in-out 0.24s infinite;
+}
+
+@keyframes bfxShadowPulse {
+  0%, 100% { transform: scaleX(1); opacity: 0.22; }
+  50% { transform: scaleX(0.86); opacity: 0.14; }
+}
+
+.bfx-dust-wrap {
+  position: absolute;
+  bottom: 6px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+}
+
+.bfx-dust {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.55);
+  animation: bfxDustPuff 0.55s ease-out 0.28s infinite;
+}
+
+.bfx-dust.d2 {
+  width: 5px;
+  height: 5px;
+  animation-delay: 0.48s;
+}
+
+@keyframes bfxBubblePop {
+  0% { opacity: 0; transform: translateY(10px) scale(0.84); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes bfxCelebrateEnter {
+  0% { opacity: 0; transform: translateY(115px) scale(0.84); }
+  65% { opacity: 1; transform: translateY(-8px) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes bfxFireworkHop {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(5px) rotate(-3deg); }
+  65% { transform: translateY(-12px) rotate(3deg); }
+}
+
+@keyframes bfxArmWave {
+  0% { transform: rotate(-7deg); }
+  100% { transform: rotate(9deg); }
+}
+
+@keyframes bfxSparkPulse {
+  0% { opacity: 0.7; transform: scale(0.85); }
+  100% { opacity: 1; transform: scale(1.3); }
+}
+
+@keyframes bfxWalkAcrossExit {
+  0% {
+    opacity: 0;
+    transform: translate3d(26px, 28px, 0) scale(0.94);
+  }
+  12% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  24% {
+    opacity: 1;
+    transform: translate3d(-4px, 2px, 0) scale(1);
+  }
+  88% {
+    opacity: 1;
+    transform: translate3d(-34vw, 0, 0) scale(0.96);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-46vw, 4px, 0) scale(0.92);
+  }
+}
+
+@keyframes bfxWalkBob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-5px) rotate(-6deg); }
+}
+
+@keyframes bfxHeadDroop {
+  0% { transform: rotate(0deg); }
+  18% { transform: rotate(-14deg) translateY(2px); }
+  100% { transform: rotate(-16deg) translateY(3px); }
+}
+
+@keyframes bfxLegStrideA {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(16deg); }
+}
+
+@keyframes bfxLegStrideB {
+  0%, 100% { transform: rotate(16deg); }
+  50% { transform: rotate(-16deg); }
+}
+
+@keyframes bfxArmSway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(8deg); }
+}
+
+@keyframes bfxCloudFloat {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-5px); }
+}
+
+@keyframes bfxDustPuff {
+  0% { opacity: 0.7; transform: translate(0, 0) scale(0.7); }
+  100% { opacity: 0; transform: translate(16px, -6px) scale(1.5); }
+}
+
+/* Dark Mode speech bubbles */
+[data-theme="dark"] .bfx-speech-bubble.is-win {
+  background: linear-gradient(135deg, #451A03 0%, #1E293B 100%);
+  border-color: #F59E0B;
+  color: #FDE68A;
+}
+
+[data-theme="dark"] .bfx-speech-bubble.is-sad {
+  background: #1E293B;
+  border-color: #475569;
+  color: #E2E8F0;
+}
+
+/* Mobile positioning above bottom nav bar */
+@media (max-width: 768px) {
+  .bfx-celebrate-actor {
+    right: 10px;
+    bottom: 76px;
+    transform-origin: bottom right;
+  }
+  .bfx-walkoff-actor {
+    left: 26%;
+    bottom: 76px;
+  }
+  .bfx-head-wrap {
+    width: 60px;
+    height: 60px;
+  }
+  .bfx-body-svg {
+    width: 88px;
+    height: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bfx-char-rig.is-firework,
+  .bfx-char-rig.is-walking,
+  .bfx-leg-front,
+  .bfx-leg-back,
+  .bfx-arm-droop,
+  .bfx-launcher-arm,
+  .bfx-dust {
+    animation: none;
+  }
+  .bfx-walkoff-actor {
+    animation: bfxBubblePop 0.3s ease-out both;
+  }
+}

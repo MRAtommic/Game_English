@@ -246,14 +246,49 @@
     osc.stop(start + duration + 0.02);
   }
 
+  function playFireworkPop(delay) {
+    if (!soundEnabled) return;
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+    try {
+      var start = ctx.currentTime + (delay || 0);
+      var bufSize = Math.floor(ctx.sampleRate * 0.14);
+      var buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      var data = buffer.getChannelData(0);
+      for (var i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 2.2);
+      }
+      var noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      var filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(1600, start);
+      filter.Q.setValueAtTime(1.2, start);
+      var gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.08, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(start);
+    } catch (e) {}
+  }
+
   function playCorrect() {
     playTone(523.25, 0.14, "triangle", 0, 0.14);
     playTone(659.25, 0.22, "triangle", 0.09, 0.15);
+    playFireworkPop(0.32);
+    if (window.BAKLAE_FX && typeof window.BAKLAE_FX.celebrate === "function") {
+      window.BAKLAE_FX.celebrate({ grand: false });
+    }
   }
 
   function playWrong() {
     playTone(260, 0.15, "sine", 0, 0.12);
     playTone(210, 0.22, "sine", 0.11, 0.12);
+    if (window.BAKLAE_FX && typeof window.BAKLAE_FX.walkOff === "function") {
+      window.BAKLAE_FX.walkOff();
+    }
   }
 
   function playComplete() {
@@ -261,6 +296,11 @@
     playTone(659.25, 0.14, "triangle", 0.1, 0.14);
     playTone(783.99, 0.16, "triangle", 0.2, 0.14);
     playTone(1046.5, 0.34, "triangle", 0.32, 0.15);
+    playFireworkPop(0.35);
+    playFireworkPop(0.6);
+    if (window.BAKLAE_FX && typeof window.BAKLAE_FX.celebrate === "function") {
+      window.BAKLAE_FX.celebrate({ grand: true });
+    }
   }
 
   function playPop() {

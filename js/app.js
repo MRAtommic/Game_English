@@ -7824,6 +7824,14 @@
       showToast("เบราว์เซอร์นี้ยังไม่รองรับเสียงพูด", "แนะนำเปิดผ่าน Chrome หรือ Safari เพื่อให้ฟังเสียงได้ชัดทุกข้อครับ", "info");
     };
 
+    window.BAKLAE_GET_FX_CONTEXT = function () {
+      return {
+        lang: (state && state.assistantLang) || "th",
+        outfit: (state && state.equippedOutfit) || null,
+        charName: (state && state.charName) || "บักแหล่"
+      };
+    };
+
     if ($("btnOpenHskExam")) {
       $("btnOpenHskExam").addEventListener("click", openHskExamHub);
     }
