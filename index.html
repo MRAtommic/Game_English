@@ -23,7 +23,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Prompt:wght@500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=83" />
+  <link rel="stylesheet" href="styles.css?v=84" />
 </head>
 
 <body>
@@ -212,53 +212,41 @@
         <div class="learn-grid">
           <!-- Center Column: Bak Lae Banner + Winding Path -->
           <div class="learn-center">
-            <div class="assistant-hero-card has-showcase">
-              <div class="hero-scene-bg" aria-hidden="true"></div>
-              <div class="hero-handsome-showcase">
-                <div class="hero-handsome-frame">
-                  <img src="assets/brand/baklae-handsome.jpg" alt="บักแหล่ คู่หูฝึกภาษา" loading="eager"
-                    decoding="async" />
-                </div>
-                <div class="hero-handsome-meta">
-                  <span class="hero-handsome-kicker" id="heroCourseKicker">คอร์สภาษาอังกฤษ • พูดได้ 4 ภาค</span>
-                  <div class="hero-title-row">
-                    <strong class="hero-handsome-title" id="heroCharName">บักแหล่</strong>
-                    <span class="baklae-title-tag" id="heroTitleTag">มือใหม่ใจสู้</span>
-                  </div>
+            <div class="assistant-hero-card">
+              <div class="hero-avatar-col">
+                <div class="baklae-avatar-box is-pokeable" id="heroAvatarBox" role="button" tabindex="0"
+                  title="ลองจิ้มบักแหล่ดูสิ!" aria-label="แตะตัวบักแหล่"></div>
+                <span class="baklae-nametag" id="heroCharName">บักแหล่</span>
+                <span class="baklae-title-tag" id="heroTitleTag">มือใหม่ใจสู้</span>
+              </div>
+              <div class="hero-speech-col">
+                <div class="hero-speech-top">
                   <span class="dialect-badge" id="heroDialectBadge">โหมดภาษาไทยกลาง</span>
                 </div>
-                <div class="hero-mini-avatar-wrap" title="ลองจิ้มบักแหล่ดูสิ!">
-                  <div class="baklae-avatar-box is-pokeable is-mini" id="heroAvatarBox" role="button" tabindex="0"
-                    title="ลองจิ้มบักแหล่ดูสิ!" aria-label="แตะตัวบักแหล่"></div>
-                </div>
-              </div>
-              <div class="hero-interactive-body">
-                <div class="hero-speech-col">
-                  <p class="hero-message" id="heroSpeechText"></p>
-                  <div class="hero-actions">
-                    <button class="btn btn-secondary btn-sm" id="btnHeroListen" type="button">
-                      ฟังเสียงบักแหล่
-                    </button>
-                    <button class="btn btn-outline btn-sm" id="btnToggleBaklaeVoice" type="button">
-                      เสียงพูด: เปิด
-                    </button>
-                    <button class="btn btn-outline btn-sm" id="btnOpenChatFromHero" type="button">
-                      ถามบักแหล่
-                    </button>
-                    <button class="btn btn-ghost btn-sm" id="btnOpenVoiceSettings" type="button"
-                      title="ตั้งค่าความเร็วและเสียงพูด">
-                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="3" />
-                        <path
-                          d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-                      </svg>
-                      <span>ตั้งค่าเสียง</span>
-                    </button>
-                    <button class="btn btn-ghost btn-sm" id="btnRefillHearts" type="button" hidden>
-                      เติมหัวใจฟรี
-                    </button>
-                  </div>
+                <p class="hero-message" id="heroSpeechText"></p>
+                <div class="hero-actions">
+                  <button class="btn btn-secondary btn-sm" id="btnHeroListen" type="button">
+                    ฟังเสียงบักแหล่
+                  </button>
+                  <button class="btn btn-outline btn-sm" id="btnToggleBaklaeVoice" type="button">
+                    เสียงพูด: เปิด
+                  </button>
+                  <button class="btn btn-outline btn-sm" id="btnOpenChatFromHero" type="button">
+                    ถามบักแหล่
+                  </button>
+                  <button class="btn btn-outline btn-sm" id="btnOpenVoiceSettings" type="button"
+                    title="ตั้งค่าความเร็วและเสียงพูด">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="3" />
+                      <path
+                        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                    </svg>
+                    <span>ตั้งค่าเสียง</span>
+                  </button>
+                  <button class="btn btn-ghost btn-sm" id="btnRefillHearts" type="button" hidden>
+                    เติมหัวใจฟรี
+                  </button>
                 </div>
               </div>
             </div>
@@ -278,7 +266,7 @@
               </div>
               <div class="resume-session-actions">
                 <button class="btn btn-primary btn-sm" id="btnResumeSession" type="button">เล่นต่อเลย</button>
-                <button class="btn btn-ghost btn-xs" id="btnDiscardSession" type="button"
+                <button class="btn btn-outline btn-xs" id="btnDiscardSession" type="button"
                   title="ล้างจุดที่ค้างไว้เพื่อเริ่มใหม่">เริ่มใหม่</button>
               </div>
             </div>
@@ -292,7 +280,7 @@
               </div>
               <div class="guided-next-actions">
                 <button class="btn btn-primary btn-sm" id="btnGuidedNext" type="button">ไปเลย</button>
-                <button class="btn btn-ghost btn-xs" id="btnCycleGuidedNext" type="button"
+                <button class="btn btn-outline btn-xs" id="btnCycleGuidedNext" type="button"
                   title="สลับดูคำแนะนำอื่น">ทางอื่น</button>
               </div>
             </div>
@@ -1299,27 +1287,27 @@
   <script defer src="data/grammar-stages.js"></script>
   <script defer src="data/tinglish.js"></script>
   <script defer src="data/pronunciation.js"></script>
-  <script defer src="data/stories.js?v=83"></script>
+  <script defer src="data/stories.js?v=84"></script>
   <script defer src="data/survival.js"></script>
-  <script defer src="data/chinese-vocab.js?v=83"></script>
-  <script defer src="data/chinese-modules.js?v=83"></script>
-  <script defer src="data/assistant.js?v=83"></script>
-  <script defer src="data/placement.js?v=83"></script>
-  <script defer src="data/dialect-tips.js?v=83"></script>
+  <script defer src="data/chinese-vocab.js?v=84"></script>
+  <script defer src="data/chinese-modules.js?v=84"></script>
+  <script defer src="data/assistant.js?v=84"></script>
+  <script defer src="data/placement.js?v=84"></script>
+  <script defer src="data/dialect-tips.js?v=84"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script defer src="js/firebase-config.js"></script>
-  <script defer src="js/cloud-sync.js?v=83"></script>
-  <script defer src="js/audio.js?v=83"></script>
-  <script defer src="js/ai-tutor.js?v=83"></script>
-  <script defer src="js/account.js?v=83"></script>
-  <script defer src="js/piccards.js?v=83"></script>
-  <script defer src="js/minigames.js?v=83"></script>
-  <script defer src="js/pronunciation.js?v=83"></script>
-  <script defer src="js/course-ui.js?v=83"></script>
-  <script defer src="js/placement-engine.js?v=83"></script>
-  <script defer src="js/app.js?v=83"></script>
+  <script defer src="js/cloud-sync.js?v=84"></script>
+  <script defer src="js/audio.js?v=84"></script>
+  <script defer src="js/ai-tutor.js?v=84"></script>
+  <script defer src="js/account.js?v=84"></script>
+  <script defer src="js/piccards.js?v=84"></script>
+  <script defer src="js/minigames.js?v=84"></script>
+  <script defer src="js/pronunciation.js?v=84"></script>
+  <script defer src="js/course-ui.js?v=84"></script>
+  <script defer src="js/placement-engine.js?v=84"></script>
+  <script defer src="js/app.js?v=84"></script>
 </body>
 
 </html>

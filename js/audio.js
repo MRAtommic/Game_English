@@ -51,7 +51,7 @@
   function loadVoicePackManifest() {
     if (voicePackLoaded || typeof fetch !== "function") return;
     voicePackLoaded = true;
-    fetch("./assets/audio/pack.json?v=83")
+    fetch("./assets/audio/pack.json?v=84")
       .then(function (res) {
         if (!res.ok) return null;
         return res.json();
