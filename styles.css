@@ -13056,7 +13056,7 @@ button,
 }
 
 .bfx-popper-prop {
-  transform-origin: 88px 100px;
+  transform-origin: 94px 64px;
   animation: bfxPopperRecoil 0.55s cubic-bezier(0.22, 1.35, 0.36, 1) 0.2s both;
 }
 
@@ -13431,11 +13431,19 @@ button,
   animation: none;
 }
 
-/* Keep giant thumbs-up cleanly attached to Baklae's real right arm inside SVG */
+/* Keep giant thumbs-up cleanly attached at wrist (0, 0) inside translate(94, 74) */
 .bfx-giant-thumb-wrap {
   margin: 0;
-  transform-origin: 96px 74px;
-  animation: bfxThumbSvgPop 0.75s cubic-bezier(0.22, 1.32, 0.36, 1) both;
+  transform-origin: 0px 0px;
+  animation: bfxThumbSvgPop 0.72s cubic-bezier(0.22, 1.32, 0.36, 1) both;
+}
+
+.bfx-thumb-rays {
+  transform-origin: 18px -18px;
+}
+
+.bfx-star-glint {
+  transform-origin: 35px -16px;
 }
 
 @keyframes bfxHoldGentle {
@@ -13486,9 +13494,9 @@ button,
 }
 
 @keyframes bfxThumbSvgPop {
-  0% { opacity: 0.4; transform: translate(86px, 40px) scale(0.22); }
-  65% { opacity: 1; transform: translate(86px, 40px) scale(0.43); }
-  100% { opacity: 1; transform: translate(86px, 40px) scale(0.38); }
+  0% { opacity: 0.4; transform: scale(0.55) rotate(-14deg); }
+  65% { opacity: 1; transform: scale(1.14) rotate(4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {

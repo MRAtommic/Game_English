@@ -219,18 +219,21 @@
     var leftArm =
       '<path d="M40 82 Q26 94 40 106" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
       '<circle cx="40" cy="106" r="4.8" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.7"/>';
-    // Right arm extends forward into a foreshortened 3D comic Thumbs-Up hand (STRICTLY 2 ARMS TOTAL!)
+    // Right arm extends forward and connects DIRECTLY at wrist (94, 74) with 0px gap!
     var rightArm =
-      '<path d="M80 82 Q92 84 96 74" stroke="' + sl + '" stroke-width="9" stroke-linecap="round" fill="none"/>' +
-      '<g class="bfx-giant-thumb-wrap" transform="translate(86, 40) scale(0.38)">' +
-        '<g class="bfx-thumb-rays" stroke="#F59E0B" stroke-width="4.5" stroke-linecap="round">' +
-          '<line x1="74" y1="2" x2="74" y2="16"/><line x1="120" y1="18" x2="108" y2="28"/>' +
-          '<line x1="34" y1="20" x2="44" y2="30"/><line x1="138" y1="58" x2="124" y2="62"/>' +
+      '<path d="M80 82 Q88 80 94 74" stroke="' + sl + '" stroke-width="9.5" stroke-linecap="round" fill="none"/>' +
+      '<g transform="translate(94, 74)">' +
+        '<g class="bfx-giant-thumb-wrap">' +
+          '<g class="bfx-thumb-rays" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round">' +
+            '<line x1="16" y1="-34" x2="16" y2="-27"/><line x1="36" y1="-26" x2="31" y2="-21"/>' +
+            '<line x1="-2" y1="-25" x2="3" y2="-20"/><line x1="44" y1="-8" x2="38" y2="-6"/>' +
+          '</g>' +
+          // Palm + Erect 3D Thumb with wrist centered right at (0, 0) overlapping the sleeve!
+          '<path d="M-4,-10 C2,-14 6,-22 8,-31 C10,-36 16,-36 19,-32 C21,-29 18,-20 17,-14 L32,-14 C37,-14 39,-10 38,-6 C40,-3 39,2 35,3 C37,6 35,10 31,11 C32,14 29,17 24,17 L-4,17 Z" fill="url(#bfxHandGlow)" stroke="' + skin.shadow + '" stroke-width="1.6" stroke-linejoin="round"/>' +
+          '<path d="M12,-31 C14,-33 17,-32 17,-29 C17,-26 15,-24 12,-25 C11,-26 11,-30 12,-31 Z" fill="#FFFBEB" opacity="0.8"/>' +
+          '<path d="M20,-6 L35,-6 M20,3 L34,3 M19,11 L30,11" stroke="' + skin.shadow + '" stroke-width="1.5" stroke-linecap="round"/>' +
+          '<polygon class="bfx-star-glint" points="35,-23 37,-18 42,-16 37,-14 35,-9 33,-14 28,-16 33,-18" fill="#FEF08A" stroke="#F59E0B" stroke-width="0.9"/>' +
         '</g>' +
-        '<path d="M40 76 C50 64 56 44 60 24 C63 14 78 13 84 22 C88 28 83 48 80 62 L116 62 C126 62 130 70 127 78 C131 84 129 94 121 97 C125 103 121 112 113 114 C115 121 108 128 98 128 L40 128 Z" fill="url(#bfxHandGlow)" stroke="' + skin.shadow + '" stroke-width="3.2" stroke-linejoin="round"/>' +
-        '<path d="M68 23 C72 20 77 21 78 27 C79 32 74 36 69 35 C66 34 66 26 68 23 Z" fill="#FFFBEB" opacity="0.78"/>' +
-        '<path d="M88 78 L121 78 M88 96 L118 96 M86 113 L111 113" stroke="' + skin.shadow + '" stroke-width="3.2" stroke-linecap="round"/>' +
-        '<polygon class="bfx-star-glint" points="118,28 122,38 132,42 122,46 118,56 114,46 104,42 114,38" fill="#FEF08A" stroke="#F59E0B" stroke-width="1.5"/>' +
       '</g>';
     var defs =
       '<defs>' +
@@ -241,13 +244,13 @@
 
   function buildPoseTrophyLift(svg, skin) {
     var sl = extractSleeveColor(svg);
-    // BOTH real arms raised overhead gripping the trophy handles (NO extra hanging arms!)
+    // BOTH real arms raised overhead gripping the trophy handles snugly
     var leftArm =
-      '<path d="M40 82 Q30 50 42 18" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
-      '<circle cx="42" cy="17" r="4.8" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.8"/>';
+      '<path d="M40 82 Q29 48 39 14" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="39" cy="13" r="4.8" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.8"/>';
     var rightArm =
-      '<path d="M80 82 Q90 50 78 18" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
-      '<circle cx="78" cy="17" r="4.8" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.8"/>';
+      '<path d="M80 82 Q91 48 81 14" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="81" cy="13" r="4.8" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.8"/>';
     var cup =
       '<defs>' +
         '<linearGradient id="bfxCupMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#B45309"/><stop offset="30%" stop-color="#FEF08A"/><stop offset="60%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#92400E"/></linearGradient>' +
