@@ -23,7 +23,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Prompt:wght@500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=79" />
+  <link rel="stylesheet" href="styles.css?v=80" />
 </head>
 
 <body>
@@ -210,67 +210,81 @@
         <div class="learn-grid">
           <!-- Center Column: Bak Lae Banner + Winding Path -->
           <div class="learn-center">
-            <div class="assistant-hero-card">
-              <div class="hero-avatar-col">
-                <div class="baklae-avatar-box is-pokeable" id="heroAvatarBox" role="button" tabindex="0"
-                  title="ลองจิ้มบักแหล่ดูสิ!" aria-label="แตะตัวบักแหล่"></div>
-                <span class="baklae-nametag" id="heroCharName">บักแหล่</span>
-                <span class="baklae-title-tag" id="heroTitleTag">มือใหม่ใจสู้</span>
+            <div class="assistant-hero-card has-showcase">
+              <div class="hero-scene-bg" aria-hidden="true"></div>
+              <div class="hero-handsome-showcase">
+                <div class="hero-handsome-frame">
+                  <img src="assets/brand/baklae-handsome.jpg" alt="บักแหล่ คู่หูฝึกภาษา" loading="eager"
+                    decoding="async" />
+                </div>
+                <div class="hero-handsome-meta">
+                  <span class="hero-handsome-kicker">BAKLAE STUDIO</span>
+                  <strong class="hero-handsome-title">บักหล่อคู่หูฝึกภาษา</strong>
+                  <span class="hero-handsome-sub">อังกฤษ &bull; จีนกลาง &bull; พูดได้ 4 ภาค</span>
+                </div>
               </div>
-              <div class="hero-speech-col">
-                <div class="hero-speech-top">
-                  <span class="dialect-badge" id="heroDialectBadge">โหมดภาษาไทยกลาง</span>
-                  <div class="hero-quick-switch" role="group" aria-label="สลับภาษาผู้ช่วย">
-                    <button class="chip-switch is-active" data-set-lang="th" type="button">ไทยกลาง</button>
-                    <button class="chip-switch" data-set-lang="isan" type="button">อีสาน</button>
-                    <button class="chip-switch" data-set-lang="north" type="button">เหนือ</button>
-                    <button class="chip-switch" data-set-lang="south" type="button">ใต้</button>
-                  </div>
+              <div class="hero-interactive-body">
+                <div class="hero-avatar-col">
+                  <div class="baklae-avatar-box is-pokeable" id="heroAvatarBox" role="button" tabindex="0"
+                    title="ลองจิ้มบักแหล่ดูสิ!" aria-label="แตะตัวบักแหล่"></div>
+                  <span class="baklae-nametag" id="heroCharName">บักแหล่</span>
+                  <span class="baklae-title-tag" id="heroTitleTag">มือใหม่ใจสู้</span>
                 </div>
-                <p class="hero-message" id="heroSpeechText"></p>
-                <div class="hero-actions">
-                  <button class="btn btn-secondary btn-sm" id="btnHeroListen" type="button">
-                    ฟังเสียงบักแหล่
-                  </button>
-                  <button class="btn btn-outline btn-sm" id="btnToggleBaklaeVoice" type="button">
-                    เสียงพูดอัตโนมัติ: เปิด
-                  </button>
-                  <button class="btn btn-outline btn-sm" id="btnOpenChatFromHero" type="button">
-                    ถามบักแหล่
-                  </button>
-                  <button class="btn btn-ghost btn-sm" id="btnRefillHearts" type="button" hidden>
-                    เติมหัวใจฟรี
-                  </button>
-                </div>
-                <details class="voice-drawer">
-                  <summary>ตั้งค่าเสียงพูดของบักแหล่</summary>
-                  <div class="voice-speed-row">
-                    <span>เพศเสียงพูด:</span>
-                    <div class="segmented-control" id="voiceGenderControl" role="group" aria-label="เลือกเพศเสียงพูด">
-                      <button class="seg-btn" data-voice-gender="male" type="button">เสียงชาย</button>
-                      <button class="seg-btn is-active" data-voice-gender="female" type="button">เสียงหญิง</button>
+                <div class="hero-speech-col">
+                  <div class="hero-speech-top">
+                    <span class="dialect-badge" id="heroDialectBadge">โหมดภาษาไทยกลาง</span>
+                    <div class="hero-quick-switch" role="group" aria-label="สลับภาษาผู้ช่วย">
+                      <button class="chip-switch is-active" data-set-lang="th" type="button">ไทยกลาง</button>
+                      <button class="chip-switch" data-set-lang="isan" type="button">อีสาน</button>
+                      <button class="chip-switch" data-set-lang="north" type="button">เหนือ</button>
+                      <button class="chip-switch" data-set-lang="south" type="button">ใต้</button>
                     </div>
                   </div>
-                  <div class="voice-speed-row">
-                    <span>ความเร็วเสียง:</span>
-                    <div class="segmented-control" id="voiceSpeedControl" role="group"
-                      aria-label="ปรับความเร็วเสียงพูด">
-                      <button class="seg-btn" data-speech-speed="slow" type="button">ช้า</button>
-                      <button class="seg-btn is-active" data-speech-speed="normal" type="button">กลาง</button>
-                      <button class="seg-btn" data-speech-speed="fast" type="button">เร็ว</button>
+                  <p class="hero-message" id="heroSpeechText"></p>
+                  <div class="hero-actions">
+                    <button class="btn btn-secondary btn-sm" id="btnHeroListen" type="button">
+                      ฟังเสียงบักแหล่
+                    </button>
+                    <button class="btn btn-outline btn-sm" id="btnToggleBaklaeVoice" type="button">
+                      เสียงพูดอัตโนมัติ: เปิด
+                    </button>
+                    <button class="btn btn-outline btn-sm" id="btnOpenChatFromHero" type="button">
+                      ถามบักแหล่
+                    </button>
+                    <button class="btn btn-ghost btn-sm" id="btnRefillHearts" type="button" hidden>
+                      เติมหัวใจฟรี
+                    </button>
+                  </div>
+                  <details class="voice-drawer">
+                    <summary>ตั้งค่าเสียงพูดของบักแหล่</summary>
+                    <div class="voice-speed-row">
+                      <span>เพศเสียงพูด:</span>
+                      <div class="segmented-control" id="voiceGenderControl" role="group" aria-label="เลือกเพศเสียงพูด">
+                        <button class="seg-btn" data-voice-gender="male" type="button">เสียงชาย</button>
+                        <button class="seg-btn is-active" data-voice-gender="female" type="button">เสียงหญิง</button>
+                      </div>
                     </div>
-                  </div>
-                  <div class="voice-speed-row">
-                    <span>คำอ่านภาษาไทย:</span>
-                    <button class="btn btn-outline btn-sm" id="btnTogglePhonetics" type="button">คำอ่านไทย:
-                      แสดง</button>
-                  </div>
-                  <div class="voice-settings-row" id="voiceSettingsRow">
-                    <label for="thaiVoiceSelect">เสียงที่ใช้:</label>
-                    <select id="thaiVoiceSelect" class="voice-select" aria-label="เลือกเสียงพูดของบักแหล่"></select>
-                    <span class="voice-quality-hint" id="voiceQualityHint"></span>
-                  </div>
-                </details>
+                    <div class="voice-speed-row">
+                      <span>ความเร็วเสียง:</span>
+                      <div class="segmented-control" id="voiceSpeedControl" role="group"
+                        aria-label="ปรับความเร็วเสียงพูด">
+                        <button class="seg-btn" data-speech-speed="slow" type="button">ช้า</button>
+                        <button class="seg-btn is-active" data-speech-speed="normal" type="button">กลาง</button>
+                        <button class="seg-btn" data-speech-speed="fast" type="button">เร็ว</button>
+                      </div>
+                    </div>
+                    <div class="voice-speed-row">
+                      <span>คำอ่านภาษาไทย:</span>
+                      <button class="btn btn-outline btn-sm" id="btnTogglePhonetics" type="button">คำอ่านไทย:
+                        แสดง</button>
+                    </div>
+                    <div class="voice-settings-row" id="voiceSettingsRow">
+                      <label for="thaiVoiceSelect">เสียงที่ใช้:</label>
+                      <select id="thaiVoiceSelect" class="voice-select" aria-label="เลือกเสียงพูดของบักแหล่"></select>
+                      <span class="voice-quality-hint" id="voiceQualityHint"></span>
+                    </div>
+                  </details>
+                </div>
               </div>
             </div>
 
@@ -1296,27 +1310,27 @@
   <script defer src="data/grammar-stages.js"></script>
   <script defer src="data/tinglish.js"></script>
   <script defer src="data/pronunciation.js"></script>
-  <script defer src="data/stories.js?v=79"></script>
+  <script defer src="data/stories.js?v=80"></script>
   <script defer src="data/survival.js"></script>
-  <script defer src="data/chinese-vocab.js?v=79"></script>
-  <script defer src="data/chinese-modules.js?v=79"></script>
-  <script defer src="data/assistant.js?v=79"></script>
-  <script defer src="data/placement.js?v=79"></script>
-  <script defer src="data/dialect-tips.js?v=79"></script>
+  <script defer src="data/chinese-vocab.js?v=80"></script>
+  <script defer src="data/chinese-modules.js?v=80"></script>
+  <script defer src="data/assistant.js?v=80"></script>
+  <script defer src="data/placement.js?v=80"></script>
+  <script defer src="data/dialect-tips.js?v=80"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script defer src="js/firebase-config.js"></script>
-  <script defer src="js/cloud-sync.js?v=79"></script>
-  <script defer src="js/audio.js?v=79"></script>
-  <script defer src="js/ai-tutor.js?v=79"></script>
-  <script defer src="js/account.js?v=79"></script>
-  <script defer src="js/piccards.js?v=79"></script>
-  <script defer src="js/minigames.js?v=79"></script>
-  <script defer src="js/pronunciation.js?v=79"></script>
-  <script defer src="js/course-ui.js?v=79"></script>
-  <script defer src="js/placement-engine.js?v=79"></script>
-  <script defer src="js/app.js?v=79"></script>
+  <script defer src="js/cloud-sync.js?v=80"></script>
+  <script defer src="js/audio.js?v=80"></script>
+  <script defer src="js/ai-tutor.js?v=80"></script>
+  <script defer src="js/account.js?v=80"></script>
+  <script defer src="js/piccards.js?v=80"></script>
+  <script defer src="js/minigames.js?v=80"></script>
+  <script defer src="js/pronunciation.js?v=80"></script>
+  <script defer src="js/course-ui.js?v=80"></script>
+  <script defer src="js/placement-engine.js?v=80"></script>
+  <script defer src="js/app.js?v=80"></script>
 </body>
 
 </html>

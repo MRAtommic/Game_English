@@ -8535,3 +8535,257 @@ body.is-immersive .left-rail {
   font-weight: 700;
   color: var(--text-main);
 }
+
+/* ==========================================================================
+   V80 Visual Polish: Studio Backdrop + Handsome Baklae Hero Showcase
+   ========================================================================== */
+
+.top-pattern-strip {
+  height: 4px;
+  background: linear-gradient(90deg, #0F766E 0%, #14B8A6 46%, #D97706 78%, #3730A3 100%);
+}
+
+body {
+  background-color: #F4F2EA;
+  background-image:
+    radial-gradient(circle at 8% 6%, rgba(15, 118, 110, 0.11) 0%, transparent 38%),
+    radial-gradient(circle at 92% 10%, rgba(217, 119, 6, 0.10) 0%, transparent 36%),
+    radial-gradient(circle at 52% 94%, rgba(55, 48, 163, 0.07) 0%, transparent 42%),
+    radial-gradient(rgba(15, 118, 110, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+  background-attachment: fixed, fixed, fixed, scroll;
+}
+
+[data-theme="dark"] body {
+  background-color: #0D1518;
+  background-image:
+    radial-gradient(circle at 10% 8%, rgba(20, 184, 166, 0.14) 0%, transparent 40%),
+    radial-gradient(circle at 90% 12%, rgba(245, 158, 11, 0.09) 0%, transparent 38%),
+    radial-gradient(circle at 50% 95%, rgba(99, 102, 241, 0.11) 0%, transparent 44%),
+    radial-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+  background-attachment: fixed, fixed, fixed, scroll;
+}
+
+/* Cohesive subtle glass depth for primary layout panels */
+.left-rail,
+.hud-card,
+.daily-goal-card,
+.mini-feature-card,
+.quests-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), 0 8px 22px rgba(15, 23, 42, 0.04);
+}
+
+[data-theme="dark"] .left-rail,
+[data-theme="dark"] .hud-card,
+[data-theme="dark"] .daily-goal-card,
+[data-theme="dark"] .mini-feature-card,
+[data-theme="dark"] .quests-card {
+  background: rgba(22, 33, 38, 0.88);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+}
+
+/* Flagship Home Hero Showcase Card */
+.assistant-hero-card.has-showcase {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 0;
+  border: 1.5px solid rgba(15, 118, 110, 0.24);
+  border-radius: 22px;
+  background: #0F2625;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.10), 0 3px 10px rgba(15, 118, 110, 0.08);
+}
+
+.hero-scene-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: url("assets/brand/baklae-hero-scene.jpg");
+  background-size: cover;
+  background-position: center 42%;
+  pointer-events: none;
+}
+
+.hero-scene-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 32, 30, 0.14) 0%,
+    rgba(10, 32, 30, 0.28) 44%,
+    rgba(244, 242, 234, 0.82) 100%
+  );
+}
+
+[data-theme="dark"] .assistant-hero-card.has-showcase {
+  border-color: rgba(45, 212, 191, 0.24);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+}
+
+[data-theme="dark"] .hero-scene-bg::after {
+  background: linear-gradient(
+    180deg,
+    rgba(8, 22, 24, 0.34) 0%,
+    rgba(10, 24, 28, 0.56) 46%,
+    rgba(13, 21, 24, 0.92) 100%
+  );
+}
+
+.hero-handsome-showcase {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px 6px;
+}
+
+.hero-handsome-frame {
+  width: 96px;
+  height: 96px;
+  border-radius: 22px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 3px solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.26), 0 0 0 1px rgba(15, 118, 110, 0.22);
+  background: linear-gradient(135deg, #0F766E, #D97706);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.hero-handsome-frame:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.32), 0 0 0 2px rgba(253, 230, 138, 0.7);
+}
+
+.hero-handsome-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  display: block;
+}
+
+.hero-handsome-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+}
+
+.hero-handsome-kicker {
+  font-family: var(--font-en);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #FDE68A;
+  line-height: 1.2;
+}
+
+.hero-handsome-title {
+  font-size: 1.16rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1.25;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.26);
+}
+
+.hero-handsome-sub {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  line-height: 1.35;
+}
+
+.hero-interactive-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0 14px 14px;
+  padding: 15px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="dark"] .hero-interactive-body {
+  background: rgba(19, 30, 35, 0.88);
+  border-color: rgba(148, 163, 184, 0.20);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+}
+
+.unit-summary-card:not(.is-locked) {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.unit-summary-card:not(.is-locked):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+  border-color: rgba(15, 118, 110, 0.36);
+}
+
+@media (max-width: 720px) {
+  .assistant-hero-card.has-showcase {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+    gap: 10px;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 18px;
+  }
+
+  .hero-handsome-showcase {
+    padding: 12px 12px 4px;
+    gap: 12px;
+  }
+
+  .hero-handsome-frame {
+    width: 74px;
+    height: 74px;
+    border-radius: 18px;
+    border-width: 2.5px;
+  }
+
+  .hero-handsome-meta {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 14px;
+  }
+
+  .hero-handsome-title {
+    font-size: 0.98rem;
+  }
+
+  .hero-handsome-sub {
+    font-size: 0.72rem;
+  }
+
+  .hero-interactive-body {
+    margin: 0 10px 10px;
+    padding: 12px;
+    gap: 12px;
+    align-items: flex-start;
+    min-width: 0;
+    max-width: calc(100% - 20px);
+  }
+}
