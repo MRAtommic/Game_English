@@ -14,6 +14,7 @@
   var COURSE_UI = window.LINGO_COURSE_UI || null;
   var PLACEMENT_ENGINE = window.LINGO_PLACEMENT || null;
   var ENGAGEMENT = window.BAKLAE_ENGAGEMENT || null;
+  var HSK_EXAM = window.LINGO_HSK_EXAM || null;
   var ASSISTANT = DATA.assistant;
 
   var state = loadState();
@@ -2187,6 +2188,8 @@
     });
 
     var isZh = target === "zh";
+    if ($("hskExamBanner")) $("hskExamBanner").hidden = !isZh;
+    if ($("hskExamQuickRow")) $("hskExamQuickRow").hidden = !isZh;
     if (COURSE_UI && typeof COURSE_UI.syncCourseDomLabels === "function") {
       COURSE_UI.syncCourseDomLabels(isZh);
     }
@@ -2284,7 +2287,8 @@
     storyquiz: "viewStoryQuiz",
     storycomplete: "viewStoryComplete",
     survival: "viewSurvival",
-    pronunciation: "viewPronunciation"
+    pronunciation: "viewPronunciation",
+    hsk: "viewHskExam"
   };
 
   window.__baklaeSwitchView = switchView;
@@ -2305,6 +2309,9 @@
     }
     if (currentView === "vocab" && viewName !== "vocab" && typeof stopVocabAudioLoop === "function") {
       stopVocabAudioLoop();
+    }
+    if (currentView === "hsk" && viewName !== "hsk" && HSK_EXAM && typeof HSK_EXAM.stop === "function") {
+      HSK_EXAM.stop();
     }
     currentView = viewName;
     if (!(options && options.fromPopState) && prevView !== viewName && window.history && typeof window.history.pushState === "function") {
@@ -7562,6 +7569,45 @@
           showToast("ไม่สามารถบันทึกภาพได้", "ลองแคปหน้าจอการ์ดนี้แทนได้ครับ", "info");
         });
       });
+    }
+
+    function openHskExamHub() {
+      if (!HSK_EXAM || !$("hskExamStage")) return;
+      if (AUDIO && typeof AUDIO.setTargetLang === "function") {
+        AUDIO.setTargetLang("zh");
+      }
+      switchView("hsk");
+      HSK_EXAM.open($("hskExamStage"), {
+        getAccountKey: getActiveAccountKey,
+        speakChinese: function (txt, slow) {
+          if (AUDIO && typeof AUDIO.setTargetLang === "function") AUDIO.setTargetLang("zh");
+          AUDIO.speakEnglish(txt, Boolean(slow));
+        },
+        stopAudio: function () { AUDIO.stopSpeaking(); },
+        playCorrect: function () { AUDIO.playCorrect(); },
+        playWrong: function () { AUDIO.playWrong(); },
+        playPop: function () { AUDIO.playPop(); },
+        playComplete: function () { AUDIO.playComplete(); },
+        onRewardXp: function (xpAmt, exam, results) {
+          addEarnedXp(xpAmt);
+          saveState(true);
+          updateHud();
+          if (results && results.passed) {
+            showToast("สอบผ่าน " + exam.badge + "!", "ได้ " + results.totalScore + "/" + results.maxScore + " คะแนน (+ " + xpAmt + " XP)", "trophy");
+          }
+        },
+        onExit: function () {
+          if (AUDIO && typeof AUDIO.setTargetLang === "function") AUDIO.setTargetLang(state.targetLang || "en");
+          switchView("learn");
+        }
+      });
+    }
+
+    if ($("btnOpenHskExam")) {
+      $("btnOpenHskExam").addEventListener("click", openHskExamHub);
+    }
+    if ($("btnOpenHskFromHub")) {
+      $("btnOpenHskFromHub").addEventListener("click", openHskExamHub);
     }
 
     if ($("btnHomeToPronunciation")) {

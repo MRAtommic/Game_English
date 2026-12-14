@@ -23,7 +23,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Prompt:wght@500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=86" />
+  <link rel="stylesheet" href="styles.css?v=87" />
 </head>
 
 <body>
@@ -346,6 +346,16 @@
                 <button type="button" class="unit-filter-pill" data-unit-filter="done">ผ่านครบแล้ว</button>
               </div>
             </div>
+            <!-- ศูนย์สอบจำลองภาษาจีน HSK 1-3 (แสดงเฉพาะคอร์สจีน) -->
+            <div class="hsk-home-banner" id="hskExamBanner" hidden>
+              <div class="hsk-home-banner-copy">
+                <span class="hsk-official-pill">มาตรฐานสากล CTI / Hanban</span>
+                <strong>ศูนย์สอบจำลองภาษาจีน HSK 1–3</strong>
+                <p class="muted">ความยากจริงสากล ครบทั้งการฟัง (听力) • การอ่าน (阅读) • เรียงประโยค (书写) จับเวลาจริงพร้อมเฉลยละเอียด</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btnOpenHskExam" type="button">เข้าห้องสอบ HSK</button>
+            </div>
+
             <div class="units-container" id="unitsContainer"></div>
           </div>
 
@@ -410,6 +420,13 @@
                 <span class="muted">คลิกเริ่มได้ทันที</span>
               </div>
               <div class="quick-hub-rows">
+                <div class="quick-hub-row is-hsk" id="hskExamQuickRow" hidden>
+                  <div class="quick-hub-copy">
+                    <strong>ข้อสอบมาตรฐาน HSK 1–3</strong>
+                    <p class="muted">จับเวลาจริง ฟัง • อ่าน • เรียงประโยค</p>
+                  </div>
+                  <button class="btn btn-primary btn-xs" id="btnOpenHskFromHub" type="button">เข้าสอบ</button>
+                </div>
                 <div class="quick-hub-row is-highlight">
                   <div class="quick-hub-copy">
                     <strong>วลีเด็ดวันนี้ (30 วิ)</strong>
@@ -1032,6 +1049,11 @@
           <div id="pronLabStage"></div>
         </div>
       </section>
+
+      <!-- VIEW 5.6: Official-Standard HSK 1-3 Exam Center -->
+      <section class="view" id="viewHskExam">
+        <div class="hsk-page-wrap" id="hskExamStage"></div>
+      </section>
     </main>
   </div>
 
@@ -1376,28 +1398,30 @@
   <script defer src="data/grammar-stages.js"></script>
   <script defer src="data/tinglish.js"></script>
   <script defer src="data/pronunciation.js"></script>
-  <script defer src="data/stories.js?v=86"></script>
+  <script defer src="data/stories.js?v=87"></script>
   <script defer src="data/survival.js"></script>
-  <script defer src="data/chinese-vocab.js?v=86"></script>
-  <script defer src="data/chinese-modules.js?v=86"></script>
-  <script defer src="data/assistant.js?v=86"></script>
-  <script defer src="data/placement.js?v=86"></script>
-  <script defer src="data/dialect-tips.js?v=86"></script>
+  <script defer src="data/chinese-vocab.js?v=87"></script>
+  <script defer src="data/chinese-modules.js?v=87"></script>
+  <script defer src="data/hsk-exams.js?v=87"></script>
+  <script defer src="data/assistant.js?v=87"></script>
+  <script defer src="data/placement.js?v=87"></script>
+  <script defer src="data/dialect-tips.js?v=87"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script defer src="js/firebase-config.js"></script>
-  <script defer src="js/cloud-sync.js?v=86"></script>
-  <script defer src="js/audio.js?v=86"></script>
-  <script defer src="js/ai-tutor.js?v=86"></script>
-  <script defer src="js/account.js?v=86"></script>
-  <script defer src="js/piccards.js?v=86"></script>
-  <script defer src="js/minigames.js?v=86"></script>
-  <script defer src="js/pronunciation.js?v=86"></script>
-  <script defer src="js/course-ui.js?v=86"></script>
-  <script defer src="js/placement-engine.js?v=86"></script>
-  <script defer src="js/engagement.js?v=86"></script>
-  <script defer src="js/app.js?v=86"></script>
+  <script defer src="js/cloud-sync.js?v=87"></script>
+  <script defer src="js/audio.js?v=87"></script>
+  <script defer src="js/ai-tutor.js?v=87"></script>
+  <script defer src="js/account.js?v=87"></script>
+  <script defer src="js/piccards.js?v=87"></script>
+  <script defer src="js/minigames.js?v=87"></script>
+  <script defer src="js/pronunciation.js?v=87"></script>
+  <script defer src="js/course-ui.js?v=87"></script>
+  <script defer src="js/placement-engine.js?v=87"></script>
+  <script defer src="js/engagement.js?v=87"></script>
+  <script defer src="js/hsk-exam.js?v=87"></script>
+  <script defer src="js/app.js?v=87"></script>
 </body>
 
 </html>
