@@ -12893,3 +12893,476 @@ button,
     animation: bfxBubblePop 0.3s ease-out both;
   }
 }
+
+/* =========================================================================
+   v95: 10-Variation Randomized 3D Baklae Animations (Unhurried, Natural Timing)
+   ========================================================================= */
+/* Slower, savor-able firework jump & trudge timing */
+.bfx-char-rig.is-firework {
+  animation: bfxSquashJump 1.15s cubic-bezier(0.22, 1.15, 0.36, 1) 0.14s 2;
+}
+
+.bfx-walkoff-actor {
+  animation: bfxTrudgeExit 3.65s linear forwards;
+}
+
+.bfx-char-rig.is-walking {
+  animation: bfxTrudgeBody 0.68s ease-in-out 0.45s infinite;
+}
+
+.bfx-fullbody-wrap.is-sad-walk .walk-leg-l,
+.bfx-fullbody-wrap.is-sad-walk .walk-leg-r,
+.bfx-fullbody-wrap.is-sad-walk .walk-arm-l,
+.bfx-fullbody-wrap.is-sad-walk .walk-arm-r {
+  animation-duration: 0.68s;
+  animation-delay: 0.45s;
+}
+
+/* WIN 2: Victory Knee Slide (สไลด์เข่าดีใจ) */
+.bfx-slide-actor {
+  position: fixed;
+  right: 12%;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: bfxKneeSlidePath 3.1s cubic-bezier(0.18, 0.86, 0.28, 1) forwards;
+  transition: opacity 0.45s ease;
+}
+
+.bfx-slide-actor.is-leaving {
+  opacity: 0;
+}
+
+.bfx-fullbody-wrap.is-knee-slide {
+  transform-origin: center bottom;
+  animation: bfxKneeSlidePose 3.1s ease-out forwards;
+}
+
+.bfx-fullbody-wrap.is-knee-slide .walk-arm-l {
+  transform-origin: 40px 82px;
+  transform: rotate(52deg);
+}
+
+.bfx-fullbody-wrap.is-knee-slide .walk-arm-r {
+  transform-origin: 80px 82px;
+  transform: rotate(-52deg);
+}
+
+.bfx-fullbody-wrap.is-knee-slide .walk-leg-l,
+.bfx-fullbody-wrap.is-knee-slide .walk-leg-r {
+  transform-origin: 58px 124px;
+  transform: rotate(32deg) translateY(-8px);
+}
+
+@keyframes bfxKneeSlidePath {
+  0% { opacity: 0; transform: translate3d(24vw, -16px, 0); }
+  14% { opacity: 1; transform: translate3d(10vw, 4px, 0); }
+  55% { opacity: 1; transform: translate3d(-18vw, 6px, 0); }
+  88% { opacity: 1; transform: translate3d(-24vw, 4px, 0); }
+  100% { opacity: 0; transform: translate3d(-28vw, 18px, 0); }
+}
+
+@keyframes bfxKneeSlidePose {
+  0% { transform: rotate(8deg) scaleY(1); }
+  18% { transform: rotate(20deg) scaleY(0.92); }
+  75% { transform: rotate(15deg) scaleY(0.94); }
+  100% { transform: rotate(4deg) scaleY(1); }
+}
+
+/* WIN 3: Giant 3D Thumbs-Up (นิ้วโป้งมือโต 3D มีแสงเงา) */
+.bfx-thumb-actor {
+  position: fixed;
+  right: 20px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: bfxCelebrateEnter 0.65s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+  transition: transform 0.42s ease-in, opacity 0.42s ease-in;
+}
+
+.bfx-thumb-actor.is-leaving {
+  transform: translateY(120px) scale(0.92);
+  opacity: 0;
+}
+
+.bfx-thumb-stage {
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  position: relative;
+}
+
+.bfx-fullbody-wrap.is-thumb-body {
+  width: 108px;
+  height: 154px;
+  transform: rotate(-4deg);
+}
+
+.bfx-giant-thumb-wrap {
+  margin-left: -26px;
+  margin-bottom: 16px;
+  z-index: 4;
+  transform-origin: left bottom;
+  animation: bfxGiantThumbPop 0.9s cubic-bezier(0.22, 1.38, 0.36, 1) 0.12s both,
+             bfxThumbFloat 1.2s ease-in-out 1.05s infinite alternate;
+}
+
+.bfx-giant-thumb-svg {
+  display: block;
+  overflow: visible;
+}
+
+.bfx-thumb-rays {
+  transform-origin: 74px 54px;
+  animation: bfxRayPulse 0.7s ease-in-out infinite alternate;
+}
+
+.bfx-star-glint {
+  transform-origin: 116px 44px;
+  animation: bfxStarSpin 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes bfxGiantThumbPop {
+  0% { opacity: 0; transform: scale(0.25) rotate(-22deg) translateY(30px); }
+  68% { opacity: 1; transform: scale(1.16) rotate(4deg) translateY(-6px); }
+  100% { opacity: 1; transform: scale(1.04) rotate(0deg) translateY(0); }
+}
+
+@keyframes bfxThumbFloat {
+  0% { transform: scale(1.04) rotate(0deg) translateY(0); }
+  100% { transform: scale(1.08) rotate(3deg) translateY(-6px); }
+}
+
+@keyframes bfxRayPulse {
+  0% { opacity: 0.55; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1.1); }
+}
+
+@keyframes bfxStarSpin {
+  0% { opacity: 0.7; transform: scale(0.85) rotate(-15deg); }
+  100% { opacity: 1; transform: scale(1.22) rotate(18deg); }
+}
+
+/* WIN 4 & 5: Trophy Lift & Party Popper */
+.bfx-char-rig.is-trophy-lift {
+  animation: bfxTrophyBounce 1.15s ease-in-out infinite alternate;
+}
+
+.bfx-trophy-prop {
+  transform-origin: 60px 60px;
+  animation: bfxTrophyGleam 0.9s ease-in-out infinite alternate;
+}
+
+.bfx-popper-prop {
+  transform-origin: 88px 100px;
+  animation: bfxPopperRecoil 0.55s cubic-bezier(0.22, 1.35, 0.36, 1) 0.2s both;
+}
+
+@keyframes bfxTrophyBounce {
+  0% { transform: translateY(0) scale(1); }
+  100% { transform: translateY(-10px) scale(1.03); }
+}
+
+@keyframes bfxTrophyGleam {
+  0% { filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.45)); }
+  100% { filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.85)); }
+}
+
+@keyframes bfxPopperRecoil {
+  0% { transform: rotate(0deg) scale(1); }
+  45% { transform: rotate(16deg) scale(1.12); }
+  100% { transform: rotate(-4deg) scale(1); }
+}
+
+/* WRONG 1: Glistening Crying Tears */
+.bfx-tear-streams {
+  filter: drop-shadow(0 0 3px rgba(56, 189, 248, 0.55));
+}
+
+.bfx-tear-flow {
+  stroke-dasharray: 24;
+  animation: bfxTearStream 0.8s linear infinite;
+}
+
+.bfx-tear-drop {
+  animation: bfxTearDropFall 0.85s ease-in infinite;
+}
+
+.bfx-tear-drop.d2 {
+  animation-delay: 0.35s;
+}
+
+@keyframes bfxTearStream {
+  0% { stroke-dashoffset: 24; opacity: 0.9; }
+  100% { stroke-dashoffset: 0; opacity: 0.5; }
+}
+
+@keyframes bfxTearDropFall {
+  0% { transform: translateY(-6px); opacity: 1; }
+  100% { transform: translateY(20px); opacity: 0; }
+}
+
+/* WRONG 2: Banana Throw + Screen Glass Splat (ปากล้วยเลอะใส่จอ!) */
+.bfx-banana-actor {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: bfxCelebrateEnter 0.48s ease-out both;
+}
+
+.bfx-char-rig.is-throwing {
+  transform-origin: center bottom;
+  animation: bfxThrowWindup 0.9s ease-out both;
+}
+
+.bfx-banana-hand {
+  animation: bfxHideThrown 0.1s linear 0.42s forwards;
+}
+
+.bfx-flying-banana {
+  position: fixed;
+  left: 96px;
+  bottom: 112px;
+  z-index: 952;
+  animation: bfxBananaArc 0.56s cubic-bezier(0.24, 0.08, 0.52, 1) forwards;
+}
+
+.bfx-banana-splat {
+  position: fixed;
+  left: 50%;
+  top: 34%;
+  transform: translate(-50%, -50%);
+  z-index: 953;
+  animation: bfxSplatHitAndDrip 3.05s cubic-bezier(0.18, 0.9, 0.3, 1) forwards;
+}
+
+.bfx-splat-svg {
+  display: block;
+}
+
+@keyframes bfxThrowWindup {
+  0% { transform: rotate(-16deg) scale(1); }
+  45% { transform: rotate(14deg) translateX(12px) scale(1.04); }
+  100% { transform: rotate(-3deg) translateX(0) scale(1); }
+}
+
+@keyframes bfxHideThrown {
+  to { opacity: 0; }
+}
+
+@keyframes bfxBananaArc {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.5) rotate(0deg); }
+  20% { opacity: 1; }
+  88% { opacity: 1; transform: translate(calc(50vw - 110px), calc(-56vh + 120px)) scale(2.3) rotate(420deg); }
+  100% { opacity: 0; transform: translate(calc(50vw - 100px), calc(-58vh + 120px)) scale(2.6) rotate(490deg); }
+}
+
+@keyframes bfxSplatHitAndDrip {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.28); }
+  8% { opacity: 0.97; transform: translate(-50%, -50%) scale(1.16, 0.88); }
+  16% { opacity: 0.95; transform: translate(-50%, -50%) scale(1, 1); }
+  78% { opacity: 0.9; transform: translate(-50%, -36%) scale(0.98, 1.08); }
+  100% { opacity: 0; transform: translate(-50%, -22%) scale(0.94, 1.15); }
+}
+
+/* WRONG 3: Backflip Somersault Crash + Dizzy Stars (ตีลังกาพลาด!) */
+.bfx-backflip-actor {
+  position: fixed;
+  left: 22px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.45s ease-in, opacity 0.45s ease-in;
+}
+
+.bfx-backflip-actor.is-leaving {
+  transform: translateX(-140px);
+  opacity: 0;
+}
+
+.bfx-char-rig.is-backflip {
+  transform-origin: center center;
+  animation: bfxBackflipArc 1.35s cubic-bezier(0.28, 0.14, 0.38, 1) forwards,
+             bfxDizzyWobble 0.8s ease-in-out 1.38s infinite alternate;
+}
+
+.bfx-dizzy-stars {
+  opacity: 0;
+  margin-bottom: -10px;
+  animation: bfxStarsOrbit 0.8s ease-in-out 1.15s forwards,
+             bfxStarsTilt 0.7s ease-in-out 1.2s infinite alternate;
+}
+
+@keyframes bfxBackflipArc {
+  0% { opacity: 0; transform: translateY(40px) rotate(0deg); }
+  14% { opacity: 1; transform: translateY(6px) scaleY(0.88) rotate(-12deg); }
+  48% { opacity: 1; transform: translateY(-96px) scaleY(1.04) rotate(-205deg); }
+  78% { opacity: 1; transform: translateY(10px) scaleX(1.14) scaleY(0.84) rotate(-372deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(-360deg); }
+}
+
+@keyframes bfxDizzyWobble {
+  0% { transform: rotate(-6deg); }
+  100% { transform: rotate(6deg); }
+}
+
+@keyframes bfxStarsOrbit {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes bfxStarsTilt {
+  0% { transform: rotate(-8deg) translateY(0); }
+  100% { transform: rotate(8deg) translateY(-4px); }
+}
+
+/* WRONG 4: Cheeky Mocking Strut Walk (เดินล้อเลียนกวนๆ!) */
+.bfx-speech-bubble.is-taunt {
+  background: linear-gradient(135deg, #FEF3C7 0%, #FFE4E6 100%);
+  border: 1.5px solid #FB7185;
+  color: #9F1239;
+  animation: bfxBubblePop 0.35s ease-out both;
+}
+
+.bfx-mock-actor {
+  position: fixed;
+  left: -40px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: bfxMockStrutPath 3.65s ease-in-out forwards;
+}
+
+.bfx-char-rig.is-mocking {
+  transform-origin: center bottom;
+  animation: bfxMockWiggle 0.56s ease-in-out infinite;
+}
+
+.bfx-fullbody-wrap.is-mock-walk .walk-leg-l {
+  transform-origin: 51px 122px;
+  animation: bfxHighStepA 0.56s ease-in-out infinite;
+}
+
+.bfx-fullbody-wrap.is-mock-walk .walk-leg-r {
+  transform-origin: 68px 122px;
+  animation: bfxHighStepB 0.56s ease-in-out infinite;
+}
+
+.bfx-fullbody-wrap.is-mock-walk .walk-arm-l {
+  transform-origin: 40px 82px;
+  animation: bfxHighStepB 0.56s ease-in-out infinite;
+}
+
+.bfx-fullbody-wrap.is-mock-walk .walk-arm-r {
+  transform-origin: 80px 82px;
+  animation: bfxHighStepA 0.56s ease-in-out infinite;
+}
+
+@keyframes bfxMockStrutPath {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  12% { opacity: 1; transform: translate3d(14vw, 0, 0); }
+  55% { opacity: 1; transform: translate3d(52vw, 0, 0); }
+  88% { opacity: 1; transform: translate3d(86vw, 0, 0); }
+  100% { opacity: 0; transform: translate3d(104vw, 0, 0); }
+}
+
+@keyframes bfxMockWiggle {
+  0%, 100% { transform: translateY(0) rotate(-10deg) scale(1); }
+  25% { transform: translateY(-12px) rotate(4deg) scale(1.03); }
+  50% { transform: translateY(0) rotate(10deg) scale(1); }
+  75% { transform: translateY(-12px) rotate(-4deg) scale(1.03); }
+}
+
+@keyframes bfxHighStepA {
+  0%, 100% { transform: rotate(-28deg); }
+  50% { transform: rotate(28deg); }
+}
+
+@keyframes bfxHighStepB {
+  0%, 100% { transform: rotate(28deg); }
+  50% { transform: rotate(-28deg); }
+}
+
+/* WRONG 5: Dramatic Faint + Translucent Soul Float */
+.bfx-faint-actor {
+  position: fixed;
+  left: 24px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: bfxCelebrateEnter 0.45s ease-out both;
+  transition: opacity 0.45s ease;
+}
+
+.bfx-faint-actor.is-leaving {
+  opacity: 0;
+}
+
+.bfx-char-rig.is-fainting {
+  transform-origin: center bottom;
+  animation: bfxSlumpKneel 1.2s ease-out forwards;
+}
+
+.bfx-soul-float {
+  position: absolute;
+  top: -8px;
+  z-index: 4;
+  animation: bfxSoulRise 3.1s ease-out forwards;
+}
+
+@keyframes bfxSlumpKneel {
+  0% { transform: translateY(0) scaleY(1) rotate(0deg); }
+  55% { transform: translateY(14px) scaleY(0.86) rotate(-8deg); }
+  100% { transform: translateY(18px) scaleY(0.82) rotate(-11deg); }
+}
+
+@keyframes bfxSoulRise {
+  0% { opacity: 0; transform: translate(0, 48px) scale(0.55); }
+  22% { opacity: 0.92; transform: translate(6px, 0) scale(1); }
+  55% { opacity: 0.86; transform: translate(-8px, -42px) scale(1.05); }
+  100% { opacity: 0; transform: translate(10px, -98px) scale(0.9); }
+}
+
+/* Dark Mode taunt bubble */
+[data-theme="dark"] .bfx-speech-bubble.is-taunt {
+  background: linear-gradient(135deg, #4C0519 0%, #1E293B 100%);
+  border-color: #FB7185;
+  color: #FECDD3;
+}
+
+@media (max-width: 768px) {
+  .bfx-slide-actor,
+  .bfx-thumb-actor,
+  .bfx-banana-actor,
+  .bfx-backflip-actor,
+  .bfx-mock-actor,
+  .bfx-faint-actor {
+    bottom: 76px;
+  }
+  .bfx-giant-thumb-svg {
+    width: 96px;
+    height: 96px;
+  }
+  .bfx-splat-svg {
+    width: 158px;
+    height: 144px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bfx-slide-actor,
+  .bfx-mock-actor,
+  .bfx-backflip-actor,
+  .bfx-flying-banana,
+  .bfx-soul-float {
+    animation: bfxBubblePop 0.35s ease-out both;
+  }
+}

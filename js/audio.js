@@ -291,6 +291,65 @@
     } catch (e) {}
   }
 
+  function playPartyPop() {
+    if (!soundEnabled) return;
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+    try {
+      var start = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(240, start);
+      osc.frequency.exponentialRampToValueAtTime(880, start + 0.08);
+      g.gain.setValueAtTime(0.16, start);
+      g.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(start); osc.stop(start + 0.15);
+      playFireworkBurst();
+    } catch (e) {}
+  }
+
+  function playSplat() {
+    if (!soundEnabled) return;
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+    try {
+      var start = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(190, start);
+      osc.frequency.exponentialRampToValueAtTime(52, start + 0.16);
+      var lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(520, start);
+      g.gain.setValueAtTime(0.14, start);
+      g.gain.exponentialRampToValueAtTime(0.001, start + 0.18);
+      osc.connect(lp); lp.connect(g); g.connect(ctx.destination);
+      osc.start(start); osc.stop(start + 0.2);
+    } catch (e) {}
+  }
+
+  function playBoing() {
+    if (!soundEnabled) return;
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+    try {
+      var start = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(140, start);
+      osc.frequency.exponentialRampToValueAtTime(340, start + 0.11);
+      osc.frequency.exponentialRampToValueAtTime(180, start + 0.24);
+      g.gain.setValueAtTime(0.13, start);
+      g.gain.exponentialRampToValueAtTime(0.001, start + 0.26);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(start); osc.stop(start + 0.28);
+    } catch (e) {}
+  }
+
   function playCorrect() {
     playTone(523.25, 0.13, "triangle", 0, 0.14);
     playTone(659.25, 0.18, "triangle", 0.08, 0.15);
@@ -1068,6 +1127,9 @@
     playComplete: playComplete,
     playPop: playPop,
     playFireworkBurst: playFireworkBurst,
+    playPartyPop: playPartyPop,
+    playSplat: playSplat,
+    playBoing: playBoing,
     speakEnglish: speakEnglish,
     speakChinese: speakChinese,
     speakThai: speakThai,
