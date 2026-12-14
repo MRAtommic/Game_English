@@ -674,6 +674,108 @@
     });
   }
 
+  var activeSequenceId = 0;
+
+  function isTtsAvailable() {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
+    try {
+      var list = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      return list.length > 0 || cachedVoices.length > 0 || ("SpeechSynthesisUtterance" in window);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function speakSequence(items, opts) {
+    var list = Array.isArray(items) ? items : [];
+    var o = opts || {};
+    stopSpeaking();
+    activeSequenceId += 1;
+    var mySeq = activeSequenceId;
+    var pauseDefault = typeof o.pauseMs === "number" ? o.pauseMs : 380;
+    var savedGender = voiceGender;
+    var idx = 0;
+    var safetyTimer = null;
+
+    function clearSafety() {
+      if (safetyTimer) {
+        clearTimeout(safetyTimer);
+        safetyTimer = null;
+      }
+    }
+
+    function finishAll(wasCancelled) {
+      clearSafety();
+      voiceGender = savedGender;
+      if (!wasCancelled && typeof o.onDone === "function") {
+        o.onDone();
+      }
+    }
+
+    function step() {
+      if (mySeq !== activeSequenceId) {
+        finishAll(true);
+        return;
+      }
+      if (idx >= list.length) {
+        finishAll(false);
+        return;
+      }
+      var cur = list[idx];
+      var text = typeof cur === "string" ? cur : String((cur && cur.text) || "");
+      var slow = typeof cur === "object" && typeof cur.slow === "boolean" ? cur.slow : Boolean(o.slow);
+      var pauseMs = typeof cur === "object" && typeof cur.pauseMs === "number" ? cur.pauseMs : pauseDefault;
+      if (typeof cur === "object" && (cur.gender === "male" || cur.gender === "female")) {
+        voiceGender = cur.gender;
+      } else {
+        voiceGender = savedGender;
+      }
+      if (typeof o.onLineStart === "function") {
+        try { o.onLineStart(idx, cur); } catch (e) {}
+      }
+      if (!text.trim()) {
+        idx += 1;
+        setTimeout(step, 50);
+        return;
+      }
+      var advanced = false;
+      var advance = function () {
+        if (advanced) return;
+        advanced = true;
+        clearSafety();
+        if (mySeq !== activeSequenceId) {
+          finishAll(true);
+          return;
+        }
+        idx += 1;
+        if (idx >= list.length) {
+          finishAll(false);
+        } else {
+          setTimeout(step, pauseMs);
+        }
+      };
+      // Safety timeout so broken/silent TTS never hangs a sequence forever
+      var estMs = Math.min(14000, Math.max(2600, text.length * (slow ? 140 : 95) + 1200));
+      safetyTimer = setTimeout(advance, estMs);
+      speakEnglish(text, slow, advance);
+    }
+
+    if (!isTtsAvailable() && typeof window.onLingoAudioUnavailable === "function") {
+      try { window.onLingoAudioUnavailable(); } catch (e) {}
+    }
+    step();
+    return {
+      cancel: function () {
+        if (mySeq === activeSequenceId) {
+          activeSequenceId += 1;
+          clearSafety();
+          voiceGender = savedGender;
+          stopSpeaking();
+        }
+      }
+    };
+  }
+
   function speakThaiWithSynth(cleaned) {
     if (!("speechSynthesis" in window) || !cleaned) {
       notifySpeaking(false);
@@ -785,6 +887,7 @@
   }
 
   function stopSpeaking() {
+    activeSequenceId += 1;
     speechGen += 1;
     notifySpeaking(false);
     stopAudioElement();
@@ -912,6 +1015,8 @@
     speakChinese: speakChinese,
     speakThai: speakThai,
     speakEnglishThenThai: speakEnglishThenThai,
+    speakSequence: speakSequence,
+    isTtsAvailable: isTtsAvailable,
     isChineseText: isChineseText,
     stopSpeaking: stopSpeaking,
     setSoundEnabled: setSoundEnabled,

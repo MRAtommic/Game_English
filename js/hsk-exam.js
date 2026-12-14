@@ -102,8 +102,35 @@
   function playDialogueLines(lines, slow, statusEl) {
     clearAudioTimers();
     if (!Array.isArray(lines) || !lines.length) return;
-    var delay = 0;
     var totalLines = lines.length;
+    var audioApi = window.LINGO_AUDIO;
+    if (audioApi && typeof audioApi.speakSequence === "function") {
+      var seqItems = lines.map(function (ln) {
+        var spk = String((ln && ln.speaker) || "");
+        var gender = /男|ชาย|A/i.test(spk) ? "male" : (/女|หญิง|B/i.test(spk) ? "female" : undefined);
+        return {
+          text: ln && ln.text ? ln.text : "",
+          slow: Boolean(slow),
+          gender: gender,
+          pauseMs: 420
+        };
+      });
+      audioApi.speakSequence(seqItems, {
+        slow: Boolean(slow),
+        onLineStart: function (idx) {
+          if (statusEl) {
+            var ln = lines[idx];
+            var spk = ln && ln.speaker ? (" (" + ln.speaker + ")") : "";
+            statusEl.textContent = "กำลังเล่นเสียงประโยคที่ " + (idx + 1) + "/" + totalLines + spk + "...";
+          }
+        },
+        onDone: function () {
+          if (statusEl) statusEl.textContent = "เล่นเสียงจบแล้ว เลือกคำตอบได้เลย";
+        }
+      });
+      return;
+    }
+    var delay = 0;
     lines.forEach(function (ln, idx) {
       var text = ln && ln.text ? ln.text : "";
       if (!text) return;
@@ -186,11 +213,14 @@
     var html =
       '<div class="hsk-hub-head">' +
       '<div>' +
-      '<span class="hsk-official-pill">มาตรฐานสากล CTI / Hanban</span>' +
+      '<span class="hsk-official-pill">ชุดจำลองกระชับ (Mini Mock) • มาตรฐานสากล CTI / Hanban</span>' +
       '<h1>ศูนย์สอบจำลองภาษาจีน HSK 1–3</h1>' +
       '<p class="muted">ฝึกสอบเทียบความยากจริงระดับสากล ครบทั้งการฟัง (听力) การอ่าน (阅读) และการเขียนเรียงประโยค (书写) พร้อมเฉลยละเอียดทุกข้อ</p>' +
       '</div>' +
+      '<div class="bc-head-actions">' +
+      '<button class="btn btn-secondary btn-sm" id="btnHskToBootcamp" type="button">ปูพื้นฐาน HSK (8 ด่าน)</button>' +
       '<button class="btn btn-outline btn-sm" id="btnHskBackHome" type="button">กลับหน้าหลัก</button>' +
+      '</div>' +
       '</div>' +
       '<div class="hsk-levels-grid">';
 
@@ -203,13 +233,13 @@
         '<span class="hsk-level-badge" style="background:' + ex.color + '">' + escapeHtml(ex.badge) + '</span>' +
         (best
           ? '<span class="hsk-best-pill ' + (best.passed ? 'is-pass' : 'is-try') + '">' +
-            'สูงสุด ' + best.score + '/' + best.maxScore + (best.passed ? ' • ผ่าน ✓' : '') + '</span>'
+            'สูงสุด ' + best.score + '/' + best.maxScore + (best.passed ? ' • ผ่านแล้ว' : '') + '</span>'
           : '<span class="hsk-best-pill">ยังไม่เคยสอบ</span>') +
         '</div>' +
         '<h2>' + escapeHtml(ex.title) + '</h2>' +
         '<p class="muted">' + escapeHtml(ex.subtitle) + '</p>' +
         '<div class="hsk-spec-list">' +
-        '<span>จำนวนข้อ: <strong>' + ex.questions.length + ' ข้อ</strong></span>' +
+        '<span>จำนวนข้อ (Mini Mock): <strong>' + ex.questions.length + ' ข้อ</strong></span>' +
         '<span>เวลาสอบจริง: <strong>' + ex.durationMin + ' นาที</strong></span>' +
         '<span>เกณฑ์ผ่านสากล: <strong>' + ex.passScore + ' / ' + ex.maxScore + ' คะแนน</strong></span>' +
         '<span>โครงสร้าง: <strong>' + escapeHtml(secNames) + '</strong></span>' +
@@ -229,6 +259,10 @@
 
     var backBtn = containerEl.querySelector("#btnHskBackHome");
     if (backBtn) backBtn.addEventListener("click", function () { hooks.onExit(); });
+    var bcBtn = containerEl.querySelector("#btnHskToBootcamp");
+    if (bcBtn) bcBtn.addEventListener("click", function () {
+      if (typeof hooks.onOpenBootcamp === "function") hooks.onOpenBootcamp();
+    });
 
     containerEl.querySelectorAll("[data-hsk-start]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -335,14 +369,14 @@
           '<p class="hsk-stmt-text">' + escapeHtml(q.statement) + '</p>' +
           '</div>' +
           '<div class="hsk-options-grid is-tf">' +
-          ['ถูกต้องตรงตามเสียง (对 ✓)', 'ผิด / ไม่ตรงกับเสียง (错 ×)'].map(function (lbl, oi) {
+          ['ถูกต้องตรงตามเสียง (对)', 'ผิด / ไม่ตรงกับเสียง (错)'].map(function (lbl, oi) {
             var sel = session.answers[idx] === oi;
             var cls = "option-card hsk-opt-btn" + (sel ? " is-selected" : "");
             if (!isExamMode && session.checkedPractice[idx]) {
               if (oi === q.answer) cls += " is-correct";
               else if (sel) cls += " is-wrong";
             }
-            return '<button type="button" class="' + cls + '" data-hsk-opt="' + oi + '"><span class="option-key">' + (oi === 0 ? "✓" : "×") + '</span><span>' + lbl + '</span></button>';
+            return '<button type="button" class="' + cls + '" data-hsk-opt="' + oi + '"><span class="option-key">' + (oi === 0 ? "T" : "F") + '</span><span>' + lbl + '</span></button>';
           }).join("") +
           '</div>';
       } else {
@@ -398,7 +432,7 @@
       var ok = isQuestionCorrect(q, session.answers[idx]);
       practiceFeedbackHtml =
         '<div class="hsk-practice-fb ' + (ok ? 'is-correct' : 'is-wrong') + '">' +
-        '<strong>' + (ok ? 'ถูกต้อง ✓' : 'ยังไม่ถูก — ดูเฉลยด้านล่าง') + '</strong>' +
+        '<strong>' + (ok ? 'ถูกต้อง!' : 'ยังไม่ถูก — ดูเฉลยด้านล่าง') + '</strong>' +
         (q.transcript ? '<div class="hsk-fb-line">สคริปต์เสียง: ' + escapeHtml(q.transcript) + '</div>' : '') +
         (q.type === "order" ? '<div class="hsk-fb-line">ประโยคที่ถูก: <strong>' + escapeHtml(q.answerOrder.join("")) + '</strong> (' + escapeHtml(q.pinyinFull || "") + ')</div>' : '') +
         '<p>' + escapeHtml(q.explainTh) + '</p>' +
@@ -633,7 +667,7 @@
 
       return '<div class="hsk-review-item ' + (ok ? 'is-ok' : 'is-bad') + '">' +
         '<div class="hsk-review-head">' +
-        '<strong>ข้อ ' + (i + 1) + ' • ' + (ok ? 'ตอบถูก ✓' : 'ตอบผิด ×') + '</strong>' +
+        '<strong>ข้อ ' + (i + 1) + ' • ' + (ok ? 'ตอบถูก' : 'ตอบผิด') + '</strong>' +
         (q.audioLines ? '<button type="button" class="btn btn-outline btn-xs" data-hsk-replay="' + i + '">ฟังเสียงข้อนี้</button>' : '') +
         '</div>' +
         (q.q ? '<div class="hsk-review-q">' + escapeHtml(q.q).replace(/\n/g, "<br>") + (q.qPinyin ? '<div class="hsk-q-py">' + escapeHtml(q.qPinyin) + '</div>' : '') + '</div>' : '') +
@@ -647,7 +681,7 @@
     containerEl.innerHTML =
       '<div class="hsk-report-card">' +
       '<span class="hsk-result-pill ' + (res.passed ? 'is-pass' : 'is-fail') + '">' +
-      (res.passed ? 'สอบผ่านเกณฑ์มาตรฐานสากล (合格 ✓)' : 'ยังไม่ผ่านเกณฑ์ (不合格 • ต้องได้ ≥ ' + res.passScore + ')') +
+      (res.passed ? 'สอบผ่านเกณฑ์มาตรฐานสากล (合格)' : 'ยังไม่ผ่านเกณฑ์ (不合格 • ต้องได้ ≥ ' + res.passScore + ')') +
       '</span>' +
       '<h2>' + escapeHtml(exam.title) + '</h2>' +
       (session.isTimeout ? '<p class="muted">หมดเวลาสอบแล้ว ระบบส่งคำตอบให้อัตโนมัติ</p>' : '') +

@@ -112,8 +112,8 @@
         var skipList = computeTestOutIds(levelId, isZh, opts.getGrammarStages(), data.categories, opts.getUnitLessonsMeta);
         var skipToggleHtml = skipList.length > 0
           ? '<label class="placement-skip-toggle">' +
-              '<input type="checkbox" id="chkPlacementSkipBasic" checked />' +
-              '<span><strong>ข้ามบทพื้นฐานที่ง่ายเกินไปอัตโนมัติ (' + skipList.length + ' ด่าน)</strong><br><small>ปลดล็อกข้ามด่านระดับเริ่มต้นและไวยากรณ์พื้นฐาน เพื่อเริ่มเรียนที่ระดับ ' + levelTh + ' ทันที</small></span>' +
+              '<input type="checkbox" id="chkPlacementSkipBasic" />' +
+              '<span><strong>ข้ามบทพื้นฐานที่ง่ายเกินไปอัตโนมัติ (' + skipList.length + ' ด่าน)</strong><br><small>ติ๊กเลือกถ้าต้องการปลดล็อกข้ามด่านระดับเริ่มต้นและไวยากรณ์พื้นฐาน เพื่อเริ่มที่ระดับ ' + levelTh + ' ทันที</small></span>' +
             '</label>'
           : "";
 
@@ -121,7 +121,7 @@
         body.innerHTML =
           '<div class="placement-result">' +
             '<span class="placement-cefr-badge">ระดับที่ประเมินได้: ' + escapeHtml(cefrLabel) + "</span>" +
-            "<h3>คะแนนปรับระดับ (CAT): " + catState.correctCount + " / " + PLACEMENT_TOTAL_STEPS + " ข้อ</h3>" +
+            "<h3>คะแนนวัดระดับ: " + catState.correctCount + " / " + PLACEMENT_TOTAL_STEPS + " ข้อ</h3>" +
             '<p class="muted">จุดเริ่มที่เหมาะกับคุณ: <strong>' + levelTh + "</strong></p>" +
             '<div class="placement-skills-grid">' + skillsHtml + "</div>" +
             skipToggleHtml +
@@ -155,7 +155,7 @@
       var skillTags = { vocab: "คำศัพท์", grammar: "ไวยากรณ์", tinglish: isZh ? "แก้กับดักไทยปนจีน" : "แก้กับดัก Tinglish", listening: "ฝึกฟัง" };
       var listenHtml = item.speakEn
         ? '<div class="placement-listen-bar">' +
-            '<button type="button" class="btn btn-secondary btn-sm" id="btnPlacementListen">🔊 ฟังเสียงโจทย์</button>' +
+            '<button type="button" class="btn btn-secondary btn-sm" id="btnPlacementListen">ฟังเสียงโจทย์</button>' +
             '<button type="button" class="btn btn-outline btn-xs" id="btnPlacementRevealTxt">อ่านข้อความแทน (ไม่มีหูฟัง)</button>' +
             '<p class="muted" id="placementListenFallback" hidden style="margin:4px 0 0; width:100%;">' + escapeHtml(item.qFallback || item.speakEn) + "</p>" +
           "</div>"
@@ -185,13 +185,21 @@
       }
 
       var optsEl = $("placementOpts");
+      var stepLocked = false;
       item.opts.forEach(function (optText, idx) {
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "option-card";
         btn.textContent = optText;
         btn.addEventListener("click", function () {
+          if (stepLocked) return;
+          stepLocked = true;
           var ok = idx === item.ans;
+          optsEl.querySelectorAll(".option-card").forEach(function (card, cIdx) {
+            card.disabled = true;
+            if (cIdx === item.ans) card.classList.add("is-correct");
+            else if (cIdx === idx && !ok) card.classList.add("is-wrong");
+          });
           catState.skillStats[item.skill].tot += 1;
           if (ok) {
             catState.correctCount += 1;
@@ -205,7 +213,7 @@
             if (audio && audio.playWrong) audio.playWrong();
           }
           catState.step += 1;
-          renderStep();
+          setTimeout(renderStep, ok ? 460 : 760);
         });
         optsEl.appendChild(btn);
       });

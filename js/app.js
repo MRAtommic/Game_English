@@ -1397,7 +1397,7 @@
   function updateHud() {
     syncHeartRegen(true);
     $("statStreak").textContent = state.streak;
-    $("statXp").textContent = state.xp;
+    $("statXp").textContent = Math.max(Number(state.totalXp || 0), Number(state.xp || 0));
     $("statHearts").textContent = state.hearts;
     $("lessonHearts").textContent = state.hearts;
     if ($("heartRegenTimer")) {
@@ -1574,6 +1574,36 @@
     });
   }
 
+  function getCourseSpeedBest() {
+    if (isChineseCourse()) {
+      return Number(state.speedBestScoreZh || 0);
+    }
+    return Number(state.speedBestScoreEn != null ? state.speedBestScoreEn : (state.speedBestScore || 0));
+  }
+
+  function setCourseSpeedBest(score) {
+    if (isChineseCourse()) {
+      state.speedBestScoreZh = score;
+    } else {
+      state.speedBestScoreEn = score;
+    }
+    state.speedBestScore = Math.max(Number(state.speedBestScoreEn || 0), Number(state.speedBestScoreZh || 0), score);
+  }
+
+  function getCourseCompletedLessonCount() {
+    var zhMode = isChineseCourse();
+    var validPrefix = {};
+    (DATA.categories || []).forEach(function (c) { validPrefix[c.id + "-"] = true; });
+    (GRAMMAR_STAGES || []).forEach(function (g) { validPrefix[g.id] = true; });
+    (TINGLISH_SETS || []).forEach(function (t) { validPrefix[t.id] = true; });
+    return (state.completedLessons || []).filter(function (id) {
+      if (!id || id.indexOf("story-") === 0 || id.indexOf("camp-") === 0) return false;
+      if (validPrefix[id]) return true;
+      var isZhId = id.indexOf("zh-") === 0 || id.indexOf("hsk-") === 0;
+      return zhMode ? isZhId : !isZhId;
+    }).length;
+  }
+
   function renderHomeWidgets() {
     evaluateBadges();
     var activeBadge = getActiveBadgeObj();
@@ -1582,7 +1612,7 @@
     var uniqueTotal = getUniqueWordCount();
     var uniqueMastered = getUniqueMasteredCount();
     if ($("speedBestLabel")) {
-      $("speedBestLabel").textContent = "สถิติสูงสุด: " + state.speedBestScore + " คะแนน";
+      $("speedBestLabel").textContent = "สถิติสูงสุด: " + getCourseSpeedBest() + " คะแนน";
     }
     if ($("masteryCountLabel")) {
       var milestones = [20, 50, 150, 400, 1000, uniqueTotal];
@@ -2201,6 +2231,7 @@
     });
 
     var isZh = target === "zh";
+    if ($("toeicExamBanner")) $("toeicExamBanner").hidden = isZh;
     if ($("hskExamBanner")) $("hskExamBanner").hidden = !isZh;
     if ($("hskExamQuickRow")) $("hskExamQuickRow").hidden = !isZh;
     if (COURSE_UI && typeof COURSE_UI.syncCourseDomLabels === "function") {
@@ -2261,10 +2292,18 @@
       currentView === "storyquiz" ||
       currentView === "storycomplete" ||
       currentView === "minigame" ||
-      currentView === "speed";
+      currentView === "speed" ||
+      currentView === "hsk" ||
+      currentView === "hskbootcamp" ||
+      currentView === "toeic" ||
+      currentView === "toeicbootcamp";
     if (inActiveSession) {
       currentLesson = null;
       switchView("learn");
+    } else if (currentView === "clips" && window.LINGO_LISTENING_CLIPS && $("listeningClipsStage")) {
+      window.LINGO_LISTENING_CLIPS.open($("listeningClipsStage"), {
+        getLang: function () { return isChineseCourse() ? "zh" : "en"; }
+      });
     } else if (currentView === "unit") {
       openUnitDetail(0, currentLevelId);
     } else if (currentView === "grammar") {
@@ -2302,7 +2341,11 @@
     storycomplete: "viewStoryComplete",
     survival: "viewSurvival",
     pronunciation: "viewPronunciation",
-    hsk: "viewHskExam"
+    hsk: "viewHskExam",
+    hskbootcamp: "viewHskBootcamp",
+    toeic: "viewToeicExam",
+    toeicbootcamp: "viewToeicBootcamp",
+    clips: "viewListeningClips"
   };
 
   window.__baklaeSwitchView = switchView;
@@ -2326,6 +2369,18 @@
     }
     if (currentView === "hsk" && viewName !== "hsk" && HSK_EXAM && typeof HSK_EXAM.stop === "function") {
       HSK_EXAM.stop();
+    }
+    if (currentView === "hskbootcamp" && viewName !== "hskbootcamp" && window.LINGO_HSK_BOOTCAMP && typeof window.LINGO_HSK_BOOTCAMP.stop === "function") {
+      window.LINGO_HSK_BOOTCAMP.stop();
+    }
+    if (currentView === "toeic" && viewName !== "toeic" && window.LINGO_TOEIC_EXAM && typeof window.LINGO_TOEIC_EXAM.stop === "function") {
+      window.LINGO_TOEIC_EXAM.stop();
+    }
+    if (currentView === "toeicbootcamp" && viewName !== "toeicbootcamp" && window.LINGO_TOEIC_BOOTCAMP && typeof window.LINGO_TOEIC_BOOTCAMP.stop === "function") {
+      window.LINGO_TOEIC_BOOTCAMP.stop();
+    }
+    if (currentView === "clips" && viewName !== "clips" && window.LINGO_LISTENING_CLIPS && typeof window.LINGO_LISTENING_CLIPS.stop === "function") {
+      window.LINGO_LISTENING_CLIPS.stop();
     }
     currentView = viewName;
     if (!(options && options.fromPopState) && prevView !== viewName && window.history && typeof window.history.pushState === "function") {
@@ -3596,7 +3651,7 @@
   }
 
   function renderWardrobeShop() {
-    if ($("shopXpBalance")) $("shopXpBalance").textContent = state.xp + " XP";
+    if ($("shopXpBalance")) $("shopXpBalance").textContent = state.xp + " แต้ม";
     if ($("shopTotalXp")) $("shopTotalXp").textContent = state.totalXp + " XP";
     if ($("shopPreviewAvatar")) {
       $("shopPreviewAvatar").innerHTML = ASSISTANT.getAvatarSvg("cheer", state.equippedOutfit);
@@ -6264,6 +6319,12 @@
         var playAllBtn = $("btnRecapPlayAll");
         if (playAllBtn) {
           playAllBtn.onclick = function () {
+            if (AUDIO && typeof AUDIO.speakSequence === "function") {
+              AUDIO.speakSequence(recapWords.map(function (w) {
+                return { text: w.word, slow: false, pauseMs: 420 };
+              }));
+              return;
+            }
             var idx = 0;
             function nextRecapAudio() {
               if (idx >= recapWords.length || $("completeModal").hidden) return;
@@ -6371,6 +6432,9 @@
         AUDIO.speakEnglish(target.word, false);
       });
     }
+    if (state.soundEnabled) {
+      AUDIO.speakEnglish(target.word, false);
+    }
 
     var grid = $("speedOptionsGrid");
     var speedLabels = buildChoiceLabelMap(opts);
@@ -6414,8 +6478,9 @@
     var bonusXp = state.dailyMetrics.speedRunsToday <= 2
       ? Math.min(8, Math.floor(score / 3))
       : Math.min(2, Math.floor(score / 8));
-    var isRecord = score > state.speedBestScore;
-    if (isRecord) state.speedBestScore = score;
+    var prevBest = getCourseSpeedBest();
+    var isRecord = score > prevBest;
+    if (isRecord) setCourseSpeedBest(score);
     addEarnedXp(bonusXp);
     saveState();
     updateHud();
@@ -7535,6 +7600,22 @@
         clearDailyExprTimers();
         var expr = ENGAGEMENT && ENGAGEMENT.getDailyExpression(isChineseCourse() ? "zh" : "en", dailyExprOffset);
         if (!expr) return;
+        if (AUDIO && typeof AUDIO.speakSequence === "function") {
+          AUDIO.speakSequence(
+            [
+              { text: expr.phrase, slow: true, pauseMs: 450 },
+              { text: expr.phrase, slow: false, pauseMs: 500 }
+            ],
+            {
+              onDone: function () {
+                if ($("dailyExprModal") && !$("dailyExprModal").hidden) {
+                  runDailyExprMic();
+                }
+              }
+            }
+          );
+          return;
+        }
         AUDIO.speakEnglish(expr.phrase, false);
         dailyExprRepeatTimers.push(setTimeout(function () {
           AUDIO.speakEnglish(expr.phrase, true);
@@ -7558,9 +7639,7 @@
         var scoreInfo = ENGAGEMENT.computeBaklaeScore({
           masteredCount: getUniqueMasteredCount(),
           totalWords: getUniqueWordCount(),
-          completedCourseLessons: state.completedLessons.filter(function (id) {
-            return id.indexOf("story-") !== 0 && id.indexOf("camp-") !== 0;
-          }).length,
+          completedCourseLessons: getCourseCompletedLessonCount(),
           totalCourseLessons: Math.max(1, (DATA.categories || []).length * 3),
           storiesDone: (DATA.stories || []).filter(function (s) {
             return state.completedLessons.indexOf("story-" + s.id) !== -1;
@@ -7618,6 +7697,9 @@
             onConfirm
           );
         },
+        onOpenBootcamp: function () {
+          openHskBootcampHub();
+        },
         onExit: function () {
           if (AUDIO && typeof AUDIO.setTargetLang === "function") AUDIO.setTargetLang(state.targetLang || "en");
           switchView("learn");
@@ -7625,11 +7707,149 @@
       });
     }
 
+    function openHskBootcampHub() {
+      var engine = window.LINGO_HSK_BOOTCAMP;
+      if (!engine || !$("hskBootcampStage")) return;
+      if (AUDIO && typeof AUDIO.setTargetLang === "function") AUDIO.setTargetLang("zh");
+      switchView("hskbootcamp");
+      engine.open($("hskBootcampStage"), {
+        speakChinese: function (text, slow) { AUDIO.speakChinese(text, slow); },
+        playCorrect: function () { AUDIO.playCorrect(); },
+        playWrong: function () { AUDIO.playWrong(); },
+        playPop: function () { AUDIO.playPop(); },
+        playComplete: function () { AUDIO.playComplete(); },
+        onRewardXp: function (xpAmt, label) {
+          var credited = addEarnedXp(xpAmt);
+          saveState(true);
+          updateHud();
+          if (credited > 0) {
+            showToast("ผ่านด่านปูพื้นฐาน HSK!", (label || "HSK Bootcamp") + " (+" + credited + " XP)", "trophy");
+          }
+        },
+        onOpenHskExam: function () {
+          openHskExamHub();
+        },
+        onExit: function () {
+          if (AUDIO && typeof AUDIO.setTargetLang === "function") AUDIO.setTargetLang(state.targetLang || "en");
+          switchView("learn");
+        }
+      });
+    }
+
+    function openToeicExamHub() {
+      var engine = window.LINGO_TOEIC_EXAM;
+      if (!engine || !$("toeicExamStage")) return;
+      if (AUDIO && typeof AUDIO.setTargetLang === "function") AUDIO.setTargetLang("en");
+      switchView("toeic");
+      engine.open($("toeicExamStage"), {
+        speakEnglish: function (text, slow) { AUDIO.speakEnglish(text, slow); },
+        playCorrect: function () { AUDIO.playCorrect(); },
+        playWrong: function () { AUDIO.playWrong(); },
+        playComplete: function () { AUDIO.playComplete(); },
+        onRewardXp: function (xpAmt, label) {
+          var credited = addEarnedXp(xpAmt);
+          saveState(true);
+          updateHud();
+          if (credited > 0) {
+            showToast("ส่งข้อสอบ TOEIC แล้ว!", (label || "TOEIC") + " (+" + credited + " XP)", "trophy");
+          }
+        },
+        onOpenBootcamp: function () {
+          openToeicBootcampHub();
+        },
+        onExit: function () {
+          if (AUDIO && typeof AUDIO.setTargetLang === "function") AUDIO.setTargetLang(state.targetLang || "en");
+          switchView("learn");
+        }
+      });
+    }
+
+    function openToeicBootcampHub() {
+      var engine = window.LINGO_TOEIC_BOOTCAMP;
+      if (!engine || !$("toeicBootcampStage")) return;
+      if (AUDIO && typeof AUDIO.setTargetLang === "function") AUDIO.setTargetLang("en");
+      switchView("toeicbootcamp");
+      engine.open($("toeicBootcampStage"), {
+        speakEnglish: function (text, slow) { AUDIO.speakEnglish(text, slow); },
+        playCorrect: function () { AUDIO.playCorrect(); },
+        playWrong: function () { AUDIO.playWrong(); },
+        playPop: function () { AUDIO.playPop(); },
+        playComplete: function () { AUDIO.playComplete(); },
+        onRewardXp: function (xpAmt, label) {
+          var credited = addEarnedXp(xpAmt);
+          saveState(true);
+          updateHud();
+          if (credited > 0) {
+            showToast("ผ่านด่านปูพื้นฐาน TOEIC!", (label || "TOEIC Bootcamp") + " (+" + credited + " XP)", "trophy");
+          }
+        },
+        onOpenToeicExam: function () {
+          openToeicExamHub();
+        },
+        onExit: function () {
+          if (AUDIO && typeof AUDIO.setTargetLang === "function") AUDIO.setTargetLang(state.targetLang || "en");
+          switchView("learn");
+        }
+      });
+    }
+
+    function openListeningClipsHub() {
+      var engine = window.LINGO_LISTENING_CLIPS;
+      if (!engine || !$("listeningClipsStage")) return;
+      switchView("clips");
+      engine.open($("listeningClipsStage"), {
+        getLang: function () { return isChineseCourse() ? "zh" : "en"; },
+        speakText: function (text, slow) { AUDIO.speakEnglish(text, slow); },
+        playCorrect: function () { AUDIO.playCorrect(); },
+        playWrong: function () { AUDIO.playWrong(); },
+        playComplete: function () { AUDIO.playComplete(); },
+        onRewardXp: function (xpAmt, label) {
+          var credited = addEarnedXp(xpAmt);
+          saveState(true);
+          updateHud();
+          if (credited > 0) {
+            showToast("ผ่านด่านฟังคลิปเสียง!", (label || "คลิปเสียง") + " (+" + credited + " XP)", "trophy");
+          }
+        },
+        onExit: function () {
+          switchView("learn");
+        }
+      });
+    }
+
+    var ttsWarnedOnce = false;
+    window.onLingoAudioUnavailable = function () {
+      if (ttsWarnedOnce) return;
+      ttsWarnedOnce = true;
+      showToast("เบราว์เซอร์นี้ยังไม่รองรับเสียงพูด", "แนะนำเปิดผ่าน Chrome หรือ Safari เพื่อให้ฟังเสียงได้ชัดทุกข้อครับ", "info");
+    };
+
     if ($("btnOpenHskExam")) {
       $("btnOpenHskExam").addEventListener("click", openHskExamHub);
     }
+    if ($("btnOpenHskBootcamp")) {
+      $("btnOpenHskBootcamp").addEventListener("click", openHskBootcampHub);
+    }
     if ($("btnOpenHskFromHub")) {
       $("btnOpenHskFromHub").addEventListener("click", openHskExamHub);
+    }
+    if ($("btnOpenToeicExam")) {
+      $("btnOpenToeicExam").addEventListener("click", openToeicExamHub);
+    }
+    if ($("btnOpenToeicBootcamp")) {
+      $("btnOpenToeicBootcamp").addEventListener("click", openToeicBootcampHub);
+    }
+    if ($("btnOpenListeningClips")) {
+      $("btnOpenListeningClips").addEventListener("click", openListeningClipsHub);
+    }
+    if ($("btnOpenListeningClipsHome")) {
+      $("btnOpenListeningClipsHome").addEventListener("click", openListeningClipsHub);
+    }
+    if ($("btnOpenListeningClipsZh")) {
+      $("btnOpenListeningClipsZh").addEventListener("click", openListeningClipsHub);
+    }
+    if ($("btnMobileHomeToClips")) {
+      $("btnMobileHomeToClips").addEventListener("click", openListeningClipsHub);
     }
 
     if ($("btnHomeToPronunciation")) {
@@ -8059,8 +8279,23 @@
         if (!cp) return;
         if (cp.kind === "story") {
           clearStoryCheckpoint(cp.storyId, cp.targetLang);
+          var st = (DATA.stories || []).find(function (s) { return s.id === cp.storyId; });
+          if (st) {
+            startStory(st.id, { forceFresh: true });
+            showToast("เริ่มสถานการณ์ใหม่ตั้งแต่ฉาก 1 แล้ว", "ลุยใหม่ให้เต็มร้อยเลย!", "info");
+            return;
+          }
         } else {
           clearLessonCheckpoint(cp.lessonId, cp.targetLang);
+          var unit = (DATA.categories || []).find(function (c) { return c.id === cp.unitId; });
+          if (unit) {
+            var meta = getUnitLessonsMeta(unit, cp.levelId || "beginner").find(function (m) { return m.id === cp.lessonId; });
+            if (meta) {
+              startLesson(unit, meta, { forceFresh: true });
+              showToast("เริ่มด่านใหม่ตั้งแต่ข้อ 1 แล้ว", "ลุยใหม่ให้เต็มร้อยเลย!", "info");
+              return;
+            }
+          }
         }
         if (currentView === "unit") renderUnitDetail(currentUnitIndex, currentLevelId);
         showToast("ล้างจุดที่เล่นค้างไว้แล้ว", "สามารถเริ่มเล่นด่านใหม่ตั้งแต่ข้อแรกได้เลย", "info");
@@ -8386,17 +8621,13 @@
     // Global keyboard shortcuts (1-4, Enter, ArrowLeft/ArrowRight)
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
-        if ($("survivalBigModal") && !$("survivalBigModal").hidden) {
-          $("survivalBigModal").hidden = true;
-          return;
-        }
-        if ($("placementModal") && !$("placementModal").hidden) {
-          $("placementModal").hidden = true;
-          return;
-        }
-        if ($("completeModal") && !$("completeModal").hidden) {
-          $("completeModal").hidden = true;
-          return;
+        var escTargets = ["survivalBigModal", "placementModal", "completeModal", "voiceSettingsModal", "aiSettingsModal", "authModal", "dailyExprModal", "assistantDrawer"];
+        for (var ei = 0; ei < escTargets.length; ei++) {
+          var elEsc = $(escTargets[ei]);
+          if (elEsc && !elEsc.hidden) {
+            elEsc.hidden = true;
+            return;
+          }
         }
       }
       var tag = document.activeElement ? document.activeElement.tagName : "";
@@ -8763,10 +8994,11 @@
       var card = document.createElement("article");
       card.className = "unit-summary-card" + (isDone ? " is-done" : "");
       card.style.setProperty("--unit-color", st.color);
+      var exCount = Array.isArray(st.exercises) && st.exercises.length ? st.exercises.length : 5;
       card.innerHTML =
         '<div class="unit-summary-top">' +
         '<span class="unit-num-pill" style="background:' + st.color + '">ด่านที่ ' + st.order + "</span>" +
-        '<span class="unit-status-badge ' + (isDone ? "is-done" : "is-active") + '">' + (isDone ? "ผ่านแล้ว ✓" : "5 ขั้นตอน • +10 XP") + "</span>" +
+        '<span class="unit-status-badge ' + (isDone ? "is-done" : "is-active") + '">' + (isDone ? "ผ่านแล้ว" : exCount + " ข้อ • +10 XP") + "</span>" +
         "</div>" +
         '<h3 class="unit-summary-title">' + st.title.replace(/^ด่านที่ \d+(?:\.\d+)?:\s*/, "") + "</h3>" +
         '<p class="unit-summary-sub">' + st.subtitle + "</p>";
@@ -8898,9 +9130,7 @@
     var storyDone = (DATA.stories || []).filter(function (s) {
       return state.completedLessons.indexOf("story-" + s.id) !== -1;
     }).length;
-    var lessonDone = state.completedLessons.filter(function (id) {
-      return id.indexOf("story-") !== 0 && id.indexOf("camp-") !== 0;
-    }).length;
+    var lessonDone = getCourseCompletedLessonCount();
 
     if (ENGAGEMENT && typeof ENGAGEMENT.computeBaklaeScore === "function" && $("baklaeScoreCard")) {
       var sc = ENGAGEMENT.computeBaklaeScore({
@@ -8924,12 +9154,12 @@
       ? state.cefrEstimate.replace(/\s*\(.*$/, "").trim()
       : (state.placementLevel ? state.placementLevel.toUpperCase() : "ยังไม่วัด");
     var cards = [
-      { label: isChineseCourse() ? "ระดับความสามารถ (HSK)" : "ระดับความสามารถ (CEFR)", val: levelBadgeVal, sub: state.cefrEstimate || "กด 'วัดระดับอัจฉริยะ' เพื่อประเมินระดับ" },
-      { label: "XP สะสมทั้งหมด", val: state.totalXp + " XP", sub: "วันนี้ +" + state.dailyXp + " XP" },
+      { label: isChineseCourse() ? "ระดับความสามารถ (HSK)" : "ระดับความสามารถ (CEFR)", val: levelBadgeVal, sub: state.cefrEstimate || "กด 'วัดระดับ 1 นาที' เพื่อประเมินระดับ" },
+      { label: "XP สะสมทั้งหมด", val: state.totalXp + " XP", sub: "วันนี้ +" + state.dailyXp + " XP • แต้มแลกชุด " + state.xp },
       { label: "เรียนต่อเนื่อง", val: state.streak + " วัน", sub: "ยันต์กันไฟ: " + Number(state.streakShields || 0) + " ชิ้น" },
       { label: "คำศัพท์ที่จำได้", val: masteredCount + " / " + uniqueTotal, sub: "คำไม่ซ้ำ • คิดเป็น " + masteredPct + "% ของคลัง" },
       { label: "ด่านที่ผ่านแล้ว", val: lessonDone + " ด่าน", sub: (testedOutCnt ? "สอบข้ามบทง่าย " + testedOutCnt + " ด่าน • " : "") + "สถานการณ์ " + storyDone + " ตอน" },
-      { label: "สถิติโหมด 60 วิ", val: state.speedBestScore + " คะแนน", sub: "คำรอทวน SRS: " + getDueSrsWords().length + " คำ" }
+      { label: "สถิติโหมด 60 วิ", val: getCourseSpeedBest() + " คะแนน", sub: "คำที่ถึงเวลาทบทวน: " + getDueSrsWords().length + " คำ" }
     ];
 
     summaryGrid.innerHTML = cards.map(function (c) {

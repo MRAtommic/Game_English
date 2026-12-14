@@ -32,7 +32,7 @@
     {
       id: "hangman",
       title: "ทายคำสะกดอักษร",
-      shortDesc: "ดูภาพแล้วเดาตัวอักษร A–Z",
+      shortDesc: "ดูภาพแล้วเดาตัวสะกดคำศัพท์",
       xpLabel: "+5–8 XP",
       accent: "#D97706",
       accentBg: "#FEF3C7",
@@ -549,7 +549,7 @@
       var accuracy = Math.round((correctCount / Math.max(1, totalRounds)) * 100);
       var passed = lives > 0 && accuracy >= 50;
       var xp = passed ? (accuracy >= 85 ? 9 : (accuracy >= 65 ? 7 : 5)) : (correctCount >= 4 ? 3 : 0);
-      var isZhRain = (targets || []).some(function (p) { return hasChineseChars(p && p.word); });
+      var isZhRain = (queue || []).some(function (p) { return hasChineseChars(p && p.word); });
       renderResult({
         passed: passed,
         title: passed ? "กันฝนคำศัพท์สำเร็จ!" : "คำศัพท์ตกถึงพื้นครบ 3 ครั้งแล้ว",
@@ -707,6 +707,7 @@
     var hintUsed = false;
     var roundOver = false;
     var targetUpper = "";
+    var hmSource = "";
 
     var stage = $("miniGameStage");
     var alphabet = "QWERTYUIOPASDFGHJKLZXCVBNM".split("");
@@ -738,7 +739,7 @@
 
       var w = words[idx];
       var isZhWord = Boolean(w.pinyin && /[\u4e00-\u9fff]/.test(w.word));
-      var hmSource = isZhWord ? stripPinyinTones(w.pinyin).trim() : w.word;
+      hmSource = isZhWord ? stripPinyinTones(w.pinyin).trim() : w.word;
       targetUpper = hmSource.toUpperCase();
       guessed = {};
       triesLeft = maxTries;

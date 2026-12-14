@@ -536,7 +536,7 @@
       var fallback = localSmartReply(query, lang, profile);
       var errNote = err && err.message ? err.message : "เชื่อมต่อ Gemini ไม่สำเร็จ";
       fallback.reply =
-        "⚠️ เชื่อมต่อ Gemini API ไม่สำเร็จชั่วคราว (" + errNote + ")\n— ใช้โค้ชออฟไลน์ตอบให้แทนก่อนนะครับ —\n\n" +
+        "เชื่อมต่อ Gemini API ไม่สำเร็จชั่วคราว (" + errNote + ")\n— ใช้โค้ชออฟไลน์ตอบให้แทนก่อนนะครับ —\n\n" +
         fallback.reply;
       fallback.mode = "local-fallback";
       return fallback;
@@ -553,7 +553,7 @@
   var ROLEPLAY_SCENARIOS = [
     {
       id: "cafe",
-      title: "☕ สั่งกาแฟที่คาเฟ่",
+      title: "สั่งกาแฟที่คาเฟ่",
       npcRole: "Barista",
       turns: [
         {
@@ -576,7 +576,7 @@
     },
     {
       id: "hotel",
-      title: "🏨 เช็กอินโรงแรม",
+      title: "เช็กอินโรงแรม",
       npcRole: "Receptionist",
       turns: [
         {
@@ -599,7 +599,7 @@
     },
     {
       id: "airport",
-      title: "✈️ ถามทางที่สนามบิน",
+      title: "ถามทางที่สนามบิน",
       npcRole: "Airport Staff",
       turns: [
         {
@@ -622,7 +622,7 @@
     },
     {
       id: "interview",
-      title: "💼 สัมภาษณ์งานเบื้องต้น",
+      title: "สัมภาษณ์งานเบื้องต้น",
       npcRole: "HR Manager",
       turns: [
         {
@@ -648,7 +648,7 @@
   var ROLEPLAY_SCENARIOS_ZH = [
     {
       id: "cafe",
-      title: "🧋 สั่งชานมร้านดังเซี่ยงไฮ้",
+      title: "สั่งชานมร้านดังเซี่ยงไฮ้",
       npcRole: "店员 (พนักงาน)",
       turns: [
         {
@@ -674,7 +674,7 @@
     },
     {
       id: "hotel",
-      title: "🏨 เช็กอินโรงแรมปักกิ่ง",
+      title: "เช็กอินโรงแรมปักกิ่ง",
       npcRole: "前台 (ฟรอนต์โรงแรม)",
       turns: [
         {
@@ -700,7 +700,7 @@
     },
     {
       id: "airport",
-      title: "🚇 ถามทางไปรถไฟใต้ดิน/สนามบิน",
+      title: "ถามทางไปรถไฟใต้ดิน/สนามบิน",
       npcRole: "热心路人 (คนท้องถิ่น)",
       turns: [
         {
@@ -726,7 +726,7 @@
     },
     {
       id: "interview",
-      title: "🛍️ ต่อราคาตลาดกลางคืนจีน",
+      title: "ต่อราคาตลาดกลางคืนจีน",
       npcRole: "老板娘 (แม่ค้าใจดี)",
       turns: [
         {
@@ -777,13 +777,13 @@
       transcript: []
     };
     var introHint = byLang(lang, {
-      th: "👇 " + (isZh ? "พิมพ์ประโยคภาษาจีนหรือพินอินตอบกลับ" : "พิมพ์ประโยคภาษาอังกฤษตอบกลับ") + " (หรือจิ้มตัวอย่างข้างล่างได้เลยครับ)",
-      isan: "👇 " + (isZh ? "พิมพ์ภาษาจีนหรือพินอินตอบกลับ" : "พิมพ์ประโยคภาษาอังกฤษตอบกลับ") + " (หรือจิ้มตัวอย่างข้างล่างได้เลยเด้อ)",
-      north: "👇 " + (isZh ? "ปิมภาษาจีนหรือพินอินตอบกลับ" : "ปิมประโยคภาษาอังกฤษตอบกลับ") + " (หรือจิ้มตัวอย่างข้างล่างได้เลยเน้อ)",
-      south: "👇 " + (isZh ? "พิมพ์ภาษาจีนหรือพินอินตอบกลับ" : "พิมพ์ประโยคภาษาอังกฤษตอบกลับ") + " (หรือจิ้มตัวอย่างข้างล่างได้เลยนะต๊ะ)"
+      th: (isZh ? "พิมพ์ประโยคภาษาจีนหรือพินอินตอบกลับ" : "พิมพ์ประโยคภาษาอังกฤษตอบกลับ") + " (หรือจิ้มตัวอย่างข้างล่างได้เลยครับ)",
+      isan: (isZh ? "พิมพ์ภาษาจีนหรือพินอินตอบกลับ" : "พิมพ์ประโยคภาษาอังกฤษตอบกลับ") + " (หรือจิ้มตัวอย่างข้างล่างได้เลยเด้อ)",
+      north: (isZh ? "ปิมภาษาจีนหรือพินอินตอบกลับ" : "ปิมประโยคภาษาอังกฤษตอบกลับ") + " (หรือจิ้มตัวอย่างข้างล่างได้เลยเน้อ)",
+      south: (isZh ? "พิมพ์ภาษาจีนหรือพินอินตอบกลับ" : "พิมพ์ประโยคภาษาอังกฤษตอบกลับ") + " (หรือจิ้มตัวอย่างข้างล่างได้เลยนะต๊ะ)"
     });
     var introText =
-      "🎭 เริ่มซ้อมบทบาท: " + sc.title + " (เทิร์น 1/" + sc.turns.length + ")\n\n" +
+      "เริ่มซ้อมบทบาท: " + sc.title + " (เทิร์น 1/" + sc.turns.length + ")\n\n" +
       sc.npcRole + ": \"" + t0.npcEn + "\"\n" +
       (t0.npcPinyin ? "[" + t0.npcPinyin + "]\n" : "") +
       "(" + t0.npcTh + ")\n\n" +
@@ -815,13 +815,15 @@
     var finished = nextTurnIdx >= sc.turns.length;
 
     if (isLiveAiReady()) {
+      var targetLangDesc = isZh ? "ภาษาจีนกลาง (พร้อมพินอิน)" : "ภาษาอังกฤษ";
+      var trapLabel = isZh ? "ไทยปนจีน" : "Tinglish";
       var rpSystem = [
         buildSystemInstruction(lang, profile),
         "",
         "กำลังอยู่ในโหมดซ้อมบทบาท (Roleplay): " + sc.title + " (บทบาทของคุณคือ " + sc.npcRole + ", ตอนนี้จบรอบที่ " + (curTurnIdx + 1) + " จาก " + sc.turns.length + ")",
         finished
-          ? "ผู้เรียนตอบเทิร์นสุดท้ายแล้ว! ให้:\n1) พูดปิดฉากสั้นๆ เป็น " + sc.npcRole + " (1 ประโยคอังกฤษธรรมชาติ)\n2) สรุปผลเป็นภาษาไทย (" + getDialectLabel(lang) + "): จุดชมเชย + จุดปรับปรุง Tinglish (ถ้ามี) + คะแนนความสุภาพ/สื่อสารรู้เรื่อง เต็ม 10"
-          : "ให้ตอบรับผู้เรียนในบทบาท " + sc.npcRole + " เป็นประโยคอังกฤษสั้นๆ 1 ประโยคเพื่อชวนคุยต่อเทิร์นที่ " + (nextTurnIdx + 1) + " พร้อมคำแปลไทยสั้นๆ และใส่คำแนะนำ 1 บรรทัด: โค้ชแนะนำ: \"...ประโยคที่สวยขึ้น (ถ้ามี)...\""
+          ? "ผู้เรียนตอบเทิร์นสุดท้ายแล้ว! ให้:\n1) พูดปิดฉากสั้นๆ เป็น " + sc.npcRole + " (1 ประโยค" + targetLangDesc + "ธรรมชาติ)\n2) สรุปผลเป็นภาษาไทย (" + getDialectLabel(lang) + "): จุดชมเชย + จุดปรับปรุง " + trapLabel + " (ถ้ามี) + คะแนนความสุภาพ/สื่อสารรู้เรื่อง เต็ม 10"
+          : "ให้ตอบรับผู้เรียนในบทบาท " + sc.npcRole + " เป็นประโยค" + targetLangDesc + "สั้นๆ 1 ประโยคเพื่อชวนคุยต่อเทิร์นที่ " + (nextTurnIdx + 1) + " พร้อมคำแปลไทยสั้นๆ และใส่คำแนะนำ 1 บรรทัด: โค้ชแนะนำ: \"...ประโยคที่สวยขึ้น (ถ้ามี)...\""
       ].join("\n");
 
       return callGeminiApi(userText, lang, profile, opts.history || [], rpSystem).then(function (res) {
@@ -830,7 +832,7 @@
         if (finished) rp.active = false;
         return {
           roleplayState: rp,
-          reply: (finished ? "🏁 จบการซ้อมบทบาท! (+5 XP)\n\n" : "(เทิร์น " + (nextTurnIdx + 1) + "/" + sc.turns.length + ")\n\n") + res.reply,
+          reply: (finished ? "จบการซ้อมบทบาท! (+5 XP)\n\n" : "(เทิร์น " + (nextTurnIdx + 1) + "/" + sc.turns.length + ")\n\n") + res.reply,
           englishHighlight: res.englishHighlight,
           hints: hints,
           finished: finished
@@ -843,22 +845,47 @@
     return Promise.resolve(buildOfflineRoleplayTurn(rp, sc, userText, lang, nextTurnIdx, finished));
   }
 
+  function looksMeaningfulRoleplayReply(userText, isZh) {
+    var clean = String(userText || "").trim();
+    if (!clean) return false;
+    if (isZh) {
+      if (/[\u4e00-\u9fff]{2,}/.test(clean)) return true;
+      var pyWords = clean.replace(/[^a-zA-Z\s]/g, " ").trim().split(/\s+/).filter(function (w) { return w.length >= 2; });
+      return pyWords.length >= 2 && /[aeiouü]/i.test(clean);
+    }
+    var enWords = clean.replace(/[^a-zA-Z'\s]/g, " ").trim().split(/\s+/).filter(function (w) { return w.length >= 2; });
+    if (enWords.length < 2) return false;
+    var hasVowel = enWords.some(function (w) { return /[aeiouy]/i.test(w); });
+    return hasVowel;
+  }
+
   function buildOfflineRoleplayTurn(rp, sc, userText, lang, nextTurnIdx, finished) {
     var isZh = Boolean(rp && rp.targetLang === "zh");
     var trapList = isZh ? ZH_TRAP_PATTERNS : SENTENCE_TRAPS;
-    var coachNote = trapList.some(function (t) { return t.re.test(userText); })
-      ? (isZh ? analyzeUserSentenceZh(userText, lang) : analyzeUserSentence(userText, lang).split("\n\n").slice(1, 3).join("\n"))
-      : byLang(lang, {
-          th: "✓ สื่อสารได้ธรรมชาติและสุภาพมากครับ!",
-          isan: "✓ เว้าได้สุภาพและฮู้เรื่องคักเลยเด้อ!",
-          north: "✓ อู้ได้สุภาพและเข้าใจ๋ง่ายแต๊ๆ เน้อ!",
-          south: "✓ แหลงได้สุภาพและรู้เรื่องดีเลยนะ!"
-        });
+    var meaningful = looksMeaningfulRoleplayReply(userText, isZh);
+    if (!meaningful) {
+      rp.trapHits = (rp.trapHits || 0) + 2;
+    }
+    var coachNote = !meaningful
+      ? byLang(lang, {
+          th: "คำตอบนี้สั้นหรือยังไม่ใช่ประโยค" + (isZh ? "ภาษาจีน/พินอิน" : "ภาษาอังกฤษ") + "ครับ ลองจิ้มตัวอย่างประโยคด้านล่างแล้วฝึกพิมพ์ตามดูนะ!",
+          isan: "คำตอบนี้สั้นโพดหรือยังบ่แม่นประโยค" + (isZh ? "จีน/พินอิน" : "อังกฤษ") + "เด้อ ลองจิ้มตัวอย่างข้างล่างแล้วฝึกตามเบิ่ง!",
+          north: "คำตอบนี้สั้นไปหรือยังบ่ใจ้ประโยค" + (isZh ? "จีน/พินอิน" : "อังกฤษ") + "เน้อ ลองจิ้มตัวอย่างข้างล่างแล้วฝึกตามผ่อ!",
+          south: "คำตอบนี้สั้นไปหรือยังไม่ใช่ประโยค" + (isZh ? "จีน/พินอิน" : "อังกฤษ") + "นะ ลองจิ้มตัวอย่างด้านล่างแล้วฝึกตามแล!"
+        })
+      : trapList.some(function (t) { return t.re.test(userText); })
+        ? (isZh ? analyzeUserSentenceZh(userText, lang) : analyzeUserSentence(userText, lang).split("\n\n").slice(1, 3).join("\n"))
+        : byLang(lang, {
+            th: "สื่อสารได้ธรรมชาติและสุภาพมากครับ!",
+            isan: "เว้าได้สุภาพและฮู้เรื่องคักเลยเด้อ!",
+            north: "อู้ได้สุภาพและเข้าใจ๋ง่ายแต๊ๆ เน้อ!",
+            south: "แหลงได้สุภาพและรู้เรื่องดีเลยนะ!"
+          });
 
     rp.turnIndex = nextTurnIdx;
     if (finished) {
       rp.active = false;
-      var score = Math.max(7, 10 - rp.trapHits);
+      var score = Math.max(4, 10 - (rp.trapHits || 0));
       var closingOutro = byLang(lang, {
         th: "• ทดสอบพิมพ์คุยรอบใหม่หรือเปลี่ยนสถานการณ์ได้เลยครับ!",
         isan: "• ลองพิมพ์คุยรอบใหม่หรือเปลี่ยนสถานการณ์ได้เลยเด้อ!",
@@ -868,7 +895,7 @@
       var closingReply =
         sc.npcRole + ": \"" + sc.closingEn + "\"\n\n" +
         coachNote + "\n\n" +
-        "🏁 สรุปผลการซ้อมบทบาท " + sc.title + " (+5 XP)\n" +
+        "สรุปผลการซ้อมบทบาท " + sc.title + " (+5 XP)\n" +
         "• คะแนนสื่อสาร: " + score + " / 10\n" +
         closingOutro;
       return {

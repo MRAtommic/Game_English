@@ -69,7 +69,7 @@
     if (!currentUser) return "โหมด Guest (ล็อกอิน Google เพื่อซิงก์ข้ามเครื่อง)";
     if (syncStatus === "syncing") return "กำลังซิงก์ข้อมูลขึ้นคลาวด์...";
     if (syncStatus === "synced") {
-      return "ซิงก์คลาวด์แล้ว ✓" + (lastSyncedAt ? " (" + formatTimeShort(lastSyncedAt) + ")" : "");
+      return "ซิงก์คลาวด์แล้ว" + (lastSyncedAt ? " (" + formatTimeShort(lastSyncedAt) + ")" : "");
     }
     if (syncStatus === "offline") return "ออฟไลน์ — บันทึกในเครื่องแล้ว (รอซิงก์เมื่อต่อเน็ต)";
     if (syncStatus === "error") return "ซิงก์ไม่สำเร็จ" + (detail ? " (" + detail + ")" : " — เก็บในเครื่องแล้ว");
@@ -507,7 +507,15 @@
   // =========================================================================
   // AUTH & FIRESTORE OPERATIONS
   // =========================================================================
+  function isInAppWebView() {
+    if (typeof navigator === "undefined" || !navigator.userAgent) return false;
+    return /Line\/|FBAN|FBAV|Instagram|MicroMessenger|wv\)/i.test(navigator.userAgent);
+  }
+
   function signInWithGooglePopup() {
+    if (isInAppWebView()) {
+      return Promise.reject(new Error("เบราว์เซอร์ในแอปแชท (LINE/Facebook) ไม่รองรับการล็อกอิน Google กรุณากดปุ่ม 'เปิดใน Chrome / Safari' ก่อนนะครับ"));
+    }
     if (!initFirebase() || !fbAuth) {
       return Promise.reject(new Error("Firebase ยังไม่ได้ตั้งค่า"));
     }

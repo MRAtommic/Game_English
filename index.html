@@ -7,14 +7,21 @@
   <meta name="theme-color" content="#0F766E" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="บักแหล่" />
-  <title>ฝึกอังกฤษกับบักแหล่ — เกมเรียนภาษาอังกฤษสำหรับคนไทย</title>
+  <meta name="apple-mobile-web-app-title" content="ครูสอนภาษาบักแหล่" />
+  <title>ครูสอนภาษาบักแหล่ — ฝึกอังกฤษ TOEIC &amp; จีนกลาง HSK</title>
   <meta name="description"
-    content="เกมเรียนภาษาอังกฤษพื้นฐานสำหรับคนไทย พร้อมผู้ช่วยบักแหล่พูดได้ 4 ภาค ฝึกคำศัพท์ แต่งประโยค และจำลองสถานการณ์" />
+    content="ครูสอนภาษาบักแหล่ — เกมเรียนภาษาอังกฤษ TOEIC จีนกลาง HSK 1–3 และด่านฟังคลิปเสียง พร้อมผู้ช่วยบักแหล่พูดได้ 4 ภาค" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="ฝึกอังกฤษกับบักแหล่ — เกมเรียนภาษาอังกฤษสำหรับคนไทย" />
+  <meta property="og:site_name" content="ครูสอนภาษาบักแหล่" />
+  <meta property="og:title" content="ครูสอนภาษาบักแหล่" />
   <meta property="og:description"
-    content="เกมเรียนภาษาอังกฤษพื้นฐานสำหรับคนไทย พร้อมผู้ช่วยบักแหล่พูดได้ 4 ภาค ฝึกคำศัพท์ แต่งประโยค และจำลองสถานการณ์" />
+    content="ฝึกภาษาอังกฤษ TOEIC จีนกลาง HSK 1–3 และด่านฟังคลิปเสียง กับครูสอนภาษาบักแหล่พูดได้ 4 ภาค" />
+  <meta property="og:image" content="assets/icons/icon-512.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ครูสอนภาษาบักแหล่" />
+  <meta name="twitter:description"
+    content="ฝึกภาษาอังกฤษ TOEIC จีนกลาง HSK 1–3 และด่านฟังคลิปเสียง กับครูสอนภาษาบักแหล่พูดได้ 4 ภาค" />
+  <meta name="twitter:image" content="assets/icons/icon-512.png" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
@@ -23,7 +30,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Prompt:wght@500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=88" />
+  <link rel="stylesheet" href="styles.css?v=91" />
 </head>
 
 <body>
@@ -346,14 +353,32 @@
                 <button type="button" class="unit-filter-pill" data-unit-filter="done">ผ่านครบแล้ว</button>
               </div>
             </div>
+            <!-- ศูนย์สอบจำลอง TOEIC อังกฤษ (แสดงเฉพาะคอร์สอังกฤษ) -->
+            <div class="toeic-home-banner" id="toeicExamBanner">
+              <div class="hsk-home-banner-copy">
+                <span class="toeic-official-pill">มาตรฐานสากล ETS • ปูพื้น + ห้องสอบจริง</span>
+                <strong>เส้นทางพิชิตข้อสอบ TOEIC (Part 1–7)</strong>
+                <p class="muted">เริ่มจากด่านปูพื้นฐาน 8 ด่าน (โครงสร้าง + ศัพท์ธุรกิจ + สูตร Suffix + ฟังจับกับดัก) แล้วลงสนามสอบจำลองเทียบคะแนน 10–990</p>
+              </div>
+              <div class="toeic-banner-actions">
+                <button class="btn btn-primary btn-sm" id="btnOpenToeicBootcamp" type="button">ปูพื้นฐาน TOEIC (8 ด่าน)</button>
+                <button class="btn btn-secondary btn-sm" id="btnOpenToeicExam" type="button">เข้าห้องสอบ TOEIC</button>
+                <button class="btn btn-outline btn-sm" id="btnOpenListeningClipsHome" type="button">ฟังคลิปเสียง</button>
+              </div>
+            </div>
+
             <!-- ศูนย์สอบจำลองภาษาจีน HSK 1-3 (แสดงเฉพาะคอร์สจีน) -->
             <div class="hsk-home-banner" id="hskExamBanner" hidden>
               <div class="hsk-home-banner-copy">
-                <span class="hsk-official-pill">มาตรฐานสากล CTI / Hanban</span>
-                <strong>ศูนย์สอบจำลองภาษาจีน HSK 1–3</strong>
-                <p class="muted">ความยากจริงสากล ครบทั้งการฟัง (听力) • การอ่าน (阅读) • เรียงประโยค (书写) จับเวลาจริงพร้อมเฉลยละเอียด</p>
+                <span class="hsk-official-pill">มาตรฐานสากล CTI / Hanban • ปูพื้น + ห้องสอบจริง</span>
+                <strong>เส้นทางพิชิตข้อสอบภาษาจีน HSK 1–3</strong>
+                <p class="muted">เริ่มจากด่านปูพื้นฐาน 8 ด่าน (โครงสร้าง + ศัพท์ + ฟัง + สูตรเอาตัวรอด) แล้วลงสนามสอบจำลองจับเวลาจริง</p>
               </div>
-              <button class="btn btn-primary btn-sm" id="btnOpenHskExam" type="button">เข้าห้องสอบ HSK</button>
+              <div class="toeic-banner-actions">
+                <button class="btn btn-primary btn-sm" id="btnOpenHskBootcamp" type="button">ปูพื้นฐาน HSK (8 ด่าน)</button>
+                <button class="btn btn-secondary btn-sm" id="btnOpenHskExam" type="button">เข้าห้องสอบ HSK</button>
+                <button class="btn btn-outline btn-sm" id="btnOpenListeningClipsZh" type="button">ฟังคลิปเสียง</button>
+              </div>
             </div>
 
             <div class="units-container" id="unitsContainer"></div>
@@ -411,21 +436,26 @@
                 </div>
                 <button class="btn btn-primary btn-xs" id="btnStartStreakRepair" type="button">กู้ไฟเลย</button>
               </div>
+              <div class="quick-hub-mobile-links">
+                <button class="btn btn-outline btn-xs" id="btnMobileHomeToStats" type="button">สถิติ &amp; คะแนน</button>
+                <button class="btn btn-outline btn-xs" id="btnMobileHomeToSurvival" type="button">ประโยคเอาตัวรอด</button>
+                <button class="btn btn-outline btn-xs" id="btnMobileHomeToClips" type="button">ฟังคลิปเสียง</button>
+              </div>
             </div>
 
-            <!-- กล่องที่ 2: โหมดฝึกด่วน (รวมวลีเด็ด + ทวนคำผิด + จับเวลา + ออกเสียง) -->
+            <!-- กล่องที่ 2: โหมดฝึกด่วน (รวมฟังคลิปเสียง + วลีเด็ด + ทวนคำผิด + จับเวลา + ออกเสียง) -->
             <div class="quick-hub-card">
               <div class="quick-hub-head">
                 <strong>โหมดฝึกด่วน</strong>
                 <span class="muted">คลิกเริ่มได้ทันที</span>
               </div>
               <div class="quick-hub-rows">
-                <div class="quick-hub-row is-hsk" id="hskExamQuickRow" hidden>
+                <div class="quick-hub-row is-clip">
                   <div class="quick-hub-copy">
-                    <strong>ข้อสอบมาตรฐาน HSK 1–3</strong>
-                    <p class="muted">จับเวลาจริง ฟัง • อ่าน • เรียงประโยค</p>
+                    <strong>ด่านฟังคลิปเสียงตอบคำถาม</strong>
+                    <p class="muted" id="clipsSidebarSub">ฟังคลิปบทสนทนา/ประกาศจริง แล้วตอบคำถาม</p>
                   </div>
-                  <button class="btn btn-primary btn-xs" id="btnOpenHskFromHub" type="button">เข้าสอบ</button>
+                  <button class="btn btn-primary btn-xs" id="btnOpenListeningClips" type="button">ฟังคลิป</button>
                 </div>
                 <div class="quick-hub-row is-highlight">
                   <div class="quick-hub-copy">
@@ -455,10 +485,6 @@
                   </div>
                   <button class="btn btn-outline btn-xs" id="btnHomeToPronunciation" type="button">ฝึกพูด</button>
                 </div>
-              </div>
-              <div class="quick-hub-mobile-links">
-                <button class="btn btn-outline btn-xs" id="btnMobileHomeToSurvival" type="button">ประโยคเอาตัวรอด</button>
-                <button class="btn btn-outline btn-xs" id="btnMobileHomeToStats" type="button">ดูสถิติการเรียน</button>
               </div>
             </div>
 
@@ -736,7 +762,7 @@
           <div class="shop-preview-avatar" id="shopPreviewAvatar"></div>
           <div class="shop-hero-info">
             <div class="shop-xp-row">
-              <span class="shop-xp-pill">XP ใช้แลกได้: <strong id="shopXpBalance">0 XP</strong></span>
+              <span class="shop-xp-pill">แต้มแลกชุด: <strong id="shopXpBalance">0 XP</strong></span>
               <span class="shop-total-pill">สะสมทั้งหมด: <strong id="shopTotalXp">0 XP</strong></span>
             </div>
             <h1 id="shopHeroTitle">ตู้เสื้อผ้าแต่งตัวบักแหล่</h1>
@@ -1043,8 +1069,8 @@
           <div class="pron-tabs-bar">
             <button type="button" class="pron-tab-btn is-active" id="btnPronTabPairs">คู่เสียงจุดตาย (R/L, V/W,
               TH)</button>
-            <button type="button" class="pron-tab-btn" id="btnPronTabMatrix">ตารางสระ &amp; เสียง Phonics (แตะฟัง)</button>
-            <button type="button" class="pron-tab-btn" id="btnPronTabShadow">Shadowing พูดตามทีละคำ</button>
+            <button type="button" class="pron-tab-btn" id="btnPronTabMatrix">ตารางสระ &amp; เทียบเสียง (แตะฟัง)</button>
+            <button type="button" class="pron-tab-btn" id="btnPronTabShadow">พูดตามทีละคำ</button>
           </div>
           <div id="pronLabStage"></div>
         </div>
@@ -1053,6 +1079,26 @@
       <!-- VIEW 5.6: Official-Standard HSK 1-3 Exam Center -->
       <section class="view" id="viewHskExam">
         <div class="hsk-page-wrap" id="hskExamStage"></div>
+      </section>
+
+      <!-- VIEW 5.65: HSK 1-3 Foundation Bootcamp (8 Stages) -->
+      <section class="view" id="viewHskBootcamp">
+        <div class="hsk-page-wrap" id="hskBootcampStage"></div>
+      </section>
+
+      <!-- VIEW 5.7: Official-Standard TOEIC Exam Center -->
+      <section class="view" id="viewToeicExam">
+        <div class="hsk-page-wrap" id="toeicExamStage"></div>
+      </section>
+
+      <!-- VIEW 5.75: TOEIC Foundation Bootcamp (8 Stages) -->
+      <section class="view" id="viewToeicBootcamp">
+        <div class="hsk-page-wrap" id="toeicBootcampStage"></div>
+      </section>
+
+      <!-- VIEW 5.8: Audio Clip Listening Comprehension Stage -->
+      <section class="view" id="viewListeningClips">
+        <div class="hsk-page-wrap" id="listeningClipsStage"></div>
       </section>
     </main>
   </div>
@@ -1283,10 +1329,8 @@
       <h2 id="onboardingTitle">พร้อมฝึกอังกฤษแบบคนไทยหรือยังครับ?</h2>
       <p class="muted">เลือกวิธีเริ่มต้นที่เหมาะกับคุณ (เปลี่ยนระดับทีหลังได้ตลอด)</p>
       <div class="modal-actions" style="margin-top:14px;">
-        <button class="btn btn-primary btn-block" id="btnOnboardQuickWin" type="button">ลองเล่น 30 วิกับบักแหล่เลย
-          (+10 XP)</button>
-        <button class="btn btn-secondary btn-block" id="btnOnboardPhonics" type="button">ปูพื้นจากศูนย์: สระ A E I O U
-          &amp; อ่านคำง่ายๆ</button>
+        <button class="btn btn-primary btn-block" id="btnOnboardQuickWin" type="button">ลองเล่นด่วน 30 วิ (+10 XP)</button>
+        <button class="btn btn-secondary btn-block" id="btnOnboardPhonics" type="button">ปูพื้นสระ A E I O U (มือใหม่)</button>
         <button class="btn btn-outline btn-block" id="btnOnboardStart" type="button">เริ่มจากบทคำศัพท์ 1 เลย</button>
         <button class="btn btn-outline btn-block" id="btnOnboardPlacement" type="button">วัดระดับ 1 นาที (+10
           XP)</button>
@@ -1356,8 +1400,7 @@
         <small class="muted" id="dailyExprContext"></small>
       </div>
       <div class="daily-expr-drill-actions">
-        <button class="btn btn-secondary btn-block" id="btnExprRepeat3" type="button">ฟังวน 3 จังหวะ (ปกติ &rarr;
-          ช้า &rarr; พูดตาม)</button>
+        <button class="btn btn-secondary btn-block" id="btnExprRepeat3" type="button">ฟังวน 3 จังหวะ (ช้า → ปกติ → พูดตาม)</button>
         <div class="daily-expr-btn-row">
           <button class="btn btn-primary" id="btnExprSpeakMic" type="button">กดไมค์พูดตาม (รับเกรด A/B/C)</button>
           <button class="btn btn-outline" id="btnExprSlow" type="button">ฟังช้าๆ</button>
@@ -1398,30 +1441,38 @@
   <script defer src="data/grammar-stages.js"></script>
   <script defer src="data/tinglish.js"></script>
   <script defer src="data/pronunciation.js"></script>
-  <script defer src="data/stories.js?v=88"></script>
+  <script defer src="data/stories.js?v=91"></script>
   <script defer src="data/survival.js"></script>
-  <script defer src="data/chinese-vocab.js?v=88"></script>
-  <script defer src="data/chinese-modules.js?v=88"></script>
-  <script defer src="data/hsk-exams.js?v=88"></script>
-  <script defer src="data/assistant.js?v=88"></script>
-  <script defer src="data/placement.js?v=88"></script>
-  <script defer src="data/dialect-tips.js?v=88"></script>
+  <script defer src="data/chinese-vocab.js?v=91"></script>
+  <script defer src="data/chinese-modules.js?v=91"></script>
+  <script defer src="data/hsk-exams.js?v=91"></script>
+  <script defer src="data/hsk-bootcamp.js?v=91"></script>
+  <script defer src="data/toeic-exams.js?v=91"></script>
+  <script defer src="data/toeic-bootcamp.js?v=91"></script>
+  <script defer src="data/listening-clips.js?v=91"></script>
+  <script defer src="data/assistant.js?v=91"></script>
+  <script defer src="data/placement.js?v=91"></script>
+  <script defer src="data/dialect-tips.js?v=91"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script defer src="js/firebase-config.js"></script>
-  <script defer src="js/cloud-sync.js?v=88"></script>
-  <script defer src="js/audio.js?v=88"></script>
-  <script defer src="js/ai-tutor.js?v=88"></script>
-  <script defer src="js/account.js?v=88"></script>
-  <script defer src="js/piccards.js?v=88"></script>
-  <script defer src="js/minigames.js?v=88"></script>
-  <script defer src="js/pronunciation.js?v=88"></script>
-  <script defer src="js/course-ui.js?v=88"></script>
-  <script defer src="js/placement-engine.js?v=88"></script>
-  <script defer src="js/engagement.js?v=88"></script>
-  <script defer src="js/hsk-exam.js?v=88"></script>
-  <script defer src="js/app.js?v=88"></script>
+  <script defer src="js/cloud-sync.js?v=91"></script>
+  <script defer src="js/audio.js?v=91"></script>
+  <script defer src="js/ai-tutor.js?v=91"></script>
+  <script defer src="js/account.js?v=91"></script>
+  <script defer src="js/piccards.js?v=91"></script>
+  <script defer src="js/minigames.js?v=91"></script>
+  <script defer src="js/pronunciation.js?v=91"></script>
+  <script defer src="js/course-ui.js?v=91"></script>
+  <script defer src="js/placement-engine.js?v=91"></script>
+  <script defer src="js/engagement.js?v=91"></script>
+  <script defer src="js/hsk-exam.js?v=91"></script>
+  <script defer src="js/hsk-bootcamp.js?v=91"></script>
+  <script defer src="js/toeic-exam.js?v=91"></script>
+  <script defer src="js/toeic-bootcamp.js?v=91"></script>
+  <script defer src="js/listening-clips.js?v=91"></script>
+  <script defer src="js/app.js?v=91"></script>
 </body>
 
 </html>
