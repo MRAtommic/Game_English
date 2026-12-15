@@ -1,4 +1,4 @@
-const CACHE_NAME = "baklae-english-v110";
+const CACHE_NAME = "baklae-english-v111";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -68,8 +68,8 @@ const PRECACHE_ASSETS = [
   "./data/toeic-exams.js?v=103",
   "./data/toeic-bootcamp.js?v=103",
   "./data/listening-clips.js?v=91",
-  "./data/fables.js?v=108",
-  "./data/fables-timings.js?v=108",
+  "./data/fables.js?v=111",
+  "./data/fables-timings.js?v=111",
   "./data/assistant.js?v=91",
   "./data/placement.js?v=91",
   "./data/dialect-tips.js?v=91"
