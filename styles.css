@@ -17390,3 +17390,21 @@ button,
     gap: 8px;
   }
 }
+
+/* V116 Freestyle Semantic Score Breakdown Pills */
+.rp-score-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.rp-score-pills span {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--green-text);
+  border: 1px solid rgba(15, 118, 110, 0.22);
+}
