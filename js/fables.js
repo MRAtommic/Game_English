@@ -26,6 +26,8 @@
   var playToken = 0;
   var currentAudioEl = null;
   var gapTimer = null;
+  var syncRafId = 0;
+  var activeSyncNodes = [];
 
   function $(id) {
     return document.getElementById(id);
@@ -83,17 +85,79 @@
     return out;
   }
 
+  function getClipKey(fableId, clipNum) {
+    return fableId + "-s" + clipNum;
+  }
+
   function getClipUrl(fableId, clipNum) {
-    return "assets/fables/audio/" + encodeURIComponent(fableId) + "-s" + clipNum + ".mp3?v=107";
+    return "assets/fables/audio/" + encodeURIComponent(fableId) + "-s" + clipNum + ".mp3?v=108";
   }
 
   function getMoralUrl(fableId) {
-    return "assets/fables/audio/" + encodeURIComponent(fableId) + "-moral.mp3?v=107";
+    return "assets/fables/audio/" + encodeURIComponent(fableId) + "-moral.mp3?v=108";
+  }
+
+  function getClipTimings(fableId, clipNum) {
+    var map = window.LINGO_DATA && window.LINGO_DATA.FABLE_TIMINGS;
+    return (map && map[getClipKey(fableId, clipNum)]) || null;
+  }
+
+  function stopWordSyncLoop() {
+    if (syncRafId) {
+      cancelAnimationFrame(syncRafId);
+      syncRafId = 0;
+    }
+  }
+
+  function clearWordHighlights() {
+    activeSyncNodes.forEach(function (n) {
+      n.el.classList.remove("is-word-active", "is-word-spoken");
+    });
+    var bar = $("fableLineAudioBar");
+    if (bar) bar.style.width = "0%";
+  }
+
+  function startWordSyncLoop(audioEl, token) {
+    stopWordSyncLoop();
+    function tick() {
+      if (token !== playToken || !audioEl || audioEl !== currentAudioEl) {
+        syncRafId = 0;
+        return;
+      }
+      var t = Number(audioEl.currentTime || 0);
+      var dur = Number(audioEl.duration || 0);
+      var bar = $("fableLineAudioBar");
+      if (bar && dur > 0 && isFinite(dur)) {
+        bar.style.width = Math.min(100, Math.max(0, (t / dur) * 100)).toFixed(1) + "%";
+      }
+      // Exact millisecond match against real Microsoft Neural WordBoundary timestamps!
+      var activeFound = -1;
+      for (var i = 0; i < activeSyncNodes.length; i++) {
+        var nd = activeSyncNodes[i];
+        if (t >= nd.ts - 0.025 && t <= nd.te + 0.045) {
+          activeFound = i;
+        }
+      }
+      for (var j = 0; j < activeSyncNodes.length; j++) {
+        var node = activeSyncNodes[j];
+        var isAct = j === activeFound;
+        var isSpoken = !isAct && t > node.te + 0.045;
+        node.el.classList.toggle("is-word-active", isAct);
+        node.el.classList.toggle("is-word-spoken", isSpoken);
+      }
+      if (!audioEl.paused && !audioEl.ended) {
+        syncRafId = requestAnimationFrame(tick);
+      } else {
+        syncRafId = 0;
+      }
+    }
+    syncRafId = requestAnimationFrame(tick);
   }
 
   function stopNarration() {
     playToken += 1;
     isPlaying = false;
+    stopWordSyncLoop();
     if (gapTimer) {
       clearTimeout(gapTimer);
       gapTimer = null;
@@ -112,12 +176,14 @@
     } else if (window.speechSynthesis) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }
+    clearWordHighlights();
     syncPlayStateUi();
   }
 
   function pauseVideo() {
     playToken += 1;
     isPlaying = false;
+    stopWordSyncLoop();
     if (gapTimer) {
       clearTimeout(gapTimer);
       gapTimer = null;
@@ -174,11 +240,29 @@
         if (ok && typeof onDone === "function") onDone();
         else if (!ok && typeof onFail === "function") onFail();
       };
-      a.onended = function () { finish(true); };
-      a.onerror = function () { finish(false); };
+      a.onended = function () {
+        stopWordSyncLoop();
+        activeSyncNodes.forEach(function (n) {
+          n.el.classList.remove("is-word-active");
+          n.el.classList.add("is-word-spoken");
+        });
+        var bar = $("fableLineAudioBar");
+        if (bar) bar.style.width = "100%";
+        finish(true);
+      };
+      a.onerror = function () { stopWordSyncLoop(); finish(false); };
+      a.onplaying = function () {
+        if (token === playToken && activeSyncNodes.length) {
+          startWordSyncLoop(a, token);
+        }
+      };
       var p = a.play();
-      if (p && typeof p.catch === "function") {
-        p.catch(function () { finish(false); });
+      if (p && typeof p.then === "function") {
+        p.then(function () {
+          if (token === playToken && activeSyncNodes.length) {
+            startWordSyncLoop(a, token);
+          }
+        }).catch(function () { finish(false); });
       }
     } catch (e) {
       if (typeof onFail === "function") onFail();
@@ -276,21 +360,102 @@
     return "คำนาม / สำนวน";
   }
 
-  function renderHighlightedHtml(rawText, vocabList) {
+  function renderHighlightedHtml(rawText, vocabList, timings) {
     var vocabMap = {};
     (vocabList || []).forEach(function (v) {
       if (v && v.word) vocabMap[v.word.toLowerCase()] = v;
     });
-    var escaped = escapeHtml(rawText);
-    return escaped.replace(/\[\[([^\]]+)\]\]/g, function (_, term) {
+
+    // 1. Parse rawText into plainText + vocab highlight ranges
+    var plain = "";
+    var vocabRanges = [];
+    var re = /\[\[([^\]]+)\]\]/g;
+    var lastEnd = 0;
+    var m;
+    while ((m = re.exec(String(rawText || ""))) !== null) {
+      plain += rawText.slice(lastEnd, m.index);
+      var term = m[1];
       var meta = vocabMap[term.toLowerCase()] || null;
-      var pos = (meta && meta.pos) || "noun";
-      return (
-        '<button type="button" class="fable-vocab-hl is-pos-' + pos + '" data-fable-word="' +
-        escapeHtml(term) + '" title="แตะเพื่อหยุดวิดีโอและดูคำแปล">' +
-        term +
-        "</button>"
-      );
+      vocabRanges.push({
+        start: plain.length,
+        end: plain.length + term.length,
+        word: term,
+        pos: (meta && meta.pos) || "noun"
+      });
+      plain += term;
+      lastEnd = m.index + m[0].length;
+    }
+    plain += String(rawText || "").slice(lastEnd);
+
+    // 2. Align real WordBoundary timestamps sequentially onto exact character ranges in plainText
+    var wordRanges = [];
+    if (Array.isArray(timings) && timings.length) {
+      var plainLower = plain.toLowerCase();
+      var cursor = 0;
+      for (var i = 0; i < timings.length; i++) {
+        var entry = timings[i];
+        var ts = entry[0];
+        var te = entry[1];
+        var tok = String(entry[2] || "").trim();
+        if (!tok) continue;
+        var tokLower = tok.toLowerCase();
+        var foundAt = plainLower.indexOf(tokLower, cursor);
+        if (foundAt === -1) {
+          // Try stripping trailing/leading punctuation (e.g. "dust!" -> "dust")
+          var stripped = tokLower.replace(/^['"“”‘’.,!?;:()—-]+|['"“”‘’.,!?;:()—-]+$/g, "");
+          if (stripped) foundAt = plainLower.indexOf(stripped, cursor);
+          if (foundAt !== -1) tokLower = stripped;
+        }
+        if (foundAt !== -1 && foundAt - cursor <= 18) {
+          wordRanges.push({ start: foundAt, end: foundAt + tokLower.length, ts: ts, te: te });
+          cursor = foundAt + tokLower.length;
+        }
+      }
+    }
+
+    // Helper: render a slice [s, e) of plain with exact word-sync spans inside
+    function renderSliceWithTimings(s, e) {
+      var html = "";
+      var pos = s;
+      for (var w = 0; w < wordRanges.length; w++) {
+        var wr = wordRanges[w];
+        if (wr.end <= s) continue;
+        if (wr.start >= e) break;
+        var ws = Math.max(s, wr.start);
+        var we = Math.min(e, wr.end);
+        if (ws > pos) html += escapeHtml(plain.slice(pos, ws));
+        html += '<span class="fable-sync-word" data-ts="' + wr.ts + '" data-te="' + wr.te + '">' + escapeHtml(plain.slice(ws, we)) + "</span>";
+        pos = we;
+      }
+      if (pos < e) html += escapeHtml(plain.slice(pos, e));
+      return html;
+    }
+
+    // 3. Emit HTML combining vocab highlight buttons + timed word spans cleanly
+    var out = "";
+    var p = 0;
+    vocabRanges.forEach(function (vr) {
+      if (vr.start > p) out += renderSliceWithTimings(p, vr.start);
+      out +=
+        '<button type="button" class="fable-vocab-hl is-pos-' + vr.pos + '" data-fable-word="' +
+        escapeHtml(vr.word) + '" title="แตะเพื่อหยุดวิดีโอและดูคำแปล">' +
+        renderSliceWithTimings(vr.start, vr.end) +
+        "</button>";
+      p = vr.end;
+    });
+    if (p < plain.length) out += renderSliceWithTimings(p, plain.length);
+    return out;
+  }
+
+  function cacheSyncNodes(container) {
+    activeSyncNodes = [];
+    if (!container) return;
+    container.querySelectorAll(".fable-sync-word").forEach(function (el) {
+      var ts = Number(el.getAttribute("data-ts"));
+      var te = Number(el.getAttribute("data-te"));
+      if (isFinite(ts) && isFinite(te)) {
+        activeSyncNodes.push({ el: el, ts: ts, te: te });
+      }
     });
   }
 
@@ -411,14 +576,17 @@
         }
       } else {
         var speakerClass = item.voice === "male" ? "is-male" : (item.voice === "female" ? "is-female" : "is-narrator");
+        var timings = getClipTimings(activeFable.id, item.clipNum);
         subBox.innerHTML =
+          '<div class="fable-line-audio-track"><div class="fable-line-audio-fill" id="fableLineAudioBar"></div></div>' +
           '<div class="fable-live-sub-head">' +
             '<span class="fable-speaker-tag ' + speakerClass + '">' + escapeHtml(item.speaker) + "</span>" +
             '<span class="fable-sub-step">' + escapeHtml(item.sceneTitle) + " • ประโยค " + (curIdx + 1) + "/" + total + "</span>" +
           "</div>" +
-          '<p class="fable-live-sub-main">' + renderHighlightedHtml(item.text, activeFable.vocab) + "</p>" +
+          '<p class="fable-live-sub-main">' + renderHighlightedHtml(item.text, activeFable.vocab, timings) + "</p>" +
           (item.pinyin ? '<p class="fable-live-sub-pinyin">' + escapeHtml(item.pinyin) + "</p>" : "") +
           (scriptMode === "full" ? '<p class="fable-live-sub-th">' + escapeHtml(item.th) + "</p>" : "");
+        cacheSyncNodes(subBox);
         bindVocabClicks(subBox);
       }
     }
@@ -447,22 +615,31 @@
 
     var all = getFables();
     var curLang = hooks && typeof hooks.getTargetLang === "function" ? hooks.getTargetLang() : "en";
+    var isZh = curLang === "zh";
     var prog = loadProgress();
-    var sorted = all.slice().sort(function (a, b) {
-      return (a.lang === curLang ? 0 : 1) - (b.lang === curLang ? 0 : 1);
-    });
-    var doneCount = all.filter(function (f) { return prog[f.id] && prog[f.id].completed; }).length;
+    // STRICT language separation: NEVER mix English and Chinese stories together!
+    var filtered = all.filter(function (f) { return f.lang === curLang; });
+    var doneCount = filtered.filter(function (f) { return prog[f.id] && prog[f.id].completed; }).length;
+    var heroKicker = isZh
+      ? "โรงหนังนิทานจีน • พากย์จีนแยกตัวละคร • พินอินครบ"
+      : "โรงหนังนิทานอังกฤษ • พากย์แยกตัวละคร • ซับไตเติลสด";
+    var heroTitle = isZh
+      ? "ด่านคลิปนิทานภาษาจีนกลาง (成语故事)"
+      : "ด่านคลิปนิทานภาษาอังกฤษพร้อมเสียงพากย์";
+    var heroSub = isZh
+      ? "ฝึกฟังและอ่านนิทานสุภาษิตจีนคลาสสิกพร้อมพินอิน 4 วรรณยุกต์ และไฮไลต์คำศัพท์ HSK 1–3 แตะฟังคำแปลได้ทันที (แยกเฉพาะคอร์สภาษาจีน)"
+      : "รับชมนิทานภาษาอังกฤษตอนเต็มต่อเนื่องเหมือนดูคลิปวิดีโอ พร้อมซับไตเติลวิ่งทีละประโยคและไฮไลต์สีคำศัพท์สำคัญ (แยกเฉพาะคอร์สภาษาอังกฤษ)";
 
     root.innerHTML =
       '<div class="fable-hub-wrap">' +
         '<div class="fable-hub-topbar">' +
           '<button class="btn btn-outline btn-sm" id="btnFableBackHome" type="button">กลับหน้าหลัก</button>' +
-          '<span class="fable-hub-counter">ดูจบแล้ว ' + doneCount + " / " + all.length + " เรื่อง</span>" +
+          '<span class="fable-hub-counter">ดูจบแล้ว ' + doneCount + " / " + filtered.length + " เรื่อง</span>" +
         "</div>" +
         '<div class="fable-hub-hero">' +
-          '<span class="fable-hero-kicker">โรงหนังนิทาน AI • พากย์แยกตัวละคร • ซับไตเติลสด</span>' +
-          "<h1>ด่านคลิปนิทานภาพพร้อมเสียงพากย์</h1>" +
-          '<p class="muted">รับชมนิทานตอนเต็มต่อเนื่องเหมือนดูคลิปวิดีโอ พร้อมซับไตเติลวิ่งทีละประโยคใต้ภาพ (เปิด/ปิดได้ตลอด) และไฮไลต์สีคำศัพท์สำคัญให้แตะหยุดฟังคำแปลได้ทันที</p>' +
+          '<span class="fable-hero-kicker">' + heroKicker + "</span>" +
+          "<h1>" + heroTitle + "</h1>" +
+          '<p class="muted">' + heroSub + "</p>" +
         "</div>" +
         '<div class="fable-legend-strip">' +
           '<span class="fable-legend-item"><i class="fable-dot is-pos-verb"></i> สีเขียว = คำกริยา</span>' +
@@ -470,7 +647,7 @@
           '<span class="fable-legend-item"><i class="fable-dot is-pos-noun"></i> สีม่วง = คำนาม / สำนวน</span>' +
         "</div>" +
         '<div class="fable-cards-grid">' +
-          sorted.map(function (f) {
+          filtered.map(function (f) {
             var p = prog[f.id];
             var isDone = Boolean(p && p.completed);
             var langBadge = f.lang === "zh" ? "จีนกลาง • พินอิน" : "ภาษาอังกฤษ";
@@ -597,8 +774,8 @@
                 '<button type="button" class="fable-speed-btn" id="btnCinemaSpeed">1.0x ปกติ</button>' +
               "</div>" +
               '<div class="fable-script-switch" role="group" aria-label="ซับไตเติล">' +
-                '<button type="button" class="fable-mode-btn' + (scriptMode === "full" ? " is-active" : "") + '" data-script-mode="full">ไทย+EN</button>' +
-                '<button type="button" class="fable-mode-btn' + (scriptMode === "en_only" ? " is-active" : "") + '" data-script-mode="en_only">EN ล้วน</button>' +
+                '<button type="button" class="fable-mode-btn' + (scriptMode === "full" ? " is-active" : "") + '" data-script-mode="full">' + (activeFable.lang === "zh" ? "ไทย+จีน" : "ไทย+EN") + "</button>" +
+                '<button type="button" class="fable-mode-btn' + (scriptMode === "en_only" ? " is-active" : "") + '" data-script-mode="en_only">' + (activeFable.lang === "zh" ? "จีนล้วน" : "EN ล้วน") + "</button>" +
                 '<button type="button" class="fable-mode-btn' + (scriptMode === "hidden" ? " is-active" : "") + '" data-script-mode="hidden">ปิดซับ</button>' +
               "</div>" +
             "</div>" +

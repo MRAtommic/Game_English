@@ -15688,3 +15688,60 @@ button,
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   V108 Real-Audio WordBoundary Karaoke Tracking (60fps Exact Word Highlight)
+   ========================================================================== */
+.fable-line-audio-track {
+  height: 3px;
+  border-radius: 999px;
+  background: var(--border-light);
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.fable-line-audio-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--fable-accent, var(--green));
+  transition: width 0.08s linear;
+}
+
+.fable-sync-word {
+  display: inline;
+  border-radius: 5px;
+  padding: 0 2px;
+  transition: background-color 0.08s ease, color 0.08s ease;
+}
+
+.fable-sync-word.is-word-active {
+  background: #FDE047;
+  color: #1E293B;
+  box-shadow: 0 2px 0 #CA8A04;
+}
+
+[data-theme="dark"] .fable-sync-word.is-word-active {
+  background: #FACC15;
+  color: #0F172A;
+  box-shadow: 0 2px 0 #EAB308;
+}
+
+/* Keep colored vocab buttons unmistakable even when currently active */
+.fable-vocab-hl .fable-sync-word.is-word-active {
+  background: #FDE047;
+  color: #0F172A;
+  border-radius: 4px;
+  padding: 0 2px;
+}
+
+.fable-sync-word.is-word-spoken {
+  text-decoration: underline;
+  text-decoration-color: rgba(15, 118, 110, 0.35);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
+}
+
+[data-theme="dark"] .fable-sync-word.is-word-spoken {
+  text-decoration-color: rgba(94, 234, 212, 0.42);
+}

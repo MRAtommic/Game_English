@@ -2310,6 +2310,8 @@
       window.LINGO_LISTENING_CLIPS.open($("listeningClipsStage"), {
         getLang: function () { return isChineseCourse() ? "zh" : "en"; }
       });
+    } else if (currentView === "fables" && window.LINGO_FABLES) {
+      window.LINGO_FABLES.openHub();
     } else if (currentView === "unit") {
       openUnitDetail(0, currentLevelId);
     } else if (currentView === "grammar") {

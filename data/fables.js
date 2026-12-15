@@ -397,6 +397,187 @@
           explainTh: "努力 (nǔlì) = ขยัน / ตั้งใจพยายาม เป็นคำหลัก HSK 3 ที่ใช้บ่อยมากครับ!"
         }
       ]
+    },
+
+    // =========================================================================
+    // FABLE 5 (ZH): 狐狸和葡萄 (สุนัขจิ้งจอกกับองุ่นเปรี้ยว • 14 lines + Pinyin)
+    // =========================================================================
+    {
+      id: "fable-zh-fox-grapes",
+      lang: "zh",
+      level: "HSK 2–3 • จีนกลาง",
+      duration: "~1.5 นาที • 14 ประโยค",
+      accent: "#7C3AED",
+      cover: "assets/fables/fox-1.jpg?v=105",
+      titleEn: "狐狸和葡萄 (Húli hé Pútao)",
+      titleTh: "สุนัขจิ้งจอกกับองุ่นเปรี้ยว (ฉบับจีนกลาง)",
+      subtitle: "ตอนเต็ม 14 ประโยคพร้อมพินอิน 4 วรรณยุกต์ — ฝึกศัพท์รสชาติ อารมณ์ และการแสดงความพยายาม",
+      moralEn: "得不到就说不好，只是在自我安慰。",
+      moralTh: "เมื่อไขว่คว้าไม่ได้แล้วบอกว่าไม่ดี ก็เป็นเพียงการปลอบใจตัวเองเท่านั้น",
+      scenes: [
+        {
+          sceneNum: 1,
+          title: "ฉากที่ 1 • พวงองุ่นหวานกลางไร่ (诱人的葡萄)",
+          image: "assets/fables/fox-1.jpg?v=105",
+          motion: "zoom-in",
+          lines: [
+            { speaker: "ผู้เล่า", voice: "narrator", text: "一个炎热的夏天下午，一只[[饥饿]]的[[狐狸]]走在乡间小路上。", pinyin: "Yí gè yánrè de xiàtiān xiàwǔ, yì zhī jī'è de húli zǒu zài xiāngjiān xiǎolù shàng.", th: "บ่ายฤดูร้อนที่ร้อนจัดวันหนึ่ง สุนัขจิ้งจอกผู้หิวโหยเดินไปตามทางเดินเล็กๆ ในชนบท" },
+            { speaker: "ผู้เล่า", voice: "narrator", text: "忽然，他闻到一阵甜香，抬头看见架子上挂着一串串紫色的[[葡萄]]。", pinyin: "Hūrán, tā wéndào yí zhèn tiánxiāng, táitóu kànjiàn jiàzi shàng guàzhe yí chuànchuàn zǐsè de pútao.", th: "ทันใดนั้นเขาได้กลิ่นหอมหวาน พอมองขึ้นไปก็เห็นพวงองุ่นสีม่วงห้อยเรียงรายบนซุ้มไม้" },
+            { speaker: "จิ้งจอก", voice: "male", text: "“哇！这些葡萄又大又[[新鲜]]，一定特别[[甜]]！”", pinyin: "“Wa! Zhèxiē pútao yòu dà yòu xīnxiān, yídìng tèbié tián!”", th: "“ว้าว! องุ่นพวกนี้ทั้งลูกใหญ่ทั้งสดใหม่ ต้องหวานอร่อยสุดๆ แน่เลย!”" },
+            { speaker: "ผู้เล่า", voice: "narrator", text: "狐狸流着口水，心里非常想摘下来解渴。", pinyin: "Húli liúzhe kǒushuǐ, xīnlǐ fēicháng xiǎng zhāi xiàlái jiěkě.", th: "สุนัขจิ้งจอกน้ำลายสอ อยากเด็ดลงมากินดับกระหายใจจะขาด" }
+          ]
+        },
+        {
+          sceneNum: 2,
+          title: "ฉากที่ 2 • กระโดดจนหมดแรง (使劲跳起来)",
+          image: "assets/fables/fox-2.jpg?v=105",
+          motion: "pan-right",
+          lines: [
+            { speaker: "ผู้เล่า", voice: "narrator", text: "狐狸往后退了几步，然后使劲往上一[[跳]]。", pinyin: "Húli wǎng hòu tuì le jǐ bù, ránhòu shǐjìn wǎng shàng yí tiào.", th: "จิ้งจอกถอยหลังไปสองสามก้าว แล้วออกแรงกระโดดพุ่งขึ้นไปข้างบน" },
+            { speaker: "ผู้เล่า", voice: "narrator", text: "可是葡萄架太高了，他的爪子只碰到几片树叶。", pinyin: "Kěshì pútaojià tài gāo le, tā de zhuǎzi zhǐ pèngdào jǐ piàn shùyè.", th: "แต่ซุ้มองุ่นสูงเกินไป อุ้งเท้าของเขาแตะโดนแค่ใบไม้ไม่กี่ใบเท่านั้น" },
+            { speaker: "จิ้งจอก", voice: "male", text: "“差一点儿就够到了！我再[[试]]一次！”", pinyin: "“Chà yìdiǎnr jiù gòudào le! Wǒ zài shì yí cì!”", th: "“อีกนิดเดียวก็เอื้อมถึงแล้ว! ขอฉันลองใหม่อีกครั้ง!”" },
+            { speaker: "ผู้เล่า", voice: "narrator", text: "他跳了一次又一次，累得满头大汗，还是够不着。", pinyin: "Tā tiào le yí cì yòu yí cì, lèi de mǎntóu dàhàn, háishì gòu bù zháo.", th: "เขากระโดดซ้ำแล้วซ้ำเล่าจนเหนื่อยเหงื่อท่วมหัว แต่ก็ยังเอื้อมไม่ถึงอยู่ดี" },
+            { speaker: "ผู้เล่า", voice: "narrator", text: "最后，狐狸实在太[[累]]了，心里又生气又[[失望]]。", pinyin: "Zuìhòu, húli shízài tài lèi le, xīnlǐ yòu shēngqì yòu shīwàng.", th: "ในที่สุด จิ้งจอกก็เหนื่อยล้าสุดๆ ทั้งโกรธทั้งผิดหวังอยู่ในใจ" }
+          ]
+        },
+        {
+          sceneNum: 3,
+          title: "ฉากที่ 3 • ปลอบใจตัวเองว่าองุ่นเปรี้ยว (酸葡萄)",
+          image: "assets/fables/fox-3.jpg?v=105",
+          motion: "pan-left",
+          lines: [
+            { speaker: "ผู้เล่า", voice: "narrator", text: "狐狸只好[[放弃]]，抬起头装着不在乎地往前走。", pinyin: "Húli zhǐhǎo fàngqì, táiqǐ tóu zhuāngzhe bú zàihu de wǎng qián zǒu.", th: "จิ้งจอกจำต้องยอมแพ้ เชิดหน้าแกล้งทำเป็นไม่สนใจแล้วเดินจากไป" },
+            { speaker: "จิ้งจอก", voice: "male", text: "“哼！那些葡萄看起来肯定是[[酸]]的，送给我我也不吃！”", pinyin: "“Hēng! Nàxiē pútao kàn qǐlái kěndìng shì suān de, sòng gěi wǒ wǒ yě bù chī!”", th: "“เหอะ! องุ่นพวกนั้นดูท่าทางต้องเปรี้ยวแน่นอน ต่อให้เอามาให้ฟรีฉันก็ไม่กินหรอก!”" },
+            { speaker: "นกกระจอก", voice: "female", text: "“哈哈，刚才还说很甜，够不到就变成酸的啦！”", pinyin: "“Hāhā, gāngcái hái shuō hěn tián, gòu bú dào jiù biànchéng suān de la!”", th: "“ฮ่าๆ เมื่อกี้ยังบอกว่าหวานอยู่เลย พอเอื้อมไม่ถึงก็กลายเป็นเปรี้ยวซะงั้น!”" },
+            { speaker: "ผู้เล่า", voice: "narrator", text: "树上的小鸟笑着议论起来，狐狸听见后加快脚步跑远了。", pinyin: "Shù shàng de xiǎoniǎo xiàozhe yìlùn qǐlái, húli tīngjiàn hòu jiākuài jiǎobù pǎo yuǎn le.", th: "นกน้อยบนต้นไม้หัวเราะคุยกัน พอจิ้งจอกได้ยินก็รีบเร่งฝีเท้าวิ่งหนีไปไกล" },
+            { speaker: "ผู้เล่า", voice: "narrator", text: "这个故事告诉我们：遇到困难要诚实面对，不要找[[借口]]。", pinyin: "Zhège gùshi gàosu wǒmen: yùdào kùnnan yào chéngshí miànduì, bú yào zhǎo jièkǒu.", th: "นิทานเรื่องนี้สอนเราว่า เมื่อเจออุปสรรคควรเผชิญหน้าอย่างซื่อสัตย์ ไม่ใช่หาข้ออ้าง" }
+          ]
+        }
+      ],
+      vocab: [
+        { word: "饥饿", pos: "adj", pinyin: "jī'è", phoneticTh: "จี-เอ้อ", meaningTh: "หิวโหย", tip: "คำทางการกว่า 饿 (หิว) ใช้บ่อยในนิทาน" },
+        { word: "狐狸", pos: "noun", pinyin: "húli", phoneticTh: "หู-หลิ", meaningTh: "สุนัขจิ้งจอก", tip: "มักเป็นตัวแทนความเจ้าเล่ห์ในนิทานจีน" },
+        { word: "葡萄", pos: "noun", pinyin: "pútao", phoneticTh: "ผู่-เถา", meaningTh: "องุ่น", tip: "词คู่จำง่าย: 葡萄酒 = ไวน์องุ่น" },
+        { word: "新鲜", pos: "adj", pinyin: "xīnxiān", phoneticTh: "ซิน-เซียน", meaningTh: "สดใหม่", tip: "คำหลัก HSK 3 ใช้กับผลไม้และอาหาร" },
+        { word: "甜", pos: "adj", pinyin: "tián", phoneticTh: "เถียน", meaningTh: "หวาน", tip: "ตรงข้ามกับ 酸 (suān = เปรี้ยว)" },
+        { word: "跳", pos: "verb", pinyin: "tiào", phoneticTh: "เที่ยว", meaningTh: "กระโดด", tip: "跳舞 = เต้นรำ | 跳起来 = กระโดดขึ้น" },
+        { word: "试", pos: "verb", pinyin: "shì", phoneticTh: "ซื่อ", meaningTh: "ลอง / ทดลอง", tip: "再试一次 = ลองใหม่อีกครั้ง" },
+        { word: "累", pos: "adj", pinyin: "lèi", phoneticTh: "เล่ย", meaningTh: "เหนื่อย", tip: "คำหลัก HSK 2 ใช้พูดทุกวัน" },
+        { word: "失望", pos: "adj", pinyin: "shīwàng", phoneticTh: "ซือ-ว่าง", meaningTh: "ผิดหวัง", tip: "ตรงข้ามกับ 希望 (xīwàng = ความหวัง)" },
+        { word: "放弃", pos: "verb", pinyin: "fàngqì", phoneticTh: "ฟั่ง-ชี่", meaningTh: "ยอมแพ้ / ล้มเลิก", tip: "不要放弃 = อย่ายอมแพ้นะ!" },
+        { word: "酸", pos: "adj", pinyin: "suān", phoneticTh: "ซวน", meaningTh: "เปรี้ยว", tip: "酸葡萄 = องุ่นเปรี้ยว" },
+        { word: "借口", pos: "noun", pinyin: "jièkǒu", phoneticTh: "เจี้ย-โข่ว", meaningTh: "ข้ออ้าง / ข้อแก้ตัว", tip: "找借口 = หาข้ออ้าง" }
+      ],
+      quiz: [
+        {
+          prompt: "ทำไมจิ้งจอกถึงบอกว่าองุ่นเปรี้ยว (酸的)?",
+          options: ["เพราะกินแล้วเปรี้ยวจริง", "เพราะกระโดดเอื้อมไม่ถึงเลยหาข้ออ้างปลอบใจตัวเอง", "เพราะนกกระจอกบอก", "เพราะองุ่นยังไม่สุก"],
+          answer: 1,
+          explainTh: "จิ้งจอกเอื้อมไม่ถึง (够不到) เลยหาข้ออ้าง (找借口) ว่ามันเปรี้ยว (酸的) ครับ!"
+        },
+        {
+          prompt: "คำศัพท์ไฮไลต์ '放弃 (fàngqì)' แปลว่าอะไร?",
+          options: ["กระโดด", "ยอมแพ้ / ล้มเลิก", "สดใหม่", "ผิดหวัง"],
+          answer: 1,
+          explainTh: "放弃 (fàngqì) = ยอมแพ้ / ล้มเลิก (不要放弃 = อย่ายอมแพ้!)"
+        },
+        {
+          prompt: "คำว่า '甜 (tián)' และ '酸 (suān)' แปลว่าอะไรตามลำดับ?",
+          options: ["เค็ม และ เผ็ด", "หวาน และ เปรี้ยว", "ขม และ หวาน", "ร้อน และ เย็น"],
+          answer: 1,
+          explainTh: "甜 (tián) = หวาน | 酸 (suān) = เปรี้ยว ครับ!"
+        }
+      ]
+    },
+
+    // =========================================================================
+    // FABLE 6 (ZH): 蚂蚁和蚱蜢 (มดกับตั๊กแตน ฉบับจีนกลาง • 14 lines + Pinyin)
+    // =========================================================================
+    {
+      id: "fable-zh-ant-grasshopper",
+      lang: "zh",
+      level: "HSK 2–3 • จีนกลาง",
+      duration: "~1.5 นาที • 14 ประโยค",
+      accent: "#D97706",
+      cover: "assets/fables/ant-1.jpg?v=105",
+      titleEn: "蚂蚁和蚱蜢 (Mǎyǐ hé Zhàměng)",
+      titleTh: "มดกับตั๊กแตน (ฉบับจีนกลาง)",
+      subtitle: "ตอนเต็ม 14 ประโยคพร้อมพินอิน 4 วรรณยุกต์ — ฝึกศัพท์ฤดูกาล การเตรียมพร้อม และมิตรภาพ",
+      moralEn: "今天做好准备，明天才不怕困难。",
+      moralTh: "เตรียมพร้อมให้ดีตั้งแต่วันนี้ วันพรุ่งนี้จึงไม่กลัวอุปสรรค",
+      scenes: [
+        {
+          sceneNum: 1,
+          title: "ฉากที่ 1 • ฤดูร้อนของมดขยัน (勤劳的夏天)",
+          image: "assets/fables/ant-1.jpg?v=105",
+          motion: "pan-right",
+          lines: [
+            { speaker: "ผู้เล่า", voice: "narrator", text: "温暖的夏天里，一只[[勤劳]]的小[[蚂蚁]]每天都在搬运粮食。", pinyin: "Wēnnuǎn de xiàtiān lǐ, yì zhī qínláo de xiǎo mǎyǐ měitiān dōu zài bānyùn liángshi.", th: "ในฤดูร้อนอันอบอุ่น มดน้อยผู้ขยันขันแข็งขนย้ายเสบียงอาหารทุกวัน" },
+            { speaker: "ผู้เล่า", voice: "narrator", text: "旁边的绿蚱蜢却躺在草叶上，开心地拉着小提琴。", pinyin: "Pángbiān de lǜ zhàměng què tǎng zài cǎoyè shàng, kāixīn de lāzhe xiǎotíqín.", th: "ส่วนตั๊กแตนสีเขียวข้างๆ กลับนอนเอกเขนกบนใบหญ้า สีไวโอลินอย่างมีความสุข" },
+            { speaker: "ตั๊กแตน", voice: "male", text: "“小蚂蚁，天气这么好，别忙了，快来一起[[唱歌]]玩耍吧！”", pinyin: "“Xiǎo mǎyǐ, tiānqì zhème hǎo, bié máng le, kuài lái yìqǐ chànggē wánshuǎ ba!”", th: "“เจ้ามดน้อย อากาศดีขนาดนี้เลิกยุ่งเถอะ มาเล่นและร้องเพลงด้วยกันเร็ว!”" },
+            { speaker: "มด", voice: "female", text: "“我正在为[[冬天]][[准备]]食物呢，你也应该早点存一些。”", pinyin: "“Wǒ zhèngzài wèi dōngtiān zhǔnbèi shíwù ne, nǐ yě yīnggāi zǎodiǎn cún yìxiē.”", th: "“ฉันกำลังเตรียมอาหารไว้สำหรับฤดูหนาวอยู่นะ นายเองก็ควรรีบเก็บสะสมไว้บ้าง”" },
+            { speaker: "ตั๊กแตน", voice: "male", text: "“冬天还早着呢，现在享受阳光最重要！”", pinyin: "“Dōngtiān hái zǎozhe ne, xiànzài xiǎngshòu yángguāng zuì zhòngyào!”", th: "“ฤดูหนาวยังอีกนาน ตอนนี้รับแสงแดดให้สบายใจสำคัญที่สุด!”" }
+          ]
+        },
+        {
+          sceneNum: 2,
+          title: "ฉากที่ 2 • หิมะตกหนักในฤดูหนาว (寒冷的冬天)",
+          image: "assets/fables/ant-2.jpg?v=105",
+          motion: "zoom-in",
+          lines: [
+            { speaker: "ผู้เล่า", voice: "narrator", text: "转眼间，大雪纷飞，[[寒冷]]的冬天真的来到了。", pinyin: "Zhuǎnyǎnjiān, dàxuě fēnfēi, hánlěng de dōngtiān zhēnde láidào le.", th: "เพียงชั่วพริบตา หิมะก็โปรยปรายลงมา ฤดูหนาวอันหนาวเหน็บมาถึงจริงๆ แล้ว" },
+            { speaker: "ผู้เล่า", voice: "narrator", text: "草地上盖满了白雪，蚱蜢到处找也找不到一点吃的。", pinyin: "Cǎodì shàng gàimǎn le báixuě, zhàměng dàochù zhǎo yě zhǎo bú dào yìdiǎn chī de.", th: "ทุ่งหญ้าปกคลุมด้วยหิมะขาวโพลน ตั๊กแตนหาไปทั่วก็ไม่เจอของกินเลยแม้แต่นิดเดียว" },
+            { speaker: "ตั๊กแตน", voice: "male", text: "“好冷啊，我真[[后悔]]夏天没有听蚂蚁的话……”", pinyin: "“Hǎo lěng a, wǒ zhēn hòuhuǐ xiàtiān méiyǒu tīng mǎyǐ de huà……”", th: "“หนาวจังเลย ฉันเสียใจจริงๆ ที่ฤดูร้อนไม่เชื่อคำพูดของมด...”" },
+            { speaker: "ผู้เล่า", voice: "narrator", text: "他看见蚂蚁的小木门里透出温暖的灯光，便轻轻敲了敲门。", pinyin: "Tā kànjiàn mǎyǐ de xiǎo mùmén lǐ tòuchū wēnnuǎn de dēngguāng, biàn qīngqīng qiāo le qiāo mén.", th: "เขาเห็นแสงไฟอบอุ่นลอดออกมาจากประตูไม้เล็กๆ ของมด จึงค่อยๆ เคาะประตูเบาๆ" }
+          ]
+        },
+        {
+          sceneNum: 3,
+          title: "ฉากที่ 3 • ซุปร้อนและน้ำใจเพื่อน (温暖的友谊)",
+          image: "assets/fables/ant-3.jpg?v=105",
+          motion: "pan-left",
+          lines: [
+            { speaker: "ผู้เล่า", voice: "narrator", text: "[[善良]]的小蚂蚁立刻打开门，请发抖的蚱蜢进屋烤火。", pinyin: "Shànliáng de xiǎo mǎyǐ lìkè dǎkāi mén, qǐng fādǒu de zhàměng jìnwū kǎohuǒ.", th: "มดน้อยผู้ใจดีรีบเปิดประตูทันที ชวนตั๊กแตนที่กำลังตัวสั่นเข้ามาผิงไฟในบ้าน" },
+            { speaker: "มด", voice: "female", text: "“快喝碗热汤暖暖身子吧，好朋友就是要互相[[帮助]]。”", pinyin: "“Kuài hē wǎn rètāng nuǎnnuǎn shēnzi ba, hǎo péngyou jiùshì yào hùxiāng bāngzhù.”", th: "“รีบดื่มซุปร้อนๆ ให้อุ่นร่างกายก่อนนะ เพื่อนที่ดีก็ต้องช่วยเหลือซึ่งกันและกัน”" },
+            { speaker: "ตั๊กแตน", voice: "male", text: "“太[[感谢]]你了！明年夏天我一定和你一起努力工作！”", pinyin: "“Tài gǎnxiè nǐ le! Míngnián xiàtiān wǒ yídìng hé nǐ yìqǐ nǔlì gōngzuò!”", th: "“ขอบคุณนายมากจริงๆ! ฤดูร้อนปีหน้าฉันจะตั้งใจทำงานคู่กับนายแน่นอน!”" },
+            { speaker: "ผู้เล่า", voice: "narrator", text: "小屋里充满了温暖和笑声，两只小虫成了最好的朋友。", pinyin: "Xiǎowū lǐ chōngmǎn le wēnnuǎn hé xiàoshēng, liǎng zhī xiǎochóng chéng le zuì hǎo de péngyou.", th: "บ้านหลังน้อยอบอวลไปด้วยความอบอุ่นและเสียงหัวเราะ แมลงน้อยทั้งสองกลายเป็นเพื่อนรักกัน" },
+            { speaker: "ผู้เล่า", voice: "narrator", text: "有[[计划]]地生活，才能在任何季节都过得安心快乐。", pinyin: "Yǒu jìhuà de shēnghuó, cái néng zài rènhé jìjié dōu guò de ānxīn kuàilè.", th: "การใช้ชีวิตอย่างมีแผนการ จึงจะทำให้ใช้ชีวิตได้อย่างอุ่นใจและมีความสุขในทุกฤดูกาล" }
+          ]
+        }
+      ],
+      vocab: [
+        { word: "勤劳", pos: "adj", pinyin: "qínláo", phoneticTh: "ฉิน-เหลา", meaningTh: "ขยันขันแข็ง", tip: "คำชมคนทำงานเก่งในภาษาจีน" },
+        { word: "蚂蚁", pos: "noun", pinyin: "mǎyǐ", phoneticTh: "หม่า-อี่", meaningTh: "มด", tip: "ตัวอักษรทั้งสองมีหมวดนำ 虫 (แมลง)" },
+        { word: "唱歌", pos: "verb", pinyin: "chànggē", phoneticTh: "ชั่ง-เกอ", meaningTh: "ร้องเพลง", tip: "คำหลัก HSK 2 ที่ใช้บ่อยมาก" },
+        { word: "冬天", pos: "noun", pinyin: "dōngtiān", phoneticTh: "ตง-เทียน", meaningTh: "ฤดูหนาว", tip: "夏天 (ร้อน) / 冬天 (หนาว)" },
+        { word: "准备", pos: "verb", pinyin: "zhǔnbèi", phoneticTh: "จุ่น-เป้ย", meaningTh: "เตรียมพร้อม", tip: "คำออกสอบบ่อยใน HSK 2–3!" },
+        { word: "寒冷", pos: "adj", pinyin: "hánlěng", phoneticTh: "หาน-เหลิ่ง", meaningTh: "หนาวเหน็บ / หนาวจัด", tip: "แรงกว่า 冷 (หนาว) ทั่วไป" },
+        { word: "后悔", pos: "verb", pinyin: "hòuhuǐ", phoneticTh: "โฮ่ว-หุ่ย", meaningTh: "เสียใจภายหลัง", tip: "真后悔 = เสียใจจริงๆ ที่ทำไป" },
+        { word: "善良", pos: "adj", pinyin: "shànliáng", phoneticTh: "ซั่น-เหลียง", meaningTh: "ใจดี / มีจิตใจงดงาม", tip: "ใช้ชมคนที่มีน้ำใจดีมาก" },
+        { word: "帮助", pos: "verb", pinyin: "bāngzhù", phoneticTh: "ปัง-จู้", meaningTh: "ช่วยเหลือ", tip: "互相帮助 = ช่วยเหลือซึ่งกันและกัน" },
+        { word: "感谢", pos: "verb", pinyin: "gǎnxiè", phoneticTh: "กั่น-เซี่ย", meaningTh: "ขอบคุณอย่างซาบซึ้ง", tip: "สุภาพและซาบซึ้งกว่า 谢谢" },
+        { word: "计划", pos: "noun", pinyin: "jìhuà", phoneticTh: "จี้-ฮว่า", meaningTh: "แผนการ / การวางแผน", tip: "有计划 = มีการวางแผน" }
+      ],
+      quiz: [
+        {
+          prompt: "ในเรื่องภาษาจีน มดกำลังทำอะไรในฤดูร้อน?",
+          options: ["睡觉 (นอนหลับ)", "为冬天准备食物 (เตรียมอาหารสำหรับฤดูหนาว)", "唱歌 (ร้องเพลง)", "吃葡萄 (กินองุ่น)"],
+          answer: 1,
+          explainTh: "มดกำลัง 为冬天准备食物 (เตรียมอาหารสำหรับฤดูหนาว) ครับ!"
+        },
+        {
+          prompt: "คำศัพท์ไฮไลต์ '后悔 (hòuhuǐ)' ที่ตั๊กแตนพูดในฤดูหนาวแปลว่าอะไร?",
+          options: ["ดีใจมาก", "เสียใจภายหลัง", "ใจดี", "ขยัน"],
+          answer: 1,
+          explainTh: "后悔 (hòuhuǐ) = เสียใจภายหลังที่ไม่ได้ทำ/ทำบางสิ่งครับ!"
+        },
+        {
+          prompt: "คำว่า '互相帮助 (hùxiāng bāngzhù)' ที่มดพูดหมายถึงอะไร?",
+          options: ["แข่งขันกัน", "ช่วยเหลือซึ่งกันและกัน", "เล่นดนตรีด้วยกัน", "แบ่งฤดูกาล"],
+          answer: 1,
+          explainTh: "互相帮助 = ช่วยเหลือซึ่งกันและกัน เป็นสำนวนจีนยอดนิยมครับ!"
+        }
+      ]
     }
   ];
 })();
