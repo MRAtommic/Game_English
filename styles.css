@@ -9660,8 +9660,8 @@ body.is-immersive .left-rail {
    ========================================================================== */
 
 .hero-actions .ui-icon-sm {
-  margin-right: 4px;
-  vertical-align: -3px;
+  display: block;
+  margin: 0;
 }
 
 /* Unified HUD + Daily Goal Card */
@@ -13650,9 +13650,18 @@ button,
   font-family: inherit;
   font-size: 0.76rem;
   font-weight: 700;
+  line-height: 1;
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.coach-icon-btn svg,
+.qhi-icon svg,
+.units-filter-toggle svg {
+  display: block;
+  margin: 0;
+  flex-shrink: 0;
 }
 
 .coach-icon-btn:hover {
