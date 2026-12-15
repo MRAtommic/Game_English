@@ -344,28 +344,76 @@
     try { rec.start(); } catch (e) { isCheckingSpeech = false; syncStudioUi(); }
   }
 
-  function evaluateShadowSpeech(target, spoken, lang) {
-    var tokens = [];
-    var hits = 0;
-    if (lang === "zh") {
-      var cleanSpoken = String(spoken || "").replace(/[^\u4e00-\u9fff0-9]/g, "");
-      var chars = String(target || "").replace(/[^\u4e00-\u9fff0-9]/g, "").split("");
-      chars.forEach(function (ch) {
-        var ok = cleanSpoken.indexOf(ch) !== -1;
-        if (ok) hits++;
-        tokens.push({ word: ch, ok: ok });
-      });
-    } else {
-      var spokenWords = String(spoken || "").toLowerCase().replace(/[^a-z0-9\s']/g, " ").split(/\s+/).filter(Boolean);
-      var targetWords = String(target || "").split(/\s+/).filter(Boolean);
-      targetWords.forEach(function (w) {
-        var cleanW = w.toLowerCase().replace(/[^a-z0-9']/g, "");
-        var ok = cleanW ? spokenWords.indexOf(cleanW) !== -1 : true;
-        if (ok) hits++;
-        tokens.push({ word: w, ok: ok });
-      });
+  function shadowWordMatch(a, b) {
+    if (a === b) return true;
+    if (a.length >= 4 && b.length >= 4) {
+      if (a.indexOf(b) === 0 && a.length - b.length <= 2) return true;
+      if (b.indexOf(a) === 0 && b.length - a.length <= 2) return true;
     }
-    var pct = tokens.length ? Math.round((hits / tokens.length) * 100) : 0;
+    return false;
+  }
+
+  function evaluateShadowSpeech(target, spoken, lang) {
+    var tDisplay = [];
+    var tClean = [];
+    var sClean = [];
+
+    if (lang === "zh") {
+      tClean = String(target || "").replace(/[^\u4e00-\u9fff0-9]/g, "").split("").filter(Boolean);
+      tDisplay = tClean.slice();
+      sClean = String(spoken || "").replace(/[^\u4e00-\u9fff0-9]/g, "").split("").filter(Boolean);
+    } else {
+      tDisplay = String(target || "").trim().split(/\s+/).filter(Boolean);
+      tClean = tDisplay.map(function (w) { return w.toLowerCase().replace(/[^a-z0-9']/g, ""); });
+      sClean = String(spoken || "").toLowerCase().replace(/[^a-z0-9'\s]/g, " ").trim().split(/\s+/).filter(Boolean);
+    }
+
+    var m = tClean.length;
+    var n = sClean.length;
+    if (!m || !n) {
+      return {
+        spoken: spoken,
+        pct: 0,
+        tokens: tDisplay.map(function (w) { return { word: w, ok: false }; })
+      };
+    }
+
+    // LCS alignment enforces true word order (prevents backwards/scrambled cheating!)
+    var dp = [];
+    for (var i = 0; i <= m; i++) dp[i] = new Array(n + 1).fill(0);
+    for (var r = 1; r <= m; r++) {
+      for (var c = 1; c <= n; c++) {
+        var eq = lang === "zh" ? (tClean[r - 1] === sClean[c - 1]) : shadowWordMatch(tClean[r - 1], sClean[c - 1]);
+        dp[r][c] = eq ? dp[r - 1][c - 1] + 1 : Math.max(dp[r - 1][c], dp[r][c - 1]);
+      }
+    }
+
+    var matchedIdx = {};
+    var ri = m;
+    var ci = n;
+    while (ri > 0 && ci > 0) {
+      var eqBack = lang === "zh" ? (tClean[ri - 1] === sClean[ci - 1]) : shadowWordMatch(tClean[ri - 1], sClean[ci - 1]);
+      if (eqBack) {
+        matchedIdx[ri - 1] = true;
+        ri -= 1;
+        ci -= 1;
+      } else if (dp[ri - 1][ci] >= dp[ri][ci - 1]) {
+        ri -= 1;
+      } else {
+        ci -= 1;
+      }
+    }
+
+    var hits = Object.keys(matchedIdx).length;
+    var recall = hits / m;
+    var precision = hits / n;
+    var beta2 = 1.96; // Learner-friendly F1.4: tolerates small natural hesitations, blocks garbage stuffing!
+    var pct = hits ? Math.min(100, Math.round((((1 + beta2) * precision * recall) / (beta2 * precision + recall)) * 100)) : 0;
+
+    var tokens = tDisplay.map(function (w, idx) {
+      return { word: w, ok: Boolean(matchedIdx[idx]) };
+    });
+
     return { spoken: spoken, pct: pct, tokens: tokens };
   }
 

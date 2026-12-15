@@ -86,8 +86,14 @@
       };
     });
 
+    // Learner-friendly F1.4 score: kind to slight hesitations, blocks garbage stuffing!
+    var recall = matchedCount / m;
+    var precision = n ? (matchedCount / n) : 0;
+    var beta2 = 1.96;
+    var pct = (matchedCount && n) ? Math.min(100, Math.round((((1 + beta2) * precision * recall) / (beta2 * precision + recall)) * 100)) : 0;
+
     return {
-      pct: Math.round((matchedCount / m) * 100),
+      pct: pct,
       matched: matchedCount,
       total: m,
       tokens: tokens

@@ -117,6 +117,41 @@
     "是": 1, "在": 1, "吧": 1, "呀": 1, "啊": 1, "呢": 1, "吗": 1, "就": 1, "也": 1, "都": 1
   };
 
+  function wordsRoughMatch(a, b) {
+    if (a === b) return true;
+    // Learner-friendly tolerance: minor plural/tense/contraction slip on 4+ letter words (e.g. want/wanted, bag/bags)
+    if (a.length >= 4 && b.length >= 4) {
+      if (a.indexOf(b) === 0 && a.length - b.length <= 2) return true;
+      if (b.indexOf(a) === 0 && b.length - a.length <= 2) return true;
+    }
+    return false;
+  }
+
+  function lcsCount(targetArr, spokenArr, fuzzy) {
+    var m = targetArr.length;
+    var n = spokenArr.length;
+    if (!m || !n) return 0;
+    var dp = [];
+    for (var i = 0; i <= m; i++) dp[i] = new Array(n + 1).fill(0);
+    for (var r = 1; r <= m; r++) {
+      for (var c = 1; c <= n; c++) {
+        var eq = fuzzy ? wordsRoughMatch(targetArr[r - 1], spokenArr[c - 1]) : (targetArr[r - 1] === spokenArr[c - 1]);
+        dp[r][c] = eq ? dp[r - 1][c - 1] + 1 : Math.max(dp[r - 1][c], dp[r][c - 1]);
+      }
+    }
+    return dp[m][n];
+  }
+
+  // Learner-friendly F1.4 score (favors recall so small accent slips pass, while blocking garbage stuffing!)
+  function fBetaPct(matched, targetLen, spokenLen) {
+    if (!matched || !targetLen || !spokenLen) return 0;
+    var recall = matched / targetLen;
+    var precision = matched / spokenLen;
+    var beta2 = 1.96; // beta = 1.4
+    var score = ((1 + beta2) * precision * recall) / (beta2 * precision + recall);
+    return Math.max(0, Math.min(100, Math.round(score * 100)));
+  }
+
   function scoreSpokenAgainstOptions(spoken, options, lang) {
     var normSpoken = normalizeText(spoken, lang);
     if (!normSpoken) return { bestOpt: options[0], pct: 0, passed: false, keywordHits: 0 };
@@ -125,6 +160,7 @@
     var isPureDigits = /^\d+$/.test(normSpoken.replace(/\s+/g, ""));
     var bestPct = 0;
     var bestKwHits = 0;
+    var bestPrec = 0;
     var bestOpt = options[0];
 
     options.forEach(function (opt) {
@@ -134,51 +170,48 @@
 
       var pct = 0;
       var kwHits = 0;
-      var kwTotal = 0;
+      var prec = 0;
 
       if (lang === "zh") {
-        var chars = normTarget.split("");
-        var hits = 0;
+        var tChars = normTarget.split("");
+        var sChars = normSpoken.split("");
+        var lcs = lcsCount(tChars, sChars, false);
+        pct = fBetaPct(lcs, tChars.length, sChars.length);
+        prec = sChars.length ? (lcs / sChars.length) : 0;
         var seen = {};
-        chars.forEach(function (c) {
-          var isContent = !ZH_STOPCHARS[c];
-          if (isContent && !seen[c]) {
+        tChars.forEach(function (c) {
+          if (!ZH_STOPCHARS[c] && !seen[c]) {
             seen[c] = true;
-            kwTotal++;
-            if (normSpoken.indexOf(c) !== -1) kwHits++;
+            if (sChars.indexOf(c) !== -1) kwHits++;
           }
-          if (normSpoken.indexOf(c) !== -1) hits++;
         });
-        pct = Math.round((hits / Math.max(1, chars.length)) * 100);
       } else {
-        var words = normTarget.split(" ").filter(Boolean);
-        var spokenSet = normSpoken.split(" ");
-        var matched = 0;
+        var tWords = normTarget.split(" ").filter(Boolean);
+        var sWords = normSpoken.split(" ").filter(Boolean);
+        var lcsEn = lcsCount(tWords, sWords, true);
+        pct = fBetaPct(lcsEn, tWords.length, sWords.length);
+        prec = sWords.length ? (lcsEn / sWords.length) : 0;
         var seenW = {};
-        words.forEach(function (w) {
-          var isContent = w.length >= 2 && !EN_STOPWORDS[w];
-          if (isContent && !seenW[w]) {
+        tWords.forEach(function (w) {
+          if (w.length >= 2 && !EN_STOPWORDS[w] && !seenW[w]) {
             seenW[w] = true;
-            kwTotal++;
-            if (spokenSet.indexOf(w) !== -1) kwHits++;
+            if (sWords.some(function (sw) { return wordsRoughMatch(w, sw); })) kwHits++;
           }
-          if (spokenSet.indexOf(w) !== -1) matched++;
         });
-        pct = Math.round((matched / Math.max(1, words.length)) * 100);
       }
 
       if (pct > bestPct || (pct === bestPct && kwHits > bestKwHits)) {
         bestPct = pct;
         bestKwHits = kwHits;
+        bestPrec = prec;
         bestOpt = opt;
       }
     });
 
-    // Strict relevance gate: must actually match meaningful words from the task, NEVER pass random nonsense like "1234"!
-    var minKw = lang === "zh" ? 2 : 2;
-    var shortOption = normalizeText(bestOpt.text, lang).replace(/\s+/g, "").length <= (lang === "zh" ? 4 : 14);
-    if (shortOption) minKw = 1;
-    var passed = bestPct >= 45 && bestKwHits >= minKw;
+    // Strict relevance + word-order + anti-stuffing gate, yet kind to Thai learner accents (48%+ & real keywords)
+    var shortOption = normalizeText(bestOpt.text, lang).replace(/\s+/g, "").length <= (lang === "zh" ? 4 : 16);
+    var minKw = shortOption ? 1 : 2;
+    var passed = bestPct >= 48 && bestKwHits >= minKw && bestPrec >= 0.35;
 
     return {
       bestOpt: bestOpt,

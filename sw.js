@@ -1,4 +1,4 @@
-const CACHE_NAME = "baklae-english-v114";
+const CACHE_NAME = "baklae-english-v115";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -28,7 +28,7 @@ const PRECACHE_ASSETS = [
   "./js/account.js?v=92",
   "./js/piccards.js?v=105",
   "./js/minigames.js?v=92",
-  "./js/pronunciation.js?v=114",
+  "./js/pronunciation.js?v=115",
   "./js/course-ui.js?v=92",
   "./js/placement-engine.js?v=92",
   "./js/engagement.js?v=92",
@@ -38,11 +38,11 @@ const PRECACHE_ASSETS = [
   "./js/toeic-bootcamp.js?v=92",
   "./js/listening-clips.js?v=92",
   "./js/fables.js?v=110",
-  "./js/roleplay.js?v=113",
-  "./js/shadowing.js?v=113",
+  "./js/roleplay.js?v=115",
+  "./js/shadowing.js?v=115",
   "./js/native-swipe.js?v=113",
   "./js/hanzi-lab.js?v=113",
-  "./js/app.js?v=112",
+  "./js/app.js?v=115",
   "./data/vocab.js",
   "./data/vocab-extra.js",
   "./data/vocab-more.js",

@@ -279,9 +279,9 @@
     if (!expr) return;
     var btn = $("btnExprSpeakMic");
     if (!AUDIO.isSpeechRecognitionSupported()) {
-      showDailyExprGrade("B", 80, "");
+      showToast("ยังไม่รองรับไมโครโฟน", "กรุณาเปิดด้วย Chrome หรือ Edge เพื่อตรวจเสียงพูดจริงครับ", "info");
       if ($("dailyExprGradeDetail")) {
-        $("dailyExprGradeDetail").textContent = "เบราว์เซอร์นี้ไม่รองรับไมค์ — บันทึกการฝึกออกเสียงให้แล้วครับ (แนะนำ Chrome/Edge เพื่อตรวจเสียงจริง)";
+        $("dailyExprGradeDetail").textContent = "เบราว์เซอร์นี้ยังไม่รองรับไมโครโฟน — แนะนำเปิดใน Chrome/Edge เพื่อตรวจเสียงจริง (ไม่มีการให้เกรดปลอมครับ)";
       }
       return;
     }
@@ -5799,7 +5799,8 @@
               if (isZhWord) {
                 var cleanZh = String(a || "").replace(/[\s。！？，、.,!?]/g, "").trim();
                 if (!cleanZh) return false;
-                if (cleanZh === targetClean || cleanZh.indexOf(targetClean) !== -1 || targetClean.indexOf(cleanZh) !== -1) return true;
+                if (cleanZh === targetClean) return true;
+                if (cleanZh.indexOf(targetClean) !== -1 && cleanZh.length <= targetClean.length + 3) return true;
                 return scoreSpokenWords(targetClean, cleanZh).pct >= 65;
               }
               var clean = a.toLowerCase().replace(/[^a-z\s]/g, "").trim();
@@ -7178,7 +7179,10 @@
         }
       }
       var lcsZh = dpZh[tChars.length][sChars.length];
-      return { pct: Math.round((lcsZh / tChars.length) * 100), matched: lcsZh, total: tChars.length };
+      var rZh = lcsZh / tChars.length;
+      var pZh = sChars.length ? (lcsZh / sChars.length) : 0;
+      var fZh = (lcsZh && sChars.length) ? Math.min(100, Math.round((((1 + 1.96) * pZh * rZh) / (1.96 * pZh + rZh)) * 100)) : 0;
+      return { pct: fZh, matched: lcsZh, total: tChars.length };
     }
     var clean = function (s) {
       return String(s || "").toLowerCase().replace(/[^a-z0-9'\s]/g, " ").trim().split(/\s+/).filter(Boolean);
@@ -7204,8 +7208,11 @@
       }
     }
     var lcsLen = dp[m][n];
+    var rEn = lcsLen / m;
+    var pEn = n ? (lcsLen / n) : 0;
+    var fEn = (lcsLen && n) ? Math.min(100, Math.round((((1 + 1.96) * pEn * rEn) / (1.96 * pEn + rEn)) * 100)) : 0;
     return {
-      pct: Math.round((lcsLen / m) * 100),
+      pct: fEn,
       matched: lcsLen,
       total: m
     };
