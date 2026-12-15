@@ -148,7 +148,8 @@
         drills: [
           {
             type: "mc",
-            prompt: "ในภาพห้องประชุมที่ 'ไม่มีคนอยู่เลย' มีแค่เก้าอี้วางเรียงรอบโต๊ะ ข้อใดน่าจะเป็นคำตอบที่ถูกต้อง?",
+            sceneKey: "conference_empty",
+            prompt: "ดูภาพห้องประชุมนี้ให้ดี (ไม่มีคนอยู่เลย) ข้อใดคือคำอธิบายที่ถูกต้องตามหลัก Part 1?",
             options: [
               "Chairs are being arranged around a table.",
               "Chairs have been arranged around a table.",
