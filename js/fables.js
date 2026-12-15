@@ -28,6 +28,9 @@
   var gapTimer = null;
   var syncRafId = 0;
   var activeSyncNodes = [];
+  var activeImgLayer = "A";
+  var lastShotClass = "";
+  var lastShotKey = "";
 
   function $(id) {
     return document.getElementById(id);
@@ -64,11 +67,12 @@
     var out = [];
     var idx = 0;
     (fable.scenes || []).forEach(function (sc, sIdx) {
-      (sc.lines || []).forEach(function (ln) {
+      (sc.lines || []).forEach(function (ln, localIdx) {
         out.push({
           globalIdx: idx,
           clipNum: idx + 1,
           sceneIdx: sIdx,
+          localIdx: localIdx,
           sceneNum: sc.sceneNum || (sIdx + 1),
           sceneTitle: sc.title || ("ฉากที่ " + (sIdx + 1)),
           image: sc.image,
@@ -83,6 +87,51 @@
       });
     });
     return out;
+  }
+
+  // Intelligent per-line Cinematic Shot Director:
+  // Cuts cleanly to a new camera framing on EVERY sentence (every 4-6s) so it plays like a real video!
+  function pickShotForLine(item) {
+    var img = String(item.image || "");
+    var voice = item.voice || "narrator";
+    var local = item.localIdx || 0;
+    var candidate = "shot-wide";
+
+    if (voice === "male") {
+      // Hare (left), Fox (center-left), Grasshopper (right on ant-1, center on ant-2, right on ant-3)
+      if (img.indexOf("ant-1") !== -1 || img.indexOf("ant-3") !== -1) {
+        candidate = (local % 2 === 0) ? "shot-cu-right" : "shot-pan-rl";
+      } else if (img.indexOf("fox-2") !== -1) {
+        candidate = "shot-cu-top";
+      } else {
+        candidate = (local % 2 === 0) ? "shot-cu-left" : "shot-dolly-in";
+      }
+    } else if (voice === "female") {
+      // Tortoise (center-right), Ant (left), Sparrows (right/top)
+      if (img.indexOf("ant-1") !== -1 || img.indexOf("ant-3") !== -1) {
+        candidate = (local % 2 === 0) ? "shot-cu-left" : "shot-dolly-in";
+      } else if (img.indexOf("fox-3") !== -1) {
+        candidate = "shot-cu-right";
+      } else {
+        candidate = (local % 2 === 0) ? "shot-cu-right" : "shot-cu-center";
+      }
+    } else {
+      var cycle = ["shot-wide", "shot-pan-lr", "shot-cu-center", "shot-pan-rl", "shot-dolly-in", "shot-cu-top"];
+      candidate = cycle[(item.globalIdx || 0) % cycle.length];
+    }
+
+    // Never repeat the exact same shot class back-to-back so every line has a fresh visual cut!
+    if (candidate === lastShotClass) {
+      var alts = ["shot-pan-lr", "shot-dolly-in", "shot-cu-center", "shot-pan-rl", "shot-wide"];
+      candidate = alts[(item.globalIdx + 2) % alts.length];
+    }
+    lastShotClass = candidate;
+    return candidate;
+  }
+
+  function pickAmbienceForImage(imagePath) {
+    if (String(imagePath || "").indexOf("ant-2") !== -1) return "snow";
+    return "sunbeam";
   }
 
   function getClipKey(fableId, clipNum) {
@@ -529,19 +578,43 @@
     var item = flatLines[curIdx] || flatLines[0];
     var total = flatLines.length;
 
-    // 1. Update visual scene & Ken Burns camera motion only when image changes
-    var imgEl = $("fableCinemaImg");
+    // 1. Dual-Layer Cinematic Crossfade + Fresh Camera Shot Cut on EVERY sentence change
+    //    (guarded by shotKey so toggling subtitles on the same line never jumps the camera!)
     var stageEl = $("fableCinemaStage");
-    if (imgEl && imgEl.getAttribute("data-src") !== item.image) {
-      imgEl.classList.add("is-fading");
-      imgEl.setAttribute("data-src", item.image);
-      setTimeout(function () {
-        imgEl.src = item.image;
-        imgEl.alt = item.sceneTitle;
-        imgEl.className = "fable-cinema-img motion-" + item.motion;
-      }, 130);
-    } else if (imgEl && !imgEl.classList.contains("motion-" + item.motion)) {
-      imgEl.className = "fable-cinema-img motion-" + item.motion;
+    var imgA = $("fableCinemaImgA");
+    var imgB = $("fableCinemaImgB");
+    var shotKey = activeFable.id + ":" + curIdx;
+    if (imgA && imgB && shotKey !== lastShotKey) {
+      lastShotKey = shotKey;
+      var shotCls = pickShotForLine(item);
+      var incoming = activeImgLayer === "A" ? imgB : imgA;
+      var outgoing = activeImgLayer === "A" ? imgA : imgB;
+      activeImgLayer = activeImgLayer === "A" ? "B" : "A";
+
+      incoming.src = item.image;
+      incoming.alt = item.sceneTitle;
+      incoming.className = "fable-cinema-img is-incoming " + shotCls;
+      // Force reflow so fresh camera pan/zoom starts cleanly from frame 0 of this shot
+      void incoming.offsetWidth;
+      incoming.classList.add("is-visible");
+      incoming.classList.remove("is-incoming");
+      outgoing.classList.remove("is-visible");
+
+      // Preload upcoming scene image so next scene cut is instantaneous
+      var nextItem = flatLines[curIdx + 1];
+      if (nextItem && nextItem.image && nextItem.image !== item.image) {
+        var pre = new Image();
+        pre.src = nextItem.image;
+      }
+    }
+
+    var ambEl = $("fableAmbienceLayer");
+    if (ambEl) {
+      var mode = pickAmbienceForImage(item.image);
+      if (ambEl.getAttribute("data-amb") !== mode) {
+        ambEl.setAttribute("data-amb", mode);
+        ambEl.className = "fable-ambience is-" + mode;
+      }
     }
 
     var scenePill = $("fableScenePill");
@@ -729,6 +802,10 @@
       );
     }).join("");
 
+    activeImgLayer = "A";
+    lastShotClass = "shot-wide";
+    lastShotKey = activeFable.id + ":0";
+
     root.innerHTML =
       '<div class="fable-reader-wrap" style="--fable-accent:' + escapeHtml(activeFable.accent || "#0F766E") + '">' +
         '<div class="fable-reader-topbar">' +
@@ -740,7 +817,9 @@
         /* === CINEMA VIDEO UNIT (Screen + Live Subtitle + Transport Bar locked together, ZERO scrolling!) === */
         '<div class="fable-cinema-unit">' +
           '<div class="fable-cinema-stage" id="fableCinemaStage">' +
-            '<img class="fable-cinema-img motion-' + first.motion + '" id="fableCinemaImg" src="' + escapeHtml(first.image) + '" data-src="' + escapeHtml(first.image) + '" alt="' + escapeHtml(first.sceneTitle) + '" width="960" height="540" />' +
+            '<img class="fable-cinema-img is-visible shot-wide" id="fableCinemaImgA" src="' + escapeHtml(first.image) + '" alt="' + escapeHtml(first.sceneTitle) + '" width="960" height="540" />' +
+            '<img class="fable-cinema-img" id="fableCinemaImgB" src="' + escapeHtml(first.image) + '" alt="" width="960" height="540" aria-hidden="true" />' +
+            '<div class="fable-ambience is-sunbeam" id="fableAmbienceLayer" data-amb="sunbeam" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>' +
             '<div class="fable-cinema-vignette" aria-hidden="true"></div>' +
             '<span class="fable-scene-pill" id="fableScenePill">' + escapeHtml(first.sceneTitle) + "</span>" +
             '<span class="fable-line-counter-badge" id="fableLineCounter">1 / ' + total + "</span>" +
