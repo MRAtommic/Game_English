@@ -1439,14 +1439,14 @@
     var voiceBtn = $("btnToggleBaklaeVoice");
     if (voiceBtn) {
       voiceBtn.textContent =
-        "เสียงพูด: " + (state.baklaeVoiceEnabled ? "เปิด" : "ปิด");
+        "เสียง: " + (state.baklaeVoiceEnabled ? "เปิด" : "ปิด");
     }
 
     var placeBtn = $("btnOpenPlacement");
     if (placeBtn) {
       placeBtn.textContent = state.placementLevel
-        ? "ระดับแนะนำ: " + getLevelMeta(state.placementLevel).name + " (วัดใหม่)"
-        : "วัดระดับ 1 นาที";
+        ? "ระดับ: " + getLevelMeta(state.placementLevel).name
+        : "วัดระดับ";
     }
 
     renderHomeWidgets();
@@ -1612,7 +1612,7 @@
     var uniqueTotal = getUniqueWordCount();
     var uniqueMastered = getUniqueMasteredCount();
     if ($("speedBestLabel")) {
-      $("speedBestLabel").textContent = "สถิติสูงสุด: " + getCourseSpeedBest() + " คะแนน";
+      $("speedBestLabel").textContent = "สถิติสูงสุด " + getCourseSpeedBest() + " คะแนน";
     }
     if ($("masteryCountLabel")) {
       var milestones = [20, 50, 150, 400, 1000, uniqueTotal];
@@ -1642,9 +1642,9 @@
       var gMistakes = getCourseGrammarMistakeIds().length;
       if (cMistakes.length > 0 || gMistakes > 0 || dueWords.length > 0) {
         $("weakDrillLabel").textContent =
-          "ศัพท์ผิด " + cMistakes.length + (gMistakes ? " • แต่งประโยค " + gMistakes : "") + " • รอทวน " + dueWords.length + " คำ";
+          "ผิด " + cMistakes.length + (gMistakes ? " • ประโยค " + gMistakes : "") + " • รอทวน " + dueWords.length;
       } else {
-        $("weakDrillLabel").textContent = "ทวนคำผิดและคำใกล้ลืมในจุดเดียว";
+        $("weakDrillLabel").textContent = "ทวนคำผิดและคำใกล้ลืม";
       }
     }
 
@@ -2529,13 +2529,13 @@
 
     if (subEl) {
       subEl.textContent = revCount > 0
-        ? "ทวนคำกำลังลืม " + revCount + " คำ • ศัพท์ใหม่ 4 คำ • จับคู่รูปและฝึกพูด (ไม่เสียหัวใจ)"
-        : "วอร์มสมอง 2 คำ • ศัพท์ใหม่ 4 คำ • จับคู่รูปและฝึกพูด (ไม่เสียหัวใจ)";
+        ? "ทวน " + revCount + " คำ + ศัพท์ใหม่ 4 คำ"
+        : "วอร์ม 2 คำ + ศัพท์ใหม่ 4 คำ";
     }
     if (doneRuns > 0) {
       card.classList.add("is-done");
-      if (statusEl) statusEl.textContent = "ครบแล้ววันนี้ ✓";
-      if (btnEl) btnEl.textContent = "ฝึกต่อ (+5 XP)";
+      if (statusEl) statusEl.textContent = "ครบแล้ว";
+      if (btnEl) btnEl.textContent = "ฝึกต่อ";
     } else {
       card.classList.remove("is-done");
       if (statusEl) statusEl.textContent = "+15 XP";
@@ -2819,106 +2819,90 @@
         if (hay.indexOf(searchQ) === -1) return;
       }
 
-      var statusText = "";
-      var statusClass = "";
+      var pillText = "";
+      var pillClass = "";
       if (catDone) {
-        statusText = "ผ่านครบทุกบทแล้ว";
-        statusClass = "is-done";
+        pillText = "ครบแล้ว";
+        pillClass = "is-done";
       } else if (doneCount > 0) {
-        statusText = "ผ่านแล้ว " + doneCount + " / " + totalStages + " ด่าน";
-        statusClass = "is-active";
+        pillText = doneCount + "/" + totalStages;
+        pillClass = "is-active";
       } else {
-        var firstChCount = levelStats[0] ? levelStats[0].totalChapters : 0;
-        var allEqualCh = levelStats.length > 0 && levelStats.every(function (st) {
-          return st.totalChapters === firstChCount;
-        });
-        statusText = (allEqualCh ? "ระดับละ " + firstChCount + " บท" : "ทั้งหมด " + totalCh + " บท") + " • " + totalWords + " คำ";
-        statusClass = "is-active";
+        pillText = totalWords + " คำ";
       }
 
       var card = document.createElement("article");
-      card.className = "unit-summary-card";
+      card.className = "unit-summary-card is-clean-card" + (doneCount > 0 && !catDone ? " is-current-focus" : "");
       card.style.setProperty("--unit-color", cat.color);
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+      card.addEventListener("click", function () {
+        openUnitDetail(catIdx, firstIncompleteLevel);
+      });
+      card.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          openUnitDetail(catIdx, firstIncompleteLevel);
+        }
+      });
 
-      var topRow = document.createElement("div");
-      topRow.className = "unit-summary-top";
-
-      var topLeft = document.createElement("div");
-      topLeft.className = "unit-summary-top-left";
+      var headRow = document.createElement("div");
+      headRow.className = "unit-clean-head";
 
       var catIcon = document.createElement("span");
       catIcon.className = "unit-cat-icon";
       catIcon.style.color = cat.color;
       catIcon.innerHTML = getCategoryIconSvg(cat.id);
 
-      var numPill = document.createElement("span");
-      numPill.className = "unit-num-pill";
-      numPill.style.backgroundColor = cat.color;
-      numPill.textContent = "หมวดที่ " + cat.order;
-
-      topLeft.appendChild(catIcon);
-      topLeft.appendChild(numPill);
-
-      var statusBadge = document.createElement("span");
-      statusBadge.className = "unit-status-badge " + statusClass;
-      statusBadge.textContent = statusText;
-
-      topRow.appendChild(topLeft);
-      topRow.appendChild(statusBadge);
+      var titleWrap = document.createElement("div");
+      titleWrap.className = "unit-clean-title-wrap";
 
       var title = document.createElement("h3");
-      title.className = "unit-summary-title";
+      title.className = "unit-clean-title";
       title.textContent = cat.title.replace(/^หมวดที่ \d+:\s*/, "");
 
-      var sub = document.createElement("p");
-      sub.className = "unit-summary-sub";
-      sub.textContent = cat.subtitle;
+      var meta = document.createElement("span");
+      meta.className = "unit-clean-meta";
+      meta.textContent = "หมวด " + cat.order + (doneCount > 0 ? " • " + pct + "%" : "");
 
-      var progRow = document.createElement("div");
-      progRow.className = "unit-summary-progress";
-      progRow.innerHTML =
-        '<div class="progress-track"><div class="progress-fill" style="width:' +
-        pct +
-        '%; background:' +
-        cat.color +
-        '"></div></div>' +
-        '<span class="unit-progress-label">' +
-        doneCount +
-        " / " +
-        totalStages +
-        " ด่าน</span>";
+      titleWrap.appendChild(title);
+      titleWrap.appendChild(meta);
 
-      var actions = document.createElement("div");
-      actions.className = "unit-summary-actions";
+      var pill = document.createElement("span");
+      pill.className = "unit-clean-pill" + (pillClass ? " " + pillClass : "");
+      pill.textContent = pillText;
 
-      var enterBtn = document.createElement("button");
-      enterBtn.type = "button";
-      enterBtn.className = "btn btn-sm btn-primary";
-      enterBtn.textContent = catDone ? "เข้าดู / ทบทวน" : "เข้าไปฝึกด่าน";
-      enterBtn.addEventListener("click", function () {
-        openUnitDetail(catIdx, firstIncompleteLevel);
-      });
+      headRow.appendChild(catIcon);
+      headRow.appendChild(titleWrap);
+      headRow.appendChild(pill);
+
+      var bar = document.createElement("div");
+      bar.className = "unit-clean-bar";
+      bar.innerHTML = '<div class="unit-clean-bar-fill" style="width:' + pct + '%; background:' + cat.color + '"></div>';
 
       var targetStudyCh = findDefaultChapterNum(cat, firstIncompleteLevel);
-      var studyChObj = getLevelChapters(cat, firstIncompleteLevel)[targetStudyCh - 1];
-      var studyWordsCount = studyChObj ? studyChObj.words.length : 8;
+      var footRow = document.createElement("div");
+      footRow.className = "unit-clean-foot";
 
-      var studyBtn = document.createElement("button");
-      studyBtn.type = "button";
-      studyBtn.className = "btn btn-outline btn-sm";
-      studyBtn.textContent = "ท่องบทที่ " + targetStudyCh + " (" + studyWordsCount + " คำ)";
-      studyBtn.addEventListener("click", function () {
+      var footLeft = document.createElement("span");
+      footLeft.className = "unit-clean-meta";
+      footLeft.textContent = catDone ? "แตะเพื่อทบทวน" : (doneCount > 0 ? "แตะเพื่อเรียนต่อ" : "แตะเพื่อเริ่มด่าน");
+
+      var studyLink = document.createElement("button");
+      studyLink.type = "button";
+      studyLink.className = "unit-clean-study-link";
+      studyLink.textContent = "ท่องศัพท์";
+      studyLink.addEventListener("click", function (ev) {
+        ev.stopPropagation();
         openStudyMode(catIdx, firstIncompleteLevel, targetStudyCh);
       });
 
-      actions.appendChild(enterBtn);
-      actions.appendChild(studyBtn);
+      footRow.appendChild(footLeft);
+      footRow.appendChild(studyLink);
 
-      card.appendChild(topRow);
-      card.appendChild(title);
-      card.appendChild(sub);
-      card.appendChild(progRow);
-      card.appendChild(actions);
+      card.appendChild(headRow);
+      card.appendChild(bar);
+      card.appendChild(footRow);
 
       var bucket = trackBuckets.find(function (b) {
         return b.track.catIds.indexOf(cat.id) !== -1;
@@ -8240,6 +8224,18 @@
 
     if ($("btnStartDailyPlan")) {
       $("btnStartDailyPlan").addEventListener("click", startDailyPlan);
+    }
+    if ($("btnToggleUnitFilters") && $("unitsFilterBar")) {
+      $("btnToggleUnitFilters").addEventListener("click", function () {
+        var bar = $("unitsFilterBar");
+        var opening = bar.hidden;
+        bar.hidden = !opening;
+        $("btnToggleUnitFilters").classList.toggle("is-open", opening);
+        $("btnToggleUnitFilters").setAttribute("aria-expanded", opening ? "true" : "false");
+        if (opening && $("unitSearchInput")) {
+          setTimeout(function () { $("unitSearchInput").focus(); }, 40);
+        }
+      });
     }
     if ($("heroAvatarBox")) {
       $("heroAvatarBox").addEventListener("click", function () { pokeBaklae("hero"); });

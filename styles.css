@@ -13506,3 +13506,786 @@ button,
     animation: none;
   }
 }
+
+/* ==========================================================================
+   V99 Clean Baklae Studio Home Layout (Original Thai Editorial Bento — Zero Clutter)
+   ========================================================================== */
+
+#viewLearn .learn-grid {
+  gap: 22px;
+  align-items: start;
+}
+
+#viewLearn .learn-center {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+#viewLearn .learn-right {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* 1. Compact Baklae Coach Strip */
+#viewLearn .assistant-hero-card.baklae-coach-strip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e7e2d8);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  margin: 0;
+}
+
+#viewLearn .baklae-coach-strip .hero-avatar-col {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-width: 0;
+}
+
+#viewLearn .baklae-coach-strip .baklae-avatar-box {
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  border-radius: 50%;
+  border-width: 2px;
+}
+
+#viewLearn .baklae-coach-strip .hero-speech-col {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 3px;
+}
+
+#viewLearn .baklae-coach-strip .hero-speech-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+
+#viewLearn .baklae-coach-strip .baklae-nametag {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text, #1c1917);
+  background: transparent;
+  padding: 0;
+  border: none;
+}
+
+#viewLearn .baklae-coach-strip .dialect-badge {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+#viewLearn .baklae-coach-strip .baklae-title-tag {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  opacity: 0.82;
+}
+
+#viewLearn .baklae-coach-strip .hero-message {
+  font-size: 0.86rem;
+  line-height: 1.42;
+  color: var(--muted, #57534e);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+#viewLearn .hero-icon-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  flex-wrap: nowrap;
+}
+
+.coach-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #e5e0d5);
+  background: var(--surface-soft, #f7f4ee);
+  color: var(--text, #1c1917);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.coach-icon-btn:hover {
+  background: var(--surface, #ffffff);
+  border-color: var(--brand, #0f766e);
+  transform: translateY(-1px);
+}
+
+.coach-icon-btn.is-primary {
+  background: rgba(15, 118, 110, 0.1);
+  border-color: rgba(15, 118, 110, 0.28);
+  color: #0f766e;
+}
+
+.coach-icon-btn.is-icon-only {
+  width: 34px;
+  padding: 0;
+}
+
+/* 2. Single Unmistakable Focus Hero ("เริ่มตรงนี้เลย" / "เรียนต่อจากเดิม") */
+#viewLearn .home-focus-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #ffffff 0%, #f1faf8 100%);
+  border: 1.5px solid rgba(15, 118, 110, 0.24);
+  border-left: 5px solid #0f766e;
+  box-shadow: 0 8px 24px rgba(15, 118, 110, 0.08);
+  margin: 0;
+}
+
+#viewLearn .home-focus-hero[hidden] {
+  display: none !important;
+}
+
+#viewLearn .home-focus-hero .guided-next-kicker,
+#viewLearn .home-focus-hero .resume-session-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #0f766e;
+  background: rgba(15, 118, 110, 0.11);
+  padding: 3px 10px;
+  border-radius: 999px;
+  width: fit-content;
+  margin-bottom: 6px;
+}
+
+#viewLearn .home-focus-hero strong,
+#viewLearn .home-focus-hero .resume-session-title {
+  display: block;
+  font-size: 1.14rem;
+  line-height: 1.32;
+  color: var(--text, #1c1917);
+  margin-bottom: 4px;
+}
+
+#viewLearn .home-focus-hero p,
+#viewLearn .home-focus-hero .resume-session-sub {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--muted, #57534e);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+#viewLearn .home-focus-hero .guided-next-actions,
+#viewLearn .home-focus-hero .resume-session-actions {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 138px;
+}
+
+#viewLearn .home-focus-hero .btn-primary {
+  padding: 11px 18px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  border-radius: 13px;
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.24);
+}
+
+/* 3. Compact 2-Column Mode Bento (5-Min Drill + Exam Prep) */
+.home-bento-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#viewLearn .home-bento-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e7e2d8);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  margin: 0;
+}
+
+#viewLearn .home-bento-card[hidden] {
+  display: none !important;
+}
+
+#viewLearn .daily-plan-card.home-bento-card {
+  flex-direction: column;
+  align-items: stretch;
+  background: linear-gradient(155deg, #ffffff 0%, #fffbf2 100%);
+  border-color: rgba(217, 119, 6, 0.22);
+}
+
+#viewLearn .daily-plan-card.home-bento-card .daily-plan-main {
+  gap: 10px;
+  align-items: center;
+}
+
+#viewLearn .daily-plan-card.home-bento-card .daily-plan-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  flex: 0 0 38px;
+}
+
+#viewLearn .daily-plan-card.home-bento-card .daily-plan-title {
+  font-size: 0.95rem;
+}
+
+#viewLearn .daily-plan-card.home-bento-card .daily-plan-sub {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#viewLearn .daily-plan-card.home-bento-card .daily-plan-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+
+#viewLearn .toeic-home-banner.home-bento-card,
+#viewLearn .hsk-home-banner.home-bento-card {
+  flex-direction: column;
+  align-items: stretch;
+  background: linear-gradient(155deg, #ffffff 0%, #f3f7ff 100%);
+  border-color: rgba(59, 130, 246, 0.22);
+}
+
+#viewLearn .hsk-home-banner.home-bento-card {
+  background: linear-gradient(155deg, #ffffff 0%, #fff5f5 100%);
+  border-color: rgba(220, 38, 38, 0.2);
+}
+
+#viewLearn .home-bento-card .hsk-home-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#viewLearn .home-bento-card .hsk-home-banner-copy strong {
+  font-size: 0.95rem;
+  color: var(--text, #1c1917);
+}
+
+#viewLearn .home-bento-card .toeic-official-pill,
+#viewLearn .home-bento-card .hsk-official-pill {
+  font-size: 0.68rem;
+  padding: 2px 8px;
+  width: fit-content;
+}
+
+#viewLearn .home-bento-card .toeic-banner-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+
+#viewLearn .home-bento-card .toeic-banner-actions .btn {
+  width: 100%;
+  justify-content: center;
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+
+/* 4. Clean Section Head + Collapsible Search/Filter */
+#viewLearn .units-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+  margin-bottom: 0;
+}
+
+#viewLearn .units-section-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  margin: 0;
+  color: var(--text, #1c1917);
+}
+
+#viewLearn .units-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.units-filter-toggle.is-open {
+  background: rgba(15, 118, 110, 0.1);
+  border-color: rgba(15, 118, 110, 0.35);
+  color: #0f766e;
+}
+
+#viewLearn .units-filter-bar[hidden] {
+  display: none !important;
+}
+
+#viewLearn .units-filter-bar {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e7e2d8);
+  margin: 0;
+}
+
+/* 5. Ultra-Clean Scannable Unit Cards (Zero Wall of Text) */
+#viewLearn .track-group {
+  border-radius: 16px;
+  border: 1px solid var(--border, #e7e2d8);
+  background: var(--surface, #ffffff);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+#viewLearn .track-group-summary {
+  padding: 12px 16px;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+#viewLearn .track-group-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 4px 12px 14px;
+}
+
+#viewLearn .unit-summary-card.is-clean-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border, #ebe6dc);
+  background: var(--surface-soft, #faf8f4);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+  box-shadow: none;
+  margin: 0;
+}
+
+#viewLearn .unit-summary-card.is-clean-card:hover {
+  transform: translateY(-2px);
+  background: var(--surface, #ffffff);
+  border-color: var(--unit-color, #0f766e);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+}
+
+#viewLearn .unit-summary-card.is-clean-card.is-current-focus {
+  background: var(--surface, #ffffff);
+  border-color: var(--unit-color, #0f766e);
+  box-shadow: 0 4px 14px rgba(15, 118, 110, 0.09);
+}
+
+#viewLearn .unit-clean-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+#viewLearn .unit-clean-head .unit-cat-icon {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--unit-color, #0f766e) 12%, transparent);
+}
+
+#viewLearn .unit-clean-title-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#viewLearn .unit-clean-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text, #1c1917);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#viewLearn .unit-clean-meta {
+  font-size: 0.72rem;
+  color: var(--muted, #78716c);
+  font-weight: 600;
+}
+
+#viewLearn .unit-clean-pill {
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.05);
+  color: var(--muted, #57534e);
+}
+
+#viewLearn .unit-clean-pill.is-done {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+#viewLearn .unit-clean-pill.is-active {
+  background: rgba(15, 118, 110, 0.12);
+  color: #0f766e;
+}
+
+#viewLearn .unit-clean-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.07);
+  overflow: hidden;
+}
+
+#viewLearn .unit-clean-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+#viewLearn .unit-clean-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#viewLearn .unit-clean-study-link {
+  border: none;
+  background: transparent;
+  color: #0f766e;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#viewLearn .unit-clean-study-link:hover {
+  background: rgba(15, 118, 110, 0.1);
+}
+
+/* 6. Calm Right Rail — Compact HUD & Clickable Practice List */
+#viewLearn .hud-goal-card {
+  padding: 14px 16px;
+  border-radius: 18px;
+  gap: 10px;
+}
+
+#viewLearn .daily-goal-hint {
+  font-size: 0.74rem;
+  margin: -2px 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#viewLearn .quick-hub-card {
+  padding: 14px;
+  border-radius: 18px;
+}
+
+#viewLearn .quick-hub-head {
+  margin-bottom: 8px;
+}
+
+.quick-hub-compact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quick-hub-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: var(--surface-soft, #faf8f4);
+  color: var(--text, #1c1917);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.14s ease;
+}
+
+.quick-hub-item:hover {
+  background: var(--surface, #ffffff);
+  border-color: var(--border, #e5e0d5);
+  transform: translateX(2px);
+}
+
+.quick-hub-item .qhi-icon {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 118, 110, 0.1);
+  color: #0f766e;
+}
+
+.quick-hub-item.is-clip .qhi-icon {
+  background: rgba(79, 70, 229, 0.1);
+  color: #4f46e5;
+}
+
+.quick-hub-item.is-highlight .qhi-icon {
+  background: rgba(217, 119, 6, 0.12);
+  color: #b45309;
+}
+
+.quick-hub-item .qhi-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.quick-hub-item .qhi-text strong {
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.quick-hub-item .qhi-text small {
+  font-size: 0.72rem;
+  color: var(--muted, #78716c);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.quick-hub-item .qhi-arrow {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--muted, #a8a29e);
+  line-height: 1;
+}
+
+/* Dark Theme Harmony for V99 Clean Baklae Studio */
+[data-theme="dark"] #viewLearn .assistant-hero-card.baklae-coach-strip,
+[data-theme="dark"] #viewLearn .home-bento-card,
+[data-theme="dark"] #viewLearn .units-filter-bar,
+[data-theme="dark"] #viewLearn .track-group {
+  background: #182230;
+  border-color: rgba(148, 163, 184, 0.16);
+}
+
+[data-theme="dark"] #viewLearn .home-focus-hero {
+  background: linear-gradient(135deg, #162430 0%, #102b2c 100%);
+  border-color: rgba(45, 212, 191, 0.28);
+  border-left-color: #14b8a6;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+[data-theme="dark"] #viewLearn .home-focus-hero .guided-next-kicker,
+[data-theme="dark"] #viewLearn .home-focus-hero .resume-session-badge {
+  color: #5eead4;
+  background: rgba(20, 184, 166, 0.16);
+}
+
+[data-theme="dark"] #viewLearn .daily-plan-card.home-bento-card {
+  background: linear-gradient(155deg, #1b2431 0%, #26221b 100%);
+  border-color: rgba(245, 158, 11, 0.24);
+}
+
+[data-theme="dark"] #viewLearn .toeic-home-banner.home-bento-card {
+  background: linear-gradient(155deg, #1a2433 0%, #17233a 100%);
+  border-color: rgba(96, 165, 250, 0.22);
+}
+
+[data-theme="dark"] #viewLearn .hsk-home-banner.home-bento-card {
+  background: linear-gradient(155deg, #1f2230 0%, #2d1b22 100%);
+  border-color: rgba(248, 113, 113, 0.22);
+}
+
+[data-theme="dark"] .coach-icon-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(148, 163, 184, 0.2);
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .coach-icon-btn.is-primary {
+  background: rgba(20, 184, 166, 0.16);
+  border-color: rgba(45, 212, 191, 0.3);
+  color: #5eead4;
+}
+
+[data-theme="dark"] #viewLearn .unit-summary-card.is-clean-card,
+[data-theme="dark"] .quick-hub-item {
+  background: rgba(255, 255, 255, 0.035);
+  border-color: rgba(148, 163, 184, 0.14);
+}
+
+[data-theme="dark"] #viewLearn .unit-summary-card.is-clean-card:hover,
+[data-theme="dark"] .quick-hub-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+[data-theme="dark"] #viewLearn .unit-clean-pill {
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] #viewLearn .unit-clean-bar {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+[data-theme="dark"] #viewLearn .unit-clean-study-link {
+  color: #5eead4;
+}
+
+/* Responsive Clean Flow (Tablet & Mobile) */
+@media (max-width: 960px) {
+  #viewLearn .learn-grid {
+    gap: 12px;
+  }
+
+  #viewLearn .hud-goal-card {
+    order: 1;
+  }
+
+  #viewLearn .assistant-hero-card.baklae-coach-strip {
+    order: 2;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    gap: 10px 12px;
+  }
+
+  #viewLearn .baklae-coach-strip .hero-icon-actions {
+    width: 100%;
+    justify-content: flex-start;
+    padding-top: 2px;
+  }
+
+  #viewLearn .home-focus-hero {
+    order: 3;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+    gap: 12px;
+  }
+
+  #viewLearn .home-focus-hero .guided-next-actions,
+  #viewLearn .home-focus-hero .resume-session-actions {
+    flex-direction: row;
+    min-width: 0;
+  }
+
+  #viewLearn .home-focus-hero .btn-primary {
+    flex: 1;
+  }
+
+  #viewLearn .home-bento-row {
+    order: 4;
+    width: 100%;
+  }
+
+  #viewLearn .units-section-head {
+    order: 5;
+    width: 100%;
+  }
+
+  #viewLearn .units-filter-bar {
+    order: 6;
+    width: 100%;
+  }
+
+  #viewLearn .units-container {
+    order: 7;
+    width: 100%;
+  }
+
+  #viewLearn .quick-hub-card {
+    order: 8;
+    width: 100%;
+  }
+
+  #viewLearn .quests-card {
+    order: 9;
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .home-bento-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  #viewLearn .track-group-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #viewLearn .baklae-coach-strip .baklae-avatar-box {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+  }
+
+  .coach-icon-btn {
+    height: 32px;
+    padding: 0 9px;
+    font-size: 0.74rem;
+  }
+}
