@@ -17260,3 +17260,133 @@ button,
     max-width: 268px;
   }
 }
+
+/* ==========================================================================
+   V113 Mobile Polish for 4 Flagship Studio Modes & Home Quick Hub
+   ========================================================================== */
+.rp-options-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rp-toggle-opts-btn {
+  border: 1px solid var(--border-light);
+  background: var(--bg-soft);
+  color: var(--green-text);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.rp-blind-hint {
+  font-size: 0.82rem;
+  text-align: center;
+  padding: 10px 8px;
+  border-radius: 10px;
+  background: var(--bg-soft);
+}
+
+.rp-mic-note {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--bg-red-soft);
+  border: 1px solid rgba(220, 38, 38, 0.3);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.sh-compare-bar {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.sh-compare-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.sh-compare-btns .btn {
+  min-height: 36px;
+  justify-content: center;
+}
+
+.ns-deck-stage {
+  overflow: hidden;
+  padding: 4px 2px 6px;
+}
+
+.hanzi-filter-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.hanzi-filter-btn {
+  flex: 0 0 auto;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.hanzi-filter-btn.is-active {
+  background: var(--bg-green-soft);
+  border-color: var(--green);
+  color: var(--green-text);
+}
+
+@media (max-width: 980px) {
+  #viewLearn .quick-hub-item .qhi-text strong {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 680px) {
+  .hanzi-mode-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hanzi-mode-row .fable-mode-btn {
+    padding: 6px 6px;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  .hanzi-actions-row .btn {
+    font-size: 0.76rem;
+    white-space: nowrap;
+    padding: 0 6px;
+  }
+
+  .rp-chat-stage {
+    max-height: 245px;
+  }
+
+  .rp-reply-dock {
+    padding: 11px 12px;
+    gap: 8px;
+  }
+
+  .rp-opt-btn {
+    padding: 8px 10px;
+  }
+
+  .sh-stage-card {
+    padding: 13px;
+    gap: 8px;
+  }
+}

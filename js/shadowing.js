@@ -8,6 +8,7 @@
   var activePack = null;
   var curIdx = 0;
   var isSlow = false;
+  var showThai = true;
   var abLoopOn = false;
   var isPlayingNative = false;
   var currentAudio = null;
@@ -514,9 +515,11 @@
 
     var compareHtml = userAudioUrl
       ? '<div class="sh-compare-bar">' +
-          '<button type="button" class="btn btn-primary btn-xs" id="btnShPlayCompare">ฟังเทียบ: เจ้าของภาษา &rarr; เสียงเรา</button>' +
-          '<button type="button" class="btn btn-outline btn-xs" id="btnShPlayMine">ฟังเสียงเราอย่างเดียว</button>' +
-          '<span class="sh-compare-note" id="shCompareStatus">อัดเสียงเรียบร้อยแล้ว</span>' +
+          '<div class="sh-compare-btns">' +
+            '<button type="button" class="btn btn-primary btn-xs" id="btnShPlayCompare">ฟังเทียบคู่</button>' +
+            '<button type="button" class="btn btn-outline btn-xs" id="btnShPlayMine">ฟังเสียงเรา</button>' +
+          "</div>" +
+          '<span class="sh-compare-note" id="shCompareStatus">อัดเสียงแล้ว — กดฟังเทียบกับเจ้าของภาษาได้เลย</span>' +
         "</div>"
       : "";
 
@@ -525,10 +528,10 @@
         '<div class="studio-topbar">' +
           '<button class="btn btn-outline btn-xs studio-back-btn" id="btnShBackHub" type="button">' +
             '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>' +
-            '<span>รวมชุดฝึก</span>' +
+            '<span>กลับ</span>' +
           "</button>" +
           '<strong class="studio-topbar-title">' + escapeHtml(activePack.titleTh) + "</strong>" +
-          '<span class="studio-counter">' + (curIdx + 1) + " / " + total + "</span>" +
+          '<button class="btn btn-outline btn-xs" id="btnShToggleTh" type="button">' + (showThai ? "ปิดแปล" : "เปิดแปล") + "</button>" +
         "</div>" +
 
         '<div class="sh-step-pills">' +
@@ -545,7 +548,7 @@
           "</div>" +
           '<p class="sh-main-line" id="shMainLine">' + buildKaraokeHtml(ln.text, timings) + "</p>" +
           (ln.pinyin ? '<p class="sh-pinyin">' + escapeHtml(ln.pinyin) + "</p>" : "") +
-          '<p class="sh-th">' + escapeHtml(ln.th) + "</p>" +
+          (showThai ? '<p class="sh-th">' + escapeHtml(ln.th) + "</p>" : "") +
           '<div class="sh-focus-tip"><strong>จุดเน้นการออกเสียง:</strong> ' + escapeHtml(ln.focus) + "</div>" +
 
           '<div class="sh-controls-grid">' +
@@ -573,6 +576,10 @@
     syncStudioUi();
 
     $("btnShBackHub").addEventListener("click", renderHub);
+    $("btnShToggleTh").addEventListener("click", function () {
+      showThai = !showThai;
+      renderStudio();
+    });
     $("btnShPlayNative").addEventListener("click", function () {
       if (isPlayingNative) {
         abLoopOn = false;

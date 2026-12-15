@@ -182,7 +182,7 @@
           '<div class="ns-summary-card">' +
             '<span class="studio-kicker">จบรอบแล้ว • +' + (score >= 7 ? 20 : 12) + " XP</span>" +
             '<h2>ตอบถูก ' + score + " / " + total + " ข้อ (" + pct + "%)</h2>" +
-            '<p class="muted">คอมโบต่อเนื่องสูงสุด ' + bestStreak + " การ์ดติด • ยิ่งเล่นบ่อยยิ่งจับทางประโยคธรรมชาติได้ไวขึ้น!</p>" +
+            '<p class="muted">คอมโบต่อเนื่องสูงสุด ' + bestStreak + " การ์ดติด • คลังทั้งหมด " + getCards(curLang).length + " การ์ด สุ่มเล่นได้ไม่ซ้ำ!</p>" +
             '<div class="rp-finish-actions">' +
               '<button type="button" class="btn btn-primary btn-sm" id="btnNsAgain">สุ่มเล่นรอบใหม่ (10 การ์ด)</button>' +
               '<button type="button" class="btn btn-outline btn-sm" id="btnNsHome2">กลับหน้าหลัก</button>' +
@@ -203,7 +203,7 @@
     if (!revealed) {
       stageHtml =
         '<div class="ns-deck-stage">' +
-          '<p class="ns-swipe-hint">ปัดขวา = เจ้าของภาษาพูดจริง &nbsp;|&nbsp; ปัดซ้าย = แปลตรงตัว/แข็งไป</p>' +
+          '<p class="ns-swipe-hint">&larr; แปลตรงตัว &nbsp;&bull;&nbsp; เจ้าของภาษาพูดจริง &rarr;</p>' +
           '<div class="ns-swipe-card" id="nsActiveCard">' +
             '<span class="ns-stamp ns-stamp-left" aria-hidden="true">แปลตรงตัว!</span>' +
             '<span class="ns-stamp ns-stamp-right" aria-hidden="true">พูดจริงเป๊ะ!</span>' +

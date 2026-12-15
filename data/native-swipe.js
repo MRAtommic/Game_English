@@ -148,6 +148,216 @@
       th: "กำลังเดินทางไปนะ!",
       explain: "ประโยคสั้นๆ ทรงพลัง 'I'm on my way!' ใช้แทน 'coming to arrive' ได้เลยครับ!"
     },
+    {
+      id: "ns-en-21", lang: "en", context: "อยากบอกว่า 'ขอโทษนะ ฉันทำผิดพลาดเอง'",
+      phrase: "My bad! I totally missed that.", isNative: true,
+      nativeUpgrade: "My bad! I totally missed that.",
+      th: "โทษที ฉันพลาดไปเองเต็มๆ เลย!",
+      explain: "'My bad!' เป็นวิธีรับผิดแบบเป็นกันเองที่เจ้าของภาษาใช้บ่อยสุดเวลาคุยกับเพื่อน/ทีม"
+    },
+    {
+      id: "ns-en-22", lang: "en", context: "อยากบอกว่า 'ฉันไม่มีเงินสดติดตัว'",
+      phrase: "I don't have money cash on body.", isNative: false,
+      nativeUpgrade: "I don't have any cash on me.",
+      th: "ฉันไม่ได้พกเงินสดติดตัวเลย",
+      explain: "ใช้ '...on me' แปลว่า 'ติดตัว' ห้ามแปลตรงตัวว่า 'on body' ครับ!"
+    },
+    {
+      id: "ns-en-23", lang: "en", context: "อยากบอกเพื่อนว่า 'ไม่เป็นไร เรื่องแค่นี้เอง'",
+      phrase: "Don't sweat it!", isNative: true,
+      nativeUpgrade: "Don't sweat it!",
+      th: "ไม่ต้องกังวลไปหรอก สบายมาก!",
+      explain: "'Don't sweat it' แปลตรงๆ คือไม่ต้องเหงื่อตก = ไม่ต้องเครียด ธรรมชาติสุดๆ!"
+    },
+    {
+      id: "ns-en-24", lang: "en", context: "อยากชวนเพื่อน 'ไปกินข้าวกันไหม?'",
+      phrase: "Do you want to eat meal with me?", isNative: false,
+      nativeUpgrade: "Wanna grab some food together?",
+      th: "ไปหาอะไรกินด้วยกันไหม?",
+      explain: "'eat meal' ฟังแข็งแบบตำรามากครับ เจ้าของภาษาใช้ 'grab some food / get dinner'"
+    },
+    {
+      id: "ns-en-25", lang: "en", context: "อยากบอกว่า 'ฉันจะติดต่อกลับไปนะ'",
+      phrase: "I'll get back to you soon!", isNative: true,
+      nativeUpgrade: "I'll get back to you soon!",
+      th: "เดี๋ยวฉันรีบติดต่อกลับไปนะ!",
+      explain: "'get back to someone' ใช้ได้ทั้งในอีเมลธุรกิจและแชตส่วนตัวเลยครับ!"
+    },
+    {
+      id: "ns-en-26", lang: "en", context: "อยากบอกว่า 'วันนี้อากาศร้อนมาก'",
+      phrase: "Today weather is very hot too much.", isNative: false,
+      nativeUpgrade: "It's boiling hot today!",
+      th: "วันนี้อากาศร้อนยังกับต้มน้ำเลย!",
+      explain: "ไม่ใช้ 'very ... too much' ซ้อนกันครับ ใช้ 'It's boiling / scorching hot' ปังมาก!"
+    },
+    {
+      id: "ns-en-27", lang: "en", context: "อยากบอกว่า 'ตัดสินใจได้แล้วตามนั้นเลย!'",
+      phrase: "Sounds like a plan!", isNative: true,
+      nativeUpgrade: "Sounds like a plan!",
+      th: "เยี่ยมเลย เอาตามแผนนั้นแหละ!",
+      explain: "ใช้ตอบตกลงนัดหมายกับเพื่อนหรือที่ทำงาน ฟังดูคล่องปรื๋อเหมือนอยู่เมืองนอก!"
+    },
+    {
+      id: "ns-en-28", lang: "en", context: "อยากบอกว่า 'ฉันเห็นด้วยกับเธอ 100%'",
+      phrase: "I am agree with you.", isNative: false,
+      nativeUpgrade: "I totally agree with you!",
+      th: "ฉันเห็นด้วยกับเธอเต็มที่เลย!",
+      explain: "จุดพลาดยอดฮิต! 'agree' เป็นคำกริยาอยู่แล้ว ห้ามใส่ 'am' นำหน้าเด็ดขาดครับ!"
+    },
+    {
+      id: "ns-en-29", lang: "en", context: "อยากบอกว่า 'ฉันกำลังจะนอนแล้วนะ'",
+      phrase: "I'm about to hit the hay.", isNative: true,
+      nativeUpgrade: "I'm about to hit the hay.",
+      th: "ฉันกำลังจะเข้านอนแล้วนะ",
+      explain: "'hit the hay / hit the sack' เป็นสำนวนเจ้าของภาษาที่น่ารักมาก แปลว่าไปนอน!"
+    },
+    {
+      id: "ns-en-30", lang: "en", context: "อยากบอกว่า 'ช่วยส่งไฟล์ให้ฉันหน่อย'",
+      phrase: "Please send me file for look.", isNative: false,
+      nativeUpgrade: "Could you send over the file for me to take a look?",
+      th: "รบกวนส่งไฟล์มาให้ผมดูหน่อยได้ไหมครับ?",
+      explain: "'take a look' = ขอดูหน่อย ใช้แทน 'for look' ที่แปลตรงตัวครับ!"
+    },
+    {
+      id: "ns-en-31", lang: "en", context: "อยากบอกว่า 'โชคดีนะ สู้ๆ!'",
+      phrase: "Break a leg!", isNative: true,
+      nativeUpgrade: "Break a leg!",
+      th: "ขอให้โชคดีนะ ทำได้เต็มที่เลย!",
+      explain: "ไม่ใช่แช่งให้ขาหักนะครับ! เป็นสำนวนฝรั่งแท้ใช้อวยพรก่อนขึ้นเวที/สอบ/สัมภาษณ์"
+    },
+    {
+      id: "ns-en-32", lang: "en", context: "อยากบอกว่า 'ฉันเพิ่งกินข้าวอิ่มมาก'",
+      phrase: "I am full stomach already.", isNative: false,
+      nativeUpgrade: "I'm completely stuffed!",
+      th: "ฉันอิ่มแปล้จนแทบเดินไม่ไหวแล้ว!",
+      explain: "ไม่ต้องเติม 'stomach' ครับ พูดแค่ 'I'm full' หรือแบบเจ้าของภาษา 'I'm stuffed!'"
+    },
+    {
+      id: "ns-en-33", lang: "en", context: "อยากบอกว่า 'เรื่องนี้ขึ้นอยู่กับเธอเลย'",
+      phrase: "It's completely up to you!", isNative: true,
+      nativeUpgrade: "It's completely up to you!",
+      th: "แล้วแต่เธอเลย ตามใจเธอเต็มที่!",
+      explain: "สั้น ชัด และเจ้าของภาษาพูดกันทุกวันครับ!"
+    },
+    {
+      id: "ns-en-34", lang: "en", context: "อยากถามฝรั่งว่า 'คุณอายุเท่าไหร่?'",
+      phrase: "How many years old are you?", isNative: false,
+      nativeUpgrade: "How old are you?",
+      th: "คุณอายุเท่าไหร่ครับ?",
+      explain: "ไม่ต้องใส่ 'many years' ครับ พูดสั้นๆ ว่า 'How old are you?' ถูกต้องเป๊ะ"
+    },
+    {
+      id: "ns-en-35", lang: "en", context: "อยากบอกว่า 'นึกชื่อไม่ออก ติดอยู่ที่ริมฝีปาก'",
+      phrase: "It's right on the tip of my tongue!", isNative: true,
+      nativeUpgrade: "It's right on the tip of my tongue!",
+      th: "ติดอยู่ที่ปลายลิ้นเลย นึกชื่อไม่ออก!",
+      explain: "สำนวนตรงกับภาษาไทยเป๊ะ ใช้บ่อยสุดๆ เวลาลืมชื่อคนหรือชื่อเพลง!"
+    },
+    {
+      id: "ns-en-36", lang: "en", context: "อยากบอกว่า 'ฉันไม่ค่อยสบาย'",
+      phrase: "My body is not comfortable.", isNative: false,
+      nativeUpgrade: "I'm feeling a bit under the weather.",
+      th: "ฉันรู้สึกไม่ค่อยสบายครั่นเนื้อครั่นตัว",
+      explain: "อย่าแปลตรงตัวว่า 'body not comfortable' ครับ ใช้ 'under the weather' คือสำนวนฝรั่งแท้!"
+    },
+    {
+      id: "ns-en-37", lang: "en", context: "อยากบอกว่า 'ขอบคุณนะ เธอช่วยชีวิตฉันไว้เลย'",
+      phrase: "You're a lifesaver!", isNative: true,
+      nativeUpgrade: "You're a lifesaver!",
+      th: "เธอคือผู้ช่วยชีวิตฉันเลย ขอบคุณมาก!",
+      explain: "ใช้ขอบคุณตอนเพื่อนช่วยแก้ปัญหาด่วนให้ ฟังแล้วปลื้มสุดๆ ครับ!"
+    },
+    {
+      id: "ns-en-38", lang: "en", context: "อยากบอกว่า 'ช่วยปิดแอร์หน่อยได้ไหม'",
+      phrase: "Can you close the air conditioner?", isNative: false,
+      nativeUpgrade: "Could you turn off the AC?",
+      th: "ช่วยปิดแอร์ให้หน่อยได้ไหม?",
+      explain: "ปิดเครื่องใช้ไฟฟ้าใช้ 'turn off / switch off' ครับ ไม่ใช้ 'close' และแอร์ฝรั่งเรียกสั้นๆ ว่า 'AC'!"
+    },
+    {
+      id: "ns-en-39", lang: "en", context: "อยากบอกว่า 'เรามาคุยเรื่องเดียวกันอยู่'",
+      phrase: "We're on the same page!", isNative: true,
+      nativeUpgrade: "We're on the same page!",
+      th: "เราเข้าใจตรงกันเป๊ะเลย!",
+      explain: "สำนวนออฟฟิศยอดฮิต แปลว่าเข้าใจตรงกันในทิศทางเดียวกัน"
+    },
+    {
+      id: "ns-en-40", lang: "en", context: "อยากบอกว่า 'ฉันแต่งงานกับเขาแล้ว'",
+      phrase: "I am married with him.", isNative: false,
+      nativeUpgrade: "I'm married to him.",
+      th: "ฉันแต่งงานกับเขาแล้ว",
+      explain: "จำแม่นๆ เลยครับ: married ใช้คู่กับ 'to' เสมอ ห้ามใช้ 'with'!"
+    },
+    {
+      id: "ns-en-41", lang: "en", context: "อยากบอกว่า 'ขอเลื่อนไปคราวหน้าก่อนนะ'",
+      phrase: "Can I take a rain check?", isNative: true,
+      nativeUpgrade: "Can I take a rain check?",
+      th: "ขอติดไว้เป็นคราวหน้าก่อนได้ไหม?",
+      explain: "วิธีขอเลื่อนนัดเพื่อนแบบสุภาพและเท่มากของเจ้าของภาษา!"
+    },
+    {
+      id: "ns-en-42", lang: "en", context: "อยากบอกว่า 'ขอบคุณที่แนะนำให้ฉันนะ'",
+      phrase: "Thank you for your advices.", isNative: false,
+      nativeUpgrade: "Thanks for the great advice!",
+      th: "ขอบคุณสำหรับคำแนะนำดีๆ นะ!",
+      explain: "'advice' เป็นคำนามนับไม่ได้ ห้ามเติม -s เด็ดขาดครับ!"
+    },
+    {
+      id: "ns-en-43", lang: "en", context: "อยากบอกว่า 'บอกฉันมาตรงๆ เลย ไม่ต้องอ้อมค้อม'",
+      phrase: "Cut to the chase!", isNative: true,
+      nativeUpgrade: "Cut to the chase!",
+      th: "เข้าเรื่องเลย ไม่ต้องอ้อมค้อม!",
+      explain: "สำนวนฮิตในหนังและที่ทำงาน แปลว่าตัดเข้าประเด็นสำคัญเลย"
+    },
+    {
+      id: "ns-en-44", lang: "en", context: "อยากบอกว่า 'ฉันกำลังรอเธออยู่'",
+      phrase: "I am waiting you here.", isNative: false,
+      nativeUpgrade: "I'm waiting for you here.",
+      th: "ฉันกำลังรอเธออยู่ตรงนี้นะ",
+      explain: "'wait' ต้องมี 'for' ตามหลังเสมอเมื่อมีกรรม (wait for you) ครับ!"
+    },
+    {
+      id: "ns-en-45", lang: "en", context: "อยากบอกว่า 'ไม่ได้เจอกันนาน ไว้มาอัปเดตชีวิตกัน!'",
+      phrase: "Let's catch up soon!", isNative: true,
+      nativeUpgrade: "Let's catch up soon!",
+      th: "ไว้รีบมานั่งคุยอัปเดตชีวิตกันนะ!",
+      explain: "ฝรั่งใช้ 'catch up' บ่อยมากเวลาชวนเพื่อนเก่ามาเจอกันครับ!"
+    },
+    {
+      id: "ns-en-46", lang: "en", context: "อยากบอกว่า 'ฉันชอบฟังเพลงมาก'",
+      phrase: "I like listen music very much.", isNative: false,
+      nativeUpgrade: "I love listening to music!",
+      th: "ฉันชอบฟังเพลงมากเลย!",
+      explain: "'listen' ต้องตามด้วย 'to' เสมอ (listening to music) และใช้ love จะสื่ออารมณ์ดีกว่า!"
+    },
+    {
+      id: "ns-en-47", lang: "en", context: "อยากบอกว่า 'เดี๋ยวฉันดูให้นะ ไม่ต้องห่วง'",
+      phrase: "I'll look into it right away!", isNative: true,
+      nativeUpgrade: "I'll look into it right away!",
+      th: "เดี๋ยวผมรีบตรวจสอบให้ทันทีเลยครับ!",
+      explain: "'look into' = ตรวจสอบ/สืบดูให้ เป็นประโยคทองในงานบริการและออฟฟิศ"
+    },
+    {
+      id: "ns-en-48", lang: "en", context: "อยากบอกว่า 'เธอพูดภาษาอังกฤษเก่งมาก'",
+      phrase: "You speak English very good.", isNative: false,
+      nativeUpgrade: "You speak English really well!",
+      th: "คุณพูดภาษาอังกฤษเก่งมากเลย!",
+      explain: "ขยายคำกริยา 'speak' ต้องใช้ adverb 'well' แทน 'good' ครับ!"
+    },
+    {
+      id: "ns-en-49", lang: "en", context: "อยากบอกว่า 'ฉันยังไม่แน่ใจ ขอดูอีกทีก่อน'",
+      phrase: "I'm still on the fence about it.", isNative: true,
+      nativeUpgrade: "I'm still on the fence about it.",
+      th: "ฉันยังลังเลตัดสินใจไม่ได้เลย",
+      explain: "'on the fence' = นั่งอยู่บนรั้วยังไม่เลือกฝั่ง (ยังลังเล) โคตรเจ้าของภาษา!"
+    },
+    {
+      id: "ns-en-50", lang: "en", context: "อยากบอกว่า 'บ้านฉันอยู่ใกล้ BTS'",
+      phrase: "My house is near to the station.", isNative: false,
+      nativeUpgrade: "My place is right next to the station.",
+      th: "บ้านฉันอยู่ติดกับสถานีรถไฟฟ้าเลย",
+      explain: "'near' ไม่ต้องใส่ 'to' ครับ (ใช้ near the station หรือ close to / next to)"
+    },
 
     // ======================== CHINESE (20 CARDS) ========================
     {
@@ -289,6 +499,216 @@
       nativeUpgrade: "你的中文说得太棒了！ (Nǐ de Zhōngwén shuō de tài bàng le!)",
       th: "เธอพูดภาษาจีนเก่งมากเลย!",
       explain: "'非常 (มาก)' ต้องวางหน้าคำคุณศัพท์ ห้ามวางไว้ข้างหลังแบบ 'ดีมาก' ในภาษาไทยครับ!"
+    },
+    {
+      id: "ns-zh-21", lang: "zh", context: "อยากบอกว่า 'ขำจะตายอยู่แล้ว ตลกมาก!'",
+      phrase: "哈哈，笑死我了！", pinyin: "Hāhā, xiàosǐ wǒ le!", isNative: true,
+      nativeUpgrade: "哈哈，笑死我了！ (Hāhā, xiàosǐ wǒ le!)",
+      th: "ฮ่าๆ ขำจะตายอยู่แล้ว!",
+      explain: "ประโยคฮิตติดปากคนจีนทุกวัยเวลาเจอเรื่องตลกมากๆ ครับ!"
+    },
+    {
+      id: "ns-zh-22", lang: "zh", context: "อยากบอกว่า 'ฉันชอบกินอาหารไทยมาก'",
+      phrase: "我喜欢吃泰国菜非常。", pinyin: "Wǒ xǐhuan chī Tàiguócài fēicháng.", isNative: false,
+      nativeUpgrade: "我非常喜欢吃泰国菜。 (Wǒ fēicháng xǐhuan chī Tàiguócài.)",
+      th: "ฉันชอบกินอาหารไทยมาก",
+      explain: "'非常' ต้องวางไว้หน้าคำกริยา '喜欢' เสมอครับ!"
+    },
+    {
+      id: "ns-zh-23", lang: "zh", context: "อยากชมเพื่อนว่า 'นายไว้ใจได้ พึ่งพาได้มาก'",
+      phrase: "你做事真靠谱！", pinyin: "Nǐ zuòshì zhēn kàopǔ!", isNative: true,
+      nativeUpgrade: "你做事真靠谱！ (Nǐ zuòshì zhēn kàopǔ!)",
+      th: "นายทำงานไว้ใจได้จริงๆ!",
+      explain: "'靠谱 (เข่าผู่)' เป็นคำชมยอดฮิตอันดับต้นๆ ของคนจีนยุคใหม่ครับ!"
+    },
+    {
+      id: "ns-zh-24", lang: "zh", context: "อยากบอกว่า 'วันนี้ฉันมีเรียน 3 วิชา'",
+      phrase: "我今天有上课三个。", pinyin: "Wǒ jīntiān yǒu shàngkè sān gè.", isNative: false,
+      nativeUpgrade: "我今天有三节课。 (Wǒ jīntiān yǒu sān jié kè.)",
+      th: "วันนี้ฉันมีเรียน 3 คาบ",
+      explain: "จำนวน + ลักษณนาม (三节) ต้องวางหน้าคำนาม (课) เสมอ ห้ามวางไว้ข้างหลังแบบไทยครับ!"
+    },
+    {
+      id: "ns-zh-25", lang: "zh", context: "อยากบอกว่า 'แล้วแต่นายเลย ฉันได้หมด'",
+      phrase: "随便吧，我都行！", pinyin: "Suíbiàn ba, wǒ dōu xíng!", isNative: true,
+      nativeUpgrade: "随便吧，我都行！ (Suíbiàn ba, wǒ dōu xíng!)",
+      th: "ตามสบายเลย ฉันยังไงก็ได้หมด!",
+      explain: "'我都行 (หวั่ว โตว สิง)' เป็นธรรมชาติและฟังดูเป็นกันเองกว่า '都可以' เยอะ!"
+    },
+    {
+      id: "ns-zh-26", lang: "zh", context: "อยากบอกว่า 'ฉันรู้จักเขา 5 ปีแล้ว'",
+      phrase: "我认识他五年了已经。", pinyin: "Wǒ rènshi tā wǔ nián le yǐjīng.", isNative: false,
+      nativeUpgrade: "我已经认识他五年了。 (Wǒ yǐjīng rènshi tā wǔ nián le.)",
+      th: "ฉันรู้จักเขามา 5 ปีแล้ว",
+      explain: "คำว่า '已经' (แล้ว) ต้องวางหน้ากริยา '认识' ครับ!"
+    },
+    {
+      id: "ns-zh-27", lang: "zh", context: "อยากบอกว่า 'นัดแล้วห้ามเบี้ยวนะ เจอกันแน่นอน!'",
+      phrase: "咱们不见不散！", pinyin: "Zánmen bújiànbúsàn!", isNative: true,
+      nativeUpgrade: "咱们不见不散！ (Zánmen bújiànbúsàn!)",
+      th: "พวกเราเจอกันแน่นอน ห้ามเบี้ยวนะ!",
+      explain: "สำนวน 4 พยางค์ที่ใช้บ่อยมากตอนปิดท้ายการนัดเจอเพื่อนจีน!"
+    },
+    {
+      id: "ns-zh-28", lang: "zh", context: "อยากบอกว่า 'ช่วยฉันเปิดไฟหน่อย'",
+      phrase: "帮我打开电灯一下。", pinyin: "Bāng wǒ dǎkāi diàndēng yíxià.", isNative: false,
+      nativeUpgrade: "麻烦帮我开一下灯。 (Máfan bāng wǒ kāi yíxià dēng.)",
+      th: "รบกวนช่วยเปิดไฟให้หน่อยครับ",
+      explain: "'一下' ต้องวางคั่นระหว่างกริยากับกรรม (开一下灯) จะเป็นธรรมชาติเหมือนคนจีนแท้!"
+    },
+    {
+      id: "ns-zh-29", lang: "zh", context: "อยากบอกว่า 'ไม่เป็นไรหรอก คิดซะว่าฟาดเคราะห์'",
+      phrase: "算了吧，别往心里去！", pinyin: "Suànle ba, bié wǎng xīnlǐ qù!", isNative: true,
+      nativeUpgrade: "算了吧，别往心里去！ (Suànle ba, bié wǎng xīnlǐ qù!)",
+      th: "ช่างเถอะ อย่าเก็บมาคิดมากเลย!",
+      explain: "'别往心里去' = อย่าเก็บไปใส่ใจ เป็นคำปลอบใจที่อบอุ่นสไตล์จีนแท้!"
+    },
+    {
+      id: "ns-zh-30", lang: "zh", context: "อยากบอกว่า 'โทรศัพท์ของฉันสีดำ'",
+      phrase: "我的手机黑色的。", pinyin: "Wǒ de shǒujī hēisè de.", isNative: false,
+      nativeUpgrade: "我的手机是黑色的。 (Wǒ de shǒujī shì hēisè de.)",
+      th: "มือถือของฉันเป็นสีดำ",
+      explain: "บอกสีหรือลักษณะด้วยโครงสร้าง '是...的' ต้องมี '是' ด้วยครับ!"
+    },
+    {
+      id: "ns-zh-31", lang: "zh", context: "อยากบอกว่า 'ขอบคุณมาก ช่วยได้เยอะเลย!'",
+      phrase: "太给力了，帮大忙了！", pinyin: "Tài gěilì le, bāng dàmáng le!", isNative: true,
+      nativeUpgrade: "太给力了，帮大忙了！ (Tài gěilì le, bāng dàmáng le!)",
+      th: "สุดยอดมากเลย ช่วยไว้ได้เยอะจริงๆ!",
+      explain: "'给力 (เก่ยลี่)' = เจ๋ง/ทรงพลังมาก คำพูดวัยรุ่นและคนทำงานจีนใช้ทุกวัน!"
+    },
+    {
+      id: "ns-zh-32", lang: "zh", context: "อยากบอกว่า 'ฉันสูงกว่าน้องชาย'",
+      phrase: "我很高比弟弟。", pinyin: "Wǒ hěn gāo bǐ dìdi.", isNative: false,
+      nativeUpgrade: "我比弟弟高。 (Wǒ bǐ dìdi gāo.)",
+      th: "ฉันสูงกว่าน้องชาย",
+      explain: "ประโยคเปรียบเทียบจีนต้องใช้โครงสร้าง 'A 比 B + คุณศัพท์' และห้ามใส่ '很' หน้าคุณศัพท์ครับ!"
+    },
+    {
+      id: "ns-zh-33", lang: "zh", context: "อยากบอกว่า 'เดี๋ยวฉันไปถึงในอีก 10 นาที'",
+      phrase: "马上到，还有十分钟！", pinyin: "Mǎshàng dào, hái yǒu shí fēnzhōng!", isNative: true,
+      nativeUpgrade: "马上到，还有十分钟！ (Mǎshàng dào, hái yǒu shí fēnzhōng!)",
+      th: "ใกล้ถึงแล้ว อีกสิบนาทีนะ!",
+      explain: "'马上到' (กำลังจะถึงเดี๋ยวนี้) ประโยคแชตที่คนจีนพิมพ์ส่งกันทุกวัน!"
+    },
+    {
+      id: "ns-zh-34", lang: "zh", context: "อยากบอกว่า 'ฉันอยากดื่มน้ำเย็น'",
+      phrase: "我想喝水冰。", pinyin: "Wǒ xiǎng hē shuǐ bīng.", isNative: false,
+      nativeUpgrade: "我想喝冰水。 (Wǒ xiǎng hē bīngshuǐ.)",
+      th: "ฉันอยากดื่มน้ำเย็น",
+      explain: "คำขยาย (冰 = เย็น) ต้องวางไว้หน้าคำนาม (水 = น้ำ) เสมอครับ ตรงข้ามกับภาษาไทย!"
+    },
+    {
+      id: "ns-zh-35", lang: "zh", context: "อยากบอกว่า 'เสียดายจัง พลาดไปนิดเดียว!'",
+      phrase: "真可惜，差一点儿就成功了！", pinyin: "Zhēn kěxī, chàyìdiǎnr jiù chénggōng le!", isNative: true,
+      nativeUpgrade: "真可惜，差一点儿就成功了！ (Zhēn kěxī, chàyìdiǎnr jiù chénggōng le!)",
+      th: "น่าเสียดายจัง เกือบสำเร็จแล้วเชียว!",
+      explain: "'差一点儿 (ช่าอี้เตี๋ยร์)' = เกือบจะ... ใช้ได้บ่อยมากในชีวิตจริง!"
+    },
+    {
+      id: "ns-zh-36", lang: "zh", context: "อยากบอกว่า 'พรุ่งนี้ตอน 8 โมงเช้าเจอกัน'",
+      phrase: "我们见面明天早上八点。", pinyin: "Wǒmen jiànmiàn míngtiān zǎoshang bā diǎn.", isNative: false,
+      nativeUpgrade: "我们明天早上八点见。 (Wǒmen míngtiān zǎoshang bā diǎn jiàn.)",
+      th: "พรุ่งนี้แปดโมงเช้าเจอกันนะ",
+      explain: "เวลา (明天早上八点) ต้องวางหน้ากริยา (见) เสมอในภาษาจีนครับ!"
+    },
+    {
+      id: "ns-zh-37", lang: "zh", context: "อยากบอกว่า 'มื้อนี้เรามาหารกันนะ'",
+      phrase: "这顿饭咱们AA制吧！", pinyin: "Zhè dùn fàn zánmen AA zhì ba!", isNative: true,
+      nativeUpgrade: "这顿饭咱们AA制吧！ (Zhè dùn fàn zánmen AA zhì ba!)",
+      th: "มื้อนี้เราหารกันนะ!",
+      explain: "คำว่า AA (หารค่าอาหารเท่าๆ กัน) คนจีนใช้กันทั้งประเทศเลยครับ!"
+    },
+    {
+      id: "ns-zh-38", lang: "zh", context: "อยากบอกว่า 'ฉันไปเมืองจีนมาแล้ว 2 ครั้ง'",
+      phrase: "我去中国两次了已经。", pinyin: "Wǒ qù Zhōngguó liǎng cì le yǐjīng.", isNative: false,
+      nativeUpgrade: "我去过两次中国。 (Wǒ qùguo liǎng cì Zhōngguó.)",
+      th: "ฉันเคยไปเมืองจีนมาแล้วสองครั้ง",
+      explain: "เล่าประสบการณ์ใช้ '过 (guo)' หลังกริยา และวางจำนวนครั้ง (两次) ไว้หน้าชื่อประเทศครับ!"
+    },
+    {
+      id: "ns-zh-39", lang: "zh", context: "อยากบอกว่า 'อ๋อ เข้าใจแจ่มแจ้งเลย!'",
+      phrase: "原来如此，我懂了！", pinyin: "Yuánlái rúcǐ, wǒ dǒng le!", isNative: true,
+      nativeUpgrade: "原来如此，我懂了！ (Yuánlái rúcǐ, wǒ dǒng le!)",
+      th: "ที่แท้เป็นอย่างนี้นี่เอง ฉันเข้าใจแล้ว!",
+      explain: "'原来如此 (หยวนไหล หรูฉื่อ)' ฟังดูฉลาดและเป็นธรรมชาติมากเวลาเพิ่งถึงบางอ้อ!"
+    },
+    {
+      id: "ns-zh-40", lang: "zh", context: "อยากบอกว่า 'ขอถามหน่อย ห้องน้ำอยู่ไหน'",
+      phrase: "问一下，厕所哪里在？", pinyin: "Wèn yíxià, cèsuǒ nǎlǐ zài?", isNative: false,
+      nativeUpgrade: "请问洗手间在哪里？ (Qǐngwèn xǐshǒujiān zài nǎlǐ?)",
+      th: "ขอถามหน่อยครับ ห้องน้ำอยู่ที่ไหนครับ?",
+      explain: "ใช้ '洗手间 (ห้องล้างมือ/ห้องน้ำ)' สุภาพกว่า 厕所 และต้องเรียงเป็น '在哪里' ครับ!"
+    },
+    {
+      id: "ns-zh-41", lang: "zh", context: "อยากบอกว่า 'ไว้โอกาสหน้าค่อยว่ากันนะ'",
+      phrase: "改天再约，回见！", pinyin: "Gǎitiān zài yuē, huíjiàn!", isNative: true,
+      nativeUpgrade: "改天再约，回见！ (Gǎitiān zài yuē, huíjiàn!)",
+      th: "วันหลังค่อยนัดกันใหม่นะ แล้วเจอกัน!",
+      explain: "'改天再约' + '回见' เป็นคำบอกลาสไตล์เพื่อนสนิทในปักกิ่ง/เซี่ยงไฮ้เลย!"
+    },
+    {
+      id: "ns-zh-42", lang: "zh", context: "อยากบอกว่า 'ฉันฟังภาษาจีนไม่ค่อยออก'",
+      phrase: "我听中文不明白。", pinyin: "Wǒ tīng Zhōngwén bù míngbai.", isNative: false,
+      nativeUpgrade: "我有点儿听不懂中文。 (Wǒ yǒudiǎnr tīng bù dǒng Zhōngwén.)",
+      th: "ฉันฟังภาษาจีนไม่ค่อยเข้าใจ",
+      explain: "ฟังไม่เข้าใจต้องใช้โครงสร้างผลลัพธ์ '听不懂 (ทิง ปู้ ต่ง)' ครับ!"
+    },
+    {
+      id: "ns-zh-43", lang: "zh", context: "อยากบอกว่า 'สู้ๆ นะ เธอทำได้อยู่แล้ว!'",
+      phrase: "加油，你一定行的！", pinyin: "Jiāyóu, nǐ yídìng xíng de!", isNative: true,
+      nativeUpgrade: "加油，你一定行的！ (Jiāyóu, nǐ yídìng xíng de!)",
+      th: "สู้ๆ นะ เธอทำได้แน่นอน!",
+      explain: "'行 (สิง = ทำได้/ผ่านฉลุย)' คู่กับ '加油' ให้กำลังใจได้ทรงพลังมาก!"
+    },
+    {
+      id: "ns-zh-44", lang: "zh", context: "อยากบอกว่า 'เสื้อตัวนี้ราคาถูกมาก'",
+      phrase: "这件衣服很便宜的价钱。", pinyin: "Zhè jiàn yīfu hěn piányi de jiàqián.", isNative: false,
+      nativeUpgrade: "这件衣服性价比真高！ (Zhè jiàn yīfu xìngjiàbǐ zhēn gāo!)",
+      th: "เสื้อตัวนี้คุ้มค่าราคาสุดๆ!",
+      explain: "'性价比高 (ซิ่งเจี้ยปี่ เกา = คุ้มค่าเกินราคา)' คำพูดเจ้าของภาษาที่คนจีนใช้บ่อยมาก!"
+    },
+    {
+      id: "ns-zh-45", lang: "zh", context: "อยากบอกว่า 'เพิ่งนึกขึ้นได้พอดีเลย!'",
+      phrase: "对了，我刚想起来一件事！", pinyin: "Duìle, wǒ gāng xiǎng qǐlái yí jiàn shì!", isNative: true,
+      nativeUpgrade: "对了，我刚想起来一件事！ (Duìle, wǒ gāng xiǎng qǐlái yí jiàn shì!)",
+      th: "เออใช่ ฉันเพิ่งนึกเรื่องนึงขึ้นมาได้พอดี!",
+      explain: "ขึ้นต้นด้วย '对了 (ตุ้ยเลอ = เออใช่!)' เชื่อมเปลี่ยนเรื่องคุยได้โคตรลื่น!"
+    },
+    {
+      id: "ns-zh-46", lang: "zh", context: "อยากบอกว่า 'ฉันกำลังดูหนังอยู่'",
+      phrase: "我正在看电影了。", pinyin: "Wǒ zhèngzài kàn diànyǐng le.", isNative: false,
+      nativeUpgrade: "我正在看电影呢！ (Wǒ zhèngzài kàn diànyǐng ne!)",
+      th: "ฉันกำลังดูหนังอยู่เลย!",
+      explain: "กำลังทำอะไรอยู่ (正在...) ให้ปิดท้ายด้วย '呢 (ne)' ไม่ใช่ '了 (le)' ครับ!"
+    },
+    {
+      id: "ns-zh-47", lang: "zh", context: "อยากบอกว่า 'ไม่เป็นไรหรอก เรื่องเล็กน้อยอย่าคิดมาก'",
+      phrase: "多大点事儿，别放在心上！", pinyin: "Duō dà diǎn shìr, bié fàng zài xīnshang!", isNative: true,
+      nativeUpgrade: "多大点事儿，别放在心上！ (Duō dà diǎn shìr, bié fàng zài xīnshang!)",
+      th: "เรื่องจิ๊บๆ เอง อย่าเก็บมาคิดมากเลย!",
+      explain: "สำนวนปลอบใจระดับเจ้าของภาษาตัวจริง ฟังแล้วโล่งใจทันที!"
+    },
+    {
+      id: "ns-zh-48", lang: "zh", context: "อยากบอกว่า 'ช่วยส่งรูปให้ฉันหน่อย'",
+      phrase: "帮我送照片给我。", pinyin: "Bāng wǒ sòng zhàopiàn gěi wǒ.", isNative: false,
+      nativeUpgrade: "麻烦把照片发给我一下。 (Máfan bǎ zhàopiàn fā gěi wǒ yíxià.)",
+      th: "รบกวนช่วยส่งรูปมาให้ฉันหน่อยนะ",
+      explain: "ส่งไฟล์/รูปทางมือถือใช้ '发 (fā)' ครับ ไม่ใช่ '送 (ให้เป็นของขวัญ/ไปส่งคน)'!"
+    },
+    {
+      id: "ns-zh-49", lang: "zh", context: "อยากบอกว่า 'อร่อยจนหยุดกินไม่ได้!'",
+      phrase: "太好吃了，根本停不下来！", pinyin: "Tài hǎochī le, gēnběn tíng bù xiàlái!", isNative: true,
+      nativeUpgrade: "太好吃了，根本停不下来！ (Tài hǎochī le, gēnběn tíng bù xiàlái!)",
+      th: "อร่อยมากจนหยุดกินไม่ได้เลย!",
+      explain: "'根本停不下来 (หยุดไม่ได้เลยจริงๆ)' คำฮิตที่คนจีนชอบใช้รีวิวของอร่อย!"
+    },
+    {
+      id: "ns-zh-50", lang: "zh", context: "อยากบอกว่า 'ฉันลืมเอาพาสปอร์ตมา'",
+      phrase: "我忘记带护照在酒店。", pinyin: "Wǒ wàngjì dài hùzhào zài jiǔdiàn.", isNative: false,
+      nativeUpgrade: "我把护照落在酒店了！ (Wǒ bǎ hùzhào là zài jiǔdiàn le!)",
+      th: "ฉันลืมพาสปอร์ตทิ้งไว้ที่โรงแรม!",
+      explain: "ลืมของไว้ที่ไหนต้องใช้ '把 + ของ + 落(là) + 在 + สถานที่' เป๊ะเหมือนคนจีนแท้ 100%!"
     }
   ];
 })();

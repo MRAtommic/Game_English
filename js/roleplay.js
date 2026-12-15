@@ -10,6 +10,7 @@
   var totalScore = 0;
   var completedCount = 0;
   var showHelp = true;
+  var showOptionsPanel = true;
   var currentAudio = null;
   var recognition = null;
   var isListening = false;
@@ -106,20 +107,46 @@
     return s.replace(/[^a-z0-9\s']/g, " ").replace(/\s+/g, " ").trim();
   }
 
+  var EN_STOPWORDS = {
+    a: 1, an: 1, the: 1, i: 1, me: 1, my: 1, you: 1, your: 1, it: 1, is: 1, am: 1, are: 1,
+    to: 1, of: 1, in: 1, on: 1, at: 1, for: 1, and: 1, or: 1, be: 1, do: 1, that: 1, this: 1,
+    so: 1, very: 1, just: 1, with: 1
+  };
+  var ZH_STOPCHARS = {
+    "的": 1, "了": 1, "我": 1, "你": 1, "您": 1, "他": 1, "她": 1, "们": 1,
+    "是": 1, "在": 1, "吧": 1, "呀": 1, "啊": 1, "呢": 1, "吗": 1, "就": 1, "也": 1, "都": 1
+  };
+
   function scoreSpokenAgainstOptions(spoken, options, lang) {
     var normSpoken = normalizeText(spoken, lang);
-    if (!normSpoken) return { bestOpt: options[0], pct: 0 };
-    var bestPct = -1;
+    if (!normSpoken) return { bestOpt: options[0], pct: 0, passed: false, keywordHits: 0 };
+
+    // Reject pure numbers/gibberish unless an option actually contains those digits
+    var isPureDigits = /^\d+$/.test(normSpoken.replace(/\s+/g, ""));
+    var bestPct = 0;
+    var bestKwHits = 0;
     var bestOpt = options[0];
 
     options.forEach(function (opt) {
       var normTarget = normalizeText(opt.text, lang);
       if (!normTarget) return;
+      if (isPureDigits && normTarget.indexOf(normSpoken.replace(/\s+/g, "")) === -1) return;
+
       var pct = 0;
+      var kwHits = 0;
+      var kwTotal = 0;
+
       if (lang === "zh") {
         var chars = normTarget.split("");
         var hits = 0;
+        var seen = {};
         chars.forEach(function (c) {
+          var isContent = !ZH_STOPCHARS[c];
+          if (isContent && !seen[c]) {
+            seen[c] = true;
+            kwTotal++;
+            if (normSpoken.indexOf(c) !== -1) kwHits++;
+          }
           if (normSpoken.indexOf(c) !== -1) hits++;
         });
         pct = Math.round((hits / Math.max(1, chars.length)) * 100);
@@ -127,18 +154,38 @@
         var words = normTarget.split(" ").filter(Boolean);
         var spokenSet = normSpoken.split(" ");
         var matched = 0;
+        var seenW = {};
         words.forEach(function (w) {
+          var isContent = w.length >= 2 && !EN_STOPWORDS[w];
+          if (isContent && !seenW[w]) {
+            seenW[w] = true;
+            kwTotal++;
+            if (spokenSet.indexOf(w) !== -1) kwHits++;
+          }
           if (spokenSet.indexOf(w) !== -1) matched++;
         });
         pct = Math.round((matched / Math.max(1, words.length)) * 100);
       }
-      if (pct > bestPct) {
+
+      if (pct > bestPct || (pct === bestPct && kwHits > bestKwHits)) {
         bestPct = pct;
+        bestKwHits = kwHits;
         bestOpt = opt;
       }
     });
 
-    return { bestOpt: bestOpt, pct: Math.max(40, Math.min(100, bestPct)) };
+    // Strict relevance gate: must actually match meaningful words from the task, NEVER pass random nonsense like "1234"!
+    var minKw = lang === "zh" ? 2 : 2;
+    var shortOption = normalizeText(bestOpt.text, lang).replace(/\s+/g, "").length <= (lang === "zh" ? 4 : 14);
+    if (shortOption) minKw = 1;
+    var passed = bestPct >= 45 && bestKwHits >= minKw;
+
+    return {
+      bestOpt: bestOpt,
+      pct: Math.max(0, Math.min(100, bestPct)),
+      passed: passed,
+      keywordHits: bestKwHits
+    };
   }
 
   function renderHub() {
@@ -307,6 +354,16 @@
       var spoken = (ev.results && ev.results[0] && ev.results[0][0]) ? ev.results[0][0].transcript : "";
       var turn = activeScenario.turns[curTurnIdx];
       var match = scoreSpokenAgainstOptions(spoken, turn.options, activeScenario.lang);
+      if (!match.passed) {
+        if (window.LINGO_AUDIO && window.LINGO_AUDIO.playWrong) {
+          window.LINGO_AUDIO.playWrong();
+        }
+        lastMicResult = {
+          error: 'ยังไม่ตรงกับสถานการณ์ครับ (ความตรง ' + match.pct + '%) — ระบบได้ยินว่า "' + spoken + '" ลองพูดให้ตรงภารกิจ "' + turn.goalTh + '" หรือกดฟังตัวอย่างก่อนพูดใหม่นะครับ!'
+        };
+        renderSession();
+        return;
+      }
       submitUserReply(match.bestOpt, spoken, match.pct);
     };
     rec.onerror = function (ev) {
@@ -396,8 +453,11 @@
             "</button>" +
           "</div>" +
           (lastMicResult && lastMicResult.error ? '<p class="rp-mic-note">' + escapeHtml(lastMicResult.error) + "</p>" : "") +
-          '<div class="rp-options-head"><span>หรือแตะเลือกสไตล์คำตอบ (กดลำโพงเพื่อฟังก่อนพูดได้)</span></div>' +
-          '<div class="rp-options-list">' +
+          '<div class="rp-options-head">' +
+            '<span>หรือแตะเลือกสไตล์คำตอบ</span>' +
+            '<button type="button" class="rp-toggle-opts-btn" id="btnRpToggleOpts">' + (showOptionsPanel ? "ซ่อนโพย (ฝึกพูดเอง)" : "ดูตัวเลือก 3 สไตล์") + "</button>" +
+          "</div>" +
+          (showOptionsPanel ? '<div class="rp-options-list">' +
             curTurn.options.map(function (opt, idx) {
               return (
                 '<div class="rp-opt-row">' +
@@ -413,7 +473,7 @@
                 "</div>"
               );
             }).join("") +
-          "</div>" +
+          "</div>" : '<p class="rp-blind-hint muted">ซ่อนโพยอยู่ — ลองกดไมค์พูดโต้ตอบตามภารกิจด้านบนได้เลยครับ!</p>') +
         "</div>";
     }
 
@@ -422,10 +482,10 @@
         '<div class="studio-topbar">' +
           '<button class="btn btn-outline btn-xs studio-back-btn" id="btnRpBackHub" type="button">' +
             '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>' +
-            '<span>รวมสถานการณ์</span>' +
+            '<span>กลับ</span>' +
           "</button>" +
           '<strong class="studio-topbar-title">' + escapeHtml(activeScenario.titleTh) + "</strong>" +
-          '<button class="btn btn-outline btn-xs" id="btnRpToggleHelp" type="button">' + (showHelp ? "ซ่อนคำแปล" : "แสดงคำแปล") + "</button>" +
+          '<button class="btn btn-outline btn-xs" id="btnRpToggleHelp" type="button">' + (showHelp ? "ปิดแปล" : "เปิดแปล") + "</button>" +
         "</div>" +
         '<div class="studio-progress-bar"><div class="studio-progress-fill" style="width:' + pct + '%"></div></div>' +
         '<div class="rp-chat-stage" id="rpChatStage">' + chatHtml + "</div>" +
@@ -453,6 +513,13 @@
       $("btnRpReplay").addEventListener("click", function () { startScenario(activeScenario.id); });
       $("btnRpDoneHub").addEventListener("click", renderHub);
     } else if (curTurn) {
+      var toggleOptsBtn = $("btnRpToggleOpts");
+      if (toggleOptsBtn) {
+        toggleOptsBtn.addEventListener("click", function () {
+          showOptionsPanel = !showOptionsPanel;
+          renderSession(finalAvg, xpAwarded);
+        });
+      }
       var micBtn = $("btnRpMic");
       if (micBtn) {
         micBtn.addEventListener("click", function () {

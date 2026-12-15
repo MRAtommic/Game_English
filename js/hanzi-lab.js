@@ -6,6 +6,7 @@
   // and true geometric stroke-order & direction validation!
   var hooks = null;
   var curIdx = 0;
+  var activeGroup = "all";
   var completedStrokes = 0;
   var quizBlindMode = false;
   var isDrawing = false;
@@ -437,15 +438,22 @@
     renderLab();
   }
 
+  function getFilteredChars() {
+    var all = getChars();
+    if (activeGroup === "all") return all;
+    return all.filter(function (c) { return c.group === activeGroup; });
+  }
+
   function renderLab() {
     stopAnimations();
     var root = $("hanziLabRoot");
     if (!root) return;
-    var chars = getChars();
-    if (!chars.length) return;
-    var item = chars[curIdx] || chars[0];
+    var allChars = getChars();
+    var visibleChars = getFilteredChars();
+    if (!allChars.length) return;
+    var item = allChars[curIdx] || allChars[0];
     var mastery = loadMastery();
-    var masteredCount = chars.filter(function (c) { return mastery[c.char]; }).length;
+    var masteredCount = allChars.filter(function (c) { return mastery[c.char]; }).length;
     var isDone = completedStrokes >= item.strokes.length;
 
     root.innerHTML =
@@ -455,14 +463,22 @@
             '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>' +
             '<span>หน้าหลัก</span>' +
           "</button>" +
-          '<strong class="studio-topbar-title">ฝึกเขียนอักษรจีน (笔顺)</strong>' +
-          '<span class="studio-counter">คัดผ่าน ' + masteredCount + "/" + chars.length + "</span>" +
+          '<strong class="studio-topbar-title">คัดอักษรจีน (40 ตัว)</strong>' +
+          '<span class="studio-counter">ผ่าน ' + masteredCount + "/" + allChars.length + "</span>" +
+        "</div>" +
+
+        '<div class="hanzi-filter-row" role="group" aria-label="หมวดอักษรจีน">' +
+          '<button type="button" class="hanzi-filter-btn' + (activeGroup === "all" ? " is-active" : "") + '" data-hz-group="all">ทั้งหมด (' + allChars.length + ")</button>" +
+          '<button type="button" class="hanzi-filter-btn' + (activeGroup === "num" ? " is-active" : "") + '" data-hz-group="num">ตัวเลข &amp; ธรรมชาติ</button>' +
+          '<button type="button" class="hanzi-filter-btn' + (activeGroup === "daily" ? " is-active" : "") + '" data-hz-group="daily">คน &amp; ชีวิตประจำวัน</button>' +
+          '<button type="button" class="hanzi-filter-btn' + (activeGroup === "hsk2" ? " is-active" : "") + '" data-hz-group="hsk2">HSK 2–3</button>' +
         "</div>" +
 
         '<div class="hanzi-picker-strip" id="hanziPickerStrip">' +
-          chars.map(function (c, i) {
+          visibleChars.map(function (c) {
+            var realIdx = allChars.indexOf(c);
             return (
-              '<button type="button" class="hanzi-pick-chip' + (i === curIdx ? " is-active" : "") + (mastery[c.char] ? " is-mastered" : "") + '" data-hz-idx="' + i + '">' +
+              '<button type="button" class="hanzi-pick-chip' + (realIdx === curIdx ? " is-active" : "") + (mastery[c.char] ? " is-mastered" : "") + '" data-hz-idx="' + realIdx + '">' +
                 '<span class="hz-ch">' + escapeHtml(c.char) + "</span>" +
                 '<small>' + escapeHtml(c.pinyin) + "</small>" +
               "</button>"
@@ -481,8 +497,8 @@
           "</div>" +
 
           '<div class="hanzi-mode-row">' +
-            '<button type="button" class="fable-mode-btn' + (!quizBlindMode ? " is-active" : "") + '" id="btnHzGuided">โหมดมีเส้นไกด์</button>' +
-            '<button type="button" class="fable-mode-btn' + (quizBlindMode ? " is-active" : "") + '" id="btnHzBlind">ทดสอบจำขีด (ซ่อนไกด์)</button>' +
+            '<button type="button" class="fable-mode-btn' + (!quizBlindMode ? " is-active" : "") + '" id="btnHzGuided">มีเส้นไกด์</button>' +
+            '<button type="button" class="fable-mode-btn' + (quizBlindMode ? " is-active" : "") + '" id="btnHzBlind">ทดสอบจำขีด</button>' +
           "</div>" +
 
           '<div class="hanzi-stroke-step" id="hanziStrokeStep">' +
@@ -497,9 +513,9 @@
           '<p class="hanzi-tip muted"><strong>เทคนิคจำขีด:</strong> ' + escapeHtml(item.tip) + "</p>" +
 
           '<div class="hanzi-actions-row">' +
-            '<button type="button" class="btn btn-outline btn-sm" id="btnHzDemo">ดูแอนิเมชันขีด</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" id="btnHzDemo">ดูตัวอย่าง</button>' +
             '<button type="button" class="btn btn-outline btn-sm" id="btnHzReset">เขียนใหม่</button>' +
-            '<button type="button" class="btn btn-primary btn-sm" id="btnHzNext">' + (curIdx + 1 < chars.length ? "ตัวถัดไป" : "กลับตัวแรก") + "</button>" +
+            '<button type="button" class="btn btn-primary btn-sm" id="btnHzNext">' + (curIdx + 1 < allChars.length ? "ตัวถัดไป" : "กลับตัวแรก") + "</button>" +
           "</div>" +
         "</div>" +
       "</div>";
@@ -522,7 +538,19 @@
     });
     $("btnHzDemo").addEventListener("click", playStrokeOrderDemo);
     $("btnHzReset").addEventListener("click", function () { selectChar(curIdx); });
-    $("btnHzNext").addEventListener("click", function () { selectChar((curIdx + 1) % chars.length); });
+    $("btnHzNext").addEventListener("click", function () { selectChar((curIdx + 1) % allChars.length); });
+
+    root.querySelectorAll("[data-hz-group]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        activeGroup = btn.getAttribute("data-hz-group") || "all";
+        var filtered = getFilteredChars();
+        if (filtered.length && filtered.indexOf(allChars[curIdx]) === -1) {
+          selectChar(allChars.indexOf(filtered[0]));
+        } else {
+          renderLab();
+        }
+      });
+    });
 
     root.querySelectorAll("[data-hz-idx]").forEach(function (btn) {
       btn.addEventListener("click", function () {
