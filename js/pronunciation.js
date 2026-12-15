@@ -5,6 +5,7 @@
   var quizTargetSide = null; // "left" | "right"
   var quizPair = null;
   var quizLocked = false;
+  var showThai = true;
   var lastRenderLang = "";
 
   function $(id) {
@@ -213,13 +214,13 @@
         '<button type="button" class="pron-word-card" data-speak="' + escapeHtml(p.left.word) + '">' +
           '<strong class="pron-en">' + escapeHtml(p.left.word) + "</strong>" +
           (!opts.hidePhonetics ? '<span class="pron-phon">' + escapeHtml(fmtPhon(p.left)) + "</span>" : "") +
-          '<span class="pron-th">' + escapeHtml(p.left.meaningTh) + "</span>" +
+          (showThai ? '<span class="pron-th">' + escapeHtml(p.left.meaningTh) + "</span>" : "") +
         "</button>" +
         '<span class="pron-vs">VS</span>' +
         '<button type="button" class="pron-word-card" data-speak="' + escapeHtml(p.right.word) + '">' +
           '<strong class="pron-en">' + escapeHtml(p.right.word) + "</strong>" +
           (!opts.hidePhonetics ? '<span class="pron-phon">' + escapeHtml(fmtPhon(p.right)) + "</span>" : "") +
-          '<span class="pron-th">' + escapeHtml(p.right.meaningTh) + "</span>" +
+          (showThai ? '<span class="pron-th">' + escapeHtml(p.right.meaningTh) + "</span>" : "") +
         "</button>" +
         "</div>"
       );
@@ -232,7 +233,10 @@
     stage.innerHTML =
       '<div class="pron-group-pills" id="pronGroupPills">' + pillsHtml + "</div>" +
       '<div class="pron-tip-box">' +
-        '<strong>วิธีวางลิ้นและปาก (' + escapeHtml(grp.title) + ')</strong>' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">' +
+          '<strong>วิธีวางลิ้นและปาก (' + escapeHtml(grp.title) + ')</strong>' +
+          '<button type="button" class="btn btn-outline btn-xs" id="btnPronToggleThPairs">' + (showThai ? "ปิดแปลไทย" : "เปิดแปลไทย") + "</button>" +
+        "</div>" +
         "<p>" + escapeHtml(grp.tipTh) + "</p>" +
       "</div>" +
       '<div class="pron-pairs-list" id="pronPairsList">' + rowsHtml + "</div>" +
@@ -245,12 +249,18 @@
           "</div>" +
         "</div>" +
         '<div class="pron-quiz-choices" id="pronQuizChoices">' +
-          '<button type="button" class="pron-quiz-opt" data-side="left">' + escapeHtml(quizPair.left.word) + " (" + escapeHtml(quizPair.left.meaningTh) + ")</button>" +
-          '<button type="button" class="pron-quiz-opt" data-side="right">' + escapeHtml(quizPair.right.word) + " (" + escapeHtml(quizPair.right.meaningTh) + ")</button>" +
+          '<button type="button" class="pron-quiz-opt" data-side="left">' + escapeHtml(quizPair.left.word) + (showThai ? " (" + escapeHtml(quizPair.left.meaningTh) + ")" : "") + "</button>" +
+          '<button type="button" class="pron-quiz-opt" data-side="right">' + escapeHtml(quizPair.right.word) + (showThai ? " (" + escapeHtml(quizPair.right.meaningTh) + ")" : "") + "</button>" +
         "</div>" +
         '<div class="pron-quiz-fb" id="pronQuizFb" hidden></div>' +
       "</div>";
 
+    if ($("btnPronToggleThPairs")) {
+      $("btnPronToggleThPairs").addEventListener("click", function () {
+        showThai = !showThai;
+        render(opts);
+      });
+    }
     $("pronGroupPills").querySelectorAll(".pron-group-pill").forEach(function (b) {
       b.addEventListener("click", function () {
         activeGroupIdx = parseInt(b.getAttribute("data-gidx"), 10) || 0;
@@ -316,13 +326,14 @@
         '<div class="shadow-top">' +
           '<span class="shadow-badge">ระดับ: ' + escapeHtml(item.level) + " (" + (activeShadowIdx + 1) + "/" + list.length + ")</span>" +
           '<div class="shadow-nav">' +
+            '<button type="button" class="btn btn-outline btn-xs" id="btnPronToggleThShadow">' + (showThai ? "ปิดแปลไทย" : "เปิดแปลไทย") + "</button>" +
             '<button type="button" class="btn btn-outline btn-xs" id="btnShadowPrev">ก่อนหน้า</button>' +
             '<button type="button" class="btn btn-outline btn-xs" id="btnShadowNext">ถัดไป</button>' +
           "</div>" +
         "</div>" +
         '<div class="shadow-tokens" id="shadowTokens"></div>' +
-        (item.pinyin ? '<p class="shadow-th" style="color:var(--indigo-text);font-weight:700;margin-bottom:4px;">' + escapeHtml(item.pinyin) + (item.phoneticTh ? " (" + escapeHtml(item.phoneticTh) + ")" : "") + "</p>" : "") +
-        '<p class="shadow-th">' + escapeHtml(item.th) + "</p>" +
+        (item.pinyin ? '<p class="shadow-th" style="color:var(--indigo-text);font-weight:700;margin-bottom:4px;">' + escapeHtml(item.pinyin) + (showThai && item.phoneticTh ? " (" + escapeHtml(item.phoneticTh) + ")" : "") + "</p>" : "") +
+        (showThai ? '<p class="shadow-th">' + escapeHtml(item.th) + "</p>" : "") +
         '<div class="shadow-audio-row">' +
           '<button type="button" class="btn btn-secondary btn-sm" id="btnShadowListen">ฟังความเร็วปกติ</button>' +
           '<button type="button" class="btn btn-outline btn-sm" id="btnShadowSlow">ฟังแบบช้าๆ</button>' +
@@ -361,6 +372,12 @@
       })
     );
 
+    if ($("btnPronToggleThShadow")) {
+      $("btnPronToggleThShadow").addEventListener("click", function () {
+        showThai = !showThai;
+        render(opts);
+      });
+    }
     $("btnShadowListen").addEventListener("click", function () { audio.speakEnglish(item.en, false); });
     $("btnShadowSlow").addEventListener("click", function () { audio.speakEnglish(item.en, true); });
     $("btnShadowPrev").addEventListener("click", function () {
