@@ -917,7 +917,7 @@
     if (CLOUD && CLOUD.isConfigured() && CLOUD.getCurrentUser()) {
       var localBests = MINIGAMES && typeof MINIGAMES.exportBests === "function" ? MINIGAMES.exportBests() : {};
       CLOUD.pullAndMerge(state, localBests).then(function (res) {
-        if (!res || !res.synced) return;
+        if (!res || (!res.synced && !res.hadCloudData)) return;
         state = normalizeLoadedState(res.state);
         try {
           localStorage.setItem(getScopedStorageKey(accKey), JSON.stringify(state));
@@ -926,8 +926,8 @@
           MINIGAMES.importBests(res.minigameBests);
         }
         refreshAllAfterStateSwap();
-        if (res.hadCloudData || isManualTrigger) {
-          showToast("ซิงก์ข้อมูลคลาวด์สำเร็จ!", "ความคืบหน้าและด่านที่ผ่านทั้งหมดตรงกับบัญชี Google ของคุณแล้ว", "trophy");
+        if (res.synced && !res.writeFailed && (res.hadCloudData || isManualTrigger)) {
+          showToast("ซิงก์ข้อมูลคลาวด์สำเร็จ!", "ความคืบหน้าและชุดแต่งตัวทั้งหมดตรงกับบัญชี Google ของคุณแล้ว", "trophy");
         }
       });
     }
@@ -2083,8 +2083,14 @@
     if ($("lessonCharName")) $("lessonCharName").textContent = name;
     if ($("navShopLabel")) $("navShopLabel").textContent = "แต่งตัว" + name;
     if ($("shopHeroTitle")) $("shopHeroTitle").textContent = "ตู้เสื้อผ้าแต่งตัว" + name;
-    if ($("btnHeroListen")) $("btnHeroListen").textContent = "ฟังเสียง" + name;
-    if ($("btnOpenChatFromHero")) $("btnOpenChatFromHero").textContent = "ถาม" + name;
+    if ($("btnHeroListen")) {
+      $("btnHeroListen").setAttribute("title", "ฟังเสียง" + name);
+      $("btnHeroListen").setAttribute("aria-label", "ฟังเสียง" + name);
+    }
+    if ($("btnOpenChatFromHero")) {
+      $("btnOpenChatFromHero").setAttribute("title", "ถาม" + name);
+      $("btnOpenChatFromHero").setAttribute("aria-label", "ถาม" + name);
+    }
     var langKey = state.assistantLang || "th";
     var shortDialectMap = { th: "ไทยกลาง", isan: "อีสาน", north: "คำเมือง", south: "แหลงใต้" };
     if ($("currentLangLabel")) {

@@ -19,6 +19,8 @@
   var sdkRetryCount = 0;
   var sdkRetryTimer = null;
   var globalLifecycleBound = false;
+  var pullInFlight = false;
+  var initialPullDoneForUid = "";
 
   function hasCachedGoogleUser() {
     try {
@@ -325,6 +327,7 @@
     completedLessons: 1, masteredIds: 1, mistakeIds: 1, ownedItems: 1,
     unlockedBadges: 1, activeBadge: 1, srsMap: 1, equippedOutfit: 1,
     dailyMetrics: 1, lastDate: 1, updatedAt: 1, speedBestScore: 1,
+    speedBestScoreEn: 1, speedBestScoreZh: 1,
     characterName: 1, charName: 1, assistantLang: 1, theme: 1,
     soundEnabled: 1, baklaeVoiceEnabled: 1, preferredThaiVoiceURI: 1,
     voiceGender: 1, speechSpeed: 1, hidePhonetics: 1,
@@ -342,15 +345,71 @@
     roleplayDoneToday: 1, claimedQuests: 1
   };
 
+  function clampNum(val, minVal, maxVal, fallback) {
+    var n = Number(val);
+    if (!isFinite(n)) n = fallback;
+    if (n < minVal) n = minVal;
+    if (n > maxVal) n = maxVal;
+    return n;
+  }
+
+  function cleanStringList(val, maxLen) {
+    if (!Array.isArray(val)) return [];
+    var seen = {};
+    var out = [];
+    for (var i = 0; i < val.length && out.length < maxLen; i++) {
+      var v = val[i];
+      if (typeof v === "string" && v && !seen[v]) {
+        seen[v] = true;
+        out.push(v);
+      }
+    }
+    return out;
+  }
+
+  function sanitizeMinigameBests(bestsObj) {
+    var clean = {};
+    if (!bestsObj || typeof bestsObj !== "object" || Array.isArray(bestsObj)) return clean;
+    var keys = Object.keys(bestsObj).slice(0, 200);
+    keys.forEach(function (k) {
+      var n = Number(bestsObj[k]);
+      if (k && isFinite(n) && n >= 0) {
+        clean[String(k).slice(0, 80)] = Math.min(1000000, Math.round(n));
+      }
+    });
+    return clean;
+  }
+
+  function sanitizeProfileForCloud(profileObj, stateObj) {
+    var base = Object.assign({
+      displayName: (currentUser && currentUser.name) || "",
+      email: (currentUser && currentUser.email) || "",
+      charName: (stateObj && (stateObj.characterName || stateObj.charName)) || "บักแหล่"
+    }, profileObj || {});
+    var rawEmail = typeof base.email === "string" ? base.email.trim().slice(0, 200) : "";
+    var validEmail = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(rawEmail) ? rawEmail : "";
+    return {
+      displayName: String(base.displayName || "").slice(0, 120),
+      email: validEmail,
+      charName: String(base.charName || "บักแหล่").slice(0, 60)
+    };
+  }
+
   function sanitizeStateForCloud(stateObj) {
     var clean = {};
-    if (!stateObj || typeof stateObj !== "object") return clean;
-    Object.keys(stateObj).forEach(function (k) {
+    var src = (stateObj && typeof stateObj === "object") ? stateObj : {};
+    Object.keys(src).forEach(function (k) {
       if (!k || k.charAt(0) === "_" || !ALLOWED_STATE_KEYS[k]) return;
-      var val = stateObj[k];
+      var val = src[k];
       if (val === undefined || val === null) return;
       if (k === "placementSkillScores") {
-        if (typeof val === "object" && !Array.isArray(val)) clean[k] = val;
+        if (typeof val === "object" && !Array.isArray(val)) {
+          var pss = {};
+          Object.keys(val).slice(0, 16).forEach(function (sk) {
+            if (val[sk] !== undefined && val[sk] !== null) pss[sk] = val[sk];
+          });
+          clean[k] = pss;
+        }
         return;
       }
       if (k === "equippedOutfit" && typeof val === "object") {
@@ -368,7 +427,7 @@
         Object.keys(val).forEach(function (mk) {
           if (!ALLOWED_METRIC_KEYS[mk]) return;
           if (mk === "claimedQuests") {
-            dm[mk] = Array.isArray(val[mk]) ? val[mk].slice(0, 50) : [];
+            dm[mk] = cleanStringList(val[mk], 50);
           } else if (typeof val[mk] === "number" && isFinite(val[mk])) {
             dm[mk] = Math.max(0, Math.min(100000, Math.round(val[mk])));
           }
@@ -388,13 +447,66 @@
         clean[k] = cm;
         return;
       }
+      if (k === "srsMap" && typeof val === "object" && !Array.isArray(val)) {
+        var srs = {};
+        Object.keys(val).slice(0, 10000).forEach(function (wid) {
+          if (val[wid] && typeof val[wid] === "object") srs[wid] = val[wid];
+        });
+        clean[k] = srs;
+        return;
+      }
       clean[k] = val;
     });
-    if (typeof clean.hearts === "number") {
-      clean.hearts = Math.max(0, Math.min(10, Math.round(clean.hearts)));
-    }
-    if (typeof clean.updatedAt !== "number" || !isFinite(clean.updatedAt)) {
-      clean.updatedAt = Date.now();
+
+    // Guarantee all required Firestore schema fields exist with valid types & bounds
+    clean.xp = Math.round(clampNum(clean.xp, 0, 100000000, 0));
+    clean.totalXp = Math.round(clampNum(clean.totalXp, 0, 100000000, clean.xp));
+    clean.dailyXp = Math.round(clampNum(clean.dailyXp, 0, 10000000, 0));
+    clean.streak = Math.round(clampNum(clean.streak, 0, 100000, 1));
+    clean.hearts = Math.round(clampNum(clean.hearts, 0, 10, 5));
+    clean.completedLessons = cleanStringList(clean.completedLessons, 3000);
+    clean.masteredIds = cleanStringList(clean.masteredIds, 10000);
+    clean.mistakeIds = cleanStringList(clean.mistakeIds, 10000);
+    clean.ownedItems = cleanStringList(clean.ownedItems, 500);
+    if (!clean.ownedItems.length) clean.ownedItems = ["shirt-default", "head-default", "acc-none", "bg-default"];
+    clean.unlockedBadges = cleanStringList(clean.unlockedBadges, 200);
+    if (!clean.unlockedBadges.length) clean.unlockedBadges = ["starter"];
+    if (!clean.srsMap || typeof clean.srsMap !== "object" || Array.isArray(clean.srsMap)) clean.srsMap = {};
+    if (!clean.equippedOutfit || typeof clean.equippedOutfit !== "object" || Array.isArray(clean.equippedOutfit)) clean.equippedOutfit = {};
+    if (!clean.dailyMetrics || typeof clean.dailyMetrics !== "object" || Array.isArray(clean.dailyMetrics)) clean.dailyMetrics = {};
+    var nowD = new Date();
+    var fallbackDate = nowD.getFullYear() + "-" + (nowD.getMonth() + 1) + "-" + nowD.getDate();
+    clean.lastDate = typeof clean.lastDate === "string" && clean.lastDate ? clean.lastDate.slice(0, 20) : fallbackDate;
+    clean.updatedAt = Math.round(clampNum(clean.updatedAt, 0, 9999999999999, Date.now()));
+
+    // Clamp optional numeric & string fields to exact Firestore rule bounds
+    if ("lastHeartRegenAt" in clean) clean.lastHeartRegenAt = Math.round(clampNum(clean.lastHeartRegenAt, 0, 9999999999999, 0));
+    if ("speedBestScore" in clean) clean.speedBestScore = Math.round(clampNum(clean.speedBestScore, 0, 1000000, 0));
+    if ("speedBestScoreEn" in clean) clean.speedBestScoreEn = Math.round(clampNum(clean.speedBestScoreEn, 0, 1000000, 0));
+    if ("speedBestScoreZh" in clean) clean.speedBestScoreZh = Math.round(clampNum(clean.speedBestScoreZh, 0, 1000000, 0));
+    if ("weeklyXp" in clean) clean.weeklyXp = Math.round(clampNum(clean.weeklyXp, 0, 10000000, 0));
+    if ("streakShields" in clean) clean.streakShields = Math.round(clampNum(clean.streakShields, 0, 10, 0));
+    if ("activeBadge" in clean) clean.activeBadge = String(clean.activeBadge || "starter").slice(0, 60);
+    if ("characterName" in clean) clean.characterName = String(clean.characterName || "บักแหล่").slice(0, 60);
+    if ("charName" in clean) clean.charName = String(clean.charName || "บักแหล่").slice(0, 60);
+    if ("assistantLang" in clean) clean.assistantLang = String(clean.assistantLang || "th").slice(0, 20);
+    if ("theme" in clean) clean.theme = String(clean.theme || "light").slice(0, 24);
+    if ("preferredThaiVoiceURI" in clean) clean.preferredThaiVoiceURI = String(clean.preferredThaiVoiceURI || "").slice(0, 200);
+    if ("voiceGender" in clean) clean.voiceGender = String(clean.voiceGender || "female").slice(0, 24);
+    if ("placementLevel" in clean) clean.placementLevel = String(clean.placementLevel || "").slice(0, 40);
+    if ("cefrEstimate" in clean) clean.cefrEstimate = String(clean.cefrEstimate || "").slice(0, 60);
+    if ("lastStreakDate" in clean) clean.lastStreakDate = String(clean.lastStreakDate || "").slice(0, 20);
+    if ("lastWeekKey" in clean) clean.lastWeekKey = String(clean.lastWeekKey || "").slice(0, 20);
+    if ("targetLang" in clean) clean.targetLang = (clean.targetLang === "zh" ? "zh" : "en");
+    if ("testedOutLessons" in clean) clean.testedOutLessons = cleanStringList(clean.testedOutLessons, 500);
+    if ("mistakeGrammarIds" in clean) clean.mistakeGrammarIds = cleanStringList(clean.mistakeGrammarIds, 1000);
+    if ("bookmarkedIds" in clean) clean.bookmarkedIds = cleanStringList(clean.bookmarkedIds, 6000);
+    if ("speechSpeed" in clean) {
+      if (typeof clean.speechSpeed === "number") {
+        clean.speechSpeed = clampNum(clean.speechSpeed, 0.25, 4, 1);
+      } else {
+        clean.speechSpeed = String(clean.speechSpeed || "normal").slice(0, 24);
+      }
     }
     return clean;
   }
@@ -476,6 +588,9 @@
       unlockedBadges: mergedBadges,
       srsMap: mergeSrsMaps(localState.srsMap, cloudState.srsMap),
       dailyMetrics: mergeDailyMetrics(localState, cloudState),
+      speedBestScore: Math.max(Number(localState.speedBestScore || 0), Number(cloudState.speedBestScore || 0)),
+      speedBestScoreEn: Math.max(Number(localState.speedBestScoreEn || 0), Number(cloudState.speedBestScoreEn || 0)),
+      speedBestScoreZh: Math.max(Number(localState.speedBestScoreZh || 0), Number(cloudState.speedBestScoreZh || 0)),
       equippedOutfit: Object.assign({}, older.equippedOutfit || {}, newer.equippedOutfit || {}),
       lastDate: latestDate || newer.lastDate,
       updatedAt: Math.max(lUp, cUp, Date.now())
@@ -567,40 +682,54 @@
       return Promise.resolve({ state: localState, minigameBests: localBests, synced: false });
     }
 
+    var activeUid = currentUser.uid;
+    pullInFlight = true;
     setStatus("syncing");
-    var docRef = fbDb.collection(COLLECTION).doc(currentUser.uid);
+    var docRef = fbDb.collection(COLLECTION).doc(activeUid);
     return docRef.get().then(function (snap) {
       var cloudDoc = snap.exists ? snap.data() : null;
       var cloudState = cloudDoc && cloudDoc.state ? cloudDoc.state : null;
       var cloudBests = cloudDoc && cloudDoc.minigameBests ? cloudDoc.minigameBests : null;
 
       var mergedState = mergeStates(localState, cloudState);
-      var mergedBests = mergeMinigameBests(localBests, cloudBests);
-
+      var mergedBests = sanitizeMinigameBests(mergeMinigameBests(localBests, cloudBests));
+      var cleanState = sanitizeStateForCloud(mergedState);
       var payload = {
         schemaVersion: SCHEMA_VERSION,
-        profile: Object.assign({
-          displayName: currentUser.name || "",
-          email: currentUser.email || "",
-          charName: mergedState.characterName || mergedState.charName || "บักแหล่"
-        }, profileMeta || {}),
-        state: sanitizeStateForCloud(mergedState),
+        profile: sanitizeProfileForCloud(profileMeta, cleanState),
+        state: cleanState,
         minigameBests: mergedBests,
         updatedAt: Date.now()
       };
 
-      return docRef.set(payload, { merge: true }).then(function () {
+      // Write full sanitized document (avoid merge:true preserving legacy unknown keys that fail hasOnly rules)
+      return docRef.set(payload).then(function () {
+        pullInFlight = false;
+        initialPullDoneForUid = activeUid;
         pendingPayload = null;
         setStatus("synced");
         return {
-          state: sanitizeStateForCloud(mergedState),
+          state: cleanState,
           minigameBests: mergedBests,
           synced: true,
           hadCloudData: Boolean(cloudState)
         };
+      }).catch(function (writeErr) {
+        pullInFlight = false;
+        initialPullDoneForUid = activeUid;
+        setStatus("error", writeErr && writeErr.code ? writeErr.code : "write-failed");
+        // CRITICAL: Even if write-back failed, STILL return cloud-merged state so player's saved progress & items are restored!
+        return {
+          state: cleanState,
+          minigameBests: mergedBests,
+          synced: Boolean(cloudState),
+          writeFailed: true,
+          hadCloudData: Boolean(cloudState)
+        };
       });
     }).catch(function (err) {
-      setStatus("error", err && err.code ? err.code : "");
+      pullInFlight = false;
+      setStatus("error", err && err.code ? err.code : "read-failed");
       return { state: localState, minigameBests: localBests, synced: false };
     });
   }
@@ -618,6 +747,10 @@
       minigameBests: minigameBests || {},
       profile: profileMeta || {}
     };
+    // Prevent overwriting cloud data on a fresh device before initial pullAndMerge completes
+    if (pullInFlight || initialPullDoneForUid !== currentUser.uid) {
+      return Promise.resolve(false);
+    }
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       setStatus("offline");
       return Promise.resolve(false);
@@ -628,24 +761,21 @@
 
     setStatus("syncing");
     var docRef = fbDb.collection(COLLECTION).doc(currentUser.uid);
+    var cleanState = sanitizeStateForCloud(Object.assign({}, stateObj, { updatedAt: Date.now() }));
     var payload = {
       schemaVersion: SCHEMA_VERSION,
-      profile: Object.assign({
-        displayName: currentUser.name || "",
-        email: currentUser.email || "",
-        charName: (stateObj && (stateObj.characterName || stateObj.charName)) || "บักแหล่"
-      }, profileMeta || {}),
-      state: sanitizeStateForCloud(Object.assign({}, stateObj, { updatedAt: Date.now() })),
-      minigameBests: minigameBests || {},
+      profile: sanitizeProfileForCloud(profileMeta, cleanState),
+      state: cleanState,
+      minigameBests: sanitizeMinigameBests(minigameBests),
       updatedAt: Date.now()
     };
 
-    return docRef.set(payload, { merge: true }).then(function () {
+    return docRef.set(payload).then(function () {
       pendingPayload = null;
       setStatus("synced");
       return true;
     }).catch(function (err) {
-      setStatus("error", err && err.code ? err.code : "");
+      setStatus("error", err && err.code ? err.code : "write-failed");
       return false;
     });
   }

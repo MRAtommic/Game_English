@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // ===============================================================
-// Assumed Data Model — Baklae English
+// Assumed Data Model — Baklae English & Chinese
 // ===============================================================
 //
 // Collection: users
@@ -10,11 +10,11 @@ rules_version = '2';
 //   - get:    owner only (request.auth.uid == userId)
 //   - list:   denied (prevents user enumeration / PII exposure)
 //   - create: owner only + full schema validation
-//   - update: owner only + full schema validation + immutable schemaVersion
-//   - delete: denied
+//   - update: owner only + full schema validation + immutable schemaVersion (legacy-safe)
+//   - delete: owner only (supports PDPA account deletion)
 //
 // Top-level Fields (strictly limited via hasOnly):
-//   - schemaVersion: int (required, must be 1, immutable on update)
+//   - schemaVersion: int (required, must be 1, immutable on update once set)
 //   - profile: map (optional)
 //       - displayName: string (optional, <= 120 chars)
 //       - email: string (optional, <= 200 chars, empty or valid email format)
@@ -26,19 +26,21 @@ rules_version = '2';
 //         - dailyXp: number (0..10000000)
 //         - streak: number (0..100000)
 //         - hearts: number (0..10)
-//         - completedLessons: list (<= 2000 items)
-//         - masteredIds: list (<= 5000 items)
-//         - mistakeIds: list (<= 5000 items)
+//         - completedLessons: list (<= 3000 items)
+//         - masteredIds: list (<= 10000 items)
+//         - mistakeIds: list (<= 10000 items)
 //         - ownedItems: list (<= 500 items)
 //         - unlockedBadges: list (<= 200 items)
-//         - srsMap: map (<= 5000 entries)
+//         - srsMap: map (<= 10000 entries)
 //         - equippedOutfit: map (allowed keys: gender, shirt, head, accessory, bg, skin, hairStyle, hairColor; strings <= 60 chars)
-//         - dailyMetrics: map (allowed keys: lessonsToday, maxComboToday, audioToday, speedRunsToday, dailyPlanRunsToday, freeHeartRefillsToday [numbers 0..100000], claimedQuests [list <= 50])
+//         - dailyMetrics: map (allowed keys: lessonsToday, maxComboToday, audioToday, speedRunsToday, dailyPlanRunsToday, freeHeartRefillsToday, pronXpToday, roleplayDoneToday [numbers 0..100000], claimedQuests [list <= 50])
 //         - lastDate: string (<= 20 chars)
 //         - updatedAt: number (0..9999999999999)
 //       Optional UI preference & metadata fields:
 //         - lastHeartRegenAt: number (0..9999999999999)
 //         - speedBestScore: number (0..1000000)
+//         - speedBestScoreEn: number (0..1000000)
+//         - speedBestScoreZh: number (0..1000000)
 //         - activeBadge: string (<= 60 chars)
 //         - characterName: string (<= 60 chars)
 //         - charName: string (<= 60 chars)
@@ -52,17 +54,26 @@ rules_version = '2';
 //         - hidePhonetics: bool
 //         - placementLevel: string (<= 40 chars)
 //         - placementRewarded: bool
+//         - cefrEstimate: string (<= 60 chars)
+//         - testedOutLessons: list (<= 500 items)
+//         - placementSkillScores: map (<= 16 entries)
+//         - streakShields: number (0..10)
+//         - lastStreakDate: string (<= 20 chars)
+//         - mistakeGrammarIds: list (<= 1000 items)
+//         - bookmarkedIds: list (<= 6000 items)
 //         - weeklyXp: number (0..10000000)
 //         - lastWeekKey: string (<= 20 chars)
-//   - minigameBests: map (optional, <= 200 entries, maps "gameId::catId" to score number)
+//         - targetLang: string (<= 12 chars)
+//         - courseMeta: map (<= 4 language entries; en/zh maps <= 10 keys)
+//   - minigameBests: map (optional, <= 500 entries, maps "gameId::catId" to score number)
 //   - updatedAt: number (required, > 0 and <= 9999999999999, epoch ms)
 //
 // Collection: leaderboard/{weekId}/entries
 // Document ID: {userId} (must match request.auth.uid; weekId matches ^20[0-9]{2}-W[0-9]{2}$)
 // Access:
 //   - get, list: authenticated users only (no PII stored)
-//   - create, update: owner only + full schema validation
-//   - delete: denied
+//   - create, update: owner only + full schema validation + anti-spike weeklyXp guard
+//   - delete: owner only (supports PDPA account deletion)
 // Fields (strictly limited via hasOnly):
 //   - displayName: string (required, 1..80 chars)
 //   - charName: string (optional, <= 60 chars)
@@ -179,13 +190,21 @@ service cloud.firestore {
         isNumberInRange(s.speechSpeed, 0.25, 4);
     }
 
+    function isValidCourseMeta(cm) {
+      return cm is map &&
+        cm.size() <= 4 &&
+        (!('en' in cm) || (cm.en is map && cm.en.size() <= 10)) &&
+        (!('zh' in cm) || (cm.zh is map && cm.zh.size() <= 10));
+    }
+
     function isValidState(s) {
       return s is map &&
         s.keys().hasOnly([
           'xp', 'totalXp', 'dailyXp', 'streak', 'hearts', 'lastHeartRegenAt',
           'completedLessons', 'masteredIds', 'mistakeIds', 'ownedItems',
           'unlockedBadges', 'activeBadge', 'srsMap', 'equippedOutfit',
-          'dailyMetrics', 'lastDate', 'updatedAt', 'speedBestScore',
+          'dailyMetrics', 'lastDate', 'updatedAt',
+          'speedBestScore', 'speedBestScoreEn', 'speedBestScoreZh',
           'characterName', 'charName', 'assistantLang', 'theme',
           'soundEnabled', 'baklaeVoiceEnabled', 'preferredThaiVoiceURI',
           'voiceGender', 'speechSpeed', 'hidePhonetics',
@@ -219,6 +238,8 @@ service cloud.firestore {
         // Optional UI preferences & metadata
         isOptionalNumberInRange(s, 'lastHeartRegenAt', 0, 9999999999999) &&
         isOptionalNumberInRange(s, 'speedBestScore', 0, 1000000) &&
+        isOptionalNumberInRange(s, 'speedBestScoreEn', 0, 1000000) &&
+        isOptionalNumberInRange(s, 'speedBestScoreZh', 0, 1000000) &&
         isOptionalString(s, 'activeBadge', 60) &&
         isOptionalString(s, 'characterName', 60) &&
         isOptionalString(s, 'charName', 60) &&
@@ -242,11 +263,11 @@ service cloud.firestore {
         isOptionalNumberInRange(s, 'weeklyXp', 0, 10000000) &&
         isOptionalString(s, 'lastWeekKey', 20) &&
         isOptionalString(s, 'targetLang', 12) &&
-        (!('courseMeta' in s) || (s.courseMeta is map && s.courseMeta.size() <= 4));
+        (!('courseMeta' in s) || isValidCourseMeta(s.courseMeta));
     }
 
     function isValidMinigameBests(bests) {
-      return bests is map && bests.size() <= 200;
+      return bests is map && bests.size() <= 500;
     }
 
     function isValidUserDoc(data) {
@@ -264,7 +285,8 @@ service cloud.firestore {
     }
 
     function isValidUserDocUpdate() {
-      return request.resource.data.schemaVersion == resource.data.schemaVersion;
+      return !('schemaVersion' in resource.data) ||
+        request.resource.data.schemaVersion == resource.data.schemaVersion;
     }
 
     function isValidLeaderboardEntry(entry) {
