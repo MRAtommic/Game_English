@@ -17,6 +17,8 @@
   var quizScore = 0;
   var quizAnswered = false;
   var narrationToken = 0;
+  var currentAudioEl = null;
+  var pauseGapTimer = null;
 
   function $(id) {
     return document.getElementById(id);
@@ -53,32 +55,51 @@
   function stopNarration() {
     narrationToken += 1;
     activeLineIdx = -1;
-    if (window.LINGO_AUDIO && typeof window.LINGO_AUDIO.stopAll === "function") {
-      window.LINGO_AUDIO.stopAll();
+    if (pauseGapTimer) {
+      clearTimeout(pauseGapTimer);
+      pauseGapTimer = null;
+    }
+    if (currentAudioEl) {
+      try {
+        currentAudioEl.onended = null;
+        currentAudioEl.onerror = null;
+        currentAudioEl.pause();
+        currentAudioEl.currentTime = 0;
+      } catch (e) {}
+      currentAudioEl = null;
+    }
+    if (window.LINGO_AUDIO && typeof window.LINGO_AUDIO.stopSpeaking === "function") {
+      window.LINGO_AUDIO.stopSpeaking();
     } else if (window.speechSynthesis) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }
-    document.querySelectorAll(".fable-line-card.is-speaking").forEach(function (el) {
-      el.classList.remove("is-speaking");
-    });
+    updateSpeakingLineUi(-1);
   }
 
   function stripMarkers(str) {
     return String(str || "").replace(/\[\[([^\]]+)\]\]/g, "$1");
   }
 
+  function getLineAudioUrl(fableId, pageNum, lineNum) {
+    return "assets/fables/audio/" + encodeURIComponent(fableId) + "-p" + pageNum + "-l" + lineNum + ".mp3?v=106";
+  }
+
+  function getMoralAudioUrl(fableId) {
+    return "assets/fables/audio/" + encodeURIComponent(fableId) + "-moral.mp3?v=106";
+  }
+
   function speakTextForLang(text, lang, slow) {
     var clean = stripMarkers(text);
     if (!clean) return;
     var audio = window.LINGO_AUDIO;
-    if (audio && typeof audio.speakWord === "function") {
+    if (audio && typeof audio.speakEnglish === "function") {
       var prevLang = typeof audio.getTargetLang === "function" ? audio.getTargetLang() : "en";
       if (typeof audio.setTargetLang === "function" && lang && lang !== prevLang) {
         audio.setTargetLang(lang);
       }
-      audio.speakWord(clean, { slow: Boolean(slow) });
+      audio.speakEnglish(clean, Boolean(slow));
       if (typeof audio.setTargetLang === "function" && lang && lang !== prevLang) {
-        setTimeout(function () { audio.setTargetLang(prevLang); }, 200);
+        setTimeout(function () { audio.setTargetLang(prevLang); }, 250);
       }
       return;
     }
@@ -93,42 +114,140 @@
     }
   }
 
+  function playStudioMp3(url, slow, token, onDone, onFail) {
+    try {
+      var a = new Audio(url);
+      a.preload = "auto";
+      a.playbackRate = slow ? 0.78 : 1.0;
+      currentAudioEl = a;
+      var settled = false;
+      var finish = function (ok) {
+        if (settled) return;
+        settled = true;
+        if (currentAudioEl === a) currentAudioEl = null;
+        if (token !== narrationToken) return;
+        if (ok && typeof onDone === "function") onDone();
+        else if (!ok && typeof onFail === "function") onFail();
+      };
+      a.onended = function () { finish(true); };
+      a.onerror = function () { finish(false); };
+      var p = a.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(function () { finish(false); });
+      }
+    } catch (e) {
+      if (typeof onFail === "function") onFail();
+    }
+  }
+
+  function playSingleLine(fable, page, lineIdx, slow) {
+    stopNarration();
+    if (!fable || !page || !page.lines || !page.lines[lineIdx]) return;
+    var token = narrationToken;
+    var lang = fable.lang || "en";
+    var url = getLineAudioUrl(fable.id, page.pageNum || (activePageIdx + 1), lineIdx + 1);
+    activeLineIdx = lineIdx;
+    updateSpeakingLineUi(lineIdx);
+    playStudioMp3(
+      url,
+      slow,
+      token,
+      function () {
+        if (token !== narrationToken) return;
+        activeLineIdx = -1;
+        updateSpeakingLineUi(-1);
+      },
+      function () {
+        if (token !== narrationToken) return;
+        speakTextForLang(page.lines[lineIdx].text, lang, slow);
+        pauseGapTimer = setTimeout(function () {
+          if (token === narrationToken) {
+            activeLineIdx = -1;
+            updateSpeakingLineUi(-1);
+          }
+        }, 4200);
+      }
+    );
+  }
+
+  function playMoralAudio(fable) {
+    stopNarration();
+    if (!fable || !fable.moralEn) return;
+    var token = narrationToken;
+    playStudioMp3(
+      getMoralAudioUrl(fable.id),
+      false,
+      token,
+      function () {},
+      function () {
+        if (token === narrationToken) speakTextForLang(fable.moralEn, fable.lang || "en", false);
+      }
+    );
+  }
+
   function narratePage(page, lang, slow) {
     stopNarration();
-    if (!page || !Array.isArray(page.lines) || !page.lines.length) return;
+    if (!activeFable || !page || !Array.isArray(page.lines) || !page.lines.length) return;
     var token = narrationToken;
-    var audio = window.LINGO_AUDIO;
+    var fableId = activeFable.id;
+    var pageNum = page.pageNum || (activePageIdx + 1);
     var lines = page.lines;
 
-    if (audio && typeof audio.speakSequence === "function") {
-      var prevLang = typeof audio.getTargetLang === "function" ? audio.getTargetLang() : "en";
-      if (typeof audio.setTargetLang === "function" && lang && lang !== prevLang) {
-        audio.setTargetLang(lang);
+    function playNext(i) {
+      if (token !== narrationToken) return;
+      if (i >= lines.length) {
+        activeLineIdx = -1;
+        updateSpeakingLineUi(-1);
+        return;
       }
-      var seq = lines.map(function (ln) {
-        return { text: stripMarkers(ln.text), gender: "female" };
-      });
-      audio.speakSequence(seq, {
-        slow: Boolean(slow),
-        onLineStart: function (idx) {
+      activeLineIdx = i;
+      updateSpeakingLineUi(i);
+      var url = getLineAudioUrl(fableId, pageNum, i + 1);
+      playStudioMp3(
+        url,
+        slow,
+        token,
+        function () {
           if (token !== narrationToken) return;
-          activeLineIdx = idx;
-          updateSpeakingLineUi(idx);
+          pauseGapTimer = setTimeout(function () { playNext(i + 1); }, slow ? 480 : 320);
         },
-        onDone: function () {
+        function () {
+          // Graceful TTS fallback if MP3 unavailable offline
           if (token !== narrationToken) return;
-          activeLineIdx = -1;
-          updateSpeakingLineUi(-1);
-          if (typeof audio.setTargetLang === "function" && lang && lang !== prevLang) {
-            audio.setTargetLang(prevLang);
+          var audio = window.LINGO_AUDIO;
+          if (audio && typeof audio.speakSequence === "function") {
+            var prevLang = typeof audio.getTargetLang === "function" ? audio.getTargetLang() : "en";
+            if (typeof audio.setTargetLang === "function" && lang && lang !== prevLang) {
+              audio.setTargetLang(lang);
+            }
+            var rem = lines.slice(i).map(function (ln) {
+              return { text: stripMarkers(ln.text), gender: "female" };
+            });
+            audio.speakSequence(rem, {
+              slow: Boolean(slow),
+              onLineStart: function (relIdx) {
+                if (token !== narrationToken) return;
+                activeLineIdx = i + relIdx;
+                updateSpeakingLineUi(activeLineIdx);
+              },
+              onDone: function () {
+                if (token !== narrationToken) return;
+                activeLineIdx = -1;
+                updateSpeakingLineUi(-1);
+                if (typeof audio.setTargetLang === "function" && lang && lang !== prevLang) {
+                  audio.setTargetLang(prevLang);
+                }
+              }
+            });
+          } else {
+            speakTextForLang(lines[i].text, lang, slow);
+            pauseGapTimer = setTimeout(function () { playNext(i + 1); }, 3800);
           }
         }
-      });
-    } else {
-      // Fallback single-line speak
-      updateSpeakingLineUi(0);
-      speakTextForLang(lines.map(function (l) { return stripMarkers(l.text); }).join(" "), lang, slow);
+      );
     }
+
+    playNext(0);
   }
 
   function updateSpeakingLineUi(idx) {
@@ -442,14 +561,7 @@
     root.querySelectorAll("[data-play-line]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var idx = Number(btn.getAttribute("data-play-line"));
-        var ln = page.lines && page.lines[idx];
-        if (!ln) return;
-        stopNarration();
-        updateSpeakingLineUi(idx);
-        speakTextForLang(ln.text, lang, false);
-        setTimeout(function () {
-          if (activeLineIdx === idx) updateSpeakingLineUi(-1);
-        }, 4200);
+        playSingleLine(activeFable, page, idx, false);
       });
     });
 
@@ -553,7 +665,7 @@
       renderPage();
     });
     $("btnFableSpeakMoral").addEventListener("click", function () {
-      speakTextForLang(activeFable.moralEn, lang, false);
+      playMoralAudio(activeFable);
     });
 
     root.querySelectorAll(".fable-quiz-opt").forEach(function (btn) {
