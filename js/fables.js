@@ -387,7 +387,7 @@
     var playBtn = $("btnCinemaPlayPause");
     if (playBtn) {
       playBtn.innerHTML = isPlaying
-        ? '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>หยุดชั่วคราว</span>'
+        ? '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>หยุด</span>'
         : '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>' + (curIdx > 0 ? "เล่นต่อ" : "เล่นนิทาน") + "</span>";
     }
 
@@ -398,7 +398,8 @@
 
     var speedBtn = $("btnCinemaSpeed");
     if (speedBtn) {
-      speedBtn.textContent = isSlow ? "0.75x ช้า" : "1.0x ปกติ";
+      speedBtn.textContent = isSlow ? "0.75x" : "1.0x";
+      speedBtn.title = isSlow ? "ความเร็วช้า (0.75x) แตะเพื่อกลับปกติ" : "ความเร็วปกติ (1.0x) แตะเพื่อฟังช้าลง";
       speedBtn.classList.toggle("is-active", isSlow);
     }
   }
@@ -623,10 +624,12 @@
     var counterEl = $("fableLineCounter");
     if (counterEl) counterEl.textContent = (curIdx + 1) + " / " + total;
 
-    // 2. Update Timeline Scrubber
-    var pct = Math.round(((curIdx + 1) / total) * 100);
+    // 2. Update Timeline Scrubber + Visible Thumb
+    var pct = total > 1 ? Math.round((curIdx / (total - 1)) * 100) : 100;
     var fillEl = $("fableScrubFill");
     if (fillEl) fillEl.style.width = pct + "%";
+    var thumbEl = $("fableScrubThumb");
+    if (thumbEl) thumbEl.style.left = pct + "%";
     var rangeEl = $("fableScrubRange");
     if (rangeEl) rangeEl.value = String(curIdx);
 
@@ -654,7 +657,7 @@
           '<div class="fable-line-audio-track"><div class="fable-line-audio-fill" id="fableLineAudioBar"></div></div>' +
           '<div class="fable-live-sub-head">' +
             '<span class="fable-speaker-tag ' + speakerClass + '">' + escapeHtml(item.speaker) + "</span>" +
-            '<span class="fable-sub-step">' + escapeHtml(item.sceneTitle) + " • ประโยค " + (curIdx + 1) + "/" + total + "</span>" +
+            '<span class="fable-sub-step">แตะคำสีดูคำแปล</span>' +
           "</div>" +
           '<p class="fable-live-sub-main">' + renderHighlightedHtml(item.text, activeFable.vocab, timings) + "</p>" +
           (item.pinyin ? '<p class="fable-live-sub-pinyin">' + escapeHtml(item.pinyin) + "</p>" : "") +
@@ -731,7 +734,7 @@
                   '<img src="' + escapeHtml(f.cover) + '" alt="' + escapeHtml(f.titleTh) + '" loading="lazy" decoding="async" />' +
                   '<span class="fable-card-lang">' + langBadge + "</span>" +
                   '<span class="fable-card-dur">' + escapeHtml(f.duration || "~2 นาที") + "</span>" +
-                  (isDone ? '<span class="fable-card-done">ดูจบแล้ว ✓</span>' : "") +
+                  (isDone ? '<span class="fable-card-done"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> จบแล้ว</span>' : "") +
                 "</div>" +
                 '<div class="fable-card-body">' +
                   '<span class="fable-card-level">' + escapeHtml(f.level) + " • " + vocabCount + " คำศัพท์ไฮไลต์</span>" +
@@ -806,17 +809,23 @@
     lastShotClass = "shot-wide";
     lastShotKey = activeFable.id + ":0";
 
+    var isZhStory = activeFable.lang === "zh";
+    var iconBackSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
+    var iconPrevSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="4" y="5" width="2.5" height="14" rx="1"/><polygon points="19 5 9 12 19 19 19 5"/></svg>';
+    var iconNextSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="5 5 15 12 5 19 5 5"/><rect x="17.5" y="5" width="2.5" height="14" rx="1"/></svg>';
+    var iconChevronSvg = '<svg class="fable-drawer-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+
     root.innerHTML =
       '<div class="fable-reader-wrap" style="--fable-accent:' + escapeHtml(activeFable.accent || "#0F766E") + '">' +
         '<div class="fable-reader-topbar">' +
-          '<button class="btn btn-outline btn-xs" id="btnFableBackHub" type="button">กลับหน้ารวมนิทาน</button>' +
+          '<button class="btn btn-outline btn-xs fable-top-btn" id="btnFableBackHub" type="button">' + iconBackSvg + '<span>รวมนิทาน</span></button>' +
           '<strong class="fable-topbar-title">' + escapeHtml(activeFable.titleTh) + "</strong>" +
-          '<button class="btn btn-outline btn-xs" id="btnFableSkipToQuiz" type="button">ทำควิซ (+25 XP)</button>' +
+          '<button class="btn btn-outline btn-xs fable-top-btn" id="btnFableSkipToQuiz" type="button">ทำควิซ +25</button>' +
         "</div>" +
 
-        /* === CINEMA VIDEO UNIT (Screen + Live Subtitle + Transport Bar locked together, ZERO scrolling!) === */
-        '<div class="fable-cinema-unit">' +
-          '<div class="fable-cinema-stage" id="fableCinemaStage">' +
+        /* === CINEMA VIDEO UNIT (Screen + Live Subtitle + Instant Vocab Card + Transport Bar locked together!) === */
+        '<div class="fable-cinema-unit' + (isZhStory ? " is-lang-zh" : "") + '">' +
+          '<div class="fable-cinema-stage" id="fableCinemaStage" role="button" tabindex="0" aria-label="แตะหน้าจอเพื่อเล่นหรือหยุดนิทาน">' +
             '<img class="fable-cinema-img is-visible shot-wide" id="fableCinemaImgA" src="' + escapeHtml(first.image) + '" alt="' + escapeHtml(first.sceneTitle) + '" width="960" height="540" />' +
             '<img class="fable-cinema-img" id="fableCinemaImgB" src="' + escapeHtml(first.image) + '" alt="" width="960" height="540" aria-hidden="true" />' +
             '<div class="fable-ambience is-sunbeam" id="fableAmbienceLayer" data-amb="sunbeam" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>' +
@@ -830,8 +839,8 @@
               '<strong>จบเรื่องแล้ว! (' + escapeHtml(activeFable.titleTh) + ")</strong>" +
               '<p>"' + escapeHtml(activeFable.moralEn) + '" — ' + escapeHtml(activeFable.moralTh) + "</p>" +
               '<div class="fable-end-actions">' +
-                '<button type="button" class="btn btn-primary btn-sm" id="btnEndToQuiz">ทำควิซทบทวน (+25 XP)</button>' +
-                '<button type="button" class="btn btn-outline btn-sm" id="btnEndReplay">ดูใหม่อีกรอบ</button>' +
+                '<button type="button" class="btn btn-primary btn-sm" id="btnEndToQuiz">ทำควิซ (+25 XP)</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" id="btnEndReplay">ดูอีกรอบ</button>' +
               "</div>" +
             "</div>" +
           "</div>" +
@@ -839,39 +848,40 @@
           /* Live Single-Sentence Subtitle Box (attached directly to video!) */
           '<div class="fable-live-sub-box" id="fableLiveSubBox"></div>' +
 
+          /* Spotlight Vocab Card (pops RIGHT beneath the subtitle inside viewport — never hidden below fold!) */
+          '<div class="fable-spotlight-box" id="fableSpotlightBox" hidden></div>' +
+
           /* Video Scrubber Timeline + Transport Controls */
           '<div class="fable-player-bar">' +
             '<div class="fable-scrubber-wrap">' +
-              '<div class="fable-scrubber-track"><div class="fable-scrubber-fill" id="fableScrubFill" style="width:' + Math.round(100 / total) + '%"></div></div>' +
+              '<div class="fable-scrubber-track"><div class="fable-scrubber-fill" id="fableScrubFill" style="width:0%"></div></div>' +
+              '<div class="fable-scrubber-thumb" id="fableScrubThumb" style="left:0%" aria-hidden="true"></div>' +
               '<input type="range" class="fable-scrubber-input" id="fableScrubRange" min="0" max="' + (total - 1) + '" value="0" aria-label="เลื่อนไปยังประโยคที่ต้องการ" />' +
             "</div>" +
             '<div class="fable-transport-row">' +
               '<div class="fable-transport-left">' +
-                '<button type="button" class="fable-tbtn" id="btnCinemaPrev" title="ประโยคก่อนหน้า" aria-label="ประโยคก่อนหน้า">&#9198;</button>' +
+                '<button type="button" class="fable-tbtn" id="btnCinemaPrev" title="ประโยคก่อนหน้า" aria-label="ประโยคก่อนหน้า">' + iconPrevSvg + "</button>" +
                 '<button type="button" class="btn btn-primary btn-sm fable-play-main" id="btnCinemaPlayPause">เล่นนิทาน</button>' +
-                '<button type="button" class="fable-tbtn" id="btnCinemaNext" title="ประโยคถัดไป" aria-label="ประโยคถัดไป">&#9197;</button>' +
-                '<button type="button" class="fable-speed-btn" id="btnCinemaSpeed">1.0x ปกติ</button>' +
+                '<button type="button" class="fable-tbtn" id="btnCinemaNext" title="ประโยคถัดไป" aria-label="ประโยคถัดไป">' + iconNextSvg + "</button>" +
+                '<button type="button" class="fable-speed-btn" id="btnCinemaSpeed" title="ความเร็วปกติ (1.0x)">1.0x</button>' +
               "</div>" +
               '<div class="fable-script-switch" role="group" aria-label="ซับไตเติล">' +
-                '<button type="button" class="fable-mode-btn' + (scriptMode === "full" ? " is-active" : "") + '" data-script-mode="full">' + (activeFable.lang === "zh" ? "ไทย+จีน" : "ไทย+EN") + "</button>" +
-                '<button type="button" class="fable-mode-btn' + (scriptMode === "en_only" ? " is-active" : "") + '" data-script-mode="en_only">' + (activeFable.lang === "zh" ? "จีนล้วน" : "EN ล้วน") + "</button>" +
+                '<button type="button" class="fable-mode-btn' + (scriptMode === "full" ? " is-active" : "") + '" data-script-mode="full">' + (isZhStory ? "ไทย+จีน" : "ไทย+EN") + "</button>" +
+                '<button type="button" class="fable-mode-btn' + (scriptMode === "en_only" ? " is-active" : "") + '" data-script-mode="en_only">' + (isZhStory ? "จีนล้วน" : "EN ล้วน") + "</button>" +
                 '<button type="button" class="fable-mode-btn' + (scriptMode === "hidden" ? " is-active" : "") + '" data-script-mode="hidden">ปิดซับ</button>' +
               "</div>" +
             "</div>" +
           "</div>" +
         "</div>" +
 
-        /* Spotlight Vocab Card (appears cleanly right beneath player when learner taps any colored word) */
-        '<div class="fable-spotlight-box" id="fableSpotlightBox" hidden></div>' +
-
-        /* Collapsible Extras: Key Vocab Bank + Full Transcript (does NOT clutter video!) */
-        '<details class="fable-drawer-card" open>' +
-          '<summary class="fable-drawer-summary"><span>คำศัพท์ไฮไลต์ที่ควรจำ (' + (activeFable.vocab || []).length + ' คำ)</span><small>แตะเพื่อฟังและดูความหมาย</small></summary>' +
+        /* Collapsible Extras: Collapsed by default on mobile for clean, video-first screen */
+        '<details class="fable-drawer-card">' +
+          '<summary class="fable-drawer-summary"><span class="fable-drawer-titles"><strong>คำศัพท์ไฮไลต์ที่ควรจำ (' + (activeFable.vocab || []).length + ' คำ)</strong><small>แตะเพื่อฟังและดูความหมาย</small></span>' + iconChevronSvg + "</summary>" +
           '<div class="fable-vocab-chips" id="fableVocabChipsWrap">' + vocabChipsHtml + "</div>" +
         "</details>" +
 
         '<details class="fable-drawer-card" id="fableFullScriptDrawer">' +
-          '<summary class="fable-drawer-summary"><span>ดูสคริปต์ทั้งหมด (' + total + ' ประโยค)</span><small>แตะประโยคไหนเพื่อข้ามไปฟังทันที</small></summary>' +
+          '<summary class="fable-drawer-summary"><span class="fable-drawer-titles"><strong>ดูสคริปต์ทั้งหมด (' + total + ' ประโยค)</strong><small>แตะประโยคเพื่อข้ามไปฟังทันที</small></span>' + iconChevronSvg + "</summary>" +
           '<div class="fable-transcript-list">' + transcriptRowsHtml + "</div>" +
         "</details>" +
       "</div>";
@@ -885,9 +895,25 @@
     $("btnEndToQuiz").addEventListener("click", openQuiz);
     $("btnEndReplay").addEventListener("click", function () { startVideoFrom(0); });
 
-    $("btnCinemaBigPlay").addEventListener("click", function () {
+    $("btnCinemaBigPlay").addEventListener("click", function (ev) {
+      ev.stopPropagation();
       startVideoFrom(curIdx);
     });
+    var stageClickEl = $("fableCinemaStage");
+    if (stageClickEl) {
+      stageClickEl.addEventListener("click", function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest(".fable-end-overlay, button")) return;
+        if (isPlaying) pauseVideo();
+        else startVideoFrom(curIdx);
+      });
+      stageClickEl.addEventListener("keydown", function (ev) {
+        if (ev.key === " " || ev.key === "Enter") {
+          ev.preventDefault();
+          if (isPlaying) pauseVideo();
+          else startVideoFrom(curIdx);
+        }
+      });
+    }
     $("btnCinemaPlayPause").addEventListener("click", function () {
       if (isPlaying) pauseVideo();
       else startVideoFrom(curIdx);

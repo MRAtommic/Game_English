@@ -15923,3 +15923,308 @@ button,
 .fable-line-counter-badge { z-index: 5; }
 .fable-big-play-btn { z-index: 6; }
 .fable-end-overlay { z-index: 7; }
+
+/* ==========================================================================
+   V110 Mobile-First Ergonomics & Zero-Shift Polish for Fables Mode
+   ========================================================================== */
+.fable-hub-wrap,
+.fable-reader-wrap {
+  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+}
+
+.fable-top-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.fable-topbar-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fable-card-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fable-cinema-stage {
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fable-scene-pill {
+  max-width: calc(100% - 92px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Visible Draggable Scrubber Thumb + Generous Touch Hitbox */
+.fable-scrubber-wrap {
+  height: 28px;
+}
+
+.fable-scrubber-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--fable-accent, var(--green));
+  border: 2.5px solid var(--bg-surface);
+  box-shadow: 0 1px 5px rgba(15, 23, 42, 0.35);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: left 0.2s ease;
+}
+
+.fable-scrubber-input {
+  z-index: 2;
+}
+
+/* Thumb-Friendly 40px Transport Buttons (Zero Wrapping on Mobile!) */
+.fable-tbtn {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.fable-play-main {
+  min-height: 40px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.fable-speed-btn {
+  height: 40px;
+  min-width: 52px;
+  padding: 0 10px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Inline Spotlight Vocab Card Seated Right Below Live Subtitle */
+.fable-cinema-unit .fable-spotlight-box {
+  padding: 0 14px 12px;
+  background: var(--bg-surface);
+}
+
+.fable-cinema-unit .fable-spotlight-inner {
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.fable-spotlight-btns {
+  flex-wrap: wrap;
+}
+
+.fable-spotlight-btns .btn {
+  min-height: 34px;
+}
+
+/* Collapsible Drawer Summary with Clean Rotating Chevron */
+.fable-drawer-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fable-drawer-titles strong {
+  font-size: 0.88rem;
+  color: var(--text-main);
+}
+
+.fable-drawer-chevron {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: transform 0.2s ease;
+}
+
+.fable-drawer-card[open] .fable-drawer-chevron {
+  transform: rotate(180deg);
+}
+
+.fable-moral-head {
+  flex-wrap: wrap;
+}
+
+/* Dedicated Mobile Refinements (<= 680px) */
+@media (max-width: 680px) {
+  .fable-hub-wrap,
+  .fable-reader-wrap {
+    gap: 10px;
+  }
+
+  /* Compact Hub Header so Story #1 is visible above the fold */
+  .fable-hub-hero {
+    padding: 14px 16px;
+    border-radius: 16px;
+  }
+
+  .fable-hub-hero h1 {
+    font-size: 1.16rem;
+    line-height: 1.32;
+  }
+
+  .fable-hub-hero p {
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .fable-legend-strip {
+    padding: 8px 12px;
+    gap: 6px 12px;
+    font-size: 0.74rem;
+    border-radius: 12px;
+  }
+
+  /* Crisp Single-Row Reader Topbar */
+  .fable-reader-topbar {
+    gap: 8px;
+  }
+
+  .fable-topbar-title {
+    font-size: 0.88rem;
+  }
+
+  .fable-top-btn {
+    padding: 5px 8px;
+    font-size: 0.74rem;
+  }
+
+  /* Clean Corner Badges on 16:9 Video */
+  .fable-scene-pill {
+    top: 8px;
+    left: 8px;
+    padding: 3px 9px;
+    font-size: 0.7rem;
+    max-width: calc(100% - 76px);
+  }
+
+  .fable-line-counter-badge {
+    top: 8px;
+    right: 8px;
+    padding: 3px 8px;
+    font-size: 0.68rem;
+  }
+
+  /* Compact End-of-Story Overlay: Fits 100% inside ~185px mobile 16:9 stage! */
+  .fable-end-overlay {
+    padding: 10px 14px;
+    gap: 6px;
+    justify-content: center;
+    overflow-y: auto;
+  }
+
+  .fable-end-overlay strong {
+    font-size: 0.94rem;
+    line-height: 1.25;
+  }
+
+  .fable-end-overlay p {
+    font-size: 0.76rem;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .fable-end-actions {
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .fable-end-actions .btn {
+    padding: 6px 12px;
+    font-size: 0.76rem;
+    min-height: 34px;
+  }
+
+  /* Steady Live Subtitle Height -> ZERO jumping Play/Pause buttons! */
+  .fable-live-sub-box {
+    padding: 11px 14px 12px;
+    min-height: 136px;
+    justify-content: flex-start;
+  }
+
+  .fable-cinema-unit.is-lang-zh .fable-live-sub-box {
+    min-height: 152px;
+  }
+
+  .fable-live-sub-main {
+    font-size: 0.96rem;
+    line-height: 1.62;
+  }
+
+  .fable-live-sub-pinyin {
+    font-size: 0.78rem;
+  }
+
+  .fable-live-sub-th {
+    font-size: 0.82rem;
+    line-height: 1.42;
+  }
+
+  .fable-sub-step {
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+
+  /* Rock-Solid Single-Row Mobile Transport Bar */
+  .fable-player-bar {
+    padding: 6px 12px 12px;
+    gap: 8px;
+  }
+
+  .fable-transport-left {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .fable-mode-btn {
+    padding: 7px 6px;
+    font-size: 0.74rem;
+  }
+
+  /* Compact Spotlight & Drawer Cards */
+  .fable-cinema-unit .fable-spotlight-box {
+    padding: 0 10px 10px;
+  }
+
+  .fable-spotlight-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .fable-spotlight-btns {
+    width: 100%;
+  }
+
+  .fable-spotlight-btns .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .fable-drawer-card {
+    padding: 11px 12px;
+  }
+
+  .fable-quiz-card,
+  .fable-summary-card,
+  .fable-moral-card {
+    padding: 14px;
+  }
+}
