@@ -1,24 +1,31 @@
 (function () {
   "use strict";
 
-  // Illustrated Storybook & Fables Engine (ด่านนิทานภาพพร้อมเสียงเล่าเรื่อง)
-  // Supports: AI artwork per page, line-by-line narration, 3-mode script toggle (full / no-th / hidden),
-  // color-coded clickable key vocabulary spotlight, and end-of-story quiz with XP reward.
+  // Cinema Storybook Video Player (v107)
+  // Plays an entire illustrated story continuously like an animated video:
+  // - 16:9 Cinema Stage with smooth Ken Burns camera pan/zoom & scene crossfades
+  // - Live single-sentence subtitle bar locked right beneath the video (ZERO scrolling!)
+  // - Color-coded clickable key vocabulary right inside the live subtitle (auto-pauses to explain!)
+  // - Full video transport bar: Play/Pause, Prev/Next line, clickable Timeline Scrubber, 0.75x/1x speed,
+  //   3-mode subtitle toggle (ไทย+EN / EN ล้วน / ปิดซับ), and collapsible Full Script drawer below.
 
   var STORAGE_KEY = "baklae_fables_progress_v1";
   var hooks = null;
   var activeFable = null;
-  var activePageIdx = 0;
+  var flatLines = []; // flattened sequence across all scenes: [{ globalIdx, sceneIdx, sceneTitle, image, motion, speaker, voice, text, pinyin, th }]
+  var curIdx = 0;
+  var isPlaying = false;
+  var isSlow = false;
   var scriptMode = "full"; // "full" | "en_only" | "hidden"
-  var activeLineIdx = -1;
+  var showAllScript = false;
   var activeSpotlightWord = null;
   var quizMode = false;
   var quizIdx = 0;
   var quizScore = 0;
   var quizAnswered = false;
-  var narrationToken = 0;
+  var playToken = 0;
   var currentAudioEl = null;
-  var pauseGapTimer = null;
+  var gapTimer = null;
 
   function $(id) {
     return document.getElementById(id);
@@ -39,25 +46,57 @@
   }
 
   function loadProgress() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {};
-    } catch (e) {
-      return {};
-    }
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {}; }
+    catch (e) { return {}; }
   }
 
   function saveProgress(prog) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(prog));
-    } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(prog)); } catch (e) {}
+  }
+
+  function stripMarkers(str) {
+    return String(str || "").replace(/\[\[([^\]]+)\]\]/g, "$1");
+  }
+
+  function flattenFable(fable) {
+    var out = [];
+    var idx = 0;
+    (fable.scenes || []).forEach(function (sc, sIdx) {
+      (sc.lines || []).forEach(function (ln) {
+        out.push({
+          globalIdx: idx,
+          clipNum: idx + 1,
+          sceneIdx: sIdx,
+          sceneNum: sc.sceneNum || (sIdx + 1),
+          sceneTitle: sc.title || ("ฉากที่ " + (sIdx + 1)),
+          image: sc.image,
+          motion: sc.motion || "zoom-in",
+          speaker: ln.speaker || "ผู้เล่า",
+          voice: ln.voice || "narrator",
+          text: ln.text || "",
+          pinyin: ln.pinyin || "",
+          th: ln.th || ""
+        });
+        idx += 1;
+      });
+    });
+    return out;
+  }
+
+  function getClipUrl(fableId, clipNum) {
+    return "assets/fables/audio/" + encodeURIComponent(fableId) + "-s" + clipNum + ".mp3?v=107";
+  }
+
+  function getMoralUrl(fableId) {
+    return "assets/fables/audio/" + encodeURIComponent(fableId) + "-moral.mp3?v=107";
   }
 
   function stopNarration() {
-    narrationToken += 1;
-    activeLineIdx = -1;
-    if (pauseGapTimer) {
-      clearTimeout(pauseGapTimer);
-      pauseGapTimer = null;
+    playToken += 1;
+    isPlaying = false;
+    if (gapTimer) {
+      clearTimeout(gapTimer);
+      gapTimer = null;
     }
     if (currentAudioEl) {
       try {
@@ -73,33 +112,40 @@
     } else if (window.speechSynthesis) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }
-    updateSpeakingLineUi(-1);
+    syncPlayStateUi();
   }
 
-  function stripMarkers(str) {
-    return String(str || "").replace(/\[\[([^\]]+)\]\]/g, "$1");
+  function pauseVideo() {
+    playToken += 1;
+    isPlaying = false;
+    if (gapTimer) {
+      clearTimeout(gapTimer);
+      gapTimer = null;
+    }
+    if (currentAudioEl) {
+      try {
+        currentAudioEl.onended = null;
+        currentAudioEl.onerror = null;
+        currentAudioEl.pause();
+      } catch (e) {}
+      currentAudioEl = null;
+    }
+    if (window.LINGO_AUDIO && typeof window.LINGO_AUDIO.stopSpeaking === "function") {
+      window.LINGO_AUDIO.stopSpeaking();
+    }
+    syncPlayStateUi();
   }
 
-  function getLineAudioUrl(fableId, pageNum, lineNum) {
-    return "assets/fables/audio/" + encodeURIComponent(fableId) + "-p" + pageNum + "-l" + lineNum + ".mp3?v=106";
-  }
-
-  function getMoralAudioUrl(fableId) {
-    return "assets/fables/audio/" + encodeURIComponent(fableId) + "-moral.mp3?v=106";
-  }
-
-  function speakTextForLang(text, lang, slow) {
+  function speakVocabWord(text, lang) {
     var clean = stripMarkers(text);
     if (!clean) return;
     var audio = window.LINGO_AUDIO;
     if (audio && typeof audio.speakEnglish === "function") {
-      var prevLang = typeof audio.getTargetLang === "function" ? audio.getTargetLang() : "en";
-      if (typeof audio.setTargetLang === "function" && lang && lang !== prevLang) {
-        audio.setTargetLang(lang);
-      }
-      audio.speakEnglish(clean, Boolean(slow));
-      if (typeof audio.setTargetLang === "function" && lang && lang !== prevLang) {
-        setTimeout(function () { audio.setTargetLang(prevLang); }, 250);
+      var prev = typeof audio.getTargetLang === "function" ? audio.getTargetLang() : "en";
+      if (typeof audio.setTargetLang === "function" && lang && lang !== prev) audio.setTargetLang(lang);
+      audio.speakEnglish(clean, false);
+      if (typeof audio.setTargetLang === "function" && lang && lang !== prev) {
+        setTimeout(function () { audio.setTargetLang(prev); }, 250);
       }
       return;
     }
@@ -108,13 +154,12 @@
         window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(clean);
         u.lang = lang === "zh" ? "zh-CN" : "en-US";
-        u.rate = slow ? 0.72 : 0.94;
         window.speechSynthesis.speak(u);
       } catch (e) {}
     }
   }
 
-  function playStudioMp3(url, slow, token, onDone, onFail) {
+  function playClip(url, slow, token, onDone, onFail) {
     try {
       var a = new Audio(url);
       a.preload = "auto";
@@ -125,7 +170,7 @@
         if (settled) return;
         settled = true;
         if (currentAudioEl === a) currentAudioEl = null;
-        if (token !== narrationToken) return;
+        if (token !== playToken) return;
         if (ok && typeof onDone === "function") onDone();
         else if (!ok && typeof onFail === "function") onFail();
       };
@@ -140,129 +185,88 @@
     }
   }
 
-  function playSingleLine(fable, page, lineIdx, slow) {
-    stopNarration();
-    if (!fable || !page || !page.lines || !page.lines[lineIdx]) return;
-    var token = narrationToken;
-    var lang = fable.lang || "en";
-    var url = getLineAudioUrl(fable.id, page.pageNum || (activePageIdx + 1), lineIdx + 1);
-    activeLineIdx = lineIdx;
-    updateSpeakingLineUi(lineIdx);
-    playStudioMp3(
-      url,
-      slow,
-      token,
-      function () {
-        if (token !== narrationToken) return;
-        activeLineIdx = -1;
-        updateSpeakingLineUi(-1);
-      },
-      function () {
-        if (token !== narrationToken) return;
-        speakTextForLang(page.lines[lineIdx].text, lang, slow);
-        pauseGapTimer = setTimeout(function () {
-          if (token === narrationToken) {
-            activeLineIdx = -1;
-            updateSpeakingLineUi(-1);
-          }
-        }, 4200);
-      }
-    );
-  }
-
-  function playMoralAudio(fable) {
-    stopNarration();
-    if (!fable || !fable.moralEn) return;
-    var token = narrationToken;
-    playStudioMp3(
-      getMoralAudioUrl(fable.id),
-      false,
-      token,
-      function () {},
-      function () {
-        if (token === narrationToken) speakTextForLang(fable.moralEn, fable.lang || "en", false);
-      }
-    );
-  }
-
-  function narratePage(page, lang, slow) {
-    stopNarration();
-    if (!activeFable || !page || !Array.isArray(page.lines) || !page.lines.length) return;
-    var token = narrationToken;
-    var fableId = activeFable.id;
-    var pageNum = page.pageNum || (activePageIdx + 1);
-    var lines = page.lines;
-
-    function playNext(i) {
-      if (token !== narrationToken) return;
-      if (i >= lines.length) {
-        activeLineIdx = -1;
-        updateSpeakingLineUi(-1);
-        return;
-      }
-      activeLineIdx = i;
-      updateSpeakingLineUi(i);
-      var url = getLineAudioUrl(fableId, pageNum, i + 1);
-      playStudioMp3(
-        url,
-        slow,
-        token,
-        function () {
-          if (token !== narrationToken) return;
-          pauseGapTimer = setTimeout(function () { playNext(i + 1); }, slow ? 480 : 320);
-        },
-        function () {
-          // Graceful TTS fallback if MP3 unavailable offline
-          if (token !== narrationToken) return;
-          var audio = window.LINGO_AUDIO;
-          if (audio && typeof audio.speakSequence === "function") {
-            var prevLang = typeof audio.getTargetLang === "function" ? audio.getTargetLang() : "en";
-            if (typeof audio.setTargetLang === "function" && lang && lang !== prevLang) {
-              audio.setTargetLang(lang);
-            }
-            var rem = lines.slice(i).map(function (ln) {
-              return { text: stripMarkers(ln.text), gender: "female" };
-            });
-            audio.speakSequence(rem, {
-              slow: Boolean(slow),
-              onLineStart: function (relIdx) {
-                if (token !== narrationToken) return;
-                activeLineIdx = i + relIdx;
-                updateSpeakingLineUi(activeLineIdx);
-              },
-              onDone: function () {
-                if (token !== narrationToken) return;
-                activeLineIdx = -1;
-                updateSpeakingLineUi(-1);
-                if (typeof audio.setTargetLang === "function" && lang && lang !== prevLang) {
-                  audio.setTargetLang(prevLang);
-                }
-              }
-            });
-          } else {
-            speakTextForLang(lines[i].text, lang, slow);
-            pauseGapTimer = setTimeout(function () { playNext(i + 1); }, 3800);
-          }
-        }
-      );
+  function startVideoFrom(index) {
+    if (!activeFable || !flatLines.length) return;
+    if (index < 0) index = 0;
+    if (index >= flatLines.length) {
+      // Finished episode -> offer quiz smoothly
+      stopNarration();
+      var endOverlay = $("fableEndOverlay");
+      if (endOverlay) endOverlay.hidden = false;
+      return;
     }
 
-    playNext(0);
+    stopNarration();
+    curIdx = index;
+    isPlaying = true;
+    var token = playToken;
+    var endOverlay = $("fableEndOverlay");
+    if (endOverlay) endOverlay.hidden = true;
+
+    updateCinemaFrame();
+    syncPlayStateUi();
+
+    var item = flatLines[curIdx];
+    var url = getClipUrl(activeFable.id, item.clipNum);
+    playClip(
+      url,
+      isSlow,
+      token,
+      function () {
+        if (token !== playToken || !isPlaying) return;
+        if (curIdx + 1 < flatLines.length) {
+          var nextSameScene = flatLines[curIdx + 1].sceneIdx === item.sceneIdx;
+          gapTimer = setTimeout(function () {
+            if (token === playToken && isPlaying) {
+              startVideoFrom(curIdx + 1);
+            }
+          }, nextSameScene ? (isSlow ? 520 : 340) : 780);
+        } else {
+          isPlaying = false;
+          syncPlayStateUi();
+          var eo = $("fableEndOverlay");
+          if (eo) eo.hidden = false;
+        }
+      },
+      function () {
+        // Offline TTS fallback
+        if (token !== playToken || !isPlaying) return;
+        speakVocabWord(item.text, activeFable.lang || "en");
+        gapTimer = setTimeout(function () {
+          if (token === playToken && isPlaying) {
+            if (curIdx + 1 < flatLines.length) startVideoFrom(curIdx + 1);
+            else {
+              isPlaying = false;
+              syncPlayStateUi();
+              var eo = $("fableEndOverlay");
+              if (eo) eo.hidden = false;
+            }
+          }
+        }, isSlow ? 5200 : 3900);
+      }
+    );
   }
 
-  function updateSpeakingLineUi(idx) {
-    document.querySelectorAll(".fable-line-card").forEach(function (el) {
-      var i = Number(el.getAttribute("data-line-idx"));
-      el.classList.toggle("is-speaking", i === idx);
-    });
-    var statusEl = $("fableNarrationPill");
-    if (statusEl) {
-      if (idx >= 0) {
-        statusEl.hidden = false;
-        statusEl.textContent = "กำลังเล่าประโยคที่ " + (idx + 1) + "...";
-      } else {
-        statusEl.hidden = true;
-      }
+  function syncPlayStateUi() {
+    var stage = $("fableCinemaStage");
+    if (stage) stage.classList.toggle("is-playing", isPlaying);
+
+    var playBtn = $("btnCinemaPlayPause");
+    if (playBtn) {
+      playBtn.innerHTML = isPlaying
+        ? '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>หยุดชั่วคราว</span>'
+        : '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>' + (curIdx > 0 ? "เล่นต่อ" : "เล่นนิทาน") + "</span>";
+    }
+
+    var centerBtn = $("btnCinemaBigPlay");
+    if (centerBtn) {
+      centerBtn.hidden = isPlaying;
+    }
+
+    var speedBtn = $("btnCinemaSpeed");
+    if (speedBtn) {
+      speedBtn.textContent = isSlow ? "0.75x ช้า" : "1.0x ปกติ";
+      speedBtn.classList.toggle("is-active", isSlow);
     }
   }
 
@@ -272,7 +276,7 @@
     return "คำนาม / สำนวน";
   }
 
-  function renderHighlightedLine(rawText, vocabList) {
+  function renderHighlightedHtml(rawText, vocabList) {
     var vocabMap = {};
     (vocabList || []).forEach(function (v) {
       if (v && v.word) vocabMap[v.word.toLowerCase()] = v;
@@ -283,10 +287,30 @@
       var pos = (meta && meta.pos) || "noun";
       return (
         '<button type="button" class="fable-vocab-hl is-pos-' + pos + '" data-fable-word="' +
-        escapeHtml(term) + '" title="แตะเพื่อฟังเสียงและดูความหมาย">' +
+        escapeHtml(term) + '" title="แตะเพื่อหยุดวิดีโอและดูคำแปล">' +
         term +
         "</button>"
       );
+    });
+  }
+
+  function bindVocabClicks(container) {
+    if (!container || !activeFable) return;
+    var lang = activeFable.lang || "en";
+    container.querySelectorAll("[data-fable-word]").forEach(function (btn) {
+      btn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var term = btn.getAttribute("data-fable-word");
+        var found = (activeFable.vocab || []).find(function (v) {
+          return v.word.toLowerCase() === String(term || "").toLowerCase();
+        });
+        if (!found) return;
+        // Pause video neatly so learner can read & listen to the vocab word!
+        if (isPlaying) pauseVideo();
+        activeSpotlightWord = found;
+        renderSpotlightCard(found, lang);
+        speakVocabWord(found.word, lang);
+      });
     });
   }
 
@@ -310,7 +334,8 @@
           "</div>" +
           '<div class="fable-spotlight-btns">' +
             '<button type="button" class="btn btn-primary btn-xs" id="btnFableSpeakSpot">ฟังเสียง</button>' +
-            '<button type="button" class="btn btn-outline btn-xs" id="btnFableCloseSpot" aria-label="ปิด">ปิด</button>' +
+            '<button type="button" class="btn btn-outline btn-xs" id="btnFableResumeSpot">เล่นนิทานต่อ</button>' +
+            '<button type="button" class="btn btn-ghost btn-xs" id="btnFableCloseSpot" aria-label="ปิด">ปิด</button>' +
           "</div>" +
         "</div>" +
         '<div class="fable-spotlight-mean">' +
@@ -320,19 +345,97 @@
         (vocabObj.tip ? '<p class="fable-spotlight-tip">' + escapeHtml(vocabObj.tip) + "</p>" : "") +
       "</div>";
 
-    var btnSpeak = $("btnFableSpeakSpot");
-    if (btnSpeak) {
-      btnSpeak.addEventListener("click", function () {
-        speakTextForLang(vocabObj.word, lang, false);
-      });
+    $("btnFableSpeakSpot").addEventListener("click", function () {
+      speakVocabWord(vocabObj.word, lang);
+    });
+    $("btnFableResumeSpot").addEventListener("click", function () {
+      activeSpotlightWord = null;
+      renderSpotlightCard(null, lang);
+      startVideoFrom(curIdx);
+    });
+    $("btnFableCloseSpot").addEventListener("click", function () {
+      activeSpotlightWord = null;
+      renderSpotlightCard(null, lang);
+    });
+  }
+
+  function updateCinemaFrame() {
+    if (!activeFable || !flatLines.length) return;
+    var item = flatLines[curIdx] || flatLines[0];
+    var total = flatLines.length;
+
+    // 1. Update visual scene & Ken Burns camera motion only when image changes
+    var imgEl = $("fableCinemaImg");
+    var stageEl = $("fableCinemaStage");
+    if (imgEl && imgEl.getAttribute("data-src") !== item.image) {
+      imgEl.classList.add("is-fading");
+      imgEl.setAttribute("data-src", item.image);
+      setTimeout(function () {
+        imgEl.src = item.image;
+        imgEl.alt = item.sceneTitle;
+        imgEl.className = "fable-cinema-img motion-" + item.motion;
+      }, 130);
+    } else if (imgEl && !imgEl.classList.contains("motion-" + item.motion)) {
+      imgEl.className = "fable-cinema-img motion-" + item.motion;
     }
-    var btnClose = $("btnFableCloseSpot");
-    if (btnClose) {
-      btnClose.addEventListener("click", function () {
-        activeSpotlightWord = null;
-        renderSpotlightCard(null, lang);
-      });
+
+    var scenePill = $("fableScenePill");
+    if (scenePill) scenePill.textContent = item.sceneTitle;
+
+    var counterEl = $("fableLineCounter");
+    if (counterEl) counterEl.textContent = (curIdx + 1) + " / " + total;
+
+    // 2. Update Timeline Scrubber
+    var pct = Math.round(((curIdx + 1) / total) * 100);
+    var fillEl = $("fableScrubFill");
+    if (fillEl) fillEl.style.width = pct + "%";
+    var rangeEl = $("fableScrubRange");
+    if (rangeEl) rangeEl.value = String(curIdx);
+
+    // 3. Update LIVE SINGLE-SENTENCE SUBTITLE STAGE (zero scrolling needed!)
+    var subBox = $("fableLiveSubBox");
+    if (subBox) {
+      if (scriptMode === "hidden") {
+        subBox.innerHTML =
+          '<div class="fable-sub-hidden">' +
+            '<span>ปิดซับไตเติลอยู่ (ฝึกฟังล้วนจากคลิป)</span>' +
+            '<button type="button" class="btn btn-outline btn-xs" id="btnSubQuickShow">เปิดซับ</button>' +
+          "</div>";
+        var qBtn = $("btnSubQuickShow");
+        if (qBtn) {
+          qBtn.addEventListener("click", function () {
+            scriptMode = "full";
+            syncScriptModeButtons();
+            updateCinemaFrame();
+          });
+        }
+      } else {
+        var speakerClass = item.voice === "male" ? "is-male" : (item.voice === "female" ? "is-female" : "is-narrator");
+        subBox.innerHTML =
+          '<div class="fable-live-sub-head">' +
+            '<span class="fable-speaker-tag ' + speakerClass + '">' + escapeHtml(item.speaker) + "</span>" +
+            '<span class="fable-sub-step">' + escapeHtml(item.sceneTitle) + " • ประโยค " + (curIdx + 1) + "/" + total + "</span>" +
+          "</div>" +
+          '<p class="fable-live-sub-main">' + renderHighlightedHtml(item.text, activeFable.vocab) + "</p>" +
+          (item.pinyin ? '<p class="fable-live-sub-pinyin">' + escapeHtml(item.pinyin) + "</p>" : "") +
+          (scriptMode === "full" ? '<p class="fable-live-sub-th">' + escapeHtml(item.th) + "</p>" : "");
+        bindVocabClicks(subBox);
+      }
     }
+
+    // 4. Highlight active row inside collapsible full-script drawer (if open)
+    document.querySelectorAll(".fable-transcript-row").forEach(function (row) {
+      var rIdx = Number(row.getAttribute("data-jump-idx"));
+      row.classList.toggle("is-active", rIdx === curIdx);
+    });
+
+    if (stageEl) stageEl.classList.toggle("is-playing", isPlaying);
+  }
+
+  function syncScriptModeButtons() {
+    document.querySelectorAll("[data-script-mode]").forEach(function (b) {
+      b.classList.toggle("is-active", b.getAttribute("data-script-mode") === scriptMode);
+    });
   }
 
   function renderHub() {
@@ -345,25 +448,21 @@
     var all = getFables();
     var curLang = hooks && typeof hooks.getTargetLang === "function" ? hooks.getTargetLang() : "en";
     var prog = loadProgress();
-    // Show current course fables first, followed by other language fables
     var sorted = all.slice().sort(function (a, b) {
-      var aMatch = a.lang === curLang ? 0 : 1;
-      var bMatch = b.lang === curLang ? 0 : 1;
-      return aMatch - bMatch;
+      return (a.lang === curLang ? 0 : 1) - (b.lang === curLang ? 0 : 1);
     });
-
     var doneCount = all.filter(function (f) { return prog[f.id] && prog[f.id].completed; }).length;
 
     root.innerHTML =
       '<div class="fable-hub-wrap">' +
         '<div class="fable-hub-topbar">' +
           '<button class="btn btn-outline btn-sm" id="btnFableBackHome" type="button">กลับหน้าหลัก</button>' +
-          '<span class="fable-hub-counter">อ่านจบแล้ว ' + doneCount + " / " + all.length + " เรื่อง</span>" +
+          '<span class="fable-hub-counter">ดูจบแล้ว ' + doneCount + " / " + all.length + " เรื่อง</span>" +
         "</div>" +
         '<div class="fable-hub-hero">' +
-          '<span class="fable-hero-kicker">นิทานภาพ AI • เสียงเล่าเรื่อง • ไฮไลต์คำศัพท์</span>' +
-          "<h1>ด่านนิทานภาพพร้อมเสียงเล่าเรื่อง</h1>" +
-          '<p class="muted">เรียนรู้ภาษาแบบเป็นธรรมชาติผ่านนิทานภาพประกอบทุกหน้า สามารถเปิด/ปิดสคริปต์ฝึกฟังล้วนได้ตลอดเวลา และแตะคำศัพท์ที่ไฮไลต์สีเพื่อฟังเสียงและจดจำได้ทันที</p>' +
+          '<span class="fable-hero-kicker">โรงหนังนิทาน AI • พากย์แยกตัวละคร • ซับไตเติลสด</span>' +
+          "<h1>ด่านคลิปนิทานภาพพร้อมเสียงพากย์</h1>" +
+          '<p class="muted">รับชมนิทานตอนเต็มต่อเนื่องเหมือนดูคลิปวิดีโอ พร้อมซับไตเติลวิ่งทีละประโยคใต้ภาพ (เปิด/ปิดได้ตลอด) และไฮไลต์สีคำศัพท์สำคัญให้แตะหยุดฟังคำแปลได้ทันที</p>' +
         "</div>" +
         '<div class="fable-legend-strip">' +
           '<span class="fable-legend-item"><i class="fable-dot is-pos-verb"></i> สีเขียว = คำกริยา</span>' +
@@ -374,22 +473,23 @@
           sorted.map(function (f) {
             var p = prog[f.id];
             var isDone = Boolean(p && p.completed);
-            var langBadge = f.lang === "zh" ? "ภาษาจีน • พินอิน" : "ภาษาอังกฤษ";
-            var totalVocab = (f.pages || []).reduce(function (sum, pg) { return sum + (pg.vocab ? pg.vocab.length : 0); }, 0);
+            var langBadge = f.lang === "zh" ? "จีนกลาง • พินอิน" : "ภาษาอังกฤษ";
+            var vocabCount = (f.vocab || []).length;
             return (
-              '<article class="fable-card" style="--fable-accent:' + escapeHtml(f.accent || "#0F766E") + '" data-fable-id="' + escapeHtml(f.id) + '">' +
+              '<article class="fable-card" style="--fable-accent:' + escapeHtml(f.accent || "#0F766E") + '">' +
                 '<div class="fable-card-cover">' +
                   '<img src="' + escapeHtml(f.cover) + '" alt="' + escapeHtml(f.titleTh) + '" loading="lazy" decoding="async" />' +
                   '<span class="fable-card-lang">' + langBadge + "</span>" +
-                  (isDone ? '<span class="fable-card-done">อ่านจบแล้ว ✓</span>' : "") +
+                  '<span class="fable-card-dur">' + escapeHtml(f.duration || "~2 นาที") + "</span>" +
+                  (isDone ? '<span class="fable-card-done">ดูจบแล้ว ✓</span>' : "") +
                 "</div>" +
                 '<div class="fable-card-body">' +
-                  '<span class="fable-card-level">' + escapeHtml(f.level) + " • " + (f.pages ? f.pages.length : 0) + " หน้า • " + totalVocab + " คำไฮไลต์</span>" +
+                  '<span class="fable-card-level">' + escapeHtml(f.level) + " • " + vocabCount + " คำศัพท์ไฮไลต์</span>" +
                   '<h2 class="fable-card-title">' + escapeHtml(f.titleEn) + "</h2>" +
                   '<p class="fable-card-th">' + escapeHtml(f.titleTh) + "</p>" +
                   '<p class="fable-card-sub muted">' + escapeHtml(f.subtitle) + "</p>" +
                   '<button type="button" class="btn btn-primary btn-sm fable-open-btn" data-open-fable="' + escapeHtml(f.id) + '">' +
-                    (isDone ? "อ่านและฟังซ้ำอีกครั้ง" : "เปิดอ่านนิทานเรื่องนี้") +
+                    (isDone ? "เปิดดูและฟังอีกรอบ" : "เปิดดูคลิปนิทาน") +
                   "</button>" +
                 "</div>" +
               "</article>"
@@ -398,85 +498,55 @@
         "</div>" +
       "</div>";
 
-    var backBtn = $("btnFableBackHome");
-    if (backBtn) {
-      backBtn.addEventListener("click", function () {
-        stopNarration();
-        if (hooks && typeof hooks.goHome === "function") hooks.goHome();
-      });
-    }
-
+    $("btnFableBackHome").addEventListener("click", function () {
+      stopNarration();
+      if (hooks && typeof hooks.goHome === "function") hooks.goHome();
+    });
     root.querySelectorAll("[data-open-fable]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        var fid = btn.getAttribute("data-open-fable");
-        openFableById(fid);
+        openFableById(btn.getAttribute("data-open-fable"));
       });
     });
   }
 
   function openFableById(fableId) {
-    var list = getFables();
-    var found = list.find(function (f) { return f.id === fableId; });
+    var found = getFables().find(function (f) { return f.id === fableId; });
     if (!found) return;
     activeFable = found;
-    activePageIdx = 0;
+    flatLines = flattenFable(found);
+    curIdx = 0;
+    isPlaying = false;
+    showAllScript = false;
     quizMode = false;
     activeSpotlightWord = null;
-    renderPage();
+    renderCinemaPlayer();
   }
 
-  function renderPage() {
+  function renderCinemaPlayer() {
     stopNarration();
     var root = $("fablesRoot");
-    if (!root || !activeFable) return;
-    var pages = activeFable.pages || [];
-    var page = pages[activePageIdx];
-    if (!page) return;
+    if (!root || !activeFable || !flatLines.length) return;
+    var first = flatLines[0];
+    var total = flatLines.length;
 
-    var totalPages = pages.length;
-    var pct = Math.round(((activePageIdx + 1) / totalPages) * 100);
-    var lang = activeFable.lang || "en";
+    // Build collapsible full-transcript rows (optional jump-to-line drawer)
+    var transcriptRowsHtml = flatLines.map(function (ln) {
+      return (
+        '<button type="button" class="fable-transcript-row' + (ln.globalIdx === curIdx ? " is-active" : "") + '" data-jump-idx="' + ln.globalIdx + '">' +
+          '<span class="ftr-num">' + (ln.globalIdx + 1) + "</span>" +
+          '<span class="ftr-body">' +
+            '<strong>' + escapeHtml(ln.speaker) + ':</strong> ' + escapeHtml(stripMarkers(ln.text)) +
+            '<small>' + escapeHtml(ln.th) + "</small>" +
+          "</span>" +
+        "</button>"
+      );
+    }).join("");
 
-    var scriptLinesHtml = "";
-    if (scriptMode === "hidden") {
-      scriptLinesHtml =
-        '<div class="fable-script-hidden-box">' +
-          '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-            '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/>' +
-            '<path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>' +
-          "</svg>" +
-          "<strong>โหมดปิดสคริปต์ (ฝึกฟังล้วนจากภาพประกอบ)</strong>" +
-          '<p class="muted">กดปุ่ม "เล่าเรื่องหน้านี้" เพื่อฟังเสียงพร้อมดูภาพ — อยากเช็กข้อความเมื่อไหร่กดเปิดสคริปต์ด้านบนได้ตลอดครับ</p>' +
-          '<button type="button" class="btn btn-outline btn-xs" id="btnFableRevealScript">เปิดดูสคริปต์ตอนนี้</button>' +
-        "</div>";
-    } else {
-      scriptLinesHtml =
-        '<div class="fable-lines-list">' +
-          (page.lines || []).map(function (ln, i) {
-            return (
-              '<div class="fable-line-card" data-line-idx="' + i + '">' +
-                '<button type="button" class="fable-line-play" data-play-line="' + i + '" title="ฟังประโยคนี้" aria-label="ฟังประโยคนี้">' +
-                  '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-                    '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>' +
-                    '<path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>' +
-                  "</svg>" +
-                "</button>" +
-                '<div class="fable-line-copy">' +
-                  '<p class="fable-line-main">' + renderHighlightedLine(ln.text, page.vocab) + "</p>" +
-                  (ln.pinyin ? '<p class="fable-line-pinyin">' + escapeHtml(ln.pinyin) + "</p>" : "") +
-                  (scriptMode === "full" ? '<p class="fable-line-th">' + escapeHtml(ln.th) + "</p>" : "") +
-                "</div>" +
-              "</div>"
-            );
-          }).join("") +
-        "</div>";
-    }
-
-    var vocabChipsHtml = (page.vocab || []).map(function (v) {
+    var vocabChipsHtml = (activeFable.vocab || []).map(function (v) {
       var pos = v.pos || "noun";
       return (
         '<button type="button" class="fable-vocab-chip is-pos-' + pos + '" data-fable-word="' + escapeHtml(v.word) + '">' +
-          '<strong>' + escapeHtml(v.word) + "</strong>" +
+          "<strong>" + escapeHtml(v.word) + "</strong>" +
           "<span>" + escapeHtml(v.meaningTh) + "</span>" +
         "</button>"
       );
@@ -486,137 +556,134 @@
       '<div class="fable-reader-wrap" style="--fable-accent:' + escapeHtml(activeFable.accent || "#0F766E") + '">' +
         '<div class="fable-reader-topbar">' +
           '<button class="btn btn-outline btn-xs" id="btnFableBackHub" type="button">กลับหน้ารวมนิทาน</button>' +
-          '<div class="fable-progress-track"><div class="fable-progress-fill" style="width:' + pct + '%"></div></div>' +
-          '<span class="fable-page-counter">หน้า ' + (activePageIdx + 1) + " / " + totalPages + "</span>" +
+          '<strong class="fable-topbar-title">' + escapeHtml(activeFable.titleTh) + "</strong>" +
+          '<button class="btn btn-outline btn-xs" id="btnFableSkipToQuiz" type="button">ทำควิซ (+25 XP)</button>' +
         "</div>" +
 
-        '<div class="fable-story-header">' +
-          '<h2>' + escapeHtml(activeFable.titleEn) + ' <span class="muted">(' + escapeHtml(activeFable.titleTh) + ")</span></h2>" +
-          '<span class="fable-page-heading">' + escapeHtml(page.heading) + "</span>" +
-        "</div>" +
-
-        '<div class="fable-art-frame">' +
-          '<img class="fable-art-img" src="' + escapeHtml(page.image) + '" alt="' + escapeHtml(page.imageAlt || page.heading) + '" width="960" height="540" loading="eager" decoding="async" />' +
-          '<span class="fable-narration-pill" id="fableNarrationPill" hidden>กำลังเล่าเรื่อง...</span>' +
-        "</div>" +
-
-        '<div class="fable-controls-bar">' +
-          '<div class="fable-audio-controls">' +
-            '<button type="button" class="btn btn-primary btn-sm" id="btnFableNarrate">' +
-              '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>' +
-              "<span>เล่าเรื่องหน้านี้</span>" +
+        /* === CINEMA VIDEO UNIT (Screen + Live Subtitle + Transport Bar locked together, ZERO scrolling!) === */
+        '<div class="fable-cinema-unit">' +
+          '<div class="fable-cinema-stage" id="fableCinemaStage">' +
+            '<img class="fable-cinema-img motion-' + first.motion + '" id="fableCinemaImg" src="' + escapeHtml(first.image) + '" data-src="' + escapeHtml(first.image) + '" alt="' + escapeHtml(first.sceneTitle) + '" width="960" height="540" />' +
+            '<div class="fable-cinema-vignette" aria-hidden="true"></div>' +
+            '<span class="fable-scene-pill" id="fableScenePill">' + escapeHtml(first.sceneTitle) + "</span>" +
+            '<span class="fable-line-counter-badge" id="fableLineCounter">1 / ' + total + "</span>" +
+            '<button type="button" class="fable-big-play-btn" id="btnCinemaBigPlay" aria-label="เริ่มเล่นนิทาน">' +
+              '<svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true"><polygon points="7 4 21 12 7 20 7 4"/></svg>' +
             "</button>" +
-            '<button type="button" class="btn btn-outline btn-sm" id="btnFableNarrateSlow">ฟังช้าๆ</button>' +
-            '<button type="button" class="btn btn-ghost btn-sm" id="btnFableStop">หยุด</button>' +
+            '<div class="fable-end-overlay" id="fableEndOverlay" hidden>' +
+              '<strong>จบเรื่องแล้ว! (' + escapeHtml(activeFable.titleTh) + ")</strong>" +
+              '<p>"' + escapeHtml(activeFable.moralEn) + '" — ' + escapeHtml(activeFable.moralTh) + "</p>" +
+              '<div class="fable-end-actions">' +
+                '<button type="button" class="btn btn-primary btn-sm" id="btnEndToQuiz">ทำควิซทบทวน (+25 XP)</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" id="btnEndReplay">ดูใหม่อีกรอบ</button>' +
+              "</div>" +
+            "</div>" +
           "</div>" +
-          '<div class="fable-script-switch" role="group" aria-label="ตั้งค่าการแสดงสคริปต์">' +
-            '<button type="button" class="fable-mode-btn' + (scriptMode === "full" ? " is-active" : "") + '" data-script-mode="full">เปิดสคริปต์</button>' +
-            '<button type="button" class="fable-mode-btn' + (scriptMode === "en_only" ? " is-active" : "") + '" data-script-mode="en_only">ซ่อนแปลไทย</button>' +
-            '<button type="button" class="fable-mode-btn' + (scriptMode === "hidden" ? " is-active" : "") + '" data-script-mode="hidden">ปิดสคริปต์</button>' +
+
+          /* Live Single-Sentence Subtitle Box (attached directly to video!) */
+          '<div class="fable-live-sub-box" id="fableLiveSubBox"></div>' +
+
+          /* Video Scrubber Timeline + Transport Controls */
+          '<div class="fable-player-bar">' +
+            '<div class="fable-scrubber-wrap">' +
+              '<div class="fable-scrubber-track"><div class="fable-scrubber-fill" id="fableScrubFill" style="width:' + Math.round(100 / total) + '%"></div></div>' +
+              '<input type="range" class="fable-scrubber-input" id="fableScrubRange" min="0" max="' + (total - 1) + '" value="0" aria-label="เลื่อนไปยังประโยคที่ต้องการ" />' +
+            "</div>" +
+            '<div class="fable-transport-row">' +
+              '<div class="fable-transport-left">' +
+                '<button type="button" class="fable-tbtn" id="btnCinemaPrev" title="ประโยคก่อนหน้า" aria-label="ประโยคก่อนหน้า">&#9198;</button>' +
+                '<button type="button" class="btn btn-primary btn-sm fable-play-main" id="btnCinemaPlayPause">เล่นนิทาน</button>' +
+                '<button type="button" class="fable-tbtn" id="btnCinemaNext" title="ประโยคถัดไป" aria-label="ประโยคถัดไป">&#9197;</button>' +
+                '<button type="button" class="fable-speed-btn" id="btnCinemaSpeed">1.0x ปกติ</button>' +
+              "</div>" +
+              '<div class="fable-script-switch" role="group" aria-label="ซับไตเติล">' +
+                '<button type="button" class="fable-mode-btn' + (scriptMode === "full" ? " is-active" : "") + '" data-script-mode="full">ไทย+EN</button>' +
+                '<button type="button" class="fable-mode-btn' + (scriptMode === "en_only" ? " is-active" : "") + '" data-script-mode="en_only">EN ล้วน</button>' +
+                '<button type="button" class="fable-mode-btn' + (scriptMode === "hidden" ? " is-active" : "") + '" data-script-mode="hidden">ปิดซับ</button>' +
+              "</div>" +
+            "</div>" +
           "</div>" +
         "</div>" +
 
-        '<div class="fable-script-panel">' +
-          scriptLinesHtml +
-        "</div>" +
-
+        /* Spotlight Vocab Card (appears cleanly right beneath player when learner taps any colored word) */
         '<div class="fable-spotlight-box" id="fableSpotlightBox" hidden></div>' +
 
-        '<div class="fable-vocab-tray">' +
-          '<div class="fable-vocab-tray-head">' +
-            "<strong>คำศัพท์ไฮไลต์ที่ควรจำในหน้านี้</strong>" +
-            '<span class="muted">แตะคำศัพท์เพื่อฟังเสียงและดูเคล็ดลับ</span>' +
-          "</div>" +
-          '<div class="fable-vocab-chips">' + vocabChipsHtml + "</div>" +
-        "</div>" +
+        /* Collapsible Extras: Key Vocab Bank + Full Transcript (does NOT clutter video!) */
+        '<details class="fable-drawer-card" open>' +
+          '<summary class="fable-drawer-summary"><span>คำศัพท์ไฮไลต์ที่ควรจำ (' + (activeFable.vocab || []).length + ' คำ)</span><small>แตะเพื่อฟังและดูความหมาย</small></summary>' +
+          '<div class="fable-vocab-chips" id="fableVocabChipsWrap">' + vocabChipsHtml + "</div>" +
+        "</details>" +
 
-        '<div class="fable-page-nav">' +
-          '<button type="button" class="btn btn-outline" id="btnFablePrev"' + (activePageIdx === 0 ? " disabled" : "") + ">หน้าก่อนหน้า</button>" +
-          (activePageIdx + 1 < totalPages
-            ? '<button type="button" class="btn btn-primary" id="btnFableNext">หน้าถัดไป</button>'
-            : '<button type="button" class="btn btn-primary" id="btnFableToQuiz">ดูข้อคิด &amp; ควิซทบทวน (+25 XP)</button>') +
-        "</div>" +
+        '<details class="fable-drawer-card" id="fableFullScriptDrawer">' +
+          '<summary class="fable-drawer-summary"><span>ดูสคริปต์ทั้งหมด (' + total + ' ประโยค)</span><small>แตะประโยคไหนเพื่อข้ามไปฟังทันที</small></summary>' +
+          '<div class="fable-transcript-list">' + transcriptRowsHtml + "</div>" +
+        "</details>" +
       "</div>";
 
+    updateCinemaFrame();
+    syncPlayStateUi();
+    bindVocabClicks($("fableVocabChipsWrap"));
+
     $("btnFableBackHub").addEventListener("click", renderHub);
-    $("btnFableNarrate").addEventListener("click", function () { narratePage(page, lang, false); });
-    $("btnFableNarrateSlow").addEventListener("click", function () { narratePage(page, lang, true); });
-    $("btnFableStop").addEventListener("click", stopNarration);
+    $("btnFableSkipToQuiz").addEventListener("click", openQuiz);
+    $("btnEndToQuiz").addEventListener("click", openQuiz);
+    $("btnEndReplay").addEventListener("click", function () { startVideoFrom(0); });
+
+    $("btnCinemaBigPlay").addEventListener("click", function () {
+      startVideoFrom(curIdx);
+    });
+    $("btnCinemaPlayPause").addEventListener("click", function () {
+      if (isPlaying) pauseVideo();
+      else startVideoFrom(curIdx);
+    });
+    $("btnCinemaPrev").addEventListener("click", function () {
+      var target = Math.max(0, curIdx - 1);
+      if (isPlaying) startVideoFrom(target);
+      else { curIdx = target; updateCinemaFrame(); syncPlayStateUi(); }
+    });
+    $("btnCinemaNext").addEventListener("click", function () {
+      var target = Math.min(total - 1, curIdx + 1);
+      if (isPlaying) startVideoFrom(target);
+      else { curIdx = target; updateCinemaFrame(); syncPlayStateUi(); }
+    });
+    $("btnCinemaSpeed").addEventListener("click", function () {
+      isSlow = !isSlow;
+      if (currentAudioEl) {
+        try { currentAudioEl.playbackRate = isSlow ? 0.78 : 1.0; } catch (e) {}
+      }
+      syncPlayStateUi();
+    });
+    $("fableScrubRange").addEventListener("input", function (ev) {
+      var target = Number(ev.target.value);
+      if (isPlaying) startVideoFrom(target);
+      else { curIdx = target; updateCinemaFrame(); syncPlayStateUi(); }
+    });
 
     root.querySelectorAll("[data-script-mode]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         scriptMode = btn.getAttribute("data-script-mode") || "full";
-        renderPage();
+        syncScriptModeButtons();
+        updateCinemaFrame();
       });
     });
 
-    var revealBtn = $("btnFableRevealScript");
-    if (revealBtn) {
-      revealBtn.addEventListener("click", function () {
-        scriptMode = "full";
-        renderPage();
-      });
-    }
-
-    root.querySelectorAll("[data-play-line]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var idx = Number(btn.getAttribute("data-play-line"));
-        playSingleLine(activeFable, page, idx, false);
+    root.querySelectorAll("[data-jump-idx]").forEach(function (row) {
+      row.addEventListener("click", function () {
+        var target = Number(row.getAttribute("data-jump-idx"));
+        startVideoFrom(target);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
+  }
 
-    function selectVocabTerm(term) {
-      var target = (page.vocab || []).find(function (v) {
-        return v.word.toLowerCase() === String(term || "").toLowerCase();
-      });
-      if (!target) return;
-      activeSpotlightWord = target;
-      renderSpotlightCard(target, lang);
-      speakTextForLang(target.word, lang, false);
-    }
-
-    root.querySelectorAll("[data-fable-word]").forEach(function (btn) {
-      btn.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        selectVocabTerm(btn.getAttribute("data-fable-word"));
-      });
-    });
-
-    if (activeSpotlightWord) {
-      renderSpotlightCard(activeSpotlightWord, lang);
-    }
-
-    var prevBtn = $("btnFablePrev");
-    if (prevBtn && activePageIdx > 0) {
-      prevBtn.addEventListener("click", function () {
-        activePageIdx -= 1;
-        activeSpotlightWord = null;
-        renderPage();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    }
-
-    var nextBtn = $("btnFableNext");
-    if (nextBtn) {
-      nextBtn.addEventListener("click", function () {
-        activePageIdx += 1;
-        activeSpotlightWord = null;
-        renderPage();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    }
-
-    var quizBtn = $("btnFableToQuiz");
-    if (quizBtn) {
-      quizBtn.addEventListener("click", function () {
-        quizMode = true;
-        quizIdx = 0;
-        quizScore = 0;
-        quizAnswered = false;
-        renderQuiz();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    }
+  function openQuiz() {
+    stopNarration();
+    quizMode = true;
+    quizIdx = 0;
+    quizScore = 0;
+    quizAnswered = false;
+    renderQuiz();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function renderQuiz() {
@@ -624,24 +691,21 @@
     var root = $("fablesRoot");
     if (!root || !activeFable) return;
     var qs = activeFable.quiz || [];
-    var lang = activeFable.lang || "en";
-
     if (quizIdx >= qs.length) {
       renderSummary();
       return;
     }
-
     var q = qs[quizIdx];
     root.innerHTML =
       '<div class="fable-reader-wrap" style="--fable-accent:' + escapeHtml(activeFable.accent || "#0F766E") + '">' +
         '<div class="fable-reader-topbar">' +
-          '<button class="btn btn-outline btn-xs" id="btnFableQuizBack" type="button">กลับไปอ่านนิทาน</button>' +
+          '<button class="btn btn-outline btn-xs" id="btnFableQuizBack" type="button">กลับไปดูคลิปนิทาน</button>' +
           '<span class="fable-page-counter">ควิซข้อ ' + (quizIdx + 1) + " / " + qs.length + "</span>" +
         "</div>" +
         '<div class="fable-moral-card">' +
           '<div class="fable-moral-head">' +
             '<span class="fable-hero-kicker">ข้อคิดจากนิทาน (Moral of the Story)</span>' +
-            '<button type="button" class="btn btn-outline btn-xs" id="btnFableSpeakMoral">ฟังเสียง</button>' +
+            '<button type="button" class="btn btn-outline btn-xs" id="btnFableSpeakMoral">ฟังเสียงข้อคิด</button>' +
           "</div>" +
           '<p class="fable-moral-en">"' + escapeHtml(activeFable.moralEn) + '"</p>' +
           '<p class="fable-moral-th">' + escapeHtml(activeFable.moralTh) + "</p>" +
@@ -662,10 +726,14 @@
 
     $("btnFableQuizBack").addEventListener("click", function () {
       quizMode = false;
-      renderPage();
+      renderCinemaPlayer();
     });
     $("btnFableSpeakMoral").addEventListener("click", function () {
-      playMoralAudio(activeFable);
+      stopNarration();
+      var tok = playToken;
+      playClip(getMoralUrl(activeFable.id), false, tok, function () {}, function () {
+        speakVocabWord(activeFable.moralEn, activeFable.lang || "en");
+      });
     });
 
     root.querySelectorAll(".fable-quiz-opt").forEach(function (btn) {
@@ -675,14 +743,12 @@
         var chosen = Number(btn.getAttribute("data-opt-idx"));
         var ok = chosen === q.answer;
         if (ok) quizScore += 1;
-
         root.querySelectorAll(".fable-quiz-opt").forEach(function (b) {
           var i = Number(b.getAttribute("data-opt-idx"));
           b.disabled = true;
           if (i === q.answer) b.classList.add("is-correct");
           else if (i === chosen && !ok) b.classList.add("is-wrong");
         });
-
         var fb = $("fableQuizFb");
         if (fb) {
           fb.hidden = false;
@@ -697,19 +763,15 @@
           if (ok && window.BAKLAE_FX.playCorrect) window.BAKLAE_FX.playCorrect();
           else if (!ok && window.BAKLAE_FX.playWrong) window.BAKLAE_FX.playWrong();
         }
-        var nextQBtn = $("btnFableNextQ");
-        if (nextQBtn) nextQBtn.hidden = false;
+        $("btnFableNextQ").hidden = false;
       });
     });
 
-    var nextQBtn = $("btnFableNextQ");
-    if (nextQBtn) {
-      nextQBtn.addEventListener("click", function () {
-        quizIdx += 1;
-        quizAnswered = false;
-        renderQuiz();
-      });
-    }
+    $("btnFableNextQ").addEventListener("click", function () {
+      quizIdx += 1;
+      quizAnswered = false;
+      renderQuiz();
+    });
   }
 
   function renderSummary() {
@@ -727,18 +789,14 @@
 
     var xpAwarded = alreadyRewarded ? 10 : 25;
     if (hooks && typeof hooks.awardXp === "function") {
-      hooks.awardXp(xpAwarded, "จบด่านนิทาน: " + activeFable.titleTh);
+      hooks.awardXp(xpAwarded, "จบคลิปนิทาน: " + activeFable.titleTh);
     }
 
-    var allVocab = [];
-    (activeFable.pages || []).forEach(function (pg) {
-      (pg.vocab || []).forEach(function (v) { allVocab.push(v); });
-    });
-
+    var allVocab = activeFable.vocab || [];
     root.innerHTML =
       '<div class="fable-reader-wrap" style="--fable-accent:' + escapeHtml(activeFable.accent || "#0F766E") + '">' +
         '<div class="fable-summary-card">' +
-          '<span class="fable-hero-kicker">อ่านนิทานจบแล้ว • +' + xpAwarded + " XP</span>" +
+          '<span class="fable-hero-kicker">ดูนิทานจบแล้ว • +' + xpAwarded + " XP</span>" +
           "<h2>" + escapeHtml(activeFable.titleEn) + "</h2>" +
           '<p class="muted">' + escapeHtml(activeFable.titleTh) + " • ตอบถูก " + quizScore + " / " + totalQ + " ข้อ</p>" +
           '<div class="fable-moral-card">' +
@@ -759,7 +817,7 @@
             "</div>" +
           "</div>" +
           '<div class="fable-page-nav">' +
-            '<button type="button" class="btn btn-outline" id="btnFableReplay">อ่านอีกรอบ</button>' +
+            '<button type="button" class="btn btn-outline" id="btnFableReplay">ดูอีกรอบ</button>' +
             '<button type="button" class="btn btn-primary" id="btnFableDoneHub">เลือกนิทานเรื่องอื่น</button>' +
           "</div>" +
         "</div>" +
@@ -768,14 +826,14 @@
     var lang = activeFable.lang || "en";
     root.querySelectorAll("[data-sum-speak]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        speakTextForLang(btn.getAttribute("data-sum-speak"), lang, false);
+        speakVocabWord(btn.getAttribute("data-sum-speak"), lang);
       });
     });
     $("btnFableReplay").addEventListener("click", function () {
-      activePageIdx = 0;
+      curIdx = 0;
       quizMode = false;
-      activeSpotlightWord = null;
-      renderPage();
+      renderCinemaPlayer();
+      startVideoFrom(0);
     });
     $("btnFableDoneHub").addEventListener("click", renderHub);
   }
