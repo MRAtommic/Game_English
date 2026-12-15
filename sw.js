@@ -1,8 +1,8 @@
-const CACHE_NAME = "baklae-english-v111";
+const CACHE_NAME = "baklae-english-v112";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=110",
+  "./styles.css?v=112",
   "./assets/toeic/part1-meeting.jpg?v=103",
   "./assets/toeic/part1-warehouse.jpg?v=103",
   "./assets/toeic/part1-conference-empty.jpg?v=103",
@@ -38,7 +38,11 @@ const PRECACHE_ASSETS = [
   "./js/toeic-bootcamp.js?v=92",
   "./js/listening-clips.js?v=92",
   "./js/fables.js?v=110",
-  "./js/app.js?v=108",
+  "./js/roleplay.js?v=112",
+  "./js/shadowing.js?v=112",
+  "./js/native-swipe.js?v=112",
+  "./js/hanzi-lab.js?v=112",
+  "./js/app.js?v=112",
   "./data/vocab.js",
   "./data/vocab-extra.js",
   "./data/vocab-more.js",
@@ -70,6 +74,11 @@ const PRECACHE_ASSETS = [
   "./data/listening-clips.js?v=91",
   "./data/fables.js?v=111",
   "./data/fables-timings.js?v=111",
+  "./data/roleplay.js?v=112",
+  "./data/shadowing.js?v=112",
+  "./data/shadowing-timings.js?v=112",
+  "./data/native-swipe.js?v=112",
+  "./data/hanzi-strokes.js?v=112",
   "./data/assistant.js?v=91",
   "./data/placement.js?v=91",
   "./data/dialect-tips.js?v=91"
