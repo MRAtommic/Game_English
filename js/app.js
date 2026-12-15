@@ -2876,18 +2876,14 @@
       headRow.appendChild(titleWrap);
       headRow.appendChild(pill);
 
+      var progressRow = document.createElement("div");
+      progressRow.className = "unit-clean-progress-row";
+
       var bar = document.createElement("div");
       bar.className = "unit-clean-bar";
       bar.innerHTML = '<div class="unit-clean-bar-fill" style="width:' + pct + '%; background:' + cat.color + '"></div>';
 
       var targetStudyCh = findDefaultChapterNum(cat, firstIncompleteLevel);
-      var footRow = document.createElement("div");
-      footRow.className = "unit-clean-foot";
-
-      var footLeft = document.createElement("span");
-      footLeft.className = "unit-clean-meta";
-      footLeft.textContent = catDone ? "แตะเพื่อทบทวน" : (doneCount > 0 ? "แตะเพื่อเรียนต่อ" : "แตะเพื่อเริ่มด่าน");
-
       var studyLink = document.createElement("button");
       studyLink.type = "button";
       studyLink.className = "unit-clean-study-link";
@@ -2897,12 +2893,11 @@
         openStudyMode(catIdx, firstIncompleteLevel, targetStudyCh);
       });
 
-      footRow.appendChild(footLeft);
-      footRow.appendChild(studyLink);
+      progressRow.appendChild(bar);
+      progressRow.appendChild(studyLink);
 
       card.appendChild(headRow);
-      card.appendChild(bar);
-      card.appendChild(footRow);
+      card.appendChild(progressRow);
 
       var bucket = trackBuckets.find(function (b) {
         return b.track.catIds.indexOf(cat.id) !== -1;

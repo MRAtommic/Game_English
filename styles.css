@@ -8,7 +8,7 @@
   --bg-blue-soft: #EEF2FF;
 
   --text-main: #1E293B;
-  --text-muted: #64748B;
+  --text-muted: #475569;
   --border-light: #E5E2DA;
   --border-strong: #CBD5E1;
 
@@ -22,6 +22,16 @@
   --gold-dark: #B45309;
   --terracotta: #DC2626;
   --terracotta-dark: #B91C1C;
+
+  /* Semantic aliases so every module (Home, TOEIC, HSK, Clips) stays theme-synced */
+  --surface: var(--bg-surface);
+  --surface-soft: var(--bg-soft);
+  --text: var(--text-main);
+  --muted: var(--text-muted);
+  --border: var(--border-light);
+  --primary: var(--green);
+  --brand: var(--green);
+  --shadow-md: var(--shadow-card);
 
   --radius-sm: 10px;
   --radius-md: 16px;
@@ -4547,27 +4557,37 @@ button {
   color-scheme: dark;
   --bg-page: #0D1117;
   --bg-surface: #161B22;
-  --bg-soft: #21262D;
+  --bg-soft: #1F2630;
   --bg-green-soft: #122926;
   --bg-amber-soft: #2B2111;
   --bg-red-soft: #2F1619;
   --bg-blue-soft: #1B2036;
 
-  --green: #14867A;
-  --green-dark: #0F6B61;
-  --indigo: #4F46E5;
-  --indigo-dark: #4338CA;
+  --green: #14B8A6;
+  --green-dark: #0D9488;
+  --indigo: #6366F1;
+  --indigo-dark: #4F46E5;
 
-  --text-main: #E6EDF3;
-  --text-muted: #8B949E;
-  --border-light: #2D333B;
-  --border-strong: #444C56;
+  --text-main: #F1F5F9;
+  --text-muted: #94A3B8;
+  --border-light: #2D3643;
+  --border-strong: #475569;
 
-  --green-text: #4FD1C5;
+  --green-text: #5EEAD4;
   --indigo-text: #A5B4FC;
   --terracotta-dark: #FCA5A5;
-  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.34);
-  --shadow-float: 0 14px 34px rgba(0, 0, 0, 0.52);
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.36);
+  --shadow-float: 0 14px 34px rgba(0, 0, 0, 0.56);
+
+  /* Keep semantic aliases synced in Dark Mode */
+  --surface: var(--bg-surface);
+  --surface-soft: var(--bg-soft);
+  --text: var(--text-main);
+  --muted: var(--text-muted);
+  --border: var(--border-light);
+  --primary: var(--green);
+  --brand: var(--green);
+  --shadow-md: var(--shadow-card);
 }
 
 [data-theme="dark"] .top-pattern-strip {
@@ -13508,7 +13528,7 @@ button,
 }
 
 /* ==========================================================================
-   V99 Clean Baklae Studio Home Layout (Original Thai Editorial Bento — Zero Clutter)
+   V100 Clean Baklae Studio Home + Mobile-First Layout + WCAG AA Light/Dark
    ========================================================================== */
 
 #viewLearn .learn-grid {
@@ -13538,9 +13558,9 @@ button,
   gap: 14px;
   padding: 12px 16px;
   border-radius: 18px;
-  background: var(--surface, #ffffff);
-  border: 1px solid var(--border, #e7e2d8);
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
   margin: 0;
 }
 
@@ -13554,9 +13574,9 @@ button,
 }
 
 #viewLearn .baklae-coach-strip .baklae-avatar-box {
-  width: 56px;
-  height: 56px;
-  min-width: 56px;
+  width: 54px;
+  height: 54px;
+  min-width: 54px;
   border-radius: 50%;
   border-width: 2px;
 }
@@ -13576,9 +13596,9 @@ button,
 }
 
 #viewLearn .baklae-coach-strip .baklae-nametag {
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   font-weight: 800;
-  color: var(--text, #1c1917);
+  color: var(--text-main);
   background: transparent;
   padding: 0;
   border: none;
@@ -13594,13 +13614,12 @@ button,
   font-size: 0.7rem;
   padding: 2px 8px;
   border-radius: 999px;
-  opacity: 0.82;
 }
 
 #viewLearn .baklae-coach-strip .hero-message {
   font-size: 0.86rem;
-  line-height: 1.42;
-  color: var(--muted, #57534e);
+  line-height: 1.44;
+  color: var(--text-muted);
   margin: 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -13625,9 +13644,9 @@ button,
   height: 34px;
   padding: 0 10px;
   border-radius: 10px;
-  border: 1px solid var(--border, #e5e0d5);
-  background: var(--surface-soft, #f7f4ee);
-  color: var(--text, #1c1917);
+  border: 1px solid var(--border-light);
+  background: var(--bg-soft);
+  color: var(--text-main);
   font-family: inherit;
   font-size: 0.76rem;
   font-weight: 700;
@@ -13637,15 +13656,15 @@ button,
 }
 
 .coach-icon-btn:hover {
-  background: var(--surface, #ffffff);
-  border-color: var(--brand, #0f766e);
+  background: var(--bg-surface);
+  border-color: var(--green);
   transform: translateY(-1px);
 }
 
 .coach-icon-btn.is-primary {
-  background: rgba(15, 118, 110, 0.1);
-  border-color: rgba(15, 118, 110, 0.28);
-  color: #0f766e;
+  background: var(--bg-green-soft);
+  border-color: rgba(15, 118, 110, 0.32);
+  color: var(--green-text);
 }
 
 .coach-icon-btn.is-icon-only {
@@ -13658,13 +13677,13 @@ button,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  padding: 20px 22px;
+  gap: 16px;
+  padding: 18px 20px;
   border-radius: 20px;
-  background: linear-gradient(135deg, #ffffff 0%, #f1faf8 100%);
-  border: 1.5px solid rgba(15, 118, 110, 0.24);
-  border-left: 5px solid #0f766e;
-  box-shadow: 0 8px 24px rgba(15, 118, 110, 0.08);
+  background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-green-soft) 100%);
+  border: 1.5px solid rgba(15, 118, 110, 0.28);
+  border-left: 5px solid var(--green);
+  box-shadow: 0 6px 20px rgba(15, 118, 110, 0.08);
   margin: 0;
 }
 
@@ -13679,10 +13698,10 @@ button,
   gap: 6px;
   font-size: 0.74rem;
   font-weight: 800;
-  letter-spacing: 0.01em;
-  color: #0f766e;
-  background: rgba(15, 118, 110, 0.11);
-  padding: 3px 10px;
+  color: var(--green-text);
+  background: var(--bg-green-soft);
+  border: 1px solid rgba(15, 118, 110, 0.2);
+  padding: 2px 10px;
   border-radius: 999px;
   width: fit-content;
   margin-bottom: 6px;
@@ -13691,17 +13710,17 @@ button,
 #viewLearn .home-focus-hero strong,
 #viewLearn .home-focus-hero .resume-session-title {
   display: block;
-  font-size: 1.14rem;
-  line-height: 1.32;
-  color: var(--text, #1c1917);
+  font-size: 1.1rem;
+  line-height: 1.34;
+  color: var(--text-main);
   margin-bottom: 4px;
 }
 
 #viewLearn .home-focus-hero p,
 #viewLearn .home-focus-hero .resume-session-sub {
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   line-height: 1.45;
-  color: var(--muted, #57534e);
+  color: var(--text-muted);
   margin: 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -13716,15 +13735,15 @@ button,
   flex-direction: column;
   align-items: stretch;
   gap: 6px;
-  min-width: 138px;
+  min-width: 136px;
 }
 
 #viewLearn .home-focus-hero .btn-primary {
-  padding: 11px 18px;
+  padding: 10px 16px;
   font-size: 0.92rem;
   font-weight: 800;
-  border-radius: 13px;
-  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.24);
+  border-radius: 12px;
+  color: #ffffff;
 }
 
 /* 3. Compact 2-Column Mode Bento (5-Min Drill + Exam Prep) */
@@ -13732,19 +13751,21 @@ button,
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+  width: 100%;
 }
 
 #viewLearn .home-bento-card {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   padding: 14px 16px;
   border-radius: 16px;
-  background: var(--surface, #ffffff);
-  border: 1px solid var(--border, #e7e2d8);
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
   margin: 0;
+  min-width: 0;
 }
 
 #viewLearn .home-bento-card[hidden] {
@@ -13754,29 +13775,36 @@ button,
 #viewLearn .daily-plan-card.home-bento-card {
   flex-direction: column;
   align-items: stretch;
-  background: linear-gradient(155deg, #ffffff 0%, #fffbf2 100%);
-  border-color: rgba(217, 119, 6, 0.22);
+  background: linear-gradient(155deg, var(--bg-surface) 0%, var(--bg-amber-soft) 100%);
+  border-color: rgba(217, 119, 6, 0.28);
 }
 
 #viewLearn .daily-plan-card.home-bento-card .daily-plan-main {
   gap: 10px;
   align-items: center;
+  min-width: 0;
+}
+
+#viewLearn .daily-plan-card.home-bento-card .daily-plan-copy {
+  min-width: 0;
 }
 
 #viewLearn .daily-plan-card.home-bento-card .daily-plan-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  flex: 0 0 38px;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  flex: 0 0 36px;
 }
 
 #viewLearn .daily-plan-card.home-bento-card .daily-plan-title {
-  font-size: 0.95rem;
+  font-size: 0.94rem;
+  color: var(--text-main);
 }
 
 #viewLearn .daily-plan-card.home-bento-card .daily-plan-sub {
   font-size: 0.78rem;
   line-height: 1.35;
+  color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -13787,30 +13815,34 @@ button,
   justify-content: center;
   padding: 8px 12px;
   border-radius: 10px;
+  color: #ffffff;
 }
 
-#viewLearn .toeic-home-banner.home-bento-card,
+#viewLearn .toeic-home-banner.home-bento-card {
+  flex-direction: column;
+  align-items: stretch;
+  background: linear-gradient(155deg, var(--bg-surface) 0%, var(--bg-blue-soft) 100%);
+  border-color: rgba(59, 130, 246, 0.28);
+}
+
 #viewLearn .hsk-home-banner.home-bento-card {
   flex-direction: column;
   align-items: stretch;
-  background: linear-gradient(155deg, #ffffff 0%, #f3f7ff 100%);
-  border-color: rgba(59, 130, 246, 0.22);
-}
-
-#viewLearn .hsk-home-banner.home-bento-card {
-  background: linear-gradient(155deg, #ffffff 0%, #fff5f5 100%);
-  border-color: rgba(220, 38, 38, 0.2);
+  background: linear-gradient(155deg, var(--bg-surface) 0%, var(--bg-red-soft) 100%);
+  border-color: rgba(220, 38, 38, 0.26);
 }
 
 #viewLearn .home-bento-card .hsk-home-banner-copy {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 #viewLearn .home-bento-card .hsk-home-banner-copy strong {
-  font-size: 0.95rem;
-  color: var(--text, #1c1917);
+  font-size: 0.94rem;
+  color: var(--text-main);
+  line-height: 1.3;
 }
 
 #viewLearn .home-bento-card .toeic-official-pill,
@@ -13830,8 +13862,9 @@ button,
 #viewLearn .home-bento-card .toeic-banner-actions .btn {
   width: 100%;
   justify-content: center;
-  padding: 8px 10px;
+  padding: 8px 8px;
   border-radius: 10px;
+  white-space: nowrap;
 }
 
 /* 4. Clean Section Head + Collapsible Search/Filter */
@@ -13840,7 +13873,7 @@ button,
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 6px;
+  margin-top: 4px;
   margin-bottom: 0;
 }
 
@@ -13848,7 +13881,7 @@ button,
   font-size: 1.05rem;
   font-weight: 800;
   margin: 0;
-  color: var(--text, #1c1917);
+  color: var(--text-main);
 }
 
 #viewLearn .units-head-actions {
@@ -13858,9 +13891,9 @@ button,
 }
 
 .units-filter-toggle.is-open {
-  background: rgba(15, 118, 110, 0.1);
-  border-color: rgba(15, 118, 110, 0.35);
-  color: #0f766e;
+  background: var(--bg-green-soft);
+  border-color: var(--green);
+  color: var(--green-text);
 }
 
 #viewLearn .units-filter-bar[hidden] {
@@ -13870,16 +13903,16 @@ button,
 #viewLearn .units-filter-bar {
   padding: 12px;
   border-radius: 14px;
-  background: var(--surface, #ffffff);
-  border: 1px solid var(--border, #e7e2d8);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
   margin: 0;
 }
 
-/* 5. Ultra-Clean Scannable Unit Cards (Zero Wall of Text) */
+/* 5. Ultra-Clean Scannable Unit Cards (Zero Repetitive Footer Noise) */
 #viewLearn .track-group {
   border-radius: 16px;
-  border: 1px solid var(--border, #e7e2d8);
-  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface);
   overflow: hidden;
   margin-bottom: 10px;
 }
@@ -13888,6 +13921,11 @@ button,
   padding: 12px 16px;
   font-size: 0.9rem;
   font-weight: 800;
+  color: var(--text-main);
+}
+
+#viewLearn .track-group-meta {
+  color: var(--text-muted);
 }
 
 #viewLearn .track-group-grid {
@@ -13900,11 +13938,11 @@ button,
 #viewLearn .unit-summary-card.is-clean-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 13px 14px;
+  gap: 9px;
+  padding: 12px 14px;
   border-radius: 14px;
-  border: 1px solid var(--border, #ebe6dc);
-  background: var(--surface-soft, #faf8f4);
+  border: 1px solid var(--border-light);
+  background: var(--bg-soft);
   cursor: pointer;
   transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
   box-shadow: none;
@@ -13913,15 +13951,15 @@ button,
 
 #viewLearn .unit-summary-card.is-clean-card:hover {
   transform: translateY(-2px);
-  background: var(--surface, #ffffff);
-  border-color: var(--unit-color, #0f766e);
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+  background: var(--bg-surface);
+  border-color: var(--unit-color, var(--green));
+  box-shadow: var(--shadow-card);
 }
 
 #viewLearn .unit-summary-card.is-clean-card.is-current-focus {
-  background: var(--surface, #ffffff);
-  border-color: var(--unit-color, #0f766e);
-  box-shadow: 0 4px 14px rgba(15, 118, 110, 0.09);
+  background: var(--bg-surface);
+  border-color: var(--unit-color, var(--green));
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.1);
 }
 
 #viewLearn .unit-clean-head {
@@ -13939,7 +13977,7 @@ button,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, var(--unit-color, #0f766e) 12%, transparent);
+  background: color-mix(in srgb, var(--unit-color, #0f766e) 14%, transparent);
 }
 
 #viewLearn .unit-clean-title-wrap {
@@ -13950,7 +13988,7 @@ button,
 #viewLearn .unit-clean-title {
   font-size: 0.92rem;
   font-weight: 800;
-  color: var(--text, #1c1917);
+  color: var(--text-main);
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -13958,35 +13996,45 @@ button,
 }
 
 #viewLearn .unit-clean-meta {
-  font-size: 0.72rem;
-  color: var(--muted, #78716c);
+  font-size: 0.74rem;
+  color: var(--text-muted);
   font-weight: 600;
 }
 
 #viewLearn .unit-clean-pill {
   flex: 0 0 auto;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 800;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.05);
-  color: var(--muted, #57534e);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  color: var(--text-muted);
 }
 
 #viewLearn .unit-clean-pill.is-done {
-  background: rgba(16, 185, 129, 0.14);
-  color: #047857;
+  background: var(--bg-green-soft);
+  border-color: transparent;
+  color: var(--green-text);
 }
 
 #viewLearn .unit-clean-pill.is-active {
-  background: rgba(15, 118, 110, 0.12);
-  color: #0f766e;
+  background: var(--bg-green-soft);
+  border-color: transparent;
+  color: var(--green-text);
+}
+
+#viewLearn .unit-clean-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 #viewLearn .unit-clean-bar {
-  height: 5px;
+  flex: 1 1 auto;
+  height: 6px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.07);
+  background: var(--border-light);
   overflow: hidden;
 }
 
@@ -13996,27 +14044,23 @@ button,
   transition: width 0.3s ease;
 }
 
-#viewLearn .unit-clean-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
 #viewLearn .unit-clean-study-link {
-  border: none;
-  background: transparent;
-  color: #0f766e;
+  flex: 0 0 auto;
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface);
+  color: var(--green-text);
   font-family: inherit;
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 6px;
+  padding: 3px 9px;
+  border-radius: 8px;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 #viewLearn .unit-clean-study-link:hover {
-  background: rgba(15, 118, 110, 0.1);
+  background: var(--bg-green-soft);
+  border-color: var(--green);
 }
 
 /* 6. Calm Right Rail — Compact HUD & Clickable Practice List */
@@ -14024,10 +14068,13 @@ button,
   padding: 14px 16px;
   border-radius: 18px;
   gap: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
 }
 
 #viewLearn .daily-goal-hint {
-  font-size: 0.74rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
   margin: -2px 0 0;
   white-space: nowrap;
   overflow: hidden;
@@ -14037,10 +14084,16 @@ button,
 #viewLearn .quick-hub-card {
   padding: 14px;
   border-radius: 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
 }
 
 #viewLearn .quick-hub-head {
   margin-bottom: 8px;
+}
+
+#viewLearn .quick-hub-head strong {
+  color: var(--text-main);
 }
 
 .quick-hub-compact-list {
@@ -14056,9 +14109,9 @@ button,
   gap: 10px;
   padding: 9px 10px;
   border-radius: 12px;
-  border: 1px solid transparent;
-  background: var(--surface-soft, #faf8f4);
-  color: var(--text, #1c1917);
+  border: 1px solid var(--border-light);
+  background: var(--bg-soft);
+  color: var(--text-main);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
@@ -14066,9 +14119,13 @@ button,
 }
 
 .quick-hub-item:hover {
-  background: var(--surface, #ffffff);
-  border-color: var(--border, #e5e0d5);
+  background: var(--bg-surface);
+  border-color: var(--green);
   transform: translateX(2px);
+}
+
+.quick-hub-item.is-mobile-only {
+  display: none;
 }
 
 .quick-hub-item .qhi-icon {
@@ -14079,18 +14136,18 @@ button,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(15, 118, 110, 0.1);
-  color: #0f766e;
+  background: var(--bg-green-soft);
+  color: var(--green-text);
 }
 
 .quick-hub-item.is-clip .qhi-icon {
-  background: rgba(79, 70, 229, 0.1);
-  color: #4f46e5;
+  background: var(--bg-blue-soft);
+  color: var(--indigo-text);
 }
 
 .quick-hub-item.is-highlight .qhi-icon {
-  background: rgba(217, 119, 6, 0.12);
-  color: #b45309;
+  background: var(--bg-amber-soft);
+  color: var(--gold-dark);
 }
 
 .quick-hub-item .qhi-text {
@@ -14105,11 +14162,12 @@ button,
   font-size: 0.84rem;
   font-weight: 800;
   line-height: 1.25;
+  color: var(--text-main);
 }
 
 .quick-hub-item .qhi-text small {
-  font-size: 0.72rem;
-  color: var(--muted, #78716c);
+  font-size: 0.74rem;
+  color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -14118,174 +14176,303 @@ button,
 .quick-hub-item .qhi-arrow {
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--muted, #a8a29e);
+  color: var(--text-muted);
   line-height: 1;
 }
 
-/* Dark Theme Harmony for V99 Clean Baklae Studio */
-[data-theme="dark"] #viewLearn .assistant-hero-card.baklae-coach-strip,
-[data-theme="dark"] #viewLearn .home-bento-card,
-[data-theme="dark"] #viewLearn .units-filter-bar,
-[data-theme="dark"] #viewLearn .track-group {
-  background: #182230;
-  border-color: rgba(148, 163, 184, 0.16);
+/* Dark Theme Fine-Tuning for High Contrast (WCAG AA) */
+[data-theme="dark"] .quick-hub-item.is-highlight .qhi-icon {
+  color: #FCD34D;
 }
 
 [data-theme="dark"] #viewLearn .home-focus-hero {
-  background: linear-gradient(135deg, #162430 0%, #102b2c 100%);
-  border-color: rgba(45, 212, 191, 0.28);
-  border-left-color: #14b8a6;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  border-color: rgba(45, 212, 191, 0.34);
+  border-left-color: #14B8A6;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
 }
 
-[data-theme="dark"] #viewLearn .home-focus-hero .guided-next-kicker,
-[data-theme="dark"] #viewLearn .home-focus-hero .resume-session-badge {
-  color: #5eead4;
-  background: rgba(20, 184, 166, 0.16);
+[data-theme="dark"] #viewLearn .home-focus-hero .btn-primary,
+[data-theme="dark"] #viewLearn .daily-plan-card.home-bento-card .daily-plan-btn {
+  color: #062522;
+  background: #2DD4BF;
+  border-color: #2DD4BF;
 }
 
-[data-theme="dark"] #viewLearn .daily-plan-card.home-bento-card {
-  background: linear-gradient(155deg, #1b2431 0%, #26221b 100%);
-  border-color: rgba(245, 158, 11, 0.24);
+[data-theme="dark"] #viewLearn .home-focus-hero .btn-primary:hover,
+[data-theme="dark"] #viewLearn .daily-plan-card.home-bento-card .daily-plan-btn:hover {
+  background: #5EEAD4;
 }
 
-[data-theme="dark"] #viewLearn .toeic-home-banner.home-bento-card {
-  background: linear-gradient(155deg, #1a2433 0%, #17233a 100%);
-  border-color: rgba(96, 165, 250, 0.22);
+[data-theme="dark"] #viewLearn .toeic-home-banner.home-bento-card .btn-primary,
+[data-theme="dark"] #viewLearn .hsk-home-banner.home-bento-card .btn-primary {
+  color: #062522;
+  background: #2DD4BF;
 }
 
-[data-theme="dark"] #viewLearn .hsk-home-banner.home-bento-card {
-  background: linear-gradient(155deg, #1f2230 0%, #2d1b22 100%);
-  border-color: rgba(248, 113, 113, 0.22);
+[data-theme="dark"] #viewLearn .toeic-official-pill {
+  background: rgba(96, 165, 250, 0.18);
+  color: #93C5FD;
 }
 
-[data-theme="dark"] .coach-icon-btn {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(148, 163, 184, 0.2);
-  color: #e2e8f0;
+[data-theme="dark"] #viewLearn .hsk-official-pill {
+  background: rgba(248, 113, 113, 0.2);
+  color: #FCA5A5;
 }
 
-[data-theme="dark"] .coach-icon-btn.is-primary {
-  background: rgba(20, 184, 166, 0.16);
-  border-color: rgba(45, 212, 191, 0.3);
-  color: #5eead4;
+[data-theme="dark"] #viewLearn .daily-plan-status {
+  background: rgba(245, 158, 11, 0.22);
+  color: #FDE68A;
 }
 
-[data-theme="dark"] #viewLearn .unit-summary-card.is-clean-card,
-[data-theme="dark"] .quick-hub-item {
-  background: rgba(255, 255, 255, 0.035);
-  border-color: rgba(148, 163, 184, 0.14);
-}
-
-[data-theme="dark"] #viewLearn .unit-summary-card.is-clean-card:hover,
-[data-theme="dark"] .quick-hub-item:hover {
-  background: rgba(255, 255, 255, 0.07);
-}
-
-[data-theme="dark"] #viewLearn .unit-clean-pill {
-  background: rgba(255, 255, 255, 0.08);
-  color: #cbd5e1;
-}
-
-[data-theme="dark"] #viewLearn .unit-clean-bar {
-  background: rgba(255, 255, 255, 0.09);
-}
-
-[data-theme="dark"] #viewLearn .unit-clean-study-link {
-  color: #5eead4;
-}
-
-/* Responsive Clean Flow (Tablet & Mobile) */
-@media (max-width: 960px) {
+/* ==========================================================================
+   Authoritative Mobile & Tablet Layout (Single Source of Truth <= 980px)
+   ========================================================================== */
+@media (max-width: 980px) {
   #viewLearn .learn-grid {
-    gap: 12px;
-  }
-
-  #viewLearn .hud-goal-card {
-    order: 1;
-  }
-
-  #viewLearn .assistant-hero-card.baklae-coach-strip {
-    order: 2;
-    flex-wrap: wrap;
-    padding: 12px 14px;
-    gap: 10px 12px;
-  }
-
-  #viewLearn .baklae-coach-strip .hero-icon-actions {
-    width: 100%;
-    justify-content: flex-start;
-    padding-top: 2px;
-  }
-
-  #viewLearn .home-focus-hero {
-    order: 3;
+    display: flex !important;
     flex-direction: column;
     align-items: stretch;
-    padding: 16px;
-    gap: 12px;
+    gap: 10px;
+  }
+
+  /* CRITICAL: Flatten columns so every Home card follows exact mobile priority */
+  #viewLearn .learn-center,
+  #viewLearn .learn-right {
+    display: contents !important;
+  }
+
+  /* 1. Compact Status Strip + Slim 1-Line Daily Goal */
+  #viewLearn .hud-goal-card {
+    order: 1 !important;
+    width: 100%;
+    padding: 10px 12px;
+    gap: 7px;
+    border-radius: 16px;
+  }
+
+  #viewLearn .hud-goal-card .hud-goal-divider {
+    margin: 0;
+  }
+
+  #viewLearn .hud-goal-card .daily-goal-info {
+    margin: 0;
+    font-size: 0.82rem;
+  }
+
+  #viewLearn #dailyGoalSub {
+    display: none;
+  }
+
+  /* 2. Primary Focus Hero ("เริ่มตรงนี้เลย") IMMEDIATELY above the fold */
+  #viewLearn .home-focus-hero {
+    order: 2 !important;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px 16px;
+    gap: 10px;
+    border-radius: 18px;
+  }
+
+  #viewLearn .home-focus-hero strong,
+  #viewLearn .home-focus-hero .resume-session-title {
+    font-size: 1.02rem;
+  }
+
+  #viewLearn .home-focus-hero p,
+  #viewLearn .home-focus-hero .resume-session-sub {
+    -webkit-line-clamp: 1;
+    font-size: 0.82rem;
   }
 
   #viewLearn .home-focus-hero .guided-next-actions,
   #viewLearn .home-focus-hero .resume-session-actions {
     flex-direction: row;
     min-width: 0;
+    gap: 8px;
   }
 
   #viewLearn .home-focus-hero .btn-primary {
     flex: 1;
+    padding: 10px 14px;
   }
 
+  /* 3. Ultra-Minimal Baklae Coach Strip (No duplicate badges/buttons) */
+  #viewLearn .assistant-hero-card.baklae-coach-strip {
+    order: 3 !important;
+    width: 100%;
+    flex-wrap: nowrap;
+    align-items: center;
+    padding: 10px 12px;
+    gap: 10px;
+    border-radius: 16px;
+  }
+
+  #viewLearn .baklae-coach-strip .baklae-avatar-box {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+  }
+
+  #viewLearn .baklae-coach-strip .dialect-badge,
+  #viewLearn .baklae-coach-strip .baklae-title-tag,
+  #viewLearn #btnToggleBaklaeVoice {
+    display: none;
+  }
+
+  #viewLearn .baklae-coach-strip .baklae-nametag {
+    font-size: 0.82rem;
+  }
+
+  #viewLearn .baklae-coach-strip .hero-message {
+    font-size: 0.8rem;
+    line-height: 1.35;
+    -webkit-line-clamp: 2;
+  }
+
+  #viewLearn .baklae-coach-strip .hero-icon-actions {
+    width: auto;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  #viewLearn .baklae-coach-strip .coach-icon-btn {
+    height: 32px;
+    padding: 0 8px;
+    font-size: 0.72rem;
+  }
+
+  #viewLearn .baklae-coach-strip .coach-icon-btn.is-icon-only {
+    width: 32px;
+    padding: 0;
+  }
+
+  /* 4. Compact 2-Column Mode Bento (Stays side-by-side even on phones!) */
   #viewLearn .home-bento-row {
-    order: 4;
+    order: 4 !important;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #viewLearn .home-bento-card {
+    padding: 11px 11px;
+    gap: 8px;
+    border-radius: 14px;
+  }
+
+  #viewLearn .daily-plan-card.home-bento-card .daily-plan-icon {
+    display: none;
+  }
+
+  #viewLearn .daily-plan-card.home-bento-card .daily-plan-title {
+    font-size: 0.84rem;
+  }
+
+  #viewLearn .daily-plan-card.home-bento-card .daily-plan-sub {
+    font-size: 0.72rem;
+  }
+
+  #viewLearn .home-bento-card .hsk-home-banner-copy strong {
+    font-size: 0.84rem;
+  }
+
+  #viewLearn .home-bento-card .toeic-banner-actions {
+    gap: 5px;
+  }
+
+  #viewLearn .home-bento-card .toeic-banner-actions .btn,
+  #viewLearn .daily-plan-card.home-bento-card .daily-plan-btn {
+    padding: 6px 6px;
+    font-size: 0.74rem;
+  }
+
+  /* 5. PWA Install Banner */
+  #viewLearn .pwa-install-banner {
+    order: 5 !important;
     width: 100%;
   }
 
+  /* 6-8. Clean Unit Catalog */
   #viewLearn .units-section-head {
-    order: 5;
+    order: 6 !important;
     width: 100%;
+    margin-top: 2px;
   }
 
   #viewLearn .units-filter-bar {
-    order: 6;
+    order: 7 !important;
     width: 100%;
   }
 
   #viewLearn .units-container {
-    order: 7;
+    order: 8 !important;
     width: 100%;
   }
 
+  /* 9. Compact 2-Column Practice Hub (includes mobile shortcuts for Stats & Survival) */
   #viewLearn .quick-hub-card {
-    order: 8;
+    order: 9 !important;
     width: 100%;
+    padding: 12px;
+    border-radius: 16px;
   }
 
+  #viewLearn .quick-hub-compact-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #viewLearn .quick-hub-item {
+    padding: 9px 10px;
+    gap: 8px;
+  }
+
+  #viewLearn .quick-hub-item .qhi-icon {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+  }
+
+  #viewLearn .quick-hub-item .qhi-text strong {
+    font-size: 0.78rem;
+  }
+
+  #viewLearn .quick-hub-item .qhi-text small {
+    font-size: 0.68rem;
+  }
+
+  #viewLearn .quick-hub-item .qhi-arrow {
+    display: none;
+  }
+
+  /* 10. Daily Quests */
   #viewLearn .quests-card {
-    order: 9;
+    order: 10 !important;
     width: 100%;
   }
 }
 
-@media (max-width: 640px) {
-  .home-bento-row {
-    grid-template-columns: 1fr;
-    gap: 10px;
+@media (max-width: 760px) {
+  .quick-hub-item.is-mobile-only {
+    display: flex;
   }
+}
 
+@media (max-width: 640px) {
   #viewLearn .track-group-grid {
     grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 4px 10px 12px;
   }
 
-  #viewLearn .baklae-coach-strip .baklae-avatar-box {
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
+  #viewLearn .baklae-coach-strip .coach-btn-label {
+    display: none;
   }
 
-  .coach-icon-btn {
-    height: 32px;
-    padding: 0 9px;
-    font-size: 0.74rem;
+  #viewLearn .baklae-coach-strip .coach-icon-btn {
+    width: 32px;
+    padding: 0;
   }
 }
