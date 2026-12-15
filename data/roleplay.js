@@ -50,13 +50,13 @@
           ]
         },
         {
-          partnerText: "Would you like me to warm up that croissant for you, and what name should I put on the cup?",
-          partnerTh: "ให้ดิฉันอุ่นครัวซองต์ให้ไหมคะ แล้วให้เขียนชื่ออะไรบนแก้วดีคะ?",
-          goalTh: "ตอบรับให้อุ่นขนมและบอกชื่อเล่นของคุณ",
+          partnerText: "Got it! What name should I put on your order, and would you like napkins or a cup sleeve?",
+          partnerTh: "รับทราบค่ะ ให้เขียนชื่ออะไรบนออเดอร์ดีคะ แล้วรับทิชชู่หรือปลอกสวมแก้วด้วยไหมคะ?",
+          goalTh: "บอกชื่อเล่นของคุณและตอบเรื่องทิชชู่/ปลอกสวมแก้ว",
           options: [
-            { style: "สุภาพแบบเจ้าของภาษา", text: "Yes, warmed up would be great! The name is Alex.", th: "ครับ อุ่นให้หน่อยจะดีมากเลย! ชื่ออเล็กซ์ครับ", tip: "'warmed up would be great' ฟังดูน่ารักและเจ้าของภาษาสุดๆ!", score: 100 },
-            { style: "กันเองสั้นกระชับ", text: "Sure, please heat it up. Put it under Alex.", th: "ได้ครับ อุ่นเลยครับ เขียนว่าอเล็กซ์ได้เลย", tip: "'Put it under [ชื่อ]' = ใส่ชื่อนี้ได้เลย สไตล์อเมริกันแท้!", score: 98 },
-            { style: "เอาตัวรอดง่ายๆ", text: "Yes please. My name is Alex.", th: "ครับ ชื่อผมคืออเล็กซ์ครับ", tip: "ชัดเจน เข้าใจทันทีครับ!", score: 86 }
+            { style: "สุภาพแบบเจ้าของภาษา", text: "The name is Alex, and a cup sleeve would be great, please!", th: "ชื่ออเล็กซ์ครับ ขอปลอกสวมแก้วด้วยจะดีมากเลยครับ!", tip: "'would be great' ฟังดูน่ารักและเจ้าของภาษาสุดๆ!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Put it under Alex, and just a couple of napkins, thanks!", th: "ใส่ชื่ออเล็กซ์เลยครับ ขอทิชชู่สองสามแผ่นก็พอ ขอบคุณ!", tip: "'Put it under [ชื่อ]' = ใส่ชื่อนี้ได้เลย สไตล์อเมริกันแท้!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "My name is Alex. No napkins needed, thanks.", th: "ชื่อผมอเล็กซ์ครับ ไม่ต้องเอาทิชชู่ครับ ขอบคุณ", tip: "ชัดเจน เข้าใจทันทีครับ!", score: 86 }
           ]
         },
         {
@@ -70,8 +70,8 @@
           ]
         },
         {
-          partnerText: "All set! Your iced oat latte will be right up at the counter. Have a wonderful day!",
-          partnerTh: "เรียบร้อยค่ะ ลาเต้เย็นนมโอ๊ตจะเสิร์ฟที่เคาน์เตอร์สักครู่นะคะ ขอให้มีวันที่ดีค่ะ!",
+          partnerText: "All set! Your order will be right up at the counter. Have a wonderful day!",
+          partnerTh: "เรียบร้อยค่ะ ออเดอร์ของคุณจะเสิร์ฟที่เคาน์เตอร์สักครู่นะคะ ขอให้มีวันที่ดีค่ะ!",
           goalTh: "ขอบคุณและอวยพรกลับแบบเจ้าของภาษา",
           options: [
             { style: "สุภาพแบบเจ้าของภาษา", text: "Thank you so much! You have a great day too.", th: "ขอบคุณมากครับ ขอให้มีวันที่ดีเช่นกันนะครับ", tip: "ปิดท้ายด้วย 'You have a great day too' อบอุ่นมากครับ!", score: 100 },
@@ -520,9 +520,9 @@
           ]
         },
         {
-          partnerText: "好的，一共二十二块钱，请问怎么支付？",
-          partnerPinyin: "Hǎo de, yígòng èrshí'èr kuài qián, qǐngwèn zěnme zhīfù?",
-          partnerTh: "ได้ค่ะ ทั้งหมด 22 หยวน ชำระด้วยวิธีไหนดีคะ?",
+          partnerText: "好的，总价已经在屏幕上了，请问您怎么支付？",
+          partnerPinyin: "Hǎo de, zǒngjià yǐjīng zài píngmù shàng le, qǐngwèn nín zěnme zhīfù?",
+          partnerTh: "ได้ค่ะ ราคารวมขึ้นบนหน้าจอแล้ว ชำระด้วยวิธีไหนดีคะ?",
           goalTh: "บอกว่าจ่ายผ่าน WeChat Pay / Alipay",
           options: [
             { style: "พูดแบบคนจีนแท้", text: "我用微信支付，扫这个二维码吗？", pinyin: "Wǒ yòng Wēixìn zhīfù, sǎo zhège èrwéimǎ ma?", th: "ผมจ่ายด้วย WeChat Pay ครับ สแกนคิวอาร์โค้ดอันนี้ใช่ไหมครับ?", tip: "扫二维码 (เส่า เอ้อร์เหวยหม่า) = สแกน QR Code ใช้ทุกวันในจีน!", score: 100 },
@@ -591,9 +591,9 @@
           ]
         },
         {
-          partnerText: "行行行！一百一就一百一，再送你两个漂亮的小袋子装起来！",
-          partnerPinyin: "Xíng xíng xíng! Yìbǎi yī jiù yìbǎi yī, zài sòng nǐ liǎng gè piàoliang de xiǎo dàizi zhuāng qǐlái!",
-          partnerTh: "โอเคๆ! 110 ก็ 110 แถมถุงผ้าสวยๆ ให้สองใบไว้ใส่ด้วยเลย!",
+          partnerText: "行行行，真痛快！再送你一个漂亮的小袋子装起来，要选什么颜色呢？",
+          partnerPinyin: "Xíng xíng xíng, zhēn tòngkuài! Zài sòng nǐ yí gè piàoliang de xiǎo dàizi zhuāng qǐlái, yào xuǎn shénme yánsè ne?",
+          partnerTh: "โอเคเลย คุยง่ายดีมาก! แถมถุงผ้าสวยๆ ให้ด้วยเลย จะเลือกสีไหนดีครับ?",
           goalTh: "ชมเถ้าแก่ว่าใจกว้างและขอเลือกอีกอันเป็นสีแดง",
           options: [
             { style: "พูดแบบคนจีนแท้", text: "老板真爽快！另一把我选红色的，带回去当礼物。", pinyin: "Lǎobǎn zhēn shuǎngkuài! Lìng yì bǎ wǒ xuǎn hóngsè de, dài huíqù dāng lǐwù.", th: "เถ้าแก่ใจป้ำมาก! อีกอันผมเลือกสีแดงนะครับ จะเอาไปเป็นของฝาก", tip: "爽快 (ส่วงไคว่ = ใจกว้าง/คุยง่าย) คำชมระดับเทพในตลาดจีน!", score: 100 },

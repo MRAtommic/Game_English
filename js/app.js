@@ -7485,10 +7485,26 @@
       switchView("shop");
     });
 
-    if ($("tabStats")) {
-      $("tabStats").addEventListener("click", function () {
+    function openStatsView() {
+      switchView("stats");
+      try {
         renderStatsView();
-        switchView("stats");
+      } catch (err) {
+        if (window.console && console.error) console.error("[Stats] render error:", err);
+      }
+    }
+
+    if ($("tabStats")) {
+      $("tabStats").addEventListener("click", openStatsView);
+    }
+
+    if ($("btnHudOpenStats")) {
+      $("btnHudOpenStats").addEventListener("click", openStatsView);
+    }
+
+    if ($("btnStatsBackHome")) {
+      $("btnStatsBackHome").addEventListener("click", function () {
+        switchView("learn");
       });
     }
 
@@ -7573,10 +7589,7 @@
     }
 
     if ($("btnMobileHomeToStats")) {
-      $("btnMobileHomeToStats").addEventListener("click", function () {
-        renderStatsView();
-        switchView("stats");
-      });
+      $("btnMobileHomeToStats").addEventListener("click", openStatsView);
     }
 
     function openPronunciationLab() {
@@ -8214,10 +8227,7 @@
     }
 
     if ($("btnMobileToStats")) {
-      $("btnMobileToStats").addEventListener("click", function () {
-        renderStatsView();
-        switchView("stats");
-      });
+      $("btnMobileToStats").addEventListener("click", openStatsView);
     }
 
     if ($("btnOpenPlacement")) {
@@ -9239,22 +9249,26 @@
           "</div>"
         );
       }).join("");
+    }).catch(function () {
+      box.innerHTML = '<div class="leaderboard-empty">โหลดตารางอันดับไม่สำเร็จชั่วคราว กดรีเฟรชอันดับอีกครั้งได้ครับ</div>';
     });
   }
 
   function renderStatsView() {
-    renderLeaderboardBox();
+    try { renderLeaderboardBox(); } catch (e) {}
     var summaryGrid = $("statsSummaryGrid");
     var levelBox = $("statsLevelBreakdown");
     var catBox = $("statsCategoryList");
     if (!summaryGrid || !levelBox || !catBox) return;
     var allWords = getAllWords();
+    var completedArr = Array.isArray(state.completedLessons) ? state.completedLessons : [];
+    var masteredArr = Array.isArray(state.masteredIds) ? state.masteredIds : [];
 
     var uniqueTotal = getUniqueWordCount();
     var masteredCount = getUniqueMasteredCount();
     var masteredPct = uniqueTotal ? Math.round((masteredCount / uniqueTotal) * 100) : 0;
     var storyDone = (DATA.stories || []).filter(function (s) {
-      return state.completedLessons.indexOf("story-" + s.id) !== -1;
+      return completedArr.indexOf("story-" + s.id) !== -1;
     }).length;
     var lessonDone = getCourseCompletedLessonCount();
 

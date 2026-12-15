@@ -270,22 +270,30 @@
       totalTokens = chars.length;
       chars.forEach(function (c) { uniqueSpokenTokens[c] = 1; });
 
-      // Check multi-char concept terms first, then single chars
+      var zhMultiHits = 0;
+      var zhSingleHits = 0;
+      // Check multi-char concept terms first (strong signal!), then single chars
       Object.keys(bank).forEach(function (term) {
         if (term.length >= 2 && normSpoken.indexOf(term) !== -1 && !uniqueHitMap[term]) {
           uniqueHitMap[term] = 1;
           relevantHits += 2;
+          zhMultiHits += 1;
         }
       });
       chars.forEach(function (c) {
         if (!ZH_STOPCHARS[c] && bank[c] && !uniqueHitMap[c]) {
           uniqueHitMap[c] = 1;
           relevantHits += 1;
+          zhSingleHits += 1;
         }
       });
       ZH_POLITE.forEach(function (p) {
         if (normSpoken.indexOf(p) !== -1) politeHits++;
       });
+      // Prevent random gibberish accidentally matching 1 single Hanzi character (e.g. "恐龙" matching "龙" in "乌龙茶")
+      if (zhMultiHits === 0 && zhSingleHits < 2) {
+        return { pct: 0, passed: false, breakdown: null, isFreestyle: false };
+      }
     } else {
       var words = normSpoken.split(" ").filter(Boolean);
       totalTokens = words.length;

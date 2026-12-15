@@ -106,12 +106,29 @@
     var rStart = refPts[0];
     var rEnd = refPts[refPts.length - 1];
 
+    // Explicit direction vector check (catches backwards drawing even on short 15-unit dot strokes!)
+    var duX = uEnd[0] - uStart[0];
+    var duY = uEnd[1] - uStart[1];
+    var drX = rEnd[0] - rStart[0];
+    var drY = rEnd[1] - rStart[1];
+    var duMag = Math.sqrt(duX * duX + duY * duY);
+    var drMag = Math.sqrt(drX * drX + drY * drY);
+    if (duMag > 0.5 && drMag > 0.5) {
+      var cosTheta = (duX * drX + duY * drY) / (duMag * drMag);
+      if (refPts.length === 2 && cosTheta < 0.25) {
+        return { ok: false, reason: "ทิศทางขีดกลับด้าน! ต้องลากจากจุดสีเขียวไปตามทิศทางลูกศรนะครับ" };
+      }
+      if (refPts.length > 2 && cosTheta < -0.25) {
+        return { ok: false, reason: "ทิศทางขีดกลับด้าน! ลองลากตามลำดับลูกศรจากจุดสีเขียวนะครับ" };
+      }
+    }
+
     var startDist = dist(uStart, rStart);
     var endDist = dist(uEnd, rEnd);
     var revStart = dist(uStart, rEnd);
     var revEnd = dist(uEnd, rStart);
 
-    // Explicit backwards-direction detection!
+    // Explicit backwards-direction detection for longer strokes
     if (revStart < 24 && revEnd < 24 && (startDist > 26 || endDist > 26)) {
       return { ok: false, reason: "ทิศทางขีดกลับด้าน! ต้องลากจากจุดเริ่มไปตามทิศทางลูกศรนะครับ" };
     }

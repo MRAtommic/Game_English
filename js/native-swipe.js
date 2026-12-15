@@ -10,6 +10,8 @@
   var streak = 0;
   var bestStreak = 0;
   var revealed = null; // { card, userSaidNative, isCorrect }
+  var roundSize = 20; // 10 | 20 | 30 | 0 (all)
+  var seenByLang = { en: {}, zh: {} };
   var STORAGE_KEY = "baklae_native_swipe_best_v1";
 
   function $(id) {
@@ -56,11 +58,27 @@
     }
   }
 
-  function startRound() {
+  function startRound(customSize) {
     stopAll();
+    if (typeof customSize === "number") roundSize = customSize;
     var curLang = hooks && typeof hooks.getTargetLang === "function" ? hooks.getTargetLang() : "en";
     var pool = getCards(curLang);
-    deck = shuffle(pool).slice(0, 10);
+    var targetCount = roundSize > 0 ? Math.min(roundSize, pool.length) : pool.length;
+    var seen = seenByLang[curLang] || (seenByLang[curLang] = {});
+    var unseen = pool.filter(function (c) { return !seen[c.id]; });
+    var picked = [];
+    if (unseen.length >= targetCount) {
+      picked = shuffle(unseen).slice(0, targetCount);
+    } else {
+      picked = shuffle(unseen);
+      seenByLang[curLang] = {};
+      var pickedIds = {};
+      picked.forEach(function (c) { pickedIds[c.id] = true; });
+      var rest = shuffle(pool.filter(function (c) { return !pickedIds[c.id]; }));
+      picked = picked.concat(rest.slice(0, targetCount - picked.length));
+    }
+    picked.forEach(function (c) { seenByLang[curLang][c.id] = true; });
+    deck = picked;
     idx = 0;
     score = 0;
     streak = 0;
@@ -100,7 +118,9 @@
         try { localStorage.setItem(STORAGE_KEY, String(score)); } catch (e) {}
       }
       if (hooks && typeof hooks.awardXp === "function") {
-        hooks.awardXp(score >= 7 ? 20 : 12, "ปัดการ์ดเจ้าของภาษา: " + score + "/" + deck.length);
+        var acc = deck.length ? (score / deck.length) : 0;
+        var baseXp = Math.max(12, Math.min(80, Math.round(deck.length * (acc >= 0.7 ? 1.8 : 1.1))));
+        hooks.awardXp(baseXp, "ปัดการ์ดเจ้าของภาษา: " + score + "/" + deck.length);
       }
     }
     render();
@@ -169,6 +189,9 @@
 
     if (idx >= deck.length && deck.length > 0) {
       var pct = Math.round((score / total) * 100);
+      var xpEarned = Math.max(12, Math.min(80, Math.round(total * ((score / total) >= 0.7 ? 1.8 : 1.1))));
+      var poolLen = getCards(curLang).length;
+      var nextBtnLabel = roundSize > 0 ? ("สุ่มเล่นรอบใหม่ (" + Math.min(roundSize, poolLen) + " การ์ด)") : ("ลุยใหม่ทั้งคลัง (" + poolLen + " การ์ด)");
       root.innerHTML =
         '<div class="studio-wrap">' +
           '<div class="studio-topbar">' +
@@ -180,18 +203,18 @@
             '<span class="studio-counter">' + score + " / " + total + "</span>" +
           "</div>" +
           '<div class="ns-summary-card">' +
-            '<span class="studio-kicker">จบรอบแล้ว • +' + (score >= 7 ? 20 : 12) + " XP</span>" +
+            '<span class="studio-kicker">จบรอบแล้ว • +' + xpEarned + " XP</span>" +
             '<h2>ตอบถูก ' + score + " / " + total + " ข้อ (" + pct + "%)</h2>" +
-            '<p class="muted">คอมโบต่อเนื่องสูงสุด ' + bestStreak + " การ์ดติด • คลังทั้งหมด " + getCards(curLang).length + " การ์ด สุ่มเล่นได้ไม่ซ้ำ!</p>" +
+            '<p class="muted">คอมโบต่อเนื่องสูงสุด ' + bestStreak + " การ์ดติด • คลังคอร์สนี้มีทั้งหมด " + poolLen + " การ์ด สุ่มรอบใหม่ไม่ซ้ำการ์ดเดิม!</p>" +
             '<div class="rp-finish-actions">' +
-              '<button type="button" class="btn btn-primary btn-sm" id="btnNsAgain">สุ่มเล่นรอบใหม่ (10 การ์ด)</button>' +
+              '<button type="button" class="btn btn-primary btn-sm" id="btnNsAgain">' + nextBtnLabel + "</button>" +
               '<button type="button" class="btn btn-outline btn-sm" id="btnNsHome2">กลับหน้าหลัก</button>' +
             "</div>" +
           "</div>" +
         "</div>";
       $("btnNsBackHome").addEventListener("click", function () { stopAll(); if (hooks && hooks.goHome) hooks.goHome(); });
       $("btnNsHome2").addEventListener("click", function () { stopAll(); if (hooks && hooks.goHome) hooks.goHome(); });
-      $("btnNsAgain").addEventListener("click", startRound);
+      $("btnNsAgain").addEventListener("click", function () { startRound(); });
       return;
     }
 
@@ -250,6 +273,21 @@
         "</div>";
     }
 
+    var poolCount = getCards(curLang).length;
+    var sizeOptions = [
+      { n: 10, label: "10 การ์ด" },
+      { n: 20, label: "20 การ์ด" },
+      { n: 30, label: "30 การ์ด" },
+      { n: 0, label: "ลุยหมด (" + poolCount + ")" }
+    ];
+    var sizeBarHtml =
+      '<div class="ns-size-bar" role="group" aria-label="เลือกจำนวนการ์ดต่อรอบ">' +
+        sizeOptions.map(function (opt) {
+          var active = roundSize === opt.n;
+          return '<button type="button" class="ns-size-pill' + (active ? " is-active" : "") + '" data-ns-size="' + opt.n + '">' + opt.label + "</button>";
+        }).join("") +
+      "</div>";
+
     root.innerHTML =
       '<div class="studio-wrap">' +
         '<div class="studio-topbar">' +
@@ -260,9 +298,17 @@
           '<strong class="studio-topbar-title">' + (isZh ? "ตำรา vs คนจีนพูดจริง" : "ตำรา vs ฝรั่งพูดจริง") + "</strong>" +
           '<span class="studio-counter">' + (idx + 1) + "/" + total + (streak >= 2 ? " • x" + streak : "") + "</span>" +
         "</div>" +
+        sizeBarHtml +
         '<div class="studio-progress-bar"><div class="studio-progress-fill" style="width:' + progPct + '%"></div></div>' +
         stageHtml +
       "</div>";
+
+    root.querySelectorAll("[data-ns-size]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var sz = Number(btn.getAttribute("data-ns-size"));
+        if (!isNaN(sz)) startRound(sz);
+      });
+    });
 
     $("btnNsBackHome").addEventListener("click", function () {
       stopAll();

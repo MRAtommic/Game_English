@@ -273,6 +273,246 @@
             explainTh: "'taking the skytrain will save you at least thirty minutes today.' ครับ"
           }
         ]
+      },
+      {
+        id: "clip-en-hotel",
+        level: "A2",
+        category: "ท่องเที่ยว & โรงแรม",
+        title: "เช็กอินโรงแรม & ขอห้องชั้นสูง (Grand View Hotel)",
+        subtitle: "ฝึกฟังบทสนทนาที่ฟรอนต์โรงแรม จับรายละเอียดเลขห้อง เวลาอาหารเช้า และรหัส Wi-Fi",
+        durationLabel: "26 วินาที",
+        color: "#0284C7",
+        lines: [
+          { speaker: "Receptionist", gender: "female", text: "Good evening! Welcome to Grand View Hotel. Do you have a reservation with us?", th: "สวัสดีตอนเย็นค่ะ ยินดีต้อนรับสู่โรงแรมแกรนด์วิว ไม่ทราบว่าได้จองห้องไว้ไหมคะ?" },
+          { speaker: "Guest", gender: "male", text: "Yes, under the name Somchai. I booked a deluxe room for three nights. Is it possible to get a quiet room on a higher floor?", th: "จองไว้ครับ ชื่อสมชาย จองห้องดีลักซ์ไว้ 3 คืน พอจะขอห้องเงียบๆ ชั้นสูงหน่อยได้ไหมครับ?" },
+          { speaker: "Receptionist", gender: "female", text: "Let me check... Great news! I've assigned you Room 1408 on the fourteenth floor with a river view.", th: "ขอตรวจสอบสักครู่นะคะ... ข่าวดีค่ะ จัดห้อง 1408 ชั้น 14 วิวแม่น้ำให้เรียบร้อยแล้วค่ะ" },
+          { speaker: "Receptionist", gender: "female", text: "Breakfast is served from six-thirty to ten A.M. on the second floor, and the Wi-Fi password is on your keycard sleeve.", th: "อาหารเช้าบริการ 6:30 ถึง 10:00 น. ที่ชั้น 2 ส่วนรหัส Wi-Fi อยู่บนซองคีย์การ์ดนะคะ" }
+        ],
+        vocab: [
+          { word: "higher floor", th: "ชั้นสูง" },
+          { word: "assigned", th: "จัดสรร/กำหนดให้" },
+          { word: "keycard sleeve", th: "ซองใส่คีย์การ์ด" }
+        ],
+        questions: [
+          {
+            q: "คุณสมชายจองห้องพักไว้ทั้งหมดกี่คืน?",
+            options: ["1 คืน", "2 คืน", "3 คืน", "4 คืน"],
+            answer: 2,
+            explainTh: "ลูกค้าบอกว่า 'I booked a deluxe room for three nights.' ครับ"
+          },
+          {
+            q: "พนักงานจัดห้องหมายเลขใดและวิวอะไรให้?",
+            options: ["ห้อง 408 ชั้น 4 วิวสระ", "ห้อง 1408 ชั้น 14 วิวแม่น้ำ", "ห้อง 1402 ชั้น 14 วิวเมือง", "ห้อง 1208 ชั้น 12 วิวสวน"],
+            answer: 1,
+            explainTh: "'Room 1408 on the fourteenth floor with a river view.' ครับ"
+          },
+          {
+            q: "แขกสามารถดูรหัส Wi-Fi ได้จากที่ไหน?",
+            options: ["ป้ายหน้าลิฟต์", "บนซองคีย์การ์ด", "ในอีเมลยืนยัน", "โทรถามรูมเซอร์วิส"],
+            answer: 1,
+            explainTh: "'the Wi-Fi password is on your keycard sleeve.' ครับ"
+          }
+        ]
+      },
+      {
+        id: "clip-en-pharmacy",
+        level: "A2–B1",
+        category: "สุขภาพ & ร้านยา",
+        title: "ซื้อยาแก้หวัดและวิธีทานยา (City Pharmacy)",
+        subtitle: "ฝึกฟังคำแนะนำจากเภสัชกรเรื่องอาการป่วย ขนาดยา และข้อควรระวังเรื่องความง่วง",
+        durationLabel: "25 วินาที",
+        color: "#059669",
+        lines: [
+          { speaker: "Pharmacist", gender: "female", text: "Hi there! How can I help you today?", th: "สวัสดีค่ะ วันนี้ให้ช่วยเรื่องอะไรดีคะ?" },
+          { speaker: "Customer", gender: "male", text: "I've had a sore throat and a runny nose since yesterday, and I have a big presentation this afternoon, so I need something non-drowsy.", th: "ผมเจ็บคอแล้วก็น้ำมูกไหลตั้งแต่เมื่อวาน แต่วันนี้บ่ายมีพรีเซนต์สำคัญ เลยอยากได้ยาแบบไม่ง่วงครับ" },
+          { speaker: "Pharmacist", gender: "female", text: "I recommend these daytime cold tablets. Take two pills after lunch with plenty of water, and avoid cold drinks for a couple of days.", th: "แนะนำยาแก้หวัดสูตรกลางวันตัวนี้ค่ะ ทาน 2 เม็ดหลังอาหารกลางวันพร้อมน้ำเยอะๆ และงดน้ำเย็นสัก 2-3 วันนะคะ" },
+          { speaker: "Customer", gender: "male", text: "Thank you so much! I'll also grab a pack of honey throat lozenges.", th: "ขอบคุณมากครับ งั้นขอเพิ่มยาอมแก้เจ็บคอรสน้ำผึ้งอีกซองด้วยครับ" }
+        ],
+        vocab: [
+          { word: "non-drowsy", th: "แบบไม่ง่วงนอน" },
+          { word: "runny nose", th: "น้ำมูกไหล" },
+          { word: "throat lozenges", th: "ยาอมแก้เจ็บคอ" }
+        ],
+        questions: [
+          {
+            q: "ทำไมลูกค้าจึงเน้นว่าต้องการยาแบบไม่ง่วง (non-drowsy)?",
+            options: ["ต้องขับรถทางไกลตอนกลางคืน", "มีพรีเซนต์สำคัญช่วงบ่ายวันนี้", "ต้องไปสอบภาษาอังกฤษ", "ต้องเลี้ยงลูกเล็กที่บ้าน"],
+            answer: 1,
+            explainTh: "ลูกค้าบอกว่า 'I have a big presentation this afternoon, so I need something non-drowsy.' ครับ"
+          },
+          {
+            q: "เภสัชกรแนะนำให้ทานยาครั้งละกี่เม็ดและตอนไหน?",
+            options: ["1 เม็ดก่อนอาหารเช้า", "2 เม็ดหลังอาหารกลางวัน", "2 เม็ดก่อนนอน", "3 เม็ดทุก 4 ชั่วโมง"],
+            answer: 1,
+            explainTh: "'Take two pills after lunch with plenty of water' ครับ"
+          },
+          {
+            q: "นอกจากยาแก้หวัด ลูกค้าซื้ออะไรเพิ่มอีก?",
+            options: ["วิตามินซี", "สเปรย์พ่นจมูก", "ยาอมแก้เจ็บคอรสน้ำผึ้ง", "ปรอทวัดไข้"],
+            answer: 2,
+            explainTh: "'a pack of honey throat lozenges' = ยาอมแก้เจ็บคอรสน้ำผึ้งครับ"
+          }
+        ]
+      },
+      {
+        id: "clip-en-delivery",
+        level: "A2",
+        category: "ชีวิตประจำวัน",
+        title: "ไรเดอร์โทรมาส่งพัสดุ (Express Delivery)",
+        subtitle: "ฝึกฟังสายโทรศัพท์จากคนส่งพัสดุเมื่อเราไม่อยู่บ้าน และสั่งฝากของไว้กับนิติบุคคล",
+        durationLabel: "22 วินาที",
+        color: "#D97706",
+        lines: [
+          { speaker: "Courier", gender: "male", text: "Hello, is this Ms. Ploy? I'm outside your condo with an express parcel from Flash Express.", th: "สวัสดีครับ คุณพลอยใช่ไหมครับ? ผมอยู่หน้าคอนโดเอาพัสดุด่วนจาก Flash Express มาส่งครับ" },
+          { speaker: "Ploy", gender: "female", text: "Oh hi! I'm actually stuck in a meeting right now. Could you please leave it at the juristic office on the ground floor?", th: "อ๋อ สวัสดีค่ะ พอดีตอนนี้ติดประชุมอยู่เลย รบกวนฝากไว้ที่ห้องนิติบุคคลชั้น 1 ได้ไหมคะ?" },
+          { speaker: "Courier", gender: "male", text: "No problem at all! It's already paid online, right? I'll snap a photo and send it to your chat once it's dropped off.", th: "ได้เลยครับ อันนี้จ่ายเงินออนไลน์มาแล้วใช่ไหมครับ? เดี๋ยววางเสร็จผมถ่ายรูปส่งเข้าแชตให้นะครับ" },
+          { speaker: "Ploy", gender: "female", text: "Yes, already paid! Thanks a ton, I really appreciate it.", th: "ใช่ค่ะ จ่ายแล้วค่ะ ขอบคุณมากๆ เลยนะคะ" }
+        ],
+        vocab: [
+          { word: "stuck in a meeting", th: "ติดประชุมอยู่" },
+          { word: "juristic office", th: "สำนักงานนิติบุคคล" },
+          { word: "snap a photo", th: "ถ่ายรูปส่งให้" }
+        ],
+        questions: [
+          {
+            q: "ทำไมคุณพลอยถึงลงมารับพัสดุเองไม่ได้?",
+            options: ["อยู่ต่างจังหวัด", "กำลังติดประชุมอยู่", "กำลังอาบน้ำอยู่", "ติดรถติดบนทางด่วน"],
+            answer: 1,
+            explainTh: "คุณพลอยบอกว่า 'I'm actually stuck in a meeting right now.' ครับ"
+          },
+          {
+            q: "คุณพลอยขอให้ไรเดอร์ฝากพัสดุไว้ที่ไหน?",
+            options: ["ป้อมยามหน้าทางเข้า", "ห้องนิติบุคคลชั้น 1", "หน้าประตูห้องชั้น 5", "ร้านสะดวกซื้อข้างตึก"],
+            answer: 1,
+            explainTh: "'leave it at the juristic office on the ground floor' ครับ"
+          },
+          {
+            q: "ไรเดอร์จะยืนยันการส่งพัสดุด้วยวิธีใด?",
+            options: ["โทรกลับมาอีกครั้ง", "ถ่ายรูปส่งให้ทางแชต", "ให้เซ็นชื่อวันพรุ่งนี้", "ส่ง SMS รหัส OTP"],
+            answer: 1,
+            explainTh: "'I'll snap a photo and send it to your chat once it's dropped off.' ครับ"
+          }
+        ]
+      },
+      {
+        id: "clip-en-interview",
+        level: "B1",
+        category: "ทำงาน & ออฟฟิศ",
+        title: "คำถามสัมภาษณ์งานภาษาอังกฤษ (HR Screening)",
+        subtitle: "ฝึกฟังการคุยกับ HR เรื่องจุดแข็ง ประสบการณ์ทำงาน และตารางนัดสัมภาษณ์รอบต่อไป",
+        durationLabel: "28 วินาที",
+        color: "#7C3AED",
+        lines: [
+          { speaker: "HR", gender: "female", text: "Thanks for joining the call today, Ken. Could you tell me why you're interested in joining our marketing team?", th: "ขอบคุณที่มาร่วมสัมภาษณ์วันนี้นะคะคุณเคน ช่วยเล่าหน่อยได้ไหมคะว่าทำไมถึงสนใจร่วมทีมการตลาดของเรา?" },
+          { speaker: "Ken", gender: "male", text: "I've followed your campaigns for two years and love how creative they are. In my previous role, I grew our social engagement by forty percent.", th: "ผมติดตามแคมเปญของบริษัทมา 2 ปีแล้วและชอบความสร้างสรรค์มากครับ ในงานเดิมผมช่วยเพิ่มยอดการมีส่วนร่วมโซเชียลได้ถึง 40%" },
+          { speaker: "HR", gender: "female", text: "That's really impressive! Our hiring manager would love to meet you next Tuesday at ten A.M. on Zoom. Does that work for you?", th: "น่าประทับใจมากเลยค่ะ หัวหน้าทีมอยากนัดคุยกับคุณวันอังคารหน้า 10 โมงเช้าทาง Zoom สะดวกไหมคะ?" },
+          { speaker: "Ken", gender: "male", text: "Tuesday at ten works perfectly. I'll look out for the calendar invite!", th: "วันอังคารสิบโมงสะดวกมากเลยครับ เดี๋ยวผมรอรับปฏิทินนัดหมายนะครับ" }
+        ],
+        vocab: [
+          { word: "previous role", th: "ตำแหน่งงานเดิม" },
+          { word: "social engagement", th: "การมีส่วนร่วมบนโซเชียล" },
+          { word: "calendar invite", th: "อีเมลนัดหมายในปฏิทิน" }
+        ],
+        questions: [
+          {
+            q: "ผลงานเด่นที่คุณเคนเล่าจากงานเดิมคืออะไร?",
+            options: ["ลดต้นทุนบริษัทได้ 20%", "เพิ่มยอด Social Engagement ได้ 40%", "เปิดสาขาใหม่ 3 แห่ง", "พัฒนาแอปมือถือภายใน 2 เดือน"],
+            answer: 1,
+            explainTh: "'I grew our social engagement by forty percent.' ครับ"
+          },
+          {
+            q: "HR นัดสัมภาษณ์รอบต่อไปกับหัวหน้าทีมวันและเวลาใด?",
+            options: ["วันจันทร์หน้า 9:00 น.", "วันอังคารหน้า 10:00 น.", "วันพุธหน้า 14:00 น.", "วันศุกร์นี้ 10:00 น."],
+            answer: 1,
+            explainTh: "'next Tuesday at ten A.M. on Zoom.' ครับ"
+          },
+          {
+            q: "การสัมภาษณ์รอบถัดไปจัดขึ้นในรูปแบบใด?",
+            options: ["เดินทางไปที่ออฟฟิศ", "คุยโทรศัพท์มือถือ", "วิดีโอคอลผ่าน Zoom", "ทำแบบทดสอบออนไลน์อย่างเดียว"],
+            answer: 2,
+            explainTh: "'at ten A.M. on Zoom' ครับ"
+          }
+        ]
+      },
+      {
+        id: "clip-en-train",
+        level: "A2–B1",
+        category: "ท่องเที่ยว & สนามบิน",
+        title: "ถามทางเปลี่ยนสายรถไฟในลอนดอน (Subway Help)",
+        subtitle: "ฝึกฟังการบอกทางเปลี่ยนสายรถไฟ นับจำนวนสถานี และดูป้ายทางออกให้ไม่หลง",
+        durationLabel: "24 วินาที",
+        color: "#0F766E",
+        lines: [
+          { speaker: "Tourist", gender: "female", text: "Excuse me, does this train go directly to the British Museum?", th: "ขอโทษนะคะ รถไฟขบวนนี้ไปพิพิธภัณฑ์บริติชโดยตรงเลยไหมคะ?" },
+          { speaker: "Local", gender: "male", text: "Not directly, but it's super easy! Stay on this blue line for three stops and get off at Holborn station.", th: "ไม่ได้ตรงไปครับ แต่ง่ายมากเลย! นั่งสายสีน้ำเงินนี้ไปอีก 3 สถานีแล้วลงที่สถานีโฮลบอร์นครับ" },
+          { speaker: "Local", gender: "male", text: "Once you take Exit Two, turn left at the coffee shop and walk straight for five minutes — you can't miss it.", th: "พอออกทางออกที่ 2 แล้วเลี้ยวซ้ายตรงร้านกาแฟ เดินตรงไปอีก 5 นาทีก็ถึงเลยครับ ไม่มีทางหลงแน่นอน" },
+          { speaker: "Tourist", gender: "female", text: "Three stops to Holborn, then Exit Two and turn left. Got it, thank you!", th: "3 สถานีลงโฮลบอร์น ออกทางออก 2 แล้วเลี้ยวซ้าย เข้าใจแล้วค่ะ ขอบคุณมากนะคะ" }
+        ],
+        vocab: [
+          { word: "three stops", th: "3 สถานี" },
+          { word: "get off at", th: "ลงรถที่สถานี..." },
+          { word: "you can't miss it", th: "หาเจอง่ายมาก ไม่มีทางพลาด" }
+        ],
+        questions: [
+          {
+            q: "นักท่องเที่ยวต้องนั่งรถไฟสายสีน้ำเงินต่อไปอีกกี่สถานี?",
+            options: ["1 สถานี", "2 สถานี", "3 สถานี", "5 สถานี"],
+            answer: 2,
+            explainTh: "'Stay on this blue line for three stops' ครับ"
+          },
+          {
+            q: "เมื่อถึงสถานี Holborn ต้องออกทางออกหมายเลขอะไร?",
+            options: ["Exit 1", "Exit 2", "Exit 3", "Exit 4"],
+            answer: 1,
+            explainTh: "'Once you take Exit Two, turn left at the coffee shop' ครับ"
+          },
+          {
+            q: "หลังจากออกจากสถานีแล้วต้องเดินต่อประมาณกี่นาที?",
+            options: ["2 นาที", "5 นาที", "15 นาที", "20 นาที"],
+            answer: 1,
+            explainTh: "'walk straight for five minutes' ครับ"
+          }
+        ]
+      },
+      {
+        id: "clip-en-gym",
+        level: "B1",
+        category: "ชีวิตประจำวัน",
+        title: "สมัครสมาชิกฟิตเนส & โปรทดลองฟรี (FitZone Club)",
+        subtitle: "ฝึกฟังเงื่อนไขราคาสมาชิกรายเดือน เวลาเปิดปิด และคลาสออกกำลังกายฟรี",
+        durationLabel: "25 วินาที",
+        color: "#EA580C",
+        lines: [
+          { speaker: "Staff", gender: "female", text: "Welcome to FitZone! Are you looking for a monthly membership or a day pass?", th: "ยินดีต้อนรับสู่ฟิตโซนค่ะ สนใจสมัครสมาชิกรายเดือนหรือบัตรรายวันดีคะ?" },
+          { speaker: "Visitor", gender: "male", text: "I live nearby, so I'm thinking about a monthly plan. Do you include yoga or cycling classes in the price?", th: "ผมอยู่แถวนี้เลยคิดว่าจะสมัครรายเดือนครับ ราคาเนี่ยรวมคลาสโยคะกับปั่นจักรยานด้วยไหมครับ?" },
+          { speaker: "Staff", gender: "female", text: "Yes! Our standard plan is twelve hundred baht per month with unlimited classes, and we're open from six A.M. to eleven P.M. daily.", th: "รวมค่ะ แพ็กเกจมาตรฐานเดือนละ 1,200 บาท เข้าคลาสได้ไม่จำกัด เปิดทุกวัน 6 โมงเช้าถึง 5 ทุ่มค่ะ" },
+          { speaker: "Staff", gender: "female", text: "If you sign up this week, we'll also give you two free sessions with a personal trainer!", th: "ถ้าสมัครสัปดาห์นี้ เราแถมเทรนเนอร์ส่วนตัวให้ฟรีอีก 2 ครั้งด้วยนะคะ!" }
+        ],
+        vocab: [
+          { word: "day pass", th: "บัตรเล่นรายวัน" },
+          { word: "unlimited classes", th: "เข้าคลาสได้ไม่จำกัด" },
+          { word: "personal trainer", th: "เทรนเนอร์ส่วนตัว" }
+        ],
+        questions: [
+          {
+            q: "ค่าสมาชิกรายเดือนแบบมาตรฐานราคาเท่าไหร่?",
+            options: ["900 บาท/เดือน", "1,200 บาท/เดือน", "1,500 บาท/เดือน", "2,000 บาท/เดือน"],
+            answer: 1,
+            explainTh: "'twelve hundred baht per month' = 1,200 บาทต่อเดือนครับ"
+          },
+          {
+            q: "ฟิตเนสเปิดให้บริการตั้งแต่กี่โมงถึงกี่โมง?",
+            options: ["7:00 – 21:00 น.", "6:00 – 23:00 น.", "เปิด 24 ชั่วโมง", "8:00 – 22:00 น."],
+            answer: 1,
+            explainTh: "'open from six A.M. to eleven P.M. daily.' ครับ"
+          },
+          {
+            q: "หากสมัครภายในสัปดาห์นี้จะได้รับสิทธิพิเศษอะไร?",
+            options: ["ลดราคา 50% เดือนแรก", "แถมฟรีเทรนเนอร์ส่วนตัว 2 ครั้ง", "แถมกระเป๋าฟิตเนส", "ฟรีค่าจอดรถ 1 ปี"],
+            answer: 1,
+            explainTh: "'two free sessions with a personal trainer!' ครับ"
+          }
+        ]
       }
     ],
     zh: [
@@ -411,6 +651,222 @@
             options: ["พาสปอร์ต", "ร่ม (伞)", "แว่นกันแดด", "น้ำดื่ม"],
             answer: 1,
             explainTh: "'星期天下午会下雨... 出门请记得带伞' = อย่าลืมพกร่มครับ"
+          }
+        ]
+      },
+      {
+        id: "clip-zh-milktea",
+        level: "HSK 1–2",
+        category: "ชีวิตประจำวัน",
+        title: "点珍珠奶茶 (สั่งชานมไข่มุกที่ร้าน)",
+        subtitle: "ฝึกฟังการสั่งไซส์แก้ว ความหวาน น้ำแข็ง และวิธีสแกนจ่ายเงินในร้านเครื่องดื่มจีน",
+        durationLabel: "22 วินาที",
+        color: "#0D9488",
+        lines: [
+          { speaker: "店员", gender: "female", text: "你好，欢迎光临！请问想喝点儿什么？", pinyin: "Nǐ hǎo, huānyíng guānglín! Qǐngwèn xiǎng hē diǎnr shénme?", th: "สวัสดีค่ะ ยินดีต้อนรับค่ะ วันนี้อยากดื่มอะไรดีคะ?" },
+          { speaker: "顾客", gender: "male", text: "我要一杯大杯的珍珠奶茶，麻烦少糖、少冰。", pinyin: "Wǒ yào yì bēi dàbēi de zhēnzhū nǎichá, máfan shǎotáng, shǎobīng.", th: "ผมขอชานมไข่มุกแก้วใหญ่ 1 แก้วครับ รบกวนขอหวานน้อย น้ำแข็งน้อยนะ" },
+          { speaker: "店员", gender: "female", text: "好的，大杯珍珠奶茶少糖少冰，一共十八块钱。请问需要打包带走吗？", pinyin: "Hǎode, dàbēi zhēnzhū nǎichá shǎotáng shǎobīng, yígòng shíbā kuài qián. Qǐngwèn xūyào dǎbāo dàizǒu ma?", th: "ได้ค่ะ ชานมไข่มุกแก้วใหญ่หวานน้อยน้ำแข็งน้อย ทั้งหมด 18 หยวนค่ะ รับกลับบ้านไหมคะ?" },
+          { speaker: "顾客", gender: "male", text: "对，带走。我用微信扫码支付。", pinyin: "Duì, dàizǒu. Wǒ yòng Wēixìn sǎomǎ zhīfù.", th: "ครับ เอากลับบ้าน ผมสแกนจ่ายด้วย WeChat นะครับ" }
+        ],
+        vocab: [
+          { word: "少糖少冰", pinyin: "shǎotáng shǎobīng", th: "หวานน้อย น้ำแข็งน้อย" },
+          { word: "打包带走", pinyin: "dǎbāo dàizǒu", th: "ห่อกลับบ้าน" },
+          { word: "扫码支付", pinyin: "sǎomǎ zhīfù", th: "สแกน QR จ่ายเงิน" }
+        ],
+        questions: [
+          {
+            q: "ลูกค้าสั่งชานมไข่มุกแบบใด?",
+            options: ["แก้วเล็ก หวานปกติ", "แก้วใหญ่ หวานน้อย น้ำแข็งน้อย", "แก้วกลาง ไม่ใส่น้ำแข็ง", "แก้วใหญ่ เพิ่มไข่มุกสองเท่า"],
+            answer: 1,
+            explainTh: "'大杯的珍珠奶茶，麻烦少糖、少冰' = แก้วใหญ่ หวานน้อย น้ำแข็งน้อยครับ"
+          },
+          {
+            q: "ชานมแก้วนี้ราคาทั้งหมดกี่หยวน?",
+            options: ["12 หยวน", "15 หยวน", "18 หยวน", "28 หยวน"],
+            answer: 2,
+            explainTh: "'一共十八块钱' = ทั้งหมด 18 หยวนครับ"
+          },
+          {
+            q: "ลูกค้าชำระเงินด้วยวิธีใด?",
+            options: ["เงินสด", "บัตรเครดิต", "สแกนจ่าย WeChat", "คูปองฟรี"],
+            answer: 2,
+            explainTh: "'我用微信扫码支付' = สแกนจ่ายด้วย WeChat ครับ"
+          }
+        ]
+      },
+      {
+        id: "clip-zh-subway",
+        level: "HSK 2",
+        category: "ท่องเที่ยว & เดินทาง",
+        title: "坐地铁去天安门 (นั่งรถไฟใต้ดินเปลี่ยนสาย)",
+        subtitle: "ฝึกฟังการถามสายรถไฟ จำนวนสถานีที่ต้องนั่ง และป้ายเปลี่ยนสายในปักกิ่ง",
+        durationLabel: "24 วินาที",
+        color: "#2563EB",
+        lines: [
+          { speaker: "游客", gender: "female", text: "请问，去天安门坐几号线地铁？", pinyin: "Qǐngwèn, qù Tiān'ānmén zuò jǐ hào xiàn dìtiě?", th: "ขอโทษนะคะ ไปจัตุรัสเทียนอันเหมินต้องนั่งรถไฟใต้ดินสายไหนคะ?" },
+          { speaker: "工作人员", gender: "male", text: "您先坐二号线，坐三站以后在建国门站下车。", pinyin: "Nín xiān zuò èr hào xiàn, zuò sān zhàn yǐhòu zài Jiànguómén zhàn xiàchē.", th: "คุณนั่งสาย 2 ไปก่อนครับ นั่งไป 3 สถานีแล้วลงที่สถานีเจี้ยนกั๋วเหมิน" },
+          { speaker: "工作人员", gender: "male", text: "然后在那里换乘一号线，再坐两站就到天安门东站了。", pinyin: "Ránhòu zài nàlǐ huànchéng yī hào xiàn, zài zuò liǎng zhàn jiù dào Tiān'ānmén Dōng zhàn le.", th: "จากนั้นเปลี่ยนไปขึ้นสาย 1 ตรงนั้น นั่งต่ออีก 2 สถานีก็ถึงสถานีเทียนอันเหมินตะวันออกแล้วครับ" },
+          { speaker: "游客", gender: "female", text: "太清楚了，谢谢您！", pinyin: "Tài qīngchu le, xièxie nín!", th: "ชัดเจนมากเลยค่ะ ขอบคุณมากนะคะ!" }
+        ],
+        vocab: [
+          { word: "几号线", pinyin: "jǐ hào xiàn", th: "รถไฟสายที่เท่าไหร่" },
+          { word: "换乘", pinyin: "huànchéng", th: "เปลี่ยนสายรถไฟ" },
+          { word: "下车", pinyin: "xiàchē", th: "ลงรถ" }
+        ],
+        questions: [
+          {
+            q: "นักท่องเที่ยวต้องเริ่มนั่งรถไฟใต้ดินสายใดก่อน?",
+            options: ["สาย 1", "สาย 2", "สาย 3", "สาย 5"],
+            answer: 1,
+            explainTh: "'您先坐二号线' = เริ่มนั่งสาย 2 ก่อนครับ"
+          },
+          {
+            q: "หลังจากเปลี่ยนเป็นสาย 1 แล้ว ต้องนั่งต่ออีกกี่สถานี?",
+            options: ["1 สถานี", "2 สถานี", "3 สถานี", "4 สถานี"],
+            answer: 1,
+            explainTh: "'换乘一号线，再坐两站就到天安门东站了' = นั่งต่ออีก 2 สถานีครับ"
+          }
+        ]
+      },
+      {
+        id: "clip-zh-hotel",
+        level: "HSK 2–3",
+        category: "ท่องเที่ยว & โรงแรม",
+        title: "酒店办理入住 (เช็กอินโรงแรม & อาหารเช้า)",
+        subtitle: "ฝึกฟังพนักงานโรงแรมแจ้งเลขห้อง เวลาอาหารเช้า และเวลาเช็กเอาต์",
+        durationLabel: "25 วินาที",
+        color: "#7C3AED",
+        lines: [
+          { speaker: "前台", gender: "female", text: "您好，请问您有预订房间吗？请出示您的护照。", pinyin: "Nín hǎo, qǐngwèn nín yǒu yùdìng fángjiān ma? Qǐng chūshì nín de hùzhào.", th: "สวัสดีค่ะ ไม่ทราบว่าจองห้องไว้ไหมคะ? ขอชมหนังสือเดินทางหน่อยค่ะ" },
+          { speaker: "客人", gender: "male", text: "有的，我预订了一间双人房，住两个晚上。请问包含早餐吗？", pinyin: "Yǒu de, wǒ yùdìng le yì jiān shuāngrénfáng, zhù liǎng gè wǎnshang. Qǐngwèn bāohán zǎocān ma?", th: "จองไว้ครับ จองห้องเตียงคู่ 1 ห้อง พัก 2 คืน รวมอาหารเช้าไหมครับ?" },
+          { speaker: "前台", gender: "female", text: "包含两份免费早餐，时间是早上七点到九点半，在三楼餐厅。", pinyin: "Bāohán liǎng fèn miǎnfèi zǎocān, shíjiān shì zǎoshang qī diǎn dào jiǔ diǎn bàn, zài sān lóu cāntīng.", th: "รวมอาหารเช้าฟรี 2 ที่ค่ะ เวลา 7:00 ถึง 9:30 น. ที่ห้องอาหารชั้น 3 ค่ะ" },
+          { speaker: "前台", gender: "female", text: "这是您的房卡，八零六号房。退房时间是中午十二点以前。", pinyin: "Zhè shì nín de fángkǎ, bā líng liù hào fáng. Tuìfáng shíjiān shì zhōngwǔ shí'èr diǎn yǐqián.", th: "นี่คีย์การ์ดห้อง 806 ค่ะ เวลาเช็กเอาต์คือไม่เกินเที่ยงวันนะคะ" }
+        ],
+        vocab: [
+          { word: "预订", pinyin: "yùdìng", th: "จองล่วงหน้า" },
+          { word: "免费早餐", pinyin: "miǎnfèi zǎocān", th: "อาหารเช้าฟรี" },
+          { word: "退房", pinyin: "tuìfáng", th: "เช็กเอาต์" }
+        ],
+        questions: [
+          {
+            q: "อาหารเช้าของโรงแรมเปิดให้บริการกี่โมงและอยู่ชั้นไหน?",
+            options: ["6:30–9:00 ชั้น 1", "7:00–9:30 ชั้น 3", "7:30–10:00 ชั้น 2", "8:00–10:30 ชั้น 8"],
+            answer: 1,
+            explainTh: "'早上七点到九点半，在三楼餐厅' = 7:00 ถึง 9:30 น. ชั้น 3 ครับ"
+          },
+          {
+            q: "แขกได้พักห้องหมายเลขอะไร?",
+            options: ["ห้อง 608", "ห้อง 806", "ห้อง 306", "ห้อง 812"],
+            answer: 1,
+            explainTh: "'八零六号房' = ห้อง 806 ครับ"
+          },
+          {
+            q: "โรงแรมกำหนดให้เช็กเอาต์ก่อนกี่โมง?",
+            options: ["10:00 น.", "11:00 น.", "12:00 น. (เที่ยงวัน)", "14:00 น."],
+            answer: 2,
+            explainTh: "'退房时间是中午十二点以前' = ก่อนเที่ยง 12:00 น. ครับ"
+          }
+        ]
+      },
+      {
+        id: "clip-zh-hospital",
+        level: "HSK 2–3",
+        category: "สุขภาพ & คลินิก",
+        title: "看医生拿药 (หาหมอเมื่อเป็นหวัดมีไข้)",
+        subtitle: "ฝึกฟังการบอกอาการป่วย คำวินิจฉัยของหมอ และวิธีทานยาวันละกี่ครั้ง",
+        durationLabel: "24 วินาที",
+        color: "#DC2626",
+        lines: [
+          { speaker: "医生", gender: "male", text: "你好，请问哪里不舒服？", pinyin: "Nǐ hǎo, qǐngwèn nǎlǐ bù shūfu?", th: "สวัสดีครับ ไม่สบายตรงไหนครับ?" },
+          { speaker: "病人", gender: "female", text: "医生，我从昨天晚上开始头疼、发烧，还有点儿咳嗽。", pinyin: "Yīshēng, wǒ cóng zuótiān wǎnshang kāishǐ tóuténg, fāshāo, hái yǒudiǎnr késou.", th: "คุณหมอคะ หนูเริ่มปวดหัว มีไข้ แล้วก็ไอนิดหน่อยตั้งแต่เมื่อคืนค่ะ" },
+          { speaker: "医生", gender: "male", text: "别担心，只是普通感冒。我给你开点儿药，每天吃三次，饭后吃两片。", pinyin: "Bié dānxīn, zhǐshì pǔtōng gǎnmào. Wǒ gěi nǐ kāi diǎnr yào, měitiān chī sān cì, fànhòu chī liǎng piàn.", th: "ไม่ต้องกังวลครับ เป็นแค่หวัดธรรมดา หมอจัดยาให้ทานวันละ 3 ครั้ง หลังอาหารครั้งละ 2 เม็ดนะ" },
+          { speaker: "医生", gender: "male", text: "这几天记得多喝热水，好好休息。", pinyin: "Zhè jǐ tiān jìde duō hē rèshuǐ, hǎohao xiūxi.", th: "ช่วงนี้อย่าลืมดื่มน้ำอุ่นเยอะๆ แล้วก็พักผ่อนให้เต็มที่นะครับ" }
+        ],
+        vocab: [
+          { word: "发烧", pinyin: "fāshāo", th: "มีไข้ / ตัวร้อน" },
+          { word: "饭后", pinyin: "fànhòu", th: "หลังอาหาร" },
+          { word: "多喝热水", pinyin: "duō hē rèshuǐ", th: "ดื่มน้ำอุ่น/น้ำร้อนเยอะๆ" }
+        ],
+        questions: [
+          {
+            q: "คนไข้เริ่มมีอาการไม่สบายตั้งแต่เมื่อไหร่?",
+            options: ["เมื่อเช้านี้", "เมื่อคืนวาน", "สามวันก่อน", "สัปดาห์ที่แล้ว"],
+            answer: 1,
+            explainTh: "'从昨天晚上开始头疼、发烧' = ตั้งแต่เมื่อคืนวานครับ"
+          },
+          {
+            q: "คุณหมอสั่งให้ทานยาอย่างไร?",
+            options: ["วันละ 2 ครั้ง ก่อนอาหาร", "วันละ 3 ครั้ง หลังอาหารครั้งละ 2 เม็ด", "วันละ 1 ครั้ง ก่อนนอน", "วันละ 3 ครั้ง ก่อนอาหารครั้งละ 1 เม็ด"],
+            answer: 1,
+            explainTh: "'每天吃三次，饭后吃两片' = วันละ 3 ครั้ง หลังอาหารครั้งละ 2 เม็ดครับ"
+          }
+        ]
+      },
+      {
+        id: "clip-zh-office",
+        level: "HSK 3",
+        category: "ทำงาน & ออฟฟิศ",
+        title: "安排明天的会议 (เลื่อนนัดประชุมในออฟฟิศ)",
+        subtitle: "ฝึกฟังการเปลี่ยนเวลาและห้องประชุมในที่ทำงานจีน ซึ่งเป็นแนวข้อสอบ HSK 3 ตัวจริง!",
+        durationLabel: "23 วินาที",
+        color: "#0284C7",
+        lines: [
+          { speaker: "同事小王", gender: "male", text: "小李，通知你一下，明天上午的会议时间改了。", pinyin: "Xiǎo Lǐ, tōngzhī nǐ yíxià, míngtiān shàngwǔ de huìyì shíjiān gǎi le.", th: "เสี่ยวหลี่ แจ้งหน่อยนะ เวลาประชุมเช้าพรุ่งนี้เปลี่ยนแล้ว" },
+          { speaker: "小李", gender: "female", text: "啊？不是九点在二楼会议室吗？改成几点了？", pinyin: "A? Bú shì jiǔ diǎn zài èr lóu huìyìshì ma? Gǎichéng jǐ diǎn le?", th: "อ้าว ไม่ใช่ 9 โมงที่ห้องประชุมชั้น 2 เหรอ? เปลี่ยนเป็นกี่โมงล่ะ?" },
+          { speaker: "同事小王", gender: "male", text: "因为经理上午要去机场接客户，所以改成下午两点半，地点还是在二楼会议室。", pinyin: "Yīnwèi jīnglǐ shàngwǔ yào qù jīchǎng jiē kèhù, suǒyǐ gǎichéng xiàwǔ liǎng diǎn bàn, dìdiǎn háishì zài èr lóu huìyìshì.", th: "เพราะตอนเช้าผู้จัดการต้องไปรับลูกค้าที่สนามบิน เลยเลื่อนเป็นบ่าย 2 โมงครึ่ง สถานที่ยังเป็นที่ห้องประชุมชั้น 2 เหมือนเดิมนะ" },
+          { speaker: "小李", gender: "female", text: "好的，收到！我正好可以把报告再检查一遍。", pinyin: "Hǎode, shōudào! Wǒ zhènghǎo kěyǐ bǎ bàogào zài jiǎnchá yí biàn.", th: "โอเค รับทราบเลย! พอดีฉันจะได้ตรวจรายงานอีกรอบด้วย" }
+        ],
+        vocab: [
+          { word: "通知", pinyin: "tōngzhī", th: "แจ้งให้ทราบ" },
+          { word: "接客户", pinyin: "jiē kèhù", th: "ไปรับลูกค้า" },
+          { word: "检查一遍", pinyin: "jiǎnchá yí biàn", th: "ตรวจสอบซ้ำอีกรอบ" }
+        ],
+        questions: [
+          {
+            q: "ทำไมจึงต้องเลื่อนเวลาประชุมของวันพรุ่งนี้?",
+            options: ["ห้องประชุมชั้น 2 ปิดซ่อม", "ผู้จัดการต้องไปรับลูกค้าที่สนามบิน", "เสี่ยวหลี่ยังทำรายงานไม่เสร็จ", "ฝนตกหนักไฟดับ"],
+            answer: 1,
+            explainTh: "'因为经理上午要去机场接客户' = ผู้จัดการต้องไปรับลูกค้าที่สนามบินครับ"
+          },
+          {
+            q: "การประชุมถูกเลื่อนไปเป็นกี่โมงและจัดที่ห้องไหน?",
+            options: ["บ่าย 2:00 น. ชั้น 3", "บ่าย 2:30 น. ชั้น 2", "เช้า 10:30 น. ชั้น 2", "บ่าย 3:30 น. ชั้น 1"],
+            answer: 1,
+            explainTh: "'改成下午两点半，地点还是在二楼会议室' = บ่าย 2 โมงครึ่ง ชั้น 2 เหมือนเดิมครับ"
+          }
+        ]
+      },
+      {
+        id: "clip-zh-market",
+        level: "HSK 2",
+        category: "ชอปปิง & ต่อราคา",
+        title: "在夜市买礼物 (ซื้อของฝากและต่อราคาตลาดกลางคืน)",
+        subtitle: "ฝึกฟังการถามราคา การต่อรองแบบซื้อ 2 ชิ้นลดพิเศษ และจำนวนเงินที่ต้องจ่ายจริง",
+        durationLabel: "22 วินาที",
+        color: "#D97706",
+        lines: [
+          { speaker: "顾客", gender: "female", text: "老板，这个熊猫钥匙扣多少钱一个？", pinyin: "Lǎobǎn, zhège xióngmāo yàoshikòu duōshao qián yí gè?", th: "เถ้าแก่คะ พวงกุญแจแพนด้าอันนี้ราคาเท่าไหร่คะ?" },
+          { speaker: "老板", gender: "male", text: "二十五块一个，质量特别好！买得多可以便宜点儿。", pinyin: "Èrshíwǔ kuài yí gè, zhìliàng tèbié hǎo! Mǎi de duō kěyǐ piányi diǎnr.", th: "อันละ 25 หยวนครับ งานดีมาก! ซื้อเยอะลดให้ได้หน่อยนะ" },
+          { speaker: "顾客", gender: "female", text: "我要买四个送给泰国的朋友，八十块行不行？", pinyin: "Wǒ yào mǎi sì gè sònggěi Tàiguó de péngyou, bāshí kuài xíng bù xíng?", th: "หนูจะซื้อ 4 อันไปฝากเพื่อนที่ไทย 80 หยวนได้ไหมคะ?" },
+          { speaker: "老板", gender: "male", text: "行，看你这么爽快，八十块成交！我帮你装进礼品袋里。", pinyin: "Xíng, kàn nǐ zhème shuǎngkuài, bāshí kuài chéngjiāo! Wǒ bāng nǐ zhuāng jìn lǐpǐndài lǐ.", th: "ได้เลย เห็นคุณซื้อไวคุยง่าย 80 หยวนตกลงครับ! เดี๋ยวใส่ถุงของขวัญให้เลย" }
+        ],
+        vocab: [
+          { word: "钥匙扣", pinyin: "yàoshikòu", th: "พวงกุญแจ" },
+          { word: "成交", pinyin: "chéngjiāo", th: "ตกลงซื้อขาย / ดีล!" },
+          { word: "礼品袋", pinyin: "lǐpǐndài", th: "ถุงของขวัญ" }
+        ],
+        questions: [
+          {
+            q: "ราคาตั้งต้นของพวงกุญแจแพนด้า 1 อันคือกี่หยวน?",
+            options: ["15 หยวน", "20 หยวน", "25 หยวน", "30 หยวน"],
+            answer: 2,
+            explainTh: "'二十五块一个' = อันละ 25 หยวนครับ"
+          },
+          {
+            q: "สุดท้ายลูกค้าซื้อกี่อันและจ่ายไปทั้งหมดกี่หยวน?",
+            options: ["3 อัน 60 หยวน", "4 อัน 80 หยวน", "4 อัน 100 หยวน", "5 อัน 90 หยวน"],
+            answer: 1,
+            explainTh: "'我要买四个... 八十块成交' = ซื้อ 4 อัน จ่าย 80 หยวนครับ"
           }
         ]
       }
