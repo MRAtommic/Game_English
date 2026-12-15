@@ -2351,7 +2351,8 @@
     hskbootcamp: "viewHskBootcamp",
     toeic: "viewToeicExam",
     toeicbootcamp: "viewToeicBootcamp",
-    clips: "viewListeningClips"
+    clips: "viewListeningClips",
+    fables: "viewFables"
   };
 
   window.__baklaeSwitchView = switchView;
@@ -2388,6 +2389,9 @@
     if (currentView === "clips" && viewName !== "clips" && window.LINGO_LISTENING_CLIPS && typeof window.LINGO_LISTENING_CLIPS.stop === "function") {
       window.LINGO_LISTENING_CLIPS.stop();
     }
+    if (currentView === "fables" && viewName !== "fables" && window.LINGO_FABLES && typeof window.LINGO_FABLES.stopNarration === "function") {
+      window.LINGO_FABLES.stopNarration();
+    }
     currentView = viewName;
     if (!(options && options.fromPopState) && prevView !== viewName && window.history && typeof window.history.pushState === "function") {
       try {
@@ -2401,7 +2405,7 @@
 
     document.querySelectorAll(".nav-tab").forEach(function (tab) {
       var targetView = tab.getAttribute("data-view");
-      var isStoryView = viewName === "story" || viewName === "storyscene" || viewName === "storyquiz" || viewName === "storycomplete";
+      var isStoryView = viewName === "story" || viewName === "storyscene" || viewName === "storyquiz" || viewName === "storycomplete" || viewName === "fables";
       var isActive = targetView === viewName ||
         (targetView === "learn" && viewName === "unit") ||
         (targetView === "story" && isStoryView);
@@ -2636,11 +2640,13 @@
       exercises.push({ type: "speak", word: newWords[3] });
     }
 
-    // Stage C: Picture-Word Match all 4 taught words + 1 practical sentence
+    // Stage C: Picture-Word Match ONLY if all 4 taught words have genuine exact illustrations; else clean word-meaning match
     if (newWords.length >= 4) {
+      var dailyPairs = shuffle(newWords.slice(0, 4));
+      var useDailyPic = Boolean(PICCARDS && typeof PICCARDS.canUsePicMatch === "function" && PICCARDS.canUsePicMatch(dailyPairs));
       exercises.push({
-        type: PICCARDS ? "pic-match" : "match",
-        pairs: shuffle(newWords.slice(0, 4)),
+        type: useDailyPic ? "pic-match" : "match",
+        pairs: dailyPairs,
         catId: targetCat.id
       });
     }
@@ -3252,7 +3258,9 @@
     if (chosen[2]) exercises.push({ type: "mc-th-to-en", word: chosen[2], options: shuffle([chosen[2]].concat(pickUniqueDistractors(distPool, chosen[2], 3, cat.id))) });
     if (chosen[3]) exercises.push({ type: "mc-en-to-th", word: chosen[3], options: shuffle([chosen[3]].concat(pickUniqueDistractors(distPool, chosen[3], 3, cat.id))) });
     if (chosen.length >= 4) {
-      exercises.push({ type: PICCARDS ? "pic-match" : "match", pairs: shuffle(chosen.slice(0, 4)), catId: cat.id });
+      var bossPairs1 = shuffle(chosen.slice(0, 4));
+      var useBossPic1 = Boolean(PICCARDS && typeof PICCARDS.canUsePicMatch === "function" && PICCARDS.canUsePicMatch(bossPairs1));
+      exercises.push({ type: useBossPic1 ? "pic-match" : "match", pairs: bossPairs1, catId: cat.id });
     }
     if (chosen[4]) exercises.push({ type: "listen", word: chosen[4], options: shuffle([chosen[4]].concat(pickUniqueDistractors(distPool, chosen[4], 3, cat.id))) });
     if (chosen[5]) exercises.push({ type: "mc-th-to-en", word: chosen[5], options: shuffle([chosen[5]].concat(pickUniqueDistractors(distPool, chosen[5], 3, cat.id))) });
@@ -3266,7 +3274,9 @@
     if (spellPick) exercises.push({ type: "spell", word: spellPick });
 
     if (chosen.length >= 8) {
-      exercises.push({ type: PICCARDS ? "pic-match" : "match", pairs: shuffle(chosen.slice(4, 8)), catId: cat.id });
+      var bossPairs2 = shuffle(chosen.slice(4, 8));
+      var useBossPic2 = Boolean(PICCARDS && typeof PICCARDS.canUsePicMatch === "function" && PICCARDS.canUsePicMatch(bossPairs2));
+      exercises.push({ type: useBossPic2 ? "pic-match" : "match", pairs: bossPairs2, catId: cat.id });
     }
     var bossSent = pickLessonSentence(cat, chosen, { levelId: activeLvl.id });
     if (bossSent) exercises.push({ type: "sentence", sentence: bossSent });
@@ -4349,9 +4359,11 @@
         });
       }
       if (targetWords.length >= 8) {
+        var revPairs = shuffle(targetWords.slice(4, 8));
+        var useRevPic = Boolean(PICCARDS && typeof PICCARDS.canUsePicMatch === "function" && PICCARDS.canUsePicMatch(revPairs));
         exercises.push({
-          type: PICCARDS ? "pic-match" : "match",
-          pairs: shuffle(targetWords.slice(4, 8)),
+          type: useRevPic ? "pic-match" : "match",
+          pairs: revPairs,
           catId: unitId
         });
       }
@@ -4458,12 +4470,13 @@
       });
     }
 
-    // Combine all 4 taught words: Match pairs (Stage 2 uses Picture-Word Match) + Sentence Builder
+    // Combine all 4 taught words: Picture-Word Match ONLY if all words have exact illustrations; else clean word-meaning match
     if (targetWords.length >= 2) {
-      var matchType = (meta.num === "2" && PICCARDS) ? "pic-match" : "match";
+      var stagePairs = shuffle(targetWords.slice(0, Math.min(4, targetWords.length)));
+      var canPic = Boolean(meta.num === "2" && PICCARDS && typeof PICCARDS.canUsePicMatch === "function" && PICCARDS.canUsePicMatch(stagePairs));
       exercises.push({
-        type: matchType,
-        pairs: shuffle(targetWords.slice(0, Math.min(4, targetWords.length))),
+        type: canPic ? "pic-match" : "match",
+        pairs: stagePairs,
         catId: unitId
       });
     }
@@ -4818,9 +4831,11 @@
     var isBookmarked = (state.bookmarkedIds || []).indexOf(w.id) !== -1;
 
     var introImgHtml = "";
-    if (PICCARDS && typeof PICCARDS.getCardSvg === "function") {
-      var uId = currentLesson && currentLesson.unit ? currentLesson.unit.id : "";
-      introImgHtml = '<div class="intro-pic-wrap">' + PICCARDS.getCardSvg(w, uId) + "</div>";
+    if (PICCARDS && typeof PICCARDS.getExactCardSvg === "function") {
+      var exactSvg = PICCARDS.getExactCardSvg(w);
+      if (exactSvg) {
+        introImgHtml = '<div class="intro-pic-wrap">' + exactSvg + "</div>";
+      }
     }
 
     stage.innerHTML =
@@ -4830,9 +4845,9 @@
       '<h2 class="exercise-title">' +
       (alreadyMastered
         ? "คำนี้คุณเคยจำได้แล้ว ลองดูตัวอย่างการใช้ในหมวดนี้"
-        : "ลองดูภาพ ฟังเสียง และจำความหมายของคำนี้") +
+        : (introImgHtml ? "ลองดูภาพ ฟังเสียง และจำความหมายของคำนี้" : "ลองฟังเสียงและจำความหมายของคำนี้")) +
       "</h2>" +
-      '<div class="word-showcase intro-has-pic">' +
+      '<div class="word-showcase' + (introImgHtml ? " intro-has-pic" : "") + '">' +
       introImgHtml +
       '<div class="word-showcase-en">' + formatPhonicsWordHtml(w.word) + "</div>" +
       (w.pinyin ? '<div class="word-showcase-pinyin">' + formatPinyinHtml(w.pinyin) + "</div>" : "") +
@@ -7832,6 +7847,32 @@
     if ($("btnOpenToeicBootcamp")) {
       $("btnOpenToeicBootcamp").addEventListener("click", openToeicBootcampHub);
     }
+    function openFablesHub() {
+      var engine = window.LINGO_FABLES;
+      if (!engine || !$("fablesRoot")) return;
+      engine.init({
+        showView: function (v) { switchView(v); },
+        goHome: function () { switchView("learn"); },
+        getTargetLang: function () { return isChineseCourse() ? "zh" : "en"; },
+        awardXp: function (xpAmt, label) {
+          var credited = addEarnedXp(xpAmt);
+          saveState(true);
+          updateHud();
+          if (credited > 0) {
+            showToast("อ่านนิทานจบแล้ว!", (label || "นิทานภาพ") + " (+" + credited + " XP)", "trophy");
+          }
+        }
+      });
+      engine.openHub();
+    }
+
+    if ($("btnOpenFablesHome")) {
+      $("btnOpenFablesHome").addEventListener("click", openFablesHub);
+    }
+    if ($("btnOpenFablesFromStory")) {
+      $("btnOpenFablesFromStory").addEventListener("click", openFablesHub);
+    }
+
     if ($("btnOpenListeningClips")) {
       $("btnOpenListeningClips").addEventListener("click", openListeningClipsHub);
     }

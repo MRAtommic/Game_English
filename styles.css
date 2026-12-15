@@ -14498,3 +14498,707 @@ button,
     padding: 0;
   }
 }
+
+/* ==========================================================================
+   V105 Illustrated Storybook & Fables Stage (ด่านนิทานภาพ + ไฮไลต์คำศัพท์)
+   ========================================================================== */
+.fables-stage {
+  max-width: 920px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.fable-hub-wrap,
+.fable-reader-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fable-hub-topbar,
+.fable-reader-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fable-hub-counter,
+.fable-page-counter {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.fable-progress-track {
+  flex: 1 1 auto;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  overflow: hidden;
+}
+
+.fable-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--fable-accent, var(--green));
+  transition: width 0.25s ease;
+}
+
+.fable-hub-hero {
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-green-soft) 100%);
+  border: 1px solid var(--border-light);
+}
+
+.fable-hero-kicker {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--green-text);
+  background: var(--bg-green-soft);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.fable-hub-hero h1 {
+  margin: 0 0 6px;
+  font-size: 1.42rem;
+  color: var(--text-main);
+}
+
+.fable-legend-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.fable-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fable-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.fable-dot.is-pos-verb { background: #0D9488; }
+.fable-dot.is-pos-adj { background: #D97706; }
+.fable-dot.is-pos-noun { background: #4F46E5; }
+
+.fable-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.fable-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.fable-card:hover {
+  transform: translateY(-2px);
+}
+
+.fable-card-cover {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bg-soft);
+}
+
+.fable-card-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.fable-card-lang {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.76);
+  color: #ffffff;
+}
+
+.fable-card-done {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #059669;
+  color: #ffffff;
+}
+
+.fable-card-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.fable-card-level {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--green-text);
+}
+
+.fable-card-title {
+  margin: 0;
+  font-size: 1.06rem;
+  color: var(--text-main);
+}
+
+.fable-card-th {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.fable-card-sub {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  flex: 1;
+}
+
+.fable-open-btn {
+  margin-top: 6px;
+  width: 100%;
+  justify-content: center;
+}
+
+/* Reader View */
+.fable-story-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.fable-story-header h2 {
+  margin: 0;
+  font-size: 1.18rem;
+  color: var(--text-main);
+}
+
+.fable-page-heading {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--green-text);
+}
+
+.fable-art-frame {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+  background: var(--bg-soft);
+  box-shadow: var(--shadow-card);
+}
+
+.fable-art-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  object-fit: cover;
+  display: block;
+}
+
+.fable-narration-pill {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.84);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.fable-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+}
+
+.fable-audio-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fable-script-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-light);
+}
+
+.fable-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.fable-mode-btn.is-active {
+  background: var(--bg-surface);
+  color: var(--text-main);
+  box-shadow: var(--shadow-sm);
+}
+
+.fable-script-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fable-script-hidden-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 24px 18px;
+  border-radius: 18px;
+  background: var(--bg-surface);
+  border: 1.5px dashed var(--border-strong);
+  color: var(--text-main);
+}
+
+.fable-lines-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fable-line-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-light);
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.fable-line-card.is-speaking {
+  border-color: var(--green);
+  background: var(--bg-green-soft);
+  box-shadow: 0 4px 14px rgba(15, 118, 110, 0.12);
+}
+
+.fable-line-play {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-soft);
+  color: var(--green-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.fable-line-play:hover {
+  border-color: var(--green);
+  background: var(--bg-green-soft);
+}
+
+.fable-line-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fable-line-main {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.fable-line-pinyin {
+  margin: 3px 0 0;
+  font-size: 0.84rem;
+  color: var(--indigo-text);
+  font-weight: 600;
+}
+
+.fable-line-th {
+  margin: 5px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* Color-Highlighted Key Vocabulary Inline Buttons */
+.fable-vocab-hl {
+  display: inline;
+  padding: 1px 7px;
+  margin: 0 1px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.15s;
+}
+
+.fable-vocab-hl:hover {
+  transform: translateY(-1px);
+}
+
+.fable-vocab-hl.is-pos-verb {
+  background: #CCFBF1;
+  border-color: #5EEAD4;
+  color: #0F766E;
+}
+
+.fable-vocab-hl.is-pos-adj {
+  background: #FEF3C7;
+  border-color: #FCD34D;
+  color: #B45309;
+}
+
+.fable-vocab-hl.is-pos-noun {
+  background: #E0E7FF;
+  border-color: #A5B4FC;
+  color: #3730A3;
+}
+
+[data-theme="dark"] .fable-vocab-hl.is-pos-verb {
+  background: rgba(20, 184, 166, 0.22);
+  border-color: rgba(94, 234, 212, 0.45);
+  color: #5EEAD4;
+}
+
+[data-theme="dark"] .fable-vocab-hl.is-pos-adj {
+  background: rgba(245, 158, 11, 0.24);
+  border-color: rgba(252, 211, 77, 0.45);
+  color: #FDE68A;
+}
+
+[data-theme="dark"] .fable-vocab-hl.is-pos-noun {
+  background: rgba(99, 102, 241, 0.25);
+  border-color: rgba(165, 180, 252, 0.45);
+  color: #C7D2FE;
+}
+
+/* Spotlight Popover Card */
+.fable-spotlight-inner {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--green);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fable-spotlight-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fable-spotlight-word-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fable-spotlight-word {
+  font-size: 1.15rem;
+  color: var(--text-main);
+}
+
+.fable-spotlight-pinyin {
+  font-size: 0.86rem;
+  color: var(--indigo-text);
+  font-weight: 700;
+}
+
+.fable-pos-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.fable-pos-tag.is-pos-verb { background: var(--bg-green-soft); color: var(--green-text); }
+.fable-pos-tag.is-pos-adj { background: var(--bg-amber-soft); color: var(--gold-dark); }
+.fable-pos-tag.is-pos-noun { background: var(--bg-blue-soft); color: var(--indigo-text); }
+[data-theme="dark"] .fable-pos-tag.is-pos-adj { color: #FDE68A; }
+
+.fable-spotlight-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.fable-spotlight-mean {
+  font-size: 0.92rem;
+  color: var(--text-main);
+}
+
+.fable-spotlight-tip {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* Highlighted Vocab Chip Tray */
+.fable-vocab-tray {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fable-vocab-tray-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.86rem;
+  color: var(--text-main);
+}
+
+.fable-vocab-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fable-vocab-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-soft);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.15s;
+}
+
+.fable-vocab-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--green);
+}
+
+.fable-vocab-chip.is-pos-verb { border-left: 3px solid #0D9488; }
+.fable-vocab-chip.is-pos-adj { border-left: 3px solid #D97706; }
+.fable-vocab-chip.is-pos-noun { border-left: 3px solid #4F46E5; }
+
+.fable-vocab-chip span {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
+
+.fable-page-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.fable-page-nav .btn {
+  flex: 1;
+  justify-content: center;
+}
+
+/* Moral & Quiz Cards */
+.fable-moral-card {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-amber-soft) 100%);
+  border: 1px solid var(--border-light);
+}
+
+.fable-moral-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fable-moral-en {
+  margin: 6px 0 4px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.fable-moral-th {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.fable-quiz-card,
+.fable-summary-card {
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fable-quiz-q {
+  margin: 0;
+  font-size: 1.02rem;
+  color: var(--text-main);
+}
+
+.fable-quiz-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fable-quiz-opt {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-soft);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fable-quiz-opt:hover:not(:disabled) {
+  border-color: var(--green);
+  background: var(--bg-surface);
+}
+
+.fable-quiz-opt.is-correct {
+  border-color: #10B981;
+  background: var(--bg-green-soft);
+  color: var(--green-text);
+}
+
+.fable-quiz-opt.is-wrong {
+  border-color: #EF4444;
+  background: var(--bg-red-soft);
+  color: var(--terracotta-dark);
+}
+
+.fable-quiz-fb {
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 0.86rem;
+}
+
+.fable-quiz-fb.is-correct {
+  background: var(--bg-green-soft);
+  color: var(--green-text);
+}
+
+.fable-quiz-fb.is-wrong {
+  background: var(--bg-red-soft);
+  color: var(--terracotta-dark);
+}
+
+@media (max-width: 680px) {
+  .fable-cards-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fable-controls-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .fable-audio-controls,
+  .fable-script-switch {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .fable-mode-btn {
+    flex: 1;
+    text-align: center;
+    padding: 6px 6px;
+    font-size: 0.72rem;
+  }
+
+  .fable-line-card {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .fable-line-main {
+    font-size: 0.96rem;
+  }
+}
