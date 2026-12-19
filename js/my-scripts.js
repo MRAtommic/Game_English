@@ -12,6 +12,7 @@
   "use strict";
 
   var STORAGE_PREFIX = "baklae_my_scripts_v1::";
+  var PREFS_KEY = "baklae_ms_display_prefs_v1";
 
   var hooks = {
     showView: function () {},
@@ -23,6 +24,30 @@
     showToast: function () {}
   };
 
+  function loadDisplayPrefs() {
+    try {
+      var raw = localStorage.getItem(PREFS_KEY);
+      var p = raw ? JSON.parse(raw) : {};
+      return {
+        showReadingTh: p.showReadingTh !== false,
+        showMeaningTh: p.showMeaningTh !== false
+      };
+    } catch (e) {
+      return { showReadingTh: true, showMeaningTh: true };
+    }
+  }
+
+  function saveDisplayPrefs() {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({
+        showReadingTh: Boolean(showReadingTh),
+        showMeaningTh: Boolean(showMeaningTh)
+      }));
+    } catch (e) {}
+  }
+
+  var initPrefs = loadDisplayPrefs();
+
   // UI state
   var mode = "hub"; // hub | editor | practice
   var activeScriptId = null;
@@ -30,9 +55,14 @@
   var editorDraft = null;
   var practiceMode = "line"; // line | full
   var memoryMode = "full"; // full | hint | blind
+  var showReadingTh = initPrefs.showReadingTh;
+  var showMeaningTh = initPrefs.showMeaningTh;
   var curLineIdx = 0;
   var playbackRate = 1.0;
   var pendingDeleteId = null;
+  var selectedSpan = null; // { start, end, text, readingTh }
+  var tappedWordInfo = null; // { word, readingTh, meaningTh }
+  var isTranslating = false;
 
   // Live recording & recognition state
   var isMobileDevice = /Android|iPhone|iPad|iPod/i.test((typeof navigator !== "undefined" && navigator.userAgent) || "");
@@ -146,18 +176,231 @@
           var s = sent.trim();
           if (!s) return;
           if (buf && (buf.length + s.length) > 130) {
-            out.push({ speaker: speaker, text: buf.trim(), noteTh: "" });
+            out.push({ speaker: speaker, text: buf.trim(), readingTh: "", noteTh: "" });
             buf = s;
           } else {
             buf = buf ? (buf + " " + s) : s;
           }
         });
-        if (buf.trim()) out.push({ speaker: speaker, text: buf.trim(), noteTh: "" });
+        if (buf.trim()) out.push({ speaker: speaker, text: buf.trim(), readingTh: "", noteTh: "" });
       } else {
-        out.push({ speaker: speaker, text: body, noteTh: "" });
+        out.push({ speaker: speaker, text: body, readingTh: "", noteTh: "" });
       }
     });
     return out;
+  }
+
+  // ---------------- Auto Thai Phonetic & Dictionary Lookup Engine ----------------
+  var BUILTIN_EN_PHONETICS = {
+    "a": "อะ", "an": "แอน", "the": "เดอะ", "i": "ไอ", "you": "ยู", "we": "วี", "they": "เดย์",
+    "he": "ฮี", "she": "ชี", "it": "อิท", "me": "มี", "us": "อัส", "them": "เด็ม", "him": "ฮิม", "her": "เฮอร์",
+    "my": "มาย", "your": "ยัวร์", "our": "อาว-เออร์", "their": "แดร์", "his": "ฮิส", "its": "อิทส์",
+    "this": "ดิส", "that": "แดท", "these": "ดีส", "those": "โดส", "here": "เฮียร์", "there": "แดร์",
+    "is": "อิส", "am": "แอม", "are": "อาร์", "was": "วอส", "were": "เวอ", "be": "บี", "been": "บีน", "being": "บี-อิ้ง",
+    "have": "แฮฟ", "has": "แฮส", "had": "แฮด", "do": "ดู", "does": "ดาส", "did": "ดิด", "done": "ดัน",
+    "will": "วิล", "would": "วูด", "can": "แคน", "could": "คูด", "should": "ชูด", "must": "มัสต์", "may": "เมย์", "might": "ไมท์",
+    "i'm": "ไอม์", "you're": "ยัวร์", "we're": "เวียร์", "they're": "แดร์", "it's": "อิทส์", "that's": "แดทส์",
+    "don't": "โดนท์", "doesn't": "ดาซ-ซึนท์", "didn't": "ดิด-ดึนท์", "can't": "แคนท์", "won't": "โวนท์", "let's": "เลทส์",
+    "i'd": "ไอด์", "i'll": "ไอล์", "i've": "ไอฟ์", "we'll": "วีล", "we've": "วีฟ",
+    "and": "แอนด์", "or": "ออร์", "but": "บัท", "so": "โซ", "because": "บี-คอส", "if": "อิฟ", "when": "เว็น", "while": "ไวล์",
+    "in": "อิน", "on": "ออน", "at": "แอท", "to": "ทู", "for": "ฟอร์", "from": "ฟรอม", "with": "วิธ", "without": "วิธ-เอาท์",
+    "of": "ออฟ", "about": "อะ-เบาท์", "into": "อิน-ทู", "over": "โอ-เวอร์", "under": "อัน-เดอร์", "by": "บาย", "as": "แอส",
+    "not": "นอท", "no": "โน", "yes": "เยส", "all": "ออล", "some": "ซัม", "any": "เอ-นี", "many": "เม-นี", "much": "มัช",
+    "more": "มอร์", "most": "โมสต์", "very": "เว-รี", "really": "เรียล-ลี", "just": "จัสต์", "only": "โอน-ลี", "also": "ออล-โซ",
+    "good": "กูด", "morning": "มอร์-นิ่ง", "afternoon": "อาฟ-เทอร์-นูน", "evening": "อีฟ-นิ่ง", "hello": "เฮล-โล", "hi": "ไฮ",
+    "everyone": "เอฟ-วรี-วัน", "everybody": "เอฟ-วรี-บอ-ดี", "ladies": "เล-ดีส์", "gentlemen": "เจน-เทิล-เมน",
+    "thank": "แธงก์", "thanks": "แธงกส์", "welcome": "เวล-คัม", "today": "ทู-เดย์", "tonight": "ทู-ไนท์", "tomorrow": "ทู-มอ-โรว์",
+    "like": "ไลก์", "love": "เลิฟ", "want": "วอนท์", "wanted": "วอน-เท็ด", "need": "นีด", "know": "โนว์", "think": "ธิงก์",
+    "present": "พรี-เซนต์", "presentation": "พรี-เซน-เท-ชั่น", "topic": "ทอป-ปิก", "project": "โพร-เจกต์", "main": "เมน",
+    "share": "แชร์", "show": "โชว์", "talk": "ทอล์ก", "speak": "สปีก", "tell": "เทล", "explain": "เอ็กซ์-เพลน", "introduce": "อิน-โทร-ดิวซ์",
+    "introduction": "อิน-โทร-ดัก-ชั่น", "overview": "โอ-เวอร์-วิว", "summary": "ซัม-มะ-รี", "conclusion": "คอน-คลู-ชั่น",
+    "first": "เฟิร์สต์", "firstly": "เฟิร์สต์-ลี", "second": "เซก-เคินด์", "secondly": "เซก-เคินด์-ลี", "third": "เธิร์ด", "finally": "ไฟ-แนล-ลี",
+    "next": "เน็กซ์", "then": "เด็น", "now": "นาว", "however": "ฮาว-เอฟ-เวอร์", "therefore": "แดร์-ฟอร์", "moreover": "มอร์-โอ-เวอร์",
+    "one": "วัน", "two": "ทู", "three": "ธรี", "four": "โฟร์", "five": "ไฟฟ์", "six": "ซิกซ์", "seven": "เซฟ-เวิน", "eight": "เอท", "nine": "ไนน์", "ten": "เท็น",
+    "key": "คีย์", "point": "พอยท์", "points": "พอยท์ส", "idea": "ไอ-เดีย", "ideas": "ไอ-เดียส์", "finding": "ไฟน์-ดิ้ง", "findings": "ไฟน์-ดิ้งส์",
+    "take": "เทก", "look": "ลุก", "see": "ซี", "make": "เมก", "give": "กิฟ", "get": "เก็ท", "go": "โก", "come": "คัม", "use": "ยูส", "work": "เวิร์ก",
+    "problem": "พรอบ-เบลิม", "problems": "พรอบ-เบลิมส์", "solution": "โซ-ลู-ชั่น", "solve": "ซอล์ฟ", "result": "รี-ซัลท์", "results": "รี-ซัลท์ส",
+    "reason": "รี-ซึน", "why": "วาย", "what": "วอท", "who": "ฮู", "where": "แวร์", "how": "ฮาว", "which": "วิช",
+    "matter": "แมท-เทอร์", "matters": "แมท-เทอร์ส", "important": "อิม-พอร์-แทนต์", "special": "สเป-เชียล", "example": "เอ็กซ์-แซม-เพิล",
+    "attention": "อะ-เทน-ชั่น", "question": "เควส-ชั่น", "questions": "เควส-ชั่นส์", "answer": "แอน-เซอร์", "happy": "แฮป-ปี้", "glad": "แกลด",
+    "please": "พลีส", "feel": "ฟีล", "free": "ฟรี", "ask": "อาสก์", "listen": "ลิส-ซึน", "listening": "ลิส-ซึน-นิ่ง",
+    "data": "เด-ต้า", "research": "รี-เสิร์ช", "study": "สตัด-ดี", "team": "ทีม", "group": "กรุ๊ป", "company": "คัม-พะ-นี",
+    "business": "บิส-เนส", "market": "มาร์-เก็ท", "customer": "คัส-โท-เมอร์", "customers": "คัส-โท-เมอร์ส", "product": "พรอ-ดักท์",
+    "service": "เซอร์-วิส", "system": "ซิส-เท็ม", "design": "ดี-ไซน์", "technology": "เทค-โน-โล-จี", "future": "ฟิว-เจอร์",
+    "world": "เวิลด์", "people": "พี-เพิล", "time": "ไทม์", "year": "เยียร์", "years": "เยียร์ส", "day": "เดย์", "life": "ไลฟ์",
+    "help": "เฮลป์", "helps": "เฮลป์ส", "improve": "อิม-พรูฟ", "better": "เบท-เทอร์", "best": "เบสต์", "new": "นิว", "great": "เกรท",
+    "different": "ดิฟ-เฟอ-เรนท์", "same": "เซม", "big": "บิ๊ก", "small": "สมอลล์", "high": "ไฮ", "low": "โลว์", "fast": "ฟาสต์", "easy": "อี-ซี่",
+    "experience": "เอ็กซ์-พี-เรียนซ์", "environment": "เอน-ไว-รอน-เมนต์", "development": "ดี-เวล-ลอป-เมนต์", "information": "อิน-ฟอร์-เม-ชั่น",
+    "education": "เอด-ดู-เค-ชั่น", "student": "สทิว-เดนท์", "students": "สทิว-เดนท์ส", "teacher": "ทีช-เชอร์", "class": "คลาส",
+    "english": "อิง-ลิช", "thai": "ไทย", "thailand": "ไทย-แลนด์", "chinese": "ไช-นีส", "language": "แลง-เกวจ", "communication": "คอม-มิว-นิ-เค-ชั่น",
+    "begin": "บี-กิน", "start": "สตาร์ท", "end": "เอนด์", "finish": "ฟิน-นิช", "move": "มูฟ", "slide": "สไลด์", "part": "พาร์ท",
+    "focus": "โฟ-กัส", "goal": "โกล", "plan": "แพลน", "step": "สเต็ป", "steps": "สเต็ปส์", "way": "เวย์", "ways": "เวย์ส",
+    "benefit": "เบ-เน-ฟิท", "benefits": "เบ-เน-ฟิทส์", "challenge": "แชล-เลนจ์", "opportunity": "ออพ-พอร์-ทู-นิ-ตี้",
+    "percent": "เปอร์-เซ็นต์", "number": "นัม-เบอร์", "growth": "โกรธ", "change": "เชนจ์", "create": "ครี-เอท", "build": "บิลด์",
+    "learn": "เลิร์น", "learning": "เลิร์น-นิ่ง", "practice": "แพรก-ทิส", "speaking": "สปีก-กิ้ง", "understand": "อัน-เดอร์-สแตนด์",
+    "believe": "บี-ลีฟ", "hope": "โฮป", "enjoy": "เอน-จอย", "together": "ทู-เก็ต-เดอร์", "everyone's": "เอฟ-วรี-วันส์"
+  };
+
+  var dictCache = null;
+
+  function buildAppVocabDict() {
+    if (dictCache) return dictCache;
+    var enMap = {};
+    var zhMap = {};
+    var data = window.LINGO_DATA || {};
+    function ingestCats(cats, targetMap, isZh) {
+      if (!Array.isArray(cats)) return;
+      cats.forEach(function (cat) {
+        var levels = (cat && cat.levels) || {};
+        Object.keys(levels).forEach(function (lv) {
+          var arr = levels[lv];
+          if (!Array.isArray(arr)) return;
+          arr.forEach(function (item) {
+            if (!item || !item.word) return;
+            var key = isZh ? String(item.word).trim() : normalizeEnWord(item.word);
+            if (!key || targetMap[key]) return;
+            targetMap[key] = {
+              phoneticTh: item.phoneticTh || "",
+              pinyin: item.pinyin || "",
+              meaningTh: item.meaningTh || ""
+            };
+          });
+        });
+      });
+    }
+    ingestCats(data.categories, enMap, false);
+    if (data.zh) ingestCats(data.zh.categories, zhMap, true);
+    dictCache = { en: enMap, zh: zhMap };
+    return dictCache;
+  }
+
+  function ruleBasedEnToThai(word) {
+    var w = normalizeEnWord(word).replace(/'/g, "");
+    if (!w) return "";
+    if (/^\d+$/.test(w)) return w;
+    // Strip common inflections and look up stem first
+    var d = buildAppVocabDict().en;
+    if (w.length > 4) {
+      var stems = [];
+      if (w.endsWith("ing")) stems.push([w.slice(0, -3), "อิ้ง"], [w.slice(0, -3) + "e", "อิ้ง"]);
+      if (w.endsWith("ies")) stems.push([w.slice(0, -3) + "y", "ส์"]);
+      if (w.endsWith("ed")) stems.push([w.slice(0, -2), "ด"], [w.slice(0, -1), "ด"]);
+      if (w.endsWith("s") && !w.endsWith("ss")) stems.push([w.slice(0, -1), "ส์"]);
+      if (w.endsWith("ly")) stems.push([w.slice(0, -2), "-ลี่"]);
+      for (var si = 0; si < stems.length; si++) {
+        var st = stems[si][0], suf = stems[si][1];
+        var hit = BUILTIN_EN_PHONETICS[st] || (d[st] && d[st].phoneticTh);
+        if (hit) return hit + (suf.charAt(0) === "-" ? suf : suf);
+      }
+    }
+
+    // Readable syllable-aware grapheme transliteration fallback for unknown English words
+    var s = w;
+    var suffixTh = "";
+    var suffixRules = [
+      [/tion$/, "-ชั่น"], [/sion$/, "-ชั่น"], [/ment$/, "-เมนต์"], [/ness$/, "-เนส"],
+      [/able$/, "-เอ-เบิล"], [/ible$/, "-อิ-เบิล"], [/ful$/, "-ฟูล"], [/less$/, "-เลส"],
+      [/ous$/, "-อัส"], [/ive$/, "-อีฟ"], [/ity$/, "-อิ-ตี้"], [/ize$/, "-ไอซ์"],
+      [/ing$/, "-อิ้ง"], [/ght$/, "ท์"], [/ck$/, "ก"], [/sh$/, "ช"], [/ch$/, "ช"], [/th$/, "ธ"]
+    ];
+    for (var ri = 0; ri < suffixRules.length; ri++) {
+      if (s.length > 4 && suffixRules[ri][0].test(s)) {
+        s = s.replace(suffixRules[ri][0], "");
+        suffixTh = suffixRules[ri][1] + suffixTh;
+        break;
+      }
+    }
+
+    var map = [
+      ["ph", "ฟ"], ["sh", "ช"], ["ch", "ช"], ["th", "ท"], ["wh", "ว"], ["qu", "คว"], ["ck", "ก"], ["ng", "ง"],
+      ["ee", "อี"], ["ea", "อี"], ["oo", "อู"], ["ai", "เอ"], ["ay", "เอ"], ["oi", "ออย"], ["oy", "ออย"],
+      ["ou", "เอา"], ["ow", "เอา"], ["au", "ออ"], ["aw", "ออ"], ["ar", "อาร์"], ["er", "เออร์"], ["ir", "เออร์"], ["ur", "เออร์"], ["or", "ออร์"],
+      ["a", "แอะ"], ["e", "เอะ"], ["i", "อิ"], ["o", "ออ"], ["u", "อั"], ["y", "อี"],
+      ["b", "บ"], ["c", "ค"], ["d", "ด"], ["f", "ฟ"], ["g", "ก"], ["h", "ฮ"], ["j", "จ"], ["k", "ค"], ["l", "ล"],
+      ["m", "ม"], ["n", "น"], ["p", "พ"], ["q", "ค"], ["r", "ร"], ["s", "ส"], ["t", "ท"], ["v", "ว"], ["w", "ว"], ["x", "กซ์"], ["z", "ซ"]
+    ];
+    var out = "";
+    var pos = 0;
+    while (pos < s.length) {
+      var matched = false;
+      for (var mi = 0; mi < map.length; mi++) {
+        var pat = map[mi][0];
+        if (s.slice(pos, pos + pat.length) === pat) {
+          out += map[mi][1];
+          pos += pat.length;
+          matched = true;
+          break;
+        }
+      }
+      if (!matched) pos += 1;
+    }
+    return (out + suffixTh).replace(/^-+/, "") || word;
+  }
+
+  function lookupWordInfo(word, lang) {
+    var dict = buildAppVocabDict();
+    if (lang === "zh") {
+      var z = dict.zh[String(word || "").trim()];
+      if (z) return { readingTh: (z.phoneticTh || z.pinyin || ""), meaningTh: z.meaningTh || "" };
+      return { readingTh: "", meaningTh: "" };
+    }
+    var norm = normalizeEnWord(word);
+    if (!norm) return { readingTh: "", meaningTh: "" };
+    var fromBuilt = BUILTIN_EN_PHONETICS[norm];
+    var fromDict = dict.en[norm];
+    var reading = fromBuilt || (fromDict && fromDict.phoneticTh) || ruleBasedEnToThai(norm);
+    var meaning = (fromDict && fromDict.meaningTh) || "";
+    return { readingTh: reading, meaningTh: meaning };
+  }
+
+  function autoGenerateThaiReading(text, lang) {
+    var str = String(text || "").trim();
+    if (!str) return "";
+    if (lang === "zh") {
+      // Greedy longest-match against 360-word HSK dictionary (max len 4)
+      var zhMap = buildAppVocabDict().zh;
+      var outZh = [];
+      var i = 0;
+      while (i < str.length) {
+        if (!/[\u4E00-\u9FFF]/.test(str[i])) { i++; continue; }
+        var found = null;
+        for (var len = Math.min(4, str.length - i); len >= 1; len--) {
+          var sub = str.slice(i, i + len);
+          if (zhMap[sub] && (zhMap[sub].phoneticTh || zhMap[sub].pinyin)) {
+            found = zhMap[sub].phoneticTh || zhMap[sub].pinyin;
+            i += len;
+            break;
+          }
+        }
+        if (found) outZh.push(found);
+        else i += 1;
+      }
+      return outZh.join(" · ");
+    }
+    var tokens = tokenizeTarget(str, "en");
+    return tokens.map(function (t) { return lookupWordInfo(t.speak, "en").readingTh; }).filter(Boolean).join(" ");
+  }
+
+  function getLineThaiReading(line, lang) {
+    if (!line) return "";
+    if (line.readingTh && line.readingTh.trim()) return line.readingTh.trim();
+    return autoGenerateThaiReading(line.text, lang);
+  }
+
+  function translateTextToThai(text, lang) {
+    var clean = String(text || "").trim();
+    if (!clean) return Promise.resolve("");
+    var pair = lang === "zh" ? "zh-CN|th" : "en|th";
+    var endpoint = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(clean.slice(0, 480)) + "&langpair=" + encodeURIComponent(pair);
+    if (typeof fetch !== "function") return Promise.resolve("");
+    return fetch(endpoint)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        var tr = data && data.responseData && data.responseData.translatedText ? String(data.responseData.translatedText).trim() : "";
+        if (!tr || tr.toUpperCase().indexOf("MYMEMORY WARNING") !== -1) return "";
+        return tr;
+      })
+      .catch(function () { return ""; });
   }
 
   // ---------------- Word Tokenization & True DP/LCS Alignment ----------------
@@ -847,9 +1090,9 @@
         bestPct: 0,
         lineBests: {},
         lines: [
-          { speaker: "เปิดเรื่อง", text: "大家好，今天很高兴能在这里做演讲。", noteTh: "สวัสดีทุกคน วันนี้ดีใจมากที่ได้มาพรีเซนต์ที่นี่" },
-          { speaker: "เนื้อหา", text: "我今天想分享的主题是如何每天轻松学中文。", noteTh: "หัวข้อที่อยากแชร์วันนี้คือวิธีเรียนจีนง่ายๆ ทุกวัน" },
-          { speaker: "สรุป", text: "谢谢大家的聆听，欢迎提出任何问题。", noteTh: "ขอบคุณทุกคนที่รับฟัง ยินดีตอบทุกคำถามครับ" }
+          { speaker: "เปิดเรื่อง", text: "大家好，今天很高兴能在这里做演讲。", readingTh: "ต้า เจีย ห่าว, จิน เทียน เหิ่น เกา ซิ่ง เหนิง ไจ้ เจ้อ หลี่ จั้ว เหยี่ยน เจี่ยง", noteTh: "สวัสดีทุกคน วันนี้ดีใจมากที่ได้มาพรีเซนต์ที่นี่" },
+          { speaker: "เนื้อหา", text: "我今天想分享的主题是如何每天轻松学中文。", readingTh: "หว่อ จิน เทียน เสี่ยง เฟิน เสี่ยง เตอ จู่ ถี ชื่อ หรู เหอ เหม่ย เทียน ชิง ซง เสวีย จง เหวิน", noteTh: "หัวข้อที่อยากแชร์วันนี้คือวิธีเรียนจีนง่ายๆ ทุกวัน" },
+          { speaker: "สรุป", text: "谢谢大家的聆听，欢迎提出任何问题。", readingTh: "เซี่ย เสีย ต้า เจีย เตอ หลิง ทิง, ฮวาน อิ๋ง ถี ชู เริ่น เหอ เวิ่น ถี", noteTh: "ขอบคุณทุกคนที่รับฟัง ยินดีตอบทุกคำถามครับ" }
         ]
       };
     }
@@ -862,10 +1105,10 @@
       bestPct: 0,
       lineBests: {},
       lines: [
-        { speaker: "Opening", text: "Good morning everyone, thank you so much for being here today.", noteTh: "สวัสดีตอนเช้าทุกคน ขอบคุณมากที่มาร่วมฟังวันนี้ครับ" },
-        { speaker: "Topic", text: "Today, I would like to present our main project and share three key findings with you.", noteTh: "วันนี้ผมขอนำเสนอโปรเจกต์หลักและแชร์ 3 ประเด็นสำคัญครับ" },
-        { speaker: "Detail", text: "First, let's take a look at the problem we wanted to solve and why it matters.", noteTh: "อย่างแรก มาดูปัญหาที่เราต้องการแก้และเหตุผลว่าทำไมมันสำคัญ" },
-        { speaker: "Closing", text: "Thank you for your attention. If you have any questions, I would be happy to answer them.", noteTh: "ขอบคุณที่รับฟังครับ หากมีคำถามยินดีตอบเลยครับ" }
+        { speaker: "Opening", text: "Good morning everyone, thank you so much for being here today.", readingTh: "กูด มอร์-นิ่ง เอฟ-วรี-วัน, แธงก์ ยู โซ มัช ฟอร์ บี-อิ้ง เฮียร์ ทู-เดย์", noteTh: "สวัสดีตอนเช้าทุกคน ขอบคุณมากที่มาร่วมฟังวันนี้ครับ" },
+        { speaker: "Topic", text: "Today, I would like to present our main project and share three key findings with you.", readingTh: "ทู-เดย์ ไอ วูด ไลก์ ทู พรี-เซนต์ อาว-เออร์ เมน โพร-เจกต์ แอนด์ แชร์ ธรี คีย์ ไฟน์-ดิ้งส์ วิธ ยู", noteTh: "วันนี้ผมขอนำเสนอโปรเจกต์หลักและแชร์ 3 ประเด็นสำคัญครับ" },
+        { speaker: "Detail", text: "First, let's take a look at the problem we wanted to solve and why it matters.", readingTh: "เฟิร์สต์ เลทส์ เทก อะ ลุก แอท เดอะ พรอบ-เบลิม วี วอน-เท็ด ทู ซอล์ฟ แอนด์ วาย อิท แมท-เทอร์ส", noteTh: "อย่างแรก มาดูปัญหาที่เราต้องการแก้และเหตุผลว่าทำไมมันสำคัญ" },
+        { speaker: "Closing", text: "Thank you for your attention. If you have any questions, I would be happy to answer them.", readingTh: "แธงก์ ยู ฟอร์ ยัวร์ อะ-เทน-ชั่น, อิฟ ยู แฮฟ เอ-นี เควส-ชั่นส์ ไอ วูด บี แฮป-ปี้ ทู แอน-เซอร์ เด็ม", noteTh: "ขอบคุณที่รับฟังครับ หากมีคำถามยินดีตอบเลยครับ" }
       ]
     };
   }
@@ -928,14 +1171,14 @@
     root.innerHTML =
       '<div class="studio-topbar">' +
         '<button type="button" class="btn btn-outline btn-xs" id="btnMsBackHome">&lsaquo; หน้าหลัก</button>' +
-        '<strong class="studio-topbar-title">ซ้อมบทพูด &amp; พรีเซนต์ส่วนตัว</strong>' +
+        '<strong class="studio-topbar-title">ซ้อมบทพูดส่วนตัว</strong>' +
         '<button type="button" class="btn btn-primary btn-xs" id="btnMsNewTop">+ เพิ่มบท</button>' +
       '</div>' +
       '<div class="ms-hero-banner">' +
         '<div class="ms-hero-copy">' +
           '<span class="ms-account-pill">คลังส่วนตัวของ: ' + escapeHtml(accLabel) + ' (แยกเฉพาะบัญชีนี้)</span>' +
-          '<h2>สตูดิโอท่องบท &amp; ซ้อมพรีเซนต์ของฉัน</h2>' +
-          '<p>ใส่บทพูดหรือบทสนทนาที่ต้องสอบ ฝึกท่องแบบซ่อนบท กดอัดเสียงฟังตัวเอง และให้ระบบตรวจความเป๊ะคำต่อคำพร้อมวัดความเร็ว (WPM)</p>' +
+          '<h2>สตูดิโอท่องบท &amp; พรีเซนต์</h2>' +
+          '<p>เพิ่มสคริปต์เอง แตะหรือลากคลุมคำเพื่อฟังเสียง พร้อมคำอ่านไทย คำแปล และอัดเสียงตรวจตรงตามบท</p>' +
         '</div>' +
         '<div class="ms-hero-tools">' +
           '<button type="button" class="btn btn-outline btn-xs" id="btnMsExportJson">สำรองไฟล์ (.json)</button>' +
@@ -1050,7 +1293,7 @@
         lang: existing.lang === "zh" ? "zh" : "en",
         title: existing.title || "",
         lines: (existing.lines || []).map(function (l) {
-          return { speaker: l.speaker || "", text: l.text || "", noteTh: l.noteTh || "" };
+          return { speaker: l.speaker || "", text: l.text || "", readingTh: l.readingTh || "", noteTh: l.noteTh || "" };
         }),
         bestPct: existing.bestPct || 0,
         bestFullPct: existing.bestFullPct || 0,
@@ -1062,7 +1305,7 @@
         id: "ms-" + Date.now(),
         lang: hooks.getTargetLang() === "zh" ? "zh" : "en",
         title: "",
-        lines: [{ speaker: "", text: "", noteTh: "" }],
+        lines: [{ speaker: "", text: "", readingTh: "", noteTh: "" }],
         bestPct: 0,
         bestFullPct: 0,
         lineBests: {},
@@ -1080,10 +1323,12 @@
     rows.forEach(function (row) {
       var sp = row.querySelector(".ms-in-speaker");
       var tx = row.querySelector(".ms-in-text");
+      var rd = row.querySelector(".ms-in-reading");
       var nt = row.querySelector(".ms-in-note");
       next.push({
         speaker: sp ? sp.value.trim() : "",
         text: tx ? tx.value.trim() : "",
+        readingTh: rd ? rd.value.trim() : "",
         noteTh: nt ? nt.value.trim() : ""
       });
     });
@@ -1108,7 +1353,8 @@
             '</div>' +
           '</div>' +
           '<textarea class="ms-in-text" rows="2" placeholder="' + (isZh ? "พิมพ์ประโยคภาษาจีนที่ต้องพูด..." : "พิมพ์ประโยคภาษาอังกฤษที่ต้องพูด (เช่น Good morning everyone...)") + '">' + escapeHtml(ln.text) + '</textarea>' +
-          '<input type="text" class="ms-in-note" value="' + escapeHtml(ln.noteTh) + '" placeholder="คำแปลไทย / โน้ตกันลืม (ไม่บังคับ)" />' +
+          '<input type="text" class="ms-in-reading" value="' + escapeHtml(ln.readingTh || "") + '" placeholder="คำอ่านออกเสียงไทย (เว้นว่างได้ — ระบบสร้างให้อัตโนมัติ)" />' +
+          '<input type="text" class="ms-in-note" value="' + escapeHtml(ln.noteTh) + '" placeholder="คำแปลภาษาไทย (พิมพ์เอง หรือกดปุ่มแปลอัตโนมัติ)" />' +
         '</div>'
       );
     }).join("");
@@ -1143,7 +1389,10 @@
         '</details>' +
         '<div class="ms-lines-head">' +
           '<strong>เนื้อหาแต่ละท่อน (' + editorDraft.lines.length + ' ท่อน)</strong>' +
-          '<button type="button" class="btn btn-outline btn-xs" id="btnMsAddLine">+ เพิ่มท่อน</button>' +
+          '<div class="ms-lines-head-btns">' +
+            '<button type="button" class="btn btn-outline btn-xs" id="btnMsAutoFillThai">เติมคำอ่าน &amp; แปลไทย</button>' +
+            '<button type="button" class="btn btn-outline btn-xs" id="btnMsAddLine">+ เพิ่มท่อน</button>' +
+          '</div>' +
         '</div>' +
         '<div class="ms-edit-lines-list">' + linesHtml + '</div>' +
         '<div class="ms-editor-footer">' +
@@ -1203,8 +1452,28 @@
 
     if ($("btnMsAddLine")) $("btnMsAddLine").onclick = function () {
       syncDraftInputsFromDom();
-      editorDraft.lines.push({ speaker: "", text: "", noteTh: "" });
+      editorDraft.lines.push({ speaker: "", text: "", readingTh: "", noteTh: "" });
       renderEditor();
+    };
+
+    if ($("btnMsAutoFillThai")) $("btnMsAutoFillThai").onclick = function () {
+      syncDraftInputsFromDom();
+      var btn = $("btnMsAutoFillThai");
+      if (btn) { btn.disabled = true; btn.textContent = "กำลังสร้าง..."; }
+      var tasks = editorDraft.lines.map(function (ln) {
+        if (!ln.text || !ln.text.trim()) return Promise.resolve();
+        if (!ln.readingTh) ln.readingTh = autoGenerateThaiReading(ln.text, editorDraft.lang);
+        if (!ln.noteTh) {
+          return translateTextToThai(ln.text, editorDraft.lang).then(function (tr) {
+            if (tr) ln.noteTh = tr;
+          });
+        }
+        return Promise.resolve();
+      });
+      Promise.all(tasks).then(function () {
+        if (hooks.showToast) hooks.showToast("เติมคำอ่านไทยเรียบร้อย!", "ปรับแก้คำอ่านหรือคำแปลเองเพิ่มเติมได้เลยครับ", "trophy");
+        renderEditor();
+      });
     };
 
     function handleQuickSplit(append) {
@@ -1306,14 +1575,40 @@
 
     var speakerSvg = '<svg class="ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
 
-    // Script Display Area (honors Full / Hint / Blind memory mode + interactive tap-to-speak words & sentences!)
+    // Script Display Area (honors Full / Hint / Blind + Thai reading & translation toggles + Tap & Press-Drag to Speak!)
     var scriptDisplayHtml = "";
+    var curReadingTh = getLineThaiReading(curLine, script.lang);
+    var curNoteTh = (curLine && curLine.noteTh) ? curLine.noteTh.trim() : "";
+
+    var spanBarHtml = selectedSpan
+      ? '<div class="ms-span-bar" id="msSpanBar">' +
+          '<div class="ms-span-copy">' +
+            '<span class="ms-span-badge">ช่วงที่เลือก (' + selectedSpan.count + ' คำ)</span>' +
+            '<strong class="ms-span-text">' + escapeHtml(selectedSpan.text) + '</strong>' +
+            (showReadingTh && selectedSpan.readingTh ? '<span class="ms-span-reading">' + escapeHtml(selectedSpan.readingTh) + '</span>' : '') +
+          '</div>' +
+          '<div class="ms-span-actions">' +
+            '<button type="button" class="btn btn-primary btn-xs" id="btnMsReplaySpan">ฟังช่วงนี้</button>' +
+            '<button type="button" class="btn btn-outline btn-xs" id="btnMsClearSpan">ล้าง</button>' +
+          '</div>' +
+        '</div>'
+      : '<div class="ms-span-bar" id="msSpanBar" hidden></div>';
+
+    var wordCalloutHtml = tappedWordInfo
+      ? '<div class="ms-word-callout" id="msWordCallout">' +
+          '<span class="ms-wc-word">' + escapeHtml(tappedWordInfo.word) + '</span>' +
+          (tappedWordInfo.readingTh ? '<span class="ms-wc-arrow">&rarr;</span><strong class="ms-wc-read">' + escapeHtml(tappedWordInfo.readingTh) + '</strong>' : '') +
+          (tappedWordInfo.meaningTh ? '<span class="ms-wc-mean">(' + escapeHtml(tappedWordInfo.meaningTh) + ')</span>' : '') +
+        '</div>'
+      : '<div class="ms-word-callout" id="msWordCallout" hidden></div>';
+
     if (memoryMode === "blind") {
       scriptDisplayHtml =
         '<div class="ms-blind-box">' +
           '<strong>โหมดท่องปากเปล่า (ซ่อนบท)</strong>' +
-          '<p class="muted">กดอัดเสียงแล้วพูดจากความจำได้เลย พูดจบระบบจะเฉลยเทียบคำต่อคำให้ทันที!</p>' +
-          (practiceMode === "line" && curLine.noteTh ? '<div class="ms-note-cue">คำใบ้ไทย: ' + escapeHtml(curLine.noteTh) + '</div>' : '') +
+          '<p class="muted">กดพูดจากความจำได้เลย พูดจบระบบจะเฉลยเทียบคำต่อคำให้ทันที</p>' +
+          (practiceMode === "line" && showReadingTh && curReadingTh ? '<div class="ms-reading-cue"><span>คำอ่านไทย:</span> ' + escapeHtml(curReadingTh) + '</div>' : '') +
+          (practiceMode === "line" && showMeaningTh && curNoteTh ? '<div class="ms-note-cue"><span>แปลไทย:</span> ' + escapeHtml(curNoteTh) + '</div>' : '') +
         '</div>';
     } else if (practiceMode === "line") {
       var lineContentHtml = memoryMode === "hint"
@@ -1322,32 +1617,50 @@
       scriptDisplayHtml =
         '<div class="ms-script-line-focus" id="msLineFocusBox">' +
           '<div class="ms-line-focus-head">' +
-            (curLine.speaker ? '<span class="ms-speaker-tag">' + escapeHtml(curLine.speaker) + '</span>' : '<span class="ms-tap-hint-pill">แตะที่คำเพื่อฟังเสียงคำนั้น</span>') +
+            (curLine.speaker ? '<span class="ms-speaker-tag">' + escapeHtml(curLine.speaker) + '</span>' : '<span class="ms-tap-hint-pill">แตะคำ หรือ กดค้างลากคลุมเพื่อฟัง</span>') +
             '<button type="button" class="ms-line-speak-btn" data-ms-speak-line="' + curLineIdx + '" title="กดเพื่อฟังทั้งประโยคนี้">' + speakerSvg + '<span>ฟังทั้งประโยค</span></button>' +
           '</div>' +
-          '<div class="ms-main-text">' + lineContentHtml + '</div>' +
-          (memoryMode === "full" && curLine.speaker ? '<div class="ms-tap-subhint">แตะคำไหนก็ได้ในบทเพื่อฟังเสียงคำนั้น หรือกด "ฟังทั้งประโยค"</div>' : '') +
-          (curLine.noteTh ? '<div class="ms-note-cue">' + escapeHtml(curLine.noteTh) + '</div>' : '') +
+          '<div class="ms-main-text" id="msInteractiveScriptArea">' + lineContentHtml + '</div>' +
+          (memoryMode === "full" ? '<div class="ms-tap-subhint">แตะคำเพื่อฟังทีละคำ · กดค้างคำแรกแล้วลากไปถึงคำสุดท้ายเพื่อฟังเฉพาะช่วงนั้น</div>' : '') +
+          wordCalloutHtml +
+          spanBarHtml +
+          (showReadingTh && curReadingTh
+            ? '<div class="ms-reading-cue"><span class="ms-cue-tag">คำอ่านไทย</span><span>' + escapeHtml(curReadingTh) + '</span></div>'
+            : '') +
+          (showMeaningTh
+            ? (curNoteTh
+                ? '<div class="ms-note-cue"><span class="ms-cue-tag is-mean">แปลไทย</span><span>' + escapeHtml(curNoteTh) + '</span></div>'
+                : '<div class="ms-note-cue is-empty"><span class="ms-cue-tag is-mean">แปลไทย</span><button type="button" class="btn btn-outline btn-xs" id="btnMsTranslateLine"' + (isTranslating ? ' disabled' : '') + '>' + (isTranslating ? 'กำลังแปลไทย...' : 'แปลประโยคนี้เป็นไทยอัตโนมัติ') + '</button></div>')
+            : '') +
         '</div>';
     } else {
       var runningOffset = 0;
+      var hasMissingTranslation = script.lines.some(function (l) { return l.text && !l.noteTh; });
       scriptDisplayHtml =
-        '<div class="ms-tap-subhint ms-full-tap-hint">แตะที่คำใดก็ได้เพื่อฟังคำนั้น · กดปุ่มลำโพงท้ายบรรทัดเพื่อฟังเฉพาะประโยคนั้น</div>' +
-        '<div class="ms-full-script-list">' + script.lines.map(function (ln, idx) {
+        '<div class="ms-tap-subhint ms-full-tap-hint">แตะคำเพื่อฟัง · กดค้างคำเริ่มต้นแล้วลากข้ามคำเพื่อฟังช่วงนั้น · กดลำโพงเพื่อฟังทั้งบรรทัด</div>' +
+        wordCalloutHtml +
+        spanBarHtml +
+        '<div class="ms-full-script-list" id="msInteractiveScriptArea">' + script.lines.map(function (ln, idx) {
           var lineHtml = memoryMode === "hint"
             ? escapeHtml(formatHintText(ln.text, script.lang))
             : renderInteractiveWordsHtml(ln.text, script.lang, runningOffset);
           runningOffset += tokenizeTarget(ln.text, script.lang).length;
+          var rTh = showReadingTh ? getLineThaiReading(ln, script.lang) : "";
+          var mTh = showMeaningTh && ln.noteTh ? ln.noteTh.trim() : "";
           return '<div class="ms-full-line-item" data-ms-line-row="' + idx + '">' +
             '<span class="ms-full-idx">' + (idx + 1) + '</span>' +
             '<div class="ms-full-line-body">' +
               (ln.speaker ? '<span class="ms-speaker-inline">' + escapeHtml(ln.speaker) + ':</span> ' : '') +
               '<span class="ms-full-text">' + lineHtml + '</span>' +
-              (ln.noteTh ? '<div class="ms-full-note">' + escapeHtml(ln.noteTh) + '</div>' : '') +
+              (rTh ? '<div class="ms-full-reading">' + escapeHtml(rTh) + '</div>' : '') +
+              (mTh ? '<div class="ms-full-note">' + escapeHtml(mTh) + '</div>' : '') +
             '</div>' +
             '<button type="button" class="ms-line-icon-speak" data-ms-speak-line="' + idx + '" title="ฟังประโยคท่อนที่ ' + (idx + 1) + '" aria-label="ฟังประโยคท่อนที่ ' + (idx + 1) + '">' + speakerSvg + '</button>' +
           '</div>';
-        }).join("") + '</div>';
+        }).join("") + '</div>' +
+        (showMeaningTh && hasMissingTranslation
+          ? '<div class="ms-translate-all-row"><button type="button" class="btn btn-outline btn-xs" id="btnMsTranslateAll"' + (isTranslating ? ' disabled' : '') + '>' + (isTranslating ? 'กำลังแปลไทยทั้งบท...' : 'แปลไทยทั้งบทอัตโนมัติ') + '</button></div>'
+          : '');
     }
 
     // Recording / Live Panel
@@ -1498,6 +1811,16 @@
           '<button type="button" class="seg-btn ' + (memoryMode === "blind" ? "is-active" : "") + '" data-ms-mmode="blind">ซ่อนบท</button>' +
         '</div>' +
       '</div>' +
+      '<div class="ms-assist-toggles" role="group" aria-label="เปิดหรือปิดคำอ่านไทยและคำแปลไทย">' +
+        '<button type="button" class="ms-toggle-chip ' + (showReadingTh ? "is-on" : "") + '" id="btnMsToggleReading">' +
+          '<span class="ms-tc-dot" aria-hidden="true"></span>' +
+          '<span>คำอ่านไทย: ' + (showReadingTh ? "เปิด" : "ปิด") + '</span>' +
+        '</button>' +
+        '<button type="button" class="ms-toggle-chip ' + (showMeaningTh ? "is-on" : "") + '" id="btnMsToggleMeaning">' +
+          '<span class="ms-tc-dot" aria-hidden="true"></span>' +
+          '<span>แปลไทย: ' + (showMeaningTh ? "เปิด" : "ปิด") + '</span>' +
+        '</button>' +
+      '</div>' +
       pillsHtml +
       '<div class="ms-practice-card">' +
         scriptDisplayHtml +
@@ -1509,10 +1832,61 @@
     if ($("btnMsBackToHub")) $("btnMsBackToHub").onclick = function () { stopAll(); renderHub(); };
     if ($("btnMsEditThis")) $("btnMsEditThis").onclick = function () { stopAll(); openEditor(script.id); };
 
+    if ($("btnMsToggleReading")) $("btnMsToggleReading").onclick = function () {
+      showReadingTh = !showReadingTh;
+      saveDisplayPrefs();
+      renderPractice(script);
+    };
+    if ($("btnMsToggleMeaning")) $("btnMsToggleMeaning").onclick = function () {
+      showMeaningTh = !showMeaningTh;
+      saveDisplayPrefs();
+      renderPractice(script);
+    };
+
+    if ($("btnMsTranslateLine")) $("btnMsTranslateLine").onclick = function () {
+      if (isTranslating || !curLine || !curLine.text) return;
+      isTranslating = true;
+      renderPractice(script);
+      translateTextToThai(curLine.text, script.lang).then(function (tr) {
+        isTranslating = false;
+        if (tr) {
+          var fresh = findScript(script.id) || script;
+          if (fresh.lines[curLineIdx]) fresh.lines[curLineIdx].noteTh = tr;
+          updateScript(fresh);
+          script = fresh;
+          if (hooks.showToast) hooks.showToast("แปลไทยสำเร็จ!", "บันทึกคำแปลเก็บไว้ในบทนี้ให้แล้ว", "trophy");
+        } else if (hooks.showToast) {
+          hooks.showToast("แปลอัตโนมัติไม่สำเร็จ", "ลองเช็กอินเทอร์เน็ต หรือกดปุ่ม 'แก้ไข' เพื่อพิมพ์คำแปลเองได้ครับ", "info");
+        }
+        renderPractice(script);
+      });
+    };
+
+    if ($("btnMsTranslateAll")) $("btnMsTranslateAll").onclick = function () {
+      if (isTranslating) return;
+      isTranslating = true;
+      renderPractice(script);
+      var fresh = findScript(script.id) || script;
+      var tasks = fresh.lines.map(function (ln) {
+        if (!ln.text || (ln.noteTh && ln.noteTh.trim())) return Promise.resolve();
+        return translateTextToThai(ln.text, fresh.lang).then(function (tr) {
+          if (tr) ln.noteTh = tr;
+        });
+      });
+      Promise.all(tasks).then(function () {
+        isTranslating = false;
+        updateScript(fresh);
+        if (hooks.showToast) hooks.showToast("แปลไทยทั้งบทเรียบร้อย!", "บันทึกคำแปลเก็บไว้ให้แล้วครับ", "trophy");
+        renderPractice(fresh);
+      });
+    };
+
     root.querySelectorAll("[data-ms-pmode]").forEach(function (btn) {
       btn.onclick = function () {
         if (isRecording) stopRecordingOnly();
         practiceMode = btn.getAttribute("data-ms-pmode") === "full" ? "full" : "line";
+        selectedSpan = null;
+        tappedWordInfo = null;
         lastAnalysis = null;
         renderPractice(script);
       };
@@ -1520,6 +1894,8 @@
     root.querySelectorAll("[data-ms-mmode]").forEach(function (btn) {
       btn.onclick = function () {
         memoryMode = btn.getAttribute("data-ms-mmode") || "full";
+        selectedSpan = null;
+        tappedWordInfo = null;
         renderPractice(script);
       };
     });
@@ -1527,6 +1903,8 @@
       btn.onclick = function () {
         if (isRecording) stopRecordingOnly();
         curLineIdx = Number(btn.getAttribute("data-ms-jump")) || 0;
+        selectedSpan = null;
+        tappedWordInfo = null;
         lastAnalysis = null;
         renderPractice(script);
       };
@@ -1554,10 +1932,10 @@
       renderPractice(script);
     };
     if ($("btnMsPrevLine")) $("btnMsPrevLine").onclick = function () {
-      if (curLineIdx > 0) { stopAll(); curLineIdx -= 1; lastAnalysis = null; renderPractice(script); }
+      if (curLineIdx > 0) { stopAll(); curLineIdx -= 1; selectedSpan = null; tappedWordInfo = null; lastAnalysis = null; renderPractice(script); }
     };
     if ($("btnMsNextLine")) $("btnMsNextLine").onclick = function () {
-      if (curLineIdx < script.lines.length - 1) { stopAll(); curLineIdx += 1; lastAnalysis = null; renderPractice(script); }
+      if (curLineIdx < script.lines.length - 1) { stopAll(); curLineIdx += 1; selectedSpan = null; tappedWordInfo = null; lastAnalysis = null; renderPractice(script); }
     };
     if ($("btnMsManualCheck")) $("btnMsManualCheck").onclick = function () {
       var val = $("msManualTranscript") ? $("msManualTranscript").value.trim() : "";
@@ -1565,21 +1943,238 @@
       finishRecordingAndAnalyze(script, val);
     };
 
-    // Tap ANY word in the script to hear its pronunciation immediately!
-    root.querySelectorAll("[data-ms-tap-word]").forEach(function (btn) {
-      btn.onclick = function (ev) {
-        ev.stopPropagation();
-        var word = btn.getAttribute("data-ms-tap-word");
+    function applySpanHighlight(minIdx, maxIdx) {
+      var wordEls = root.querySelectorAll(".ms-tap-word[data-ms-widx]");
+      var picked = [];
+      wordEls.forEach(function (el) {
+        var wi = Number(el.getAttribute("data-ms-widx"));
+        var inside = minIdx >= 0 && wi >= minIdx && wi <= maxIdx;
+        el.classList.toggle("is-range-sel", inside);
+        if (inside) picked.push(el.textContent.trim());
+      });
+      return picked;
+    }
+
+    function updateSpanBarDom(spanObj) {
+      var bar = $("msSpanBar");
+      if (!bar) return;
+      if (!spanObj || !spanObj.text) {
+        bar.hidden = true;
+        bar.innerHTML = "";
+        return;
+      }
+      bar.hidden = false;
+      bar.innerHTML =
+        '<div class="ms-span-copy">' +
+          '<span class="ms-span-badge">ช่วงที่เลือก (' + spanObj.count + ' คำ)</span>' +
+          '<strong class="ms-span-text">' + escapeHtml(spanObj.text) + '</strong>' +
+          (showReadingTh && spanObj.readingTh ? '<span class="ms-span-reading">' + escapeHtml(spanObj.readingTh) + '</span>' : '') +
+        '</div>' +
+        '<div class="ms-span-actions">' +
+          '<button type="button" class="btn btn-primary btn-xs" id="btnMsReplaySpan">ฟังช่วงนี้</button>' +
+          '<button type="button" class="btn btn-outline btn-xs" id="btnMsClearSpan">ล้าง</button>' +
+        '</div>';
+      if ($("btnMsReplaySpan")) $("btnMsReplaySpan").onclick = function () {
+        speakSingleUnit(spanObj.text, script.lang, playbackRate < 0.9);
+      };
+      if ($("btnMsClearSpan")) $("btnMsClearSpan").onclick = function () {
+        selectedSpan = null;
+        applySpanHighlight(-1, -1);
+        updateSpanBarDom(null);
+      };
+    }
+
+    function updateWordCalloutDom(info) {
+      var box = $("msWordCallout");
+      if (!box) return;
+      if (!info || !info.word) {
+        box.hidden = true;
+        box.innerHTML = "";
+        return;
+      }
+      box.hidden = false;
+      box.innerHTML =
+        '<span class="ms-wc-word">' + escapeHtml(info.word) + '</span>' +
+        (info.readingTh ? '<span class="ms-wc-arrow">&rarr;</span><strong class="ms-wc-read">' + escapeHtml(info.readingTh) + '</strong>' : '') +
+        (info.meaningTh ? '<span class="ms-wc-mean">(' + escapeHtml(info.meaningTh) + ')</span>' : '');
+    }
+
+    if (selectedSpan) {
+      applySpanHighlight(selectedSpan.start, selectedSpan.end);
+      updateSpanBarDom(selectedSpan);
+    }
+
+    // Unified Tap-Word + Press-Hold-Drag Range Selection (Desktop Mouse & Mobile Touch!)
+    var interactiveArea = $("msInteractiveScriptArea");
+    if (interactiveArea && memoryMode === "full") {
+      var dragStartIdx = -1;
+      var dragCurIdx = -1;
+      var dragStartX = 0;
+      var dragStartY = 0;
+      var dragPointerType = "mouse";
+      var isRangeSelecting = false;
+      var holdTimer = 0;
+      var dragMovedEnough = false;
+
+      function clearHoldTimer() {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; }
+      }
+
+      function getWordElAtPoint(x, y) {
+        var el = document.elementFromPoint(x, y);
+        return el && el.closest ? el.closest(".ms-tap-word[data-ms-widx]") : null;
+      }
+
+      function onDocPointerMove(ev) {
+        if (dragStartIdx < 0) return;
+        var dx = Math.abs(ev.clientX - dragStartX);
+        var dy = Math.abs(ev.clientY - dragStartY);
+
+        // On touch: if user scrolls vertically before holding 220ms, cancel range gesture so scroll feels natural!
+        if (dragPointerType === "touch" && !isRangeSelecting) {
+          if (dy > 12 && dy > dx) {
+            clearHoldTimer();
+            dragStartIdx = -1;
+            detachDragListeners();
+            return;
+          }
+          // Horizontal drag across words also enters range selection smoothly
+          if (dx > 16) {
+            clearHoldTimer();
+            isRangeSelecting = true;
+          }
+        }
+
+        var overEl = getWordElAtPoint(ev.clientX, ev.clientY);
+        if (!overEl) return;
+        var overIdx = Number(overEl.getAttribute("data-ms-widx"));
+        if (overIdx !== dragStartIdx) {
+          dragMovedEnough = true;
+          isRangeSelecting = true;
+          clearHoldTimer();
+        }
+        if (isRangeSelecting) {
+          if (ev.cancelable) ev.preventDefault();
+          dragCurIdx = overIdx;
+          var lo = Math.min(dragStartIdx, dragCurIdx);
+          var hi = Math.max(dragStartIdx, dragCurIdx);
+          var picked = applySpanHighlight(lo, hi);
+          var joined = picked.join(isZh ? "" : " ");
+          selectedSpan = {
+            start: lo,
+            end: hi,
+            count: picked.length,
+            text: joined,
+            readingTh: autoGenerateThaiReading(joined, script.lang)
+          };
+          tappedWordInfo = null;
+          updateWordCalloutDom(null);
+          updateSpanBarDom(selectedSpan);
+        }
+      }
+
+      function onDocPointerUp() {
+        clearHoldTimer();
+        var sIdx = dragStartIdx;
+        var eIdx = dragCurIdx;
+        var wasRange = isRangeSelecting && (eIdx !== sIdx || dragMovedEnough);
+        dragStartIdx = -1;
+        dragCurIdx = -1;
+        isRangeSelecting = false;
+        dragMovedEnough = false;
+        detachDragListeners();
+
+        if (sIdx < 0) return;
+
+        if (wasRange && selectedSpan && selectedSpan.text) {
+          // Immediately speak the exact dragged range!
+          speakSingleUnit(selectedSpan.text, script.lang, playbackRate < 0.9);
+          return;
+        }
+
+        // Otherwise: crisp single-word tap!
+        var singleBtn = root.querySelector('.ms-tap-word[data-ms-widx="' + sIdx + '"]');
+        if (!singleBtn) return;
+        var word = singleBtn.getAttribute("data-ms-tap-word");
         if (!word) return;
+        selectedSpan = null;
+        applySpanHighlight(-1, -1);
+        updateSpanBarDom(null);
         root.querySelectorAll(".ms-tap-word.is-speaking, .ms-full-line-item.is-speaking").forEach(function (el) {
           el.classList.remove("is-speaking");
         });
-        btn.classList.add("is-speaking");
+        singleBtn.classList.add("is-speaking");
         if (speakHighlightTimer) clearTimeout(speakHighlightTimer);
-        speakHighlightTimer = setTimeout(function () { btn.classList.remove("is-speaking"); }, 950);
+        speakHighlightTimer = setTimeout(function () { singleBtn.classList.remove("is-speaking"); }, 950);
+        var wInfo = lookupWordInfo(word, script.lang);
+        tappedWordInfo = { word: singleBtn.textContent.trim(), readingTh: wInfo.readingTh, meaningTh: wInfo.meaningTh };
+        updateWordCalloutDom(tappedWordInfo);
         speakSingleUnit(word, script.lang, playbackRate < 0.9);
-      };
-    });
+      }
+
+      function detachDragListeners() {
+        window.removeEventListener("pointermove", onDocPointerMove);
+        window.removeEventListener("pointerup", onDocPointerUp);
+        window.removeEventListener("pointercancel", onDocPointerUp);
+      }
+
+      interactiveArea.addEventListener("pointerdown", function (ev) {
+        if (ev.button && ev.button !== 0) return;
+        var targetWord = ev.target && ev.target.closest ? ev.target.closest(".ms-tap-word[data-ms-widx]") : null;
+        if (!targetWord) return;
+        dragStartIdx = Number(targetWord.getAttribute("data-ms-widx"));
+        dragCurIdx = dragStartIdx;
+        dragStartX = ev.clientX;
+        dragStartY = ev.clientY;
+        dragPointerType = ev.pointerType || "mouse";
+        isRangeSelecting = false;
+        dragMovedEnough = false;
+        clearHoldTimer();
+
+        if (dragPointerType === "touch") {
+          holdTimer = setTimeout(function () {
+            if (dragStartIdx < 0) return;
+            isRangeSelecting = true;
+            if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
+            var picked = applySpanHighlight(dragStartIdx, dragStartIdx);
+            var joined = picked.join(isZh ? "" : " ");
+            selectedSpan = {
+              start: dragStartIdx,
+              end: dragStartIdx,
+              count: picked.length,
+              text: joined,
+              readingTh: autoGenerateThaiReading(joined, script.lang)
+            };
+            updateSpanBarDom(selectedSpan);
+          }, 220);
+        }
+
+        window.addEventListener("pointermove", onDocPointerMove, { passive: false });
+        window.addEventListener("pointerup", onDocPointerUp);
+        window.addEventListener("pointercancel", onDocPointerUp);
+      });
+
+      // Prevent native iOS/Android context menu on long-press of script words
+      interactiveArea.addEventListener("contextmenu", function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest(".ms-tap-word")) {
+          ev.preventDefault();
+        }
+      });
+
+      // Keep keyboard accessibility (Enter / Space) on single word buttons
+      root.querySelectorAll(".ms-tap-word[data-ms-tap-word]").forEach(function (btn) {
+        btn.onkeydown = function (ev) {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            var w = btn.getAttribute("data-ms-tap-word");
+            var wInfo = lookupWordInfo(w, script.lang);
+            tappedWordInfo = { word: btn.textContent.trim(), readingTh: wInfo.readingTh, meaningTh: wInfo.meaningTh };
+            updateWordCalloutDom(tappedWordInfo);
+            speakSingleUnit(w, script.lang, playbackRate < 0.9);
+          }
+        };
+      });
+    }
 
     // Tap ANY sentence speaker button to hear that exact sentence immediately!
     root.querySelectorAll("[data-ms-speak-line]").forEach(function (btn) {
@@ -1629,6 +2224,8 @@
     activeScriptId = null;
     editingScriptId = null;
     editorDraft = null;
+    selectedSpan = null;
+    tappedWordInfo = null;
     lastAnalysis = null;
     pendingDeleteId = null;
     var viewEl = $("viewMyScripts");
@@ -1644,6 +2241,7 @@
     onAccountChanged: onAccountChanged,
     // Expose pure helpers for automated QA testing
     _analyzeSpeech: analyzeSpeech,
-    _splitRawTextToLines: splitRawTextToLines
+    _splitRawTextToLines: splitRawTextToLines,
+    _autoGenerateThaiReading: autoGenerateThaiReading
   };
 })();

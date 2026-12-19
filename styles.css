@@ -18477,6 +18477,15 @@ button,
 }
 
 /* Studio Hero Banner */
+#viewMyScripts .fables-stage {
+  padding-bottom: 92px;
+}
+
+#viewMyScripts .studio-topbar {
+  margin-bottom: 14px;
+  gap: 10px;
+}
+
 #viewMyScripts .studio-topbar .btn {
   white-space: nowrap;
   flex-shrink: 0;
@@ -19718,4 +19727,250 @@ button,
     font-size: 0.72rem;
     padding: 6px 4px;
   }
+}
+
+/* =========================================================================
+   v133: Thai Reading / Translation Toggles, Word Callout & Drag Range Bar
+   ========================================================================= */
+.ms-assist-toggles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.ms-toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ms-tc-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  transition: background 0.15s ease;
+}
+
+.ms-toggle-chip.is-on {
+  background: rgba(15, 118, 110, 0.1);
+  border-color: rgba(15, 118, 110, 0.3);
+  color: var(--green);
+}
+
+.ms-toggle-chip.is-on .ms-tc-dot {
+  background: var(--green);
+}
+
+.ms-reading-cue {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--green);
+  padding: 9px 12px;
+  border-left: 3px solid #14B8A6;
+  background: rgba(15, 118, 110, 0.06);
+  border-radius: 0 10px 10px 0;
+}
+
+.ms-note-cue {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ms-note-cue.is-empty {
+  align-items: center;
+}
+
+.ms-cue-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(15, 118, 110, 0.14);
+  color: var(--green);
+  flex-shrink: 0;
+}
+
+.ms-cue-tag.is-mean {
+  background: rgba(100, 116, 139, 0.14);
+  color: var(--text-main);
+}
+
+.ms-full-reading {
+  font-size: 0.82rem;
+  color: var(--green);
+  margin-top: 4px;
+  line-height: 1.45;
+}
+
+.ms-translate-all-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -6px;
+}
+
+.ms-in-reading {
+  width: 100%;
+  border: 1.5px solid var(--border-light);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.82rem;
+  padding: 7px 10px;
+}
+
+.ms-in-reading:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+}
+
+.ms-lines-head-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Prevent native mobile long-press copy popup while dragging across script words */
+.ms-tap-word {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y;
+}
+
+.ms-tap-word.is-range-sel {
+  background: rgba(15, 118, 110, 0.24);
+  color: var(--green);
+  border-radius: 6px;
+}
+
+/* Word tap mini callout */
+.ms-word-callout {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: rgba(15, 118, 110, 0.08);
+  border: 1px solid rgba(15, 118, 110, 0.2);
+  font-size: 0.84rem;
+}
+
+.ms-wc-word {
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.ms-wc-arrow {
+  color: var(--text-muted);
+}
+
+.ms-wc-read {
+  color: var(--green);
+}
+
+.ms-wc-mean {
+  color: var(--text-muted);
+}
+
+/* Drag-selected range bar */
+.ms-span-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(15, 118, 110, 0.1);
+  border: 1px solid rgba(15, 118, 110, 0.28);
+}
+
+.ms-span-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ms-span-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.ms-span-text {
+  font-size: 0.9rem;
+  color: var(--text-main);
+  word-break: break-word;
+}
+
+.ms-span-reading {
+  font-size: 0.8rem;
+  color: var(--green);
+}
+
+.ms-span-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .ms-toggle-chip.is-on {
+  background: rgba(45, 212, 191, 0.14);
+  border-color: rgba(45, 212, 191, 0.34);
+  color: #5EEAD4;
+}
+
+[data-theme="dark"] .ms-toggle-chip.is-on .ms-tc-dot {
+  background: #5EEAD4;
+}
+
+[data-theme="dark"] .ms-reading-cue {
+  background: rgba(45, 212, 191, 0.09);
+  border-left-color: #2DD4BF;
+  color: #5EEAD4;
+}
+
+[data-theme="dark"] .ms-cue-tag,
+[data-theme="dark"] .ms-full-reading,
+[data-theme="dark"] .ms-wc-read,
+[data-theme="dark"] .ms-span-badge,
+[data-theme="dark"] .ms-span-reading {
+  color: #5EEAD4;
+}
+
+[data-theme="dark"] .ms-tap-word.is-range-sel {
+  background: rgba(45, 212, 191, 0.26);
+  color: #5EEAD4;
+}
+
+[data-theme="dark"] .ms-word-callout,
+[data-theme="dark"] .ms-span-bar {
+  background: rgba(45, 212, 191, 0.12);
+  border-color: rgba(45, 212, 191, 0.3);
 }
