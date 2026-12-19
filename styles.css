@@ -13811,6 +13811,21 @@ button,
   color: #ffffff;
 }
 
+#viewLearn .home-focus-hero .btn-ghost {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-light);
+  color: var(--text-main);
+  font-weight: 700;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+#viewLearn .home-focus-hero .btn-ghost:hover {
+  background: var(--bg-soft);
+  border-color: var(--green);
+  color: var(--green-text);
+}
+
 /* 3. Compact 2-Column Mode Bento (5-Min Drill + Exam Prep) */
 .home-bento-row {
   display: grid;
@@ -13840,8 +13855,8 @@ button,
 #viewLearn .daily-plan-card.home-bento-card {
   flex-direction: column;
   align-items: stretch;
-  background: linear-gradient(155deg, var(--bg-surface) 0%, var(--bg-amber-soft) 100%);
-  border-color: rgba(217, 119, 6, 0.28);
+  background: var(--bg-surface);
+  border-color: var(--border-light);
 }
 
 #viewLearn .daily-plan-card.home-bento-card .daily-plan-main {
@@ -13880,21 +13895,45 @@ button,
   justify-content: center;
   padding: 8px 12px;
   border-radius: 10px;
+  background: var(--bg-green-soft);
+  border: 1.5px solid rgba(15, 118, 110, 0.28);
+  color: var(--green-text);
+  box-shadow: none;
+}
+
+#viewLearn .daily-plan-card.home-bento-card .daily-plan-btn:hover {
+  background: var(--green);
+  border-color: var(--green);
   color: #ffffff;
 }
 
 #viewLearn .toeic-home-banner.home-bento-card {
   flex-direction: column;
   align-items: stretch;
-  background: linear-gradient(155deg, var(--bg-surface) 0%, var(--bg-blue-soft) 100%);
-  border-color: rgba(59, 130, 246, 0.28);
+  background: var(--bg-surface);
+  border-color: var(--border-light);
 }
 
 #viewLearn .hsk-home-banner.home-bento-card {
   flex-direction: column;
   align-items: stretch;
-  background: linear-gradient(155deg, var(--bg-surface) 0%, var(--bg-red-soft) 100%);
-  border-color: rgba(220, 38, 38, 0.26);
+  background: var(--bg-surface);
+  border-color: var(--border-light);
+}
+
+#viewLearn .toeic-home-banner.home-bento-card .btn-primary,
+#viewLearn .hsk-home-banner.home-bento-card .btn-primary {
+  background: var(--bg-green-soft);
+  border: 1.5px solid rgba(15, 118, 110, 0.28);
+  color: var(--green-text);
+  box-shadow: none;
+}
+
+#viewLearn .toeic-home-banner.home-bento-card .btn-primary:hover,
+#viewLearn .hsk-home-banner.home-bento-card .btn-primary:hover {
+  background: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
 }
 
 #viewLearn .home-bento-card .hsk-home-banner-copy {
@@ -14256,22 +14295,42 @@ button,
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
 }
 
-[data-theme="dark"] #viewLearn .home-focus-hero .btn-primary,
-[data-theme="dark"] #viewLearn .daily-plan-card.home-bento-card .daily-plan-btn {
+[data-theme="dark"] #viewLearn .home-focus-hero .btn-primary {
   color: #062522;
   background: #2DD4BF;
   border-color: #2DD4BF;
 }
 
-[data-theme="dark"] #viewLearn .home-focus-hero .btn-primary:hover,
-[data-theme="dark"] #viewLearn .daily-plan-card.home-bento-card .daily-plan-btn:hover {
+[data-theme="dark"] #viewLearn .home-focus-hero .btn-primary:hover {
   background: #5EEAD4;
 }
 
+[data-theme="dark"] #viewLearn .home-focus-hero .btn-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--border-light);
+  color: var(--text-main);
+}
+
+[data-theme="dark"] #viewLearn .home-focus-hero .btn-ghost:hover {
+  background: rgba(45, 212, 191, 0.14);
+  border-color: rgba(45, 212, 191, 0.45);
+  color: #5EEAD4;
+}
+
+[data-theme="dark"] #viewLearn .daily-plan-card.home-bento-card .daily-plan-btn,
 [data-theme="dark"] #viewLearn .toeic-home-banner.home-bento-card .btn-primary,
 [data-theme="dark"] #viewLearn .hsk-home-banner.home-bento-card .btn-primary {
+  color: #5EEAD4;
+  background: rgba(45, 212, 191, 0.14);
+  border-color: rgba(45, 212, 191, 0.34);
+}
+
+[data-theme="dark"] #viewLearn .daily-plan-card.home-bento-card .daily-plan-btn:hover,
+[data-theme="dark"] #viewLearn .toeic-home-banner.home-bento-card .btn-primary:hover,
+[data-theme="dark"] #viewLearn .hsk-home-banner.home-bento-card .btn-primary:hover {
   color: #062522;
   background: #2DD4BF;
+  border-color: #2DD4BF;
 }
 
 [data-theme="dark"] #viewLearn .toeic-official-pill {
