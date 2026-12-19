@@ -732,7 +732,65 @@
     return "";
   }
 
+  // =========================================================================
+  // v138: Feminine face pass — softer round face & chin, slimmer neck, bigger sparkling eyes,
+  // winged lashes, thin arched brows, glossy pink lips, stronger blush & soft eyeshadow.
+  // (Only runs when equipped.gender === "female"; male face stays untouched.)
+  // =========================================================================
+  function feminizeFaceSvg(svg) {
+    if (!svg) return svg;
+    var out = String(svg);
+    function swap(from, to) { out = out.split(from).join(to); }
+
+    // Rounder face with softer V-shaped chin (instead of the sharp masculine jaw)
+    swap("M31.5 34 C31.5 22 39.5 17 50 17 C60.5 17 68.5 22 68.5 34 L67.2 48.5 C66.2 57.2 57.5 64.2 50 65.2 C42.5 64.2 33.8 57.2 32.8 48.5 Z",
+         "M32.5 35 C32.5 23 39.8 17.5 50 17.5 C60.2 17.5 67.5 23 67.5 35 L66.6 46 C65.4 56 58.4 64.6 50 66 C41.6 64.6 34.6 56 33.4 46 Z");
+
+    // Slimmer, more delicate neck
+    swap("M44 61 L44 73 Q50 76 56 73 L56 61 Z", "M45.6 61 L45.6 73 Q50 75.4 54.4 73 L54.4 61 Z");
+    swap("M44 63 Q50 67 56 63 L56 66 Q50 69 44 66 Z", "M45.6 63 Q50 66.4 54.4 63 L54.4 65.6 Q50 68.6 45.6 65.6 Z");
+
+    // Bigger rosy blush
+    out = out.replace(/<ellipse cx="(37\.5|62\.5)" cy="50\.5"[^>]*\/>/g, function (m, cx) {
+      return '<ellipse cx="' + cx + '" cy="51" rx="5" ry="2.7" fill="#F58BA0" opacity="0.5"/>';
+    });
+
+    // Smaller, softer nose + soft pink eyeshadow above the eyes
+    swap("M50 42.5 L49.3 49.5 Q50.2 51 51.6 49.5",
+         "M50 45.5 L49.6 49.2 Q50.4 50.3 51.3 49.2");
+    out = out.replace(/(<path d="M50 45\.5 L49\.6 49\.2 Q50\.4 50\.3 51\.3 49\.2"[^>]*\/>)/,
+      '<ellipse cx="41" cy="41.6" rx="5.4" ry="2.3" fill="#F4A6BA" opacity="0.34"/>' +
+      '<ellipse cx="59" cy="41.6" rx="5.4" ry="2.3" fill="#F4A6BA" opacity="0.34"/>' +
+      '$1');
+
+    // Thin high-arched brows (neutral state)
+    swap("M35 38.5 Q40 36.2 45.5 38.2", "M34.8 38 Q40 33.6 46 36.6");
+    swap("M54.5 38.2 Q60 36.2 65 38.5", "M54 36.6 Q60 33.6 65.2 38");
+
+    // Big sparkling eyes with winged lashes (neutral state)
+    swap("M36.5 43.2 Q41 40.5 45.5 43.2", "M35.6 43.6 Q41 38.6 46.4 43.6");
+    swap("M54.5 43.2 Q59 40.5 63.5 43.2", "M53.6 43.6 Q59 38.6 64.4 43.6");
+    swap("M36 42.6 L33.8 40.6 M64 42.6 L66.2 40.6", "M35.6 43.4 L32.4 40.8 M64.4 43.4 L67.6 40.8");
+    swap('stroke="#1E1815" stroke-width="1.5" stroke-linecap="round"/>', 'stroke="#1E1815" stroke-width="2.3" stroke-linecap="round"/>');
+    swap('rx="4.1" ry="3.5" fill="#FFFDFB"', 'rx="4.6" ry="4.3" fill="#FFFDFB"');
+    swap('r="2.7" fill="#231915"', 'r="3.3" fill="#231915"');
+    swap('r="1.05" fill="#FFF"', 'r="1.4" fill="#FFF"');
+
+    // Glossy pink lips instead of a thin masculine smile line
+    swap("#D85B5B", "#EE7C8F");
+    swap("#8E3535", "#B83B55");
+    out = out.replace(/<path d="M43 55\.5 Q50 60\.5 57 54\.8" stroke="#9C5248" stroke-width="2\.2" fill="none" stroke-linecap="round"\/>/g,
+      '<path d="M44.4 56.2 Q47 54.3 50 55.8 Q53 54.3 55.6 56.2 Q50 62.4 44.4 56.2 Z" fill="#F07C93" stroke="#B83B55" stroke-width="1" stroke-linejoin="round"/>' +
+      '<path d="M46.6 57.4 Q50 59.2 53.4 57.4" stroke="#FFE4EA" stroke-width="0.9" fill="none" stroke-linecap="round" opacity="0.85"/>');
+    return out;
+  }
+
   function getBakLaeSvg(mood, equipped) {
+    var base = getBakLaeSvgBase(mood, equipped);
+    return equipped && equipped.gender === "female" ? feminizeFaceSvg(base) : base;
+  }
+
+  function getBakLaeSvgBase(mood, equipped) {
     var eq = equipped || {};
     var isFemale = eq.gender === "female";
     var skin = findById(SKIN_TONES, eq.skin || "fair");
@@ -1361,6 +1419,11 @@
   }
 
   function getBakLaeFullBodySvg(mood, equipped) {
+    var base = getBakLaeFullBodySvgBase(mood, equipped);
+    return equipped && equipped.gender === "female" ? feminizeFaceSvg(base) : base;
+  }
+
+  function getBakLaeFullBodySvgBase(mood, equipped) {
     var eq = equipped || {};
     var isFemale = eq.gender === "female";
     var skin = findById(SKIN_TONES, eq.skin || "fair");
