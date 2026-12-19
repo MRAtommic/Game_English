@@ -467,6 +467,11 @@
       bindTabs(opts || {});
       render(opts || {});
     },
+    stop: function () {
+      var audio = getAudio();
+      if (audio && typeof audio.stopListening === "function") audio.stopListening();
+      if (audio && typeof audio.stopSpeaking === "function") audio.stopSpeaking();
+    },
     alignSpokenWords: alignSpokenWords
   };
 })();

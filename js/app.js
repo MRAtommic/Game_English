@@ -849,6 +849,196 @@
     }
   }
 
+  // V123: Cloud-sync bridge for all 10 special/exam modes via Firestore-approved minigameBests map
+  function readJsonStorageSafe(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return {};
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function writeJsonStorageSafe(key, obj) {
+    try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) {}
+  }
+
+  function exportAllBestsForCloud() {
+    var out = MINIGAMES && typeof MINIGAMES.exportBests === "function"
+      ? Object.assign({}, MINIGAMES.exportBests())
+      : {};
+    var accKey = getActiveAccountKey();
+    var fb = readJsonStorageSafe("baklae_fables_progress_v1");
+    Object.keys(fb).forEach(function (id) {
+      if (fb[id] && fb[id].completed) out["m::fb::" + id] = 100 + Math.max(0, Number(fb[id].bestScore || 0));
+    });
+    var rp = readJsonStorageSafe("baklae_roleplay_progress_v1");
+    Object.keys(rp).forEach(function (id) {
+      if (rp[id] && rp[id].done) out["m::rp::" + id] = 1000 + Math.max(0, Number(rp[id].bestScore || 0));
+    });
+    var sh = readJsonStorageSafe("baklae_shadowing_progress_v1");
+    Object.keys(sh).forEach(function (id) {
+      if (sh[id] && sh[id].done) out["m::sh::" + id] = 1;
+    });
+    try {
+      var nsBest = Number(localStorage.getItem("baklae_native_swipe_best_v1") || 0) || 0;
+      if (nsBest > 0) out["m::ns::best"] = Math.round(nsBest);
+    } catch (e) {}
+    var hz = readJsonStorageSafe("baklae_hanzi_mastery_v1");
+    Object.keys(hz).forEach(function (ch) {
+      var val = Number(hz[ch] || 0);
+      if (val > 0 || hz[ch] === true) out["m::hz::" + ch] = Math.max(1, Math.round(val || 1));
+    });
+    var cl = readJsonStorageSafe("baklae_clips_best_v1");
+    Object.keys(cl).forEach(function (id) {
+      if (cl[id] && cl[id].total) {
+        out["m::cl::" + id] = Math.round(Number(cl[id].total || 0)) * 100 + Math.round(Number(cl[id].correct || 0));
+      }
+    });
+    var hsk = readJsonStorageSafe("baklae_hsk_exams_v1::" + accKey);
+    Object.keys(hsk).forEach(function (id) {
+      if (hsk[id] && hsk[id].maxScore) {
+        out["m::hsk::" + id] = (hsk[id].passed ? 100000 : 0) + Math.round(Number(hsk[id].maxScore || 200)) * 1000 + Math.round(Number(hsk[id].score || 0));
+      }
+    });
+    var hskb = readJsonStorageSafe("baklae_hsk_bootcamp_v1");
+    Object.keys(hskb).forEach(function (id) {
+      if (hskb[id] && hskb[id].completed) {
+        out["m::hskb::" + id] = Math.max(1, Number(hskb[id].stars || 1)) * 10000 + Math.round(Number(hskb[id].total || 5)) * 100 + Math.round(Number(hskb[id].bestCorrect || 0));
+      }
+    });
+    var toeic = readJsonStorageSafe("baklae_toeic_best_v1");
+    Object.keys(toeic).forEach(function (id) {
+      if (toeic[id] && Number(toeic[id].scaledTotal || 0) > 0) {
+        out["m::toeic::" + id] = Math.round(Number(toeic[id].scaledTotal || 0));
+      }
+    });
+    var toeicb = readJsonStorageSafe("baklae_toeic_bootcamp_v1");
+    Object.keys(toeicb).forEach(function (id) {
+      if (toeicb[id] && toeicb[id].completed) {
+        out["m::toeicb::" + id] = Math.max(1, Number(toeicb[id].stars || 1)) * 10000 + Math.round(Number(toeicb[id].total || 5)) * 100 + Math.round(Number(toeicb[id].bestCorrect || 0));
+      }
+    });
+    return out;
+  }
+
+  function importAllBestsFromCloud(bests) {
+    if (!bests || typeof bests !== "object") return;
+    var pureMini = {};
+    var accKey = getActiveAccountKey();
+    var fb = readJsonStorageSafe("baklae_fables_progress_v1");
+    var rp = readJsonStorageSafe("baklae_roleplay_progress_v1");
+    var sh = readJsonStorageSafe("baklae_shadowing_progress_v1");
+    var hz = readJsonStorageSafe("baklae_hanzi_mastery_v1");
+    var cl = readJsonStorageSafe("baklae_clips_best_v1");
+    var hsk = readJsonStorageSafe("baklae_hsk_exams_v1::" + accKey);
+    var hskb = readJsonStorageSafe("baklae_hsk_bootcamp_v1");
+    var toeic = readJsonStorageSafe("baklae_toeic_best_v1");
+    var toeicb = readJsonStorageSafe("baklae_toeic_bootcamp_v1");
+    var fbDirty = false, rpDirty = false, shDirty = false, hzDirty = false, clDirty = false;
+    var hskDirty = false, hskbDirty = false, toeicDirty = false, toeicbDirty = false;
+    var now = Date.now();
+
+    Object.keys(bests).forEach(function (k) {
+      var val = Number(bests[k] || 0);
+      if (!isFinite(val) || val <= 0) return;
+      if (k.indexOf("m::") !== 0) {
+        pureMini[k] = val;
+        return;
+      }
+      var id;
+      if (k.indexOf("m::fb::") === 0 && val >= 100) {
+        id = k.slice(7);
+        var fScore = val - 100;
+        if (!fb[id] || !fb[id].completed || fScore > Number(fb[id].bestScore || 0)) {
+          fb[id] = { completed: true, bestScore: Math.max(fScore, Number((fb[id] && fb[id].bestScore) || 0)), updatedAt: now };
+          fbDirty = true;
+        }
+      } else if (k.indexOf("m::rp::") === 0 && val >= 1000) {
+        id = k.slice(7);
+        var rScore = val - 1000;
+        if (!rp[id] || !rp[id].done || rScore > Number(rp[id].bestScore || 0)) {
+          rp[id] = { done: true, bestScore: Math.max(rScore, Number((rp[id] && rp[id].bestScore) || 0)), updatedAt: now };
+          rpDirty = true;
+        }
+      } else if (k.indexOf("m::sh::") === 0) {
+        id = k.slice(7);
+        if (!sh[id] || !sh[id].done) {
+          sh[id] = { done: true, updatedAt: now };
+          shDirty = true;
+        }
+      } else if (k === "m::ns::best") {
+        try {
+          var prevNs = Number(localStorage.getItem("baklae_native_swipe_best_v1") || 0) || 0;
+          if (val > prevNs) localStorage.setItem("baklae_native_swipe_best_v1", String(Math.round(val)));
+        } catch (e) {}
+      } else if (k.indexOf("m::hz::") === 0) {
+        id = k.slice(7);
+        var prevHz = Number(hz[id] || 0);
+        if (val > prevHz) {
+          hz[id] = Math.round(val);
+          hzDirty = true;
+        }
+      } else if (k.indexOf("m::cl::") === 0 && val >= 100) {
+        id = k.slice(7);
+        var cTotal = Math.floor(val / 100);
+        var cCorr = val % 100;
+        if (!cl[id] || cCorr > Number(cl[id].correct || 0)) {
+          cl[id] = { correct: cCorr, total: cTotal, updatedAt: now };
+          clDirty = true;
+        }
+      } else if (k.indexOf("m::hsk::") === 0) {
+        id = k.slice(8);
+        var passed = val >= 100000;
+        var rem = val % 100000;
+        var maxS = Math.floor(rem / 1000);
+        var sc = rem % 1000;
+        if (!hsk[id] || sc > Number(hsk[id].score || 0) || (passed && !hsk[id].passed)) {
+          hsk[id] = { score: Math.max(sc, Number((hsk[id] && hsk[id].score) || 0)), maxScore: maxS || 200, passed: Boolean(passed || (hsk[id] && hsk[id].passed)), updatedAt: now };
+          hskDirty = true;
+        }
+      } else if (k.indexOf("m::hskb::") === 0) {
+        id = k.slice(9);
+        var stars = Math.floor(val / 10000);
+        var hTot = Math.floor((val % 10000) / 100);
+        var hCor = val % 100;
+        if (!hskb[id] || !hskb[id].completed || stars > Number(hskb[id].stars || 0) || hCor > Number(hskb[id].bestCorrect || 0)) {
+          hskb[id] = { completed: true, bestCorrect: Math.max(hCor, Number((hskb[id] && hskb[id].bestCorrect) || 0)), total: hTot || 5, stars: Math.max(stars, Number((hskb[id] && hskb[id].stars) || 0)), updatedAt: now };
+          hskbDirty = true;
+        }
+      } else if (k.indexOf("m::toeic::") === 0) {
+        id = k.slice(10);
+        if (!toeic[id] || val > Number(toeic[id].scaledTotal || 0)) {
+          var band = val >= 860 ? "ระดับเชี่ยวชาญ (C1)" : val >= 730 ? "ระดับทำงานคล่อง (B2)" : val >= 550 ? "ระดับใช้งานได้จริง (B1)" : "ระดับพื้นฐาน (A2)";
+          toeic[id] = { scaledTotal: Math.round(val), maxTotal: 990, band: band, updatedAt: now };
+          toeicDirty = true;
+        }
+      } else if (k.indexOf("m::toeicb::") === 0) {
+        id = k.slice(11);
+        var tStars = Math.floor(val / 10000);
+        var tTot = Math.floor((val % 10000) / 100);
+        var tCor = val % 100;
+        if (!toeicb[id] || !toeicb[id].completed || tStars > Number(toeicb[id].stars || 0) || tCor > Number(toeicb[id].bestCorrect || 0)) {
+          toeicb[id] = { completed: true, bestCorrect: Math.max(tCor, Number((toeicb[id] && toeicb[id].bestCorrect) || 0)), total: tTot || 5, stars: Math.max(tStars, Number((toeicb[id] && toeicb[id].stars) || 0)), updatedAt: now };
+          toeicbDirty = true;
+        }
+      }
+    });
+
+    if (MINIGAMES && typeof MINIGAMES.importBests === "function") MINIGAMES.importBests(pureMini);
+    if (fbDirty) writeJsonStorageSafe("baklae_fables_progress_v1", fb);
+    if (rpDirty) writeJsonStorageSafe("baklae_roleplay_progress_v1", rp);
+    if (shDirty) writeJsonStorageSafe("baklae_shadowing_progress_v1", sh);
+    if (hzDirty) writeJsonStorageSafe("baklae_hanzi_mastery_v1", hz);
+    if (clDirty) writeJsonStorageSafe("baklae_clips_best_v1", cl);
+    if (hskDirty) writeJsonStorageSafe("baklae_hsk_exams_v1::" + accKey, hsk);
+    if (hskbDirty) writeJsonStorageSafe("baklae_hsk_bootcamp_v1", hskb);
+    if (toeicDirty) writeJsonStorageSafe("baklae_toeic_best_v1", toeic);
+    if (toeicbDirty) writeJsonStorageSafe("baklae_toeic_bootcamp_v1", toeicb);
+  }
+
   function saveState(immediateCloud) {
     state.updatedAt = Date.now();
     try {
@@ -861,7 +1051,7 @@
       // Ignore storage quota errors
     }
     if (CLOUD) {
-      var bests = MINIGAMES && typeof MINIGAMES.exportBests === "function" ? MINIGAMES.exportBests() : {};
+      var bests = exportAllBestsForCloud();
       if (immediateCloud) {
         CLOUD.flushSave(state, bests);
         if (typeof CLOUD.updateWeeklyLeaderboard === "function") CLOUD.updateWeeklyLeaderboard(state);
@@ -926,7 +1116,7 @@
     refreshAllAfterStateSwap();
 
     if (CLOUD && CLOUD.isConfigured() && CLOUD.getCurrentUser()) {
-      var localBests = MINIGAMES && typeof MINIGAMES.exportBests === "function" ? MINIGAMES.exportBests() : {};
+      var localBests = exportAllBestsForCloud();
       CLOUD.pullAndMerge(state, localBests).then(function (res) {
         if (!res || (!res.synced && !res.hadCloudData)) {
           if (isManualTrigger) {
@@ -939,8 +1129,8 @@
         try {
           localStorage.setItem(getScopedStorageKey(accKey), JSON.stringify(state));
         } catch (e) { }
-        if (res.minigameBests && MINIGAMES && typeof MINIGAMES.importBests === "function") {
-          MINIGAMES.importBests(res.minigameBests);
+        if (res.minigameBests) {
+          importAllBestsFromCloud(res.minigameBests);
         }
         refreshAllAfterStateSwap();
         if (res.synced && !res.writeFailed && (res.hadCloudData || isManualTrigger)) {
@@ -2317,7 +2507,16 @@
     applyTargetLanguageDatasets(nextLang);
     initVocabFilter();
     saveState(true);
-    AUDIO.stopSpeaking();
+    // V123: Stop ALL active media/mic players before switching courses so old-language audio never leaks
+    if (AUDIO && typeof AUDIO.stopSpeaking === "function") AUDIO.stopSpeaking();
+    if (AUDIO && typeof AUDIO.stopListening === "function") AUDIO.stopListening();
+    if (window.LINGO_FABLES && typeof window.LINGO_FABLES.stopNarration === "function") window.LINGO_FABLES.stopNarration();
+    if (window.LINGO_ROLEPLAY && typeof window.LINGO_ROLEPLAY.stop === "function") window.LINGO_ROLEPLAY.stop();
+    if (window.LINGO_SHADOWING && typeof window.LINGO_SHADOWING.stop === "function") window.LINGO_SHADOWING.stop();
+    if (window.LINGO_LISTENING_CLIPS && typeof window.LINGO_LISTENING_CLIPS.stop === "function") window.LINGO_LISTENING_CLIPS.stop();
+    if (window.LINGO_NATIVE_SWIPE && typeof window.LINGO_NATIVE_SWIPE.stop === "function") window.LINGO_NATIVE_SWIPE.stop();
+    if (window.LINGO_HANZI_LAB && typeof window.LINGO_HANZI_LAB.stop === "function") window.LINGO_HANZI_LAB.stop();
+    if (PRON && typeof PRON.stop === "function") PRON.stop();
     AUDIO.playPop();
     syncLanguageUI(false);
     updateHud();
@@ -2368,7 +2567,7 @@
     }
     showToast(
       nextLang === "zh" ? "สลับเป็นโหมดภาษาจีนกลางแล้ว!" : "สลับเป็นโหมดภาษาอังกฤษแล้ว!",
-      nextLang === "zh" ? "พร้อมพินอิน 4 เสียง คำศัพท์ 240 คำ และครู AI ภาษาจีน" : "กลับมาฝึกภาษาอังกฤษ 32 หมวดตามปกติ",
+      nextLang === "zh" ? "พร้อมพินอิน 4 เสียง คำศัพท์ 360 คำ (15 หมวด) และครู AI ภาษาจีน" : "กลับมาฝึกภาษาอังกฤษ 32 หมวดตามปกติ",
       "trophy"
     );
   }
@@ -2406,6 +2605,14 @@
 
   function switchView(viewName, options) {
     var prevView = currentView;
+    if (prevView !== viewName) {
+      // V123: Always silence TTS & active microphone recognition on view changes so audio never bleeds across tabs
+      if (AUDIO && typeof AUDIO.stopSpeaking === "function") AUDIO.stopSpeaking();
+      if (AUDIO && typeof AUDIO.stopListening === "function") AUDIO.stopListening();
+    }
+    if (prevView === "pronunciation" && viewName !== "pronunciation" && PRON && typeof PRON.stop === "function") {
+      PRON.stop();
+    }
     if (prevView === "lesson" && viewName !== "lesson") {
       saveLessonCheckpoint();
     }
@@ -9342,6 +9549,91 @@
         "</div>"
       );
     }).join("");
+
+    // V123: Render Special Modes & Exam Mastery Grid (live counts + one-tap jump!)
+    var modesGrid = $("statsModesGrid");
+    if (modesGrid) {
+      var isZhNow = isChineseCourse();
+      var langKey = isZhNow ? "zh" : "en";
+      var rpAll = (DATA.ROLEPLAY_SCENARIOS || []).filter(function (s) { return s.lang === langKey; });
+      var rpProg = readJsonStorageSafe("baklae_roleplay_progress_v1");
+      var rpDone = rpAll.filter(function (s) { return rpProg[s.id] && rpProg[s.id].done; }).length;
+
+      var shAll = (DATA.SHADOWING_PACKS || []).filter(function (p) { return p.lang === langKey; });
+      var shProg = readJsonStorageSafe("baklae_shadowing_progress_v1");
+      var shDone = shAll.filter(function (p) { return shProg[p.id] && shProg[p.id].done; }).length;
+
+      var fbAll = (DATA.FABLES || []).filter(function (f) { return f.lang === langKey; });
+      var fbProg = readJsonStorageSafe("baklae_fables_progress_v1");
+      var fbDone = fbAll.filter(function (f) { return fbProg[f.id] && fbProg[f.id].completed; }).length;
+
+      var clipsAll = (DATA.LISTENING_CLIPS && DATA.LISTENING_CLIPS[langKey]) || [];
+      var clipsProg = readJsonStorageSafe("baklae_clips_best_v1");
+      var clipsDone = clipsAll.filter(function (c) { return Boolean(clipsProg[c.id]); }).length;
+
+      var nsBest = 0;
+      try { nsBest = Number(localStorage.getItem("baklae_native_swipe_best_v1") || 0) || 0; } catch (e) {}
+
+      var tiles = [];
+      if (isZhNow) {
+        var hskBests = readJsonStorageSafe("baklae_hsk_exams_v1::" + getActiveAccountKey());
+        var hskPassed = Object.keys(hskBests).filter(function (k) { return hskBests[k] && hskBests[k].passed; }).length;
+        var hskTop = Object.keys(hskBests).reduce(function (m, k) { return Math.max(m, Number((hskBests[k] && hskBests[k].score) || 0)); }, 0);
+        var hskBootProg = readJsonStorageSafe("baklae_hsk_bootcamp_v1");
+        var hskBootDone = Object.keys(hskBootProg).filter(function (k) { return hskBootProg[k] && hskBootProg[k].completed; }).length;
+        var hskBootTot = (DATA.HSK_BOOTCAMP && DATA.HSK_BOOTCAMP.stages ? DATA.HSK_BOOTCAMP.stages.length : 8);
+        var hzAll = DATA.HANZI_STROKES || [];
+        var hzProg = readJsonStorageSafe("baklae_hanzi_mastery_v1");
+        var hzDone = hzAll.filter(function (h) { return Boolean(hzProg[h.char]); }).length;
+
+        tiles.push({ name: "สอบ HSK 1–3", badge: "สอบผ่าน " + hskPassed + "/3", val: hskTop ? hskTop + " คะแนน" : "ยังไม่สอบ", sub: "จำลองสอบจริงสากล", pct: Math.round((hskPassed / 3) * 100), action: "hsk" });
+        tiles.push({ name: "ปูพื้น HSK", badge: hskBootDone + "/" + hskBootTot + " ด่าน", val: Math.round((hskBootDone / Math.max(1, hskBootTot)) * 100) + "%", sub: "เทคนิค + แบบฝึก 8 ด่าน", pct: Math.round((hskBootDone / Math.max(1, hskBootTot)) * 100), action: "hskboot" });
+        tiles.push({ name: "คัดอักษรจีน", badge: hzDone + "/" + hzAll.length + " ตัว", val: Math.round((hzDone / Math.max(1, hzAll.length)) * 100) + "%", sub: "ลำดับขีด HSK 1–3", pct: Math.round((hzDone / Math.max(1, hzAll.length)) * 100), action: "hanzi" });
+      } else {
+        var toeicBests = readJsonStorageSafe("baklae_toeic_best_v1");
+        var toeicTop = Object.keys(toeicBests).reduce(function (m, k) { return Math.max(m, Number((toeicBests[k] && toeicBests[k].scaledTotal) || 0)); }, 0);
+        var toeicCount = Object.keys(toeicBests).length;
+        var toeicBootProg = readJsonStorageSafe("baklae_toeic_bootcamp_v1");
+        var toeicBootDone = Object.keys(toeicBootProg).filter(function (k) { return toeicBootProg[k] && toeicBootProg[k].completed; }).length;
+        var toeicBootTot = (DATA.TOEIC_BOOTCAMP && DATA.TOEIC_BOOTCAMP.stages ? DATA.TOEIC_BOOTCAMP.stages.length : 8);
+
+        tiles.push({ name: "ห้องสอบ TOEIC", badge: toeicCount + "/3 ชุด", val: toeicTop ? toeicTop + " / 990" : "ยังไม่สอบ", sub: "จำลอง Part 1–7", pct: Math.min(100, Math.round((toeicTop / 990) * 100)), action: "toeic" });
+        tiles.push({ name: "ปูพื้น TOEIC", badge: toeicBootDone + "/" + toeicBootTot + " ด่าน", val: Math.round((toeicBootDone / Math.max(1, toeicBootTot)) * 100) + "%", sub: "กลยุทธ์ทำข้อสอบไว", pct: Math.round((toeicBootDone / Math.max(1, toeicBootTot)) * 100), action: "toeicboot" });
+      }
+
+      tiles.push({ name: "คุยโต้ตอบจริง", badge: rpDone + "/" + rpAll.length + " ฉาก", val: Math.round((rpDone / Math.max(1, rpAll.length)) * 100) + "%", sub: "จำลองคุยสถานการณ์จริง", pct: Math.round((rpDone / Math.max(1, rpAll.length)) * 100), action: "roleplay" });
+      tiles.push({ name: "ฝึกพูดตาม A-B", badge: shDone + "/" + shAll.length + " ชุด", val: Math.round((shDone / Math.max(1, shAll.length)) * 100) + "%", sub: "เสียง Neural + อัดเทียบ", pct: Math.round((shDone / Math.max(1, shAll.length)) * 100), action: "shadowing" });
+      tiles.push({ name: "นิทานภาพ", badge: fbDone + "/" + fbAll.length + " เรื่อง", val: Math.round((fbDone / Math.max(1, fbAll.length)) * 100) + "%", sub: "ซับสดตามเสียงจริง", pct: Math.round((fbDone / Math.max(1, fbAll.length)) * 100), action: "fables" });
+      tiles.push({ name: "ฟังคลิปเสียง", badge: clipsDone + "/" + clipsAll.length + " คลิป", val: Math.round((clipsDone / Math.max(1, clipsAll.length)) * 100) + "%", sub: "ฝึกจับใจความบทสนทนา", pct: Math.round((clipsDone / Math.max(1, clipsAll.length)) * 100), action: "clips" });
+      tiles.push({ name: "ตำรา vs พูดจริง", badge: "100 ใบ/คอร์ส", val: nsBest ? "สถิติ " + nsBest + " แต้ม" : "ยังไม่เริ่ม", sub: "ปัดการ์ดทายประโยคจริง", pct: Math.min(100, Math.round((nsBest / 200) * 100)), action: "nativeswipe" });
+
+      modesGrid.innerHTML = tiles.map(function (t) {
+        return (
+          '<button type="button" class="stats-mode-tile" data-stats-jump="' + t.action + '">' +
+            '<div class="stats-mode-top"><span class="stats-mode-name">' + t.name + '</span><span class="stats-mode-badge">' + t.badge + '</span></div>' +
+            '<strong class="stats-mode-val">' + t.val + '</strong>' +
+            '<span class="stats-mode-sub">' + t.sub + '</span>' +
+            '<div class="stats-mode-bar"><div class="stats-mode-bar-fill" style="width:' + t.pct + '%"></div></div>' +
+          '</button>'
+        );
+      }).join("");
+
+      modesGrid.querySelectorAll("[data-stats-jump]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var act = btn.getAttribute("data-stats-jump");
+          if (act === "hsk") openHskExamHub();
+          else if (act === "hskboot") openHskBootcampHub();
+          else if (act === "toeic") openToeicExamHub();
+          else if (act === "toeicboot") openToeicBootcampHub();
+          else if (act === "fables") openFablesHub();
+          else if (act === "clips") openListeningClipsHub();
+          else if (act === "roleplay" && $("btnOpenRoleplayHome")) $("btnOpenRoleplayHome").click();
+          else if (act === "shadowing" && $("btnOpenShadowingHome")) $("btnOpenShadowingHome").click();
+          else if (act === "nativeswipe" && $("btnOpenNativeSwipeHome")) $("btnOpenNativeSwipeHome").click();
+          else if (act === "hanzi" && $("btnOpenHanziLabHome")) $("btnOpenHanziLabHome").click();
+        });
+      });
+    }
 
     levelBox.innerHTML = "";
     getLevels().forEach(function (lvl) {
