@@ -48,6 +48,8 @@
   var interimTranscript = "";
   var lastAnalysis = null;
   var manualStopRequested = false;
+  var activeScriptRef = null;
+  var speakHighlightTimer = 0;
 
   function $(id) { return document.getElementById(id); }
 
@@ -425,13 +427,62 @@
     return script.lines.map(function (l) { return l.text; }).join(" ");
   }
 
+  function speakSingleUnit(text, lang, slow) {
+    var audio = getAudio();
+    if (!audio || !text) return;
+    if (typeof audio.stopSpeaking === "function") audio.stopSpeaking();
+    if (lang === "zh" && typeof audio.speakChinese === "function") audio.speakChinese(text, Boolean(slow));
+    else if (typeof audio.speakEnglish === "function") audio.speakEnglish(text, Boolean(slow));
+  }
+
+  function renderInteractiveWordsHtml(text, lang, startWidx) {
+    var tokens = tokenizeTarget(text, lang);
+    if (!tokens.length) return escapeHtml(text);
+    var idx = Number(startWidx || 0);
+    if (lang === "zh") {
+      // Preserve punctuation while making every Hanzi/word segment tappable
+      var out = "";
+      var parts = String(text || "").match(/[\u4E00-\u9FFF]|[A-Za-z0-9]+|[^\u4E00-\u9FFFA-Za-z0-9]+/g) || [text];
+      parts.forEach(function (part) {
+        if (/^[\u4E00-\u9FFF]$|^[A-Za-z0-9]+$/.test(part)) {
+          out += '<button type="button" class="ms-tap-word" data-ms-tap-word="' + escapeHtml(part) + '" data-ms-widx="' + idx + '" title="แตะเพื่อฟังคำนี้">' + escapeHtml(part) + '</button>';
+          idx += 1;
+        } else {
+          out += '<span class="ms-tap-punct">' + escapeHtml(part) + '</span>';
+        }
+      });
+      return out;
+    }
+    return tokens.map(function (tok, i) {
+      return '<button type="button" class="ms-tap-word" data-ms-tap-word="' + escapeHtml(tok.speak) + '" data-ms-widx="' + (idx + i) + '" title="แตะเพื่อฟังคำนี้">' + escapeHtml(tok.display) + '</button>';
+    }).join(" ");
+  }
+
   function updateLiveRecUI() {
     var timerEl = $("msRecTimer");
     if (timerEl) timerEl.textContent = formatSec((Date.now() - recStartMs) / 1000);
+    var combined = (finalTranscriptParts.join(" ") + " " + interimTranscript).trim();
     var liveEl = $("msLiveTranscript");
     if (liveEl) {
-      var combined = (finalTranscriptParts.join(" ") + " " + interimTranscript).trim();
       liveEl.textContent = combined || "กำลังฟังเสียงของคุณ... พูดตามบทได้เลยครับ";
+    }
+    if (activeScriptRef) {
+      var target = getActiveTargetText(activeScriptRef);
+      var liveRes = analyzeSpeech(target, combined, activeScriptRef.lang, 0);
+      var pctEl = $("msLiveMatchPct");
+      var fillEl = $("msLiveMatchFill");
+      if (pctEl) pctEl.textContent = liveRes.pct + "% (" + liveRes.matched + "/" + liveRes.total + " คำ)";
+      if (fillEl) fillEl.style.width = liveRes.pct + "%";
+      if (memoryMode === "full" && liveRes.chips && liveRes.chips.length) {
+        var root = $("myScriptsRoot");
+        if (root) {
+          root.querySelectorAll(".ms-tap-word[data-ms-widx]").forEach(function (el) {
+            var wi = Number(el.getAttribute("data-ms-widx"));
+            var hit = Boolean(liveRes.chips[wi] && liveRes.chips[wi].ok);
+            el.classList.toggle("is-live-hit", hit);
+          });
+        }
+      }
     }
   }
 
@@ -1045,6 +1096,7 @@
 
   function renderPractice(script) {
     mode = "practice";
+    activeScriptRef = script;
     var root = $("myScriptsRoot");
     if (!root || !script) return;
     if (curLineIdx >= script.lines.length) curLineIdx = 0;
@@ -1063,7 +1115,9 @@
       }).join("") + '</div>';
     }
 
-    // Script Display Area (honors Full / Hint / Blind memory mode!)
+    var speakerSvg = '<svg class="ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+
+    // Script Display Area (honors Full / Hint / Blind memory mode + interactive tap-to-speak words & sentences!)
     var scriptDisplayHtml = "";
     if (memoryMode === "blind") {
       scriptDisplayHtml =
@@ -1073,25 +1127,38 @@
           (practiceMode === "line" && curLine.noteTh ? '<div class="ms-note-cue">คำใบ้ไทย: ' + escapeHtml(curLine.noteTh) + '</div>' : '') +
         '</div>';
     } else if (practiceMode === "line") {
-      var shownText = memoryMode === "hint" ? formatHintText(curLine.text, script.lang) : curLine.text;
+      var lineContentHtml = memoryMode === "hint"
+        ? escapeHtml(formatHintText(curLine.text, script.lang))
+        : renderInteractiveWordsHtml(curLine.text, script.lang, 0);
       scriptDisplayHtml =
-        '<div class="ms-script-line-focus">' +
-          (curLine.speaker ? '<span class="ms-speaker-tag">' + escapeHtml(curLine.speaker) + '</span>' : '') +
-          '<div class="ms-main-text">' + escapeHtml(shownText) + '</div>' +
+        '<div class="ms-script-line-focus" id="msLineFocusBox">' +
+          '<div class="ms-line-focus-head">' +
+            (curLine.speaker ? '<span class="ms-speaker-tag">' + escapeHtml(curLine.speaker) + '</span>' : '<span class="ms-tap-hint-pill">แตะที่คำเพื่อฟังเสียงคำนั้น</span>') +
+            '<button type="button" class="ms-line-speak-btn" data-ms-speak-line="' + curLineIdx + '" title="กดเพื่อฟังทั้งประโยคนี้">' + speakerSvg + '<span>ฟังทั้งประโยค</span></button>' +
+          '</div>' +
+          '<div class="ms-main-text">' + lineContentHtml + '</div>' +
+          (memoryMode === "full" && curLine.speaker ? '<div class="ms-tap-subhint">แตะคำไหนก็ได้ในบทเพื่อฟังเสียงคำนั้น หรือกด "ฟังทั้งประโยค"</div>' : '') +
           (curLine.noteTh ? '<div class="ms-note-cue">' + escapeHtml(curLine.noteTh) + '</div>' : '') +
         '</div>';
     } else {
-      scriptDisplayHtml = '<div class="ms-full-script-list">' + script.lines.map(function (ln, idx) {
-        var txt = memoryMode === "hint" ? formatHintText(ln.text, script.lang) : ln.text;
-        return '<div class="ms-full-line-item">' +
-          '<span class="ms-full-idx">' + (idx + 1) + '</span>' +
-          '<div>' +
-            (ln.speaker ? '<span class="ms-speaker-inline">' + escapeHtml(ln.speaker) + ':</span> ' : '') +
-            '<span class="ms-full-text">' + escapeHtml(txt) + '</span>' +
-            (ln.noteTh ? '<div class="ms-full-note">' + escapeHtml(ln.noteTh) + '</div>' : '') +
-          '</div>' +
-        '</div>';
-      }).join("") + '</div>';
+      var runningOffset = 0;
+      scriptDisplayHtml =
+        '<div class="ms-tap-subhint ms-full-tap-hint">แตะที่คำใดก็ได้เพื่อฟังคำนั้น · กดปุ่มลำโพงท้ายบรรทัดเพื่อฟังเฉพาะประโยคนั้น</div>' +
+        '<div class="ms-full-script-list">' + script.lines.map(function (ln, idx) {
+          var lineHtml = memoryMode === "hint"
+            ? escapeHtml(formatHintText(ln.text, script.lang))
+            : renderInteractiveWordsHtml(ln.text, script.lang, runningOffset);
+          runningOffset += tokenizeTarget(ln.text, script.lang).length;
+          return '<div class="ms-full-line-item" data-ms-line-row="' + idx + '">' +
+            '<span class="ms-full-idx">' + (idx + 1) + '</span>' +
+            '<div class="ms-full-line-body">' +
+              (ln.speaker ? '<span class="ms-speaker-inline">' + escapeHtml(ln.speaker) + ':</span> ' : '') +
+              '<span class="ms-full-text">' + lineHtml + '</span>' +
+              (ln.noteTh ? '<div class="ms-full-note">' + escapeHtml(ln.noteTh) + '</div>' : '') +
+            '</div>' +
+            '<button type="button" class="ms-line-icon-speak" data-ms-speak-line="' + idx + '" title="ฟังประโยคท่อนที่ ' + (idx + 1) + '" aria-label="ฟังประโยคท่อนที่ ' + (idx + 1) + '">' + speakerSvg + '</button>' +
+          '</div>';
+        }).join("") + '</div>';
     }
 
     // Recording / Live Panel
@@ -1101,18 +1168,22 @@
         '<div class="ms-recording-live">' +
           '<div class="ms-rec-status-row">' +
             '<span class="ms-rec-dot" aria-hidden="true"></span>' +
-            '<strong>กำลังอัดเสียง &amp; ฟังคำพูด...</strong>' +
+            '<strong>กำลังอัดเสียง &amp; ตรวจเทียบกับบทแบบสด...</strong>' +
             '<span class="ms-rec-timer" id="msRecTimer">00:00</span>' +
           '</div>' +
+          '<div class="ms-live-match-row">' +
+            '<span>ตรงตามบทแล้ว: <strong id="msLiveMatchPct">0%</strong></span>' +
+            '<div class="ms-live-match-track"><div class="ms-live-match-fill" id="msLiveMatchFill" style="width:0%"></div></div>' +
+          '</div>' +
           '<p class="ms-live-transcript" id="msLiveTranscript">กำลังฟังเสียงของคุณ... พูดตามบทได้เลยครับ</p>' +
-          '<button type="button" class="btn btn-danger btn-block ms-stop-rec-btn" id="btnMsStopRec">หยุดอัดเสียง &amp; วิเคราะห์ผล</button>' +
+          '<button type="button" class="btn btn-danger btn-block ms-stop-rec-btn" id="btnMsStopRec">หยุดอัดเสียง &amp; ดูผลวิเคราะห์เต็ม</button>' +
         '</div>';
     } else {
       recPanelHtml =
         '<div class="ms-controls-row">' +
           '<button type="button" class="btn btn-primary ms-rec-main-btn" id="btnMsStartRec">' +
             '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>' +
-            '<span>เริ่มอัดเสียง &amp; วิเคราะห์คำพูด</span>' +
+            '<span>เริ่มอัดเสียง &amp; ตรวจตรงตามบท</span>' +
           '</button>' +
           '<button type="button" class="btn btn-outline ms-listen-btn" id="btnMsListenModel">ฟังต้นแบบ</button>' +
           '<button type="button" class="btn btn-outline ms-rate-btn" id="btnMsToggleRate">' + (playbackRate < 0.9 ? "ช้า 0.75x" : "ปกติ 1.0x") + '</button>' +
@@ -1138,7 +1209,7 @@
         var paceTxt = getPaceFeedback(lastAnalysis.wpm, script.lang);
         var chipsHtml = lastAnalysis.chips.map(function (ch) {
           if (ch.ok) {
-            return '<span class="ms-wchip is-ok">' + escapeHtml(ch.display) + '</span>';
+            return '<button type="button" class="ms-wchip is-ok" data-ms-speak-word="' + escapeHtml(ch.speak) + '" title="แตะเพื่อฟังการออกเสียงคำนี้">' + escapeHtml(ch.display) + '</button>';
           }
           return '<button type="button" class="ms-wchip is-miss" data-ms-speak-word="' + escapeHtml(ch.speak) + '" title="แตะเพื่อฟังการออกเสียงคำนี้ช้าๆ">' + escapeHtml(ch.display) + '</button>';
         }).join(" ");
@@ -1158,7 +1229,7 @@
               '</div>'
             : '') +
           '<div class="ms-diff-section">' +
-            '<div class="ms-diff-legend"><span class="ms-dot-ok"></span> พูดตรงเป๊ะ &nbsp;&nbsp; <span class="ms-dot-miss"></span> ตกหล่น/เพี้ยน (แตะคำสีส้มเพื่อฟังเสียงช้าๆ)</div>' +
+            '<div class="ms-diff-legend"><span class="ms-dot-ok"></span> พูดตรงเป๊ะ &nbsp;&nbsp; <span class="ms-dot-miss"></span> ตกหล่น/เพี้ยน (แตะคำไหนก็ได้เพื่อฟังเสียง)</div>' +
             '<div class="ms-word-diff">' + chipsHtml + '</div>' +
           '</div>' +
           '<details class="ms-heard-details"><summary>ดูข้อความที่ระบบได้ยินจากไมค์</summary><p>' + escapeHtml(lastAnalysis.spoken) + '</p></details>';
@@ -1254,13 +1325,48 @@
       finishRecordingAndAnalyze(script, val);
     };
 
+    // Tap ANY word in the script to hear its pronunciation immediately!
+    root.querySelectorAll("[data-ms-tap-word]").forEach(function (btn) {
+      btn.onclick = function (ev) {
+        ev.stopPropagation();
+        var word = btn.getAttribute("data-ms-tap-word");
+        if (!word) return;
+        root.querySelectorAll(".ms-tap-word.is-speaking, .ms-full-line-item.is-speaking").forEach(function (el) {
+          el.classList.remove("is-speaking");
+        });
+        btn.classList.add("is-speaking");
+        if (speakHighlightTimer) clearTimeout(speakHighlightTimer);
+        speakHighlightTimer = setTimeout(function () { btn.classList.remove("is-speaking"); }, 950);
+        speakSingleUnit(word, script.lang, playbackRate < 0.9);
+      };
+    });
+
+    // Tap ANY sentence speaker button to hear that exact sentence immediately!
+    root.querySelectorAll("[data-ms-speak-line]").forEach(function (btn) {
+      btn.onclick = function (ev) {
+        ev.stopPropagation();
+        var li = Number(btn.getAttribute("data-ms-speak-line"));
+        var ln = script.lines[li];
+        if (!ln || !ln.text) return;
+        root.querySelectorAll(".ms-tap-word.is-speaking, .ms-full-line-item.is-speaking, .ms-script-line-focus.is-speaking").forEach(function (el) {
+          el.classList.remove("is-speaking");
+        });
+        var rowEl = root.querySelector('[data-ms-line-row="' + li + '"]') || $("msLineFocusBox");
+        if (rowEl) {
+          rowEl.classList.add("is-speaking");
+          if (speakHighlightTimer) clearTimeout(speakHighlightTimer);
+          speakHighlightTimer = setTimeout(function () { rowEl.classList.remove("is-speaking"); }, 2200);
+        }
+        speakSingleUnit(ln.text, script.lang, playbackRate < 0.9);
+      };
+    });
+
+    // Tap ANY word chip in the analysis diff (both green & orange!) to hear it
     root.querySelectorAll("[data-ms-speak-word]").forEach(function (btn) {
       btn.onclick = function () {
         var word = btn.getAttribute("data-ms-speak-word");
-        var audio = getAudio();
-        if (!audio || !word) return;
-        if (isZh && typeof audio.speakChinese === "function") audio.speakChinese(word, true);
-        else if (typeof audio.speakEnglish === "function") audio.speakEnglish(word, true);
+        if (!word) return;
+        speakSingleUnit(word, script.lang, true);
       };
     });
 
