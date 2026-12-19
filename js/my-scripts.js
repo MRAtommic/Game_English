@@ -35,17 +35,27 @@
   var pendingDeleteId = null;
 
   // Live recording & recognition state
+  var isMobileDevice = /Android|iPhone|iPad|iPod/i.test((typeof navigator !== "undefined" && navigator.userAgent) || "");
+  var captureMode = isMobileDevice ? "check" : "both"; // both | check | audio
   var isRecording = false;
+  var isFinalizing = false;
   var recStartMs = 0;
   var recTimerId = 0;
+  var finalizeTimerId = 0;
+  var srStartDelayId = 0;
   var mediaStream = null;
   var mediaRecorder = null;
+  var audioCtx = null;
+  var micAnalyser = null;
+  var micLevelData = null;
   var audioChunks = [];
   var lastRecordingUrl = "";
   var lastRecordingExt = "webm";
   var recognition = null;
-  var finalTranscriptParts = [];
+  var committedTranscript = "";
+  var sessionFinalTranscript = "";
   var interimTranscript = "";
+  var lastSrError = "";
   var lastAnalysis = null;
   var manualStopRequested = false;
   var activeScriptRef = null;
@@ -352,17 +362,18 @@
   }
 
   // ---------------- Stop & Cleanup ----------------
-  function stopRecordingOnly() {
-    manualStopRequested = true;
-    isRecording = false;
-    if (recTimerId) { clearInterval(recTimerId); recTimerId = 0; }
-    if (recognition) {
-      var rRef = recognition;
-      recognition = null;
-      try { rRef.onend = null; rRef.onerror = null; rRef.onresult = null; rRef.stop(); } catch (e) {
-        try { rRef.abort(); } catch (e2) {}
-      }
+  function cleanupAudioMeter() {
+    micAnalyser = null;
+    micLevelData = null;
+    if (audioCtx) {
+      var ctxRef = audioCtx;
+      audioCtx = null;
+      try { ctxRef.close(); } catch (e) {}
     }
+  }
+
+  function stopMediaOnly() {
+    cleanupAudioMeter();
     if (mediaRecorder && mediaRecorder.state !== "inactive") {
       try { mediaRecorder.stop(); } catch (e) {}
     }
@@ -372,6 +383,23 @@
       } catch (e) {}
       mediaStream = null;
     }
+  }
+
+  function stopRecordingOnly() {
+    manualStopRequested = true;
+    isRecording = false;
+    isFinalizing = false;
+    if (recTimerId) { clearInterval(recTimerId); recTimerId = 0; }
+    if (finalizeTimerId) { clearTimeout(finalizeTimerId); finalizeTimerId = 0; }
+    if (srStartDelayId) { clearTimeout(srStartDelayId); srStartDelayId = 0; }
+    if (recognition) {
+      var rRef = recognition;
+      recognition = null;
+      try { rRef.onend = null; rRef.onerror = null; rRef.onresult = null; rRef.abort(); } catch (e) {
+        try { rRef.stop(); } catch (e2) {}
+      }
+    }
+    stopMediaOnly();
   }
 
   function revokeLastRecording() {
@@ -458,15 +486,50 @@
     }).join(" ");
   }
 
+  function getCombinedTranscript() {
+    return [committedTranscript, sessionFinalTranscript, interimTranscript]
+      .filter(function (s) { return s && s.trim(); })
+      .join(" ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
   function updateLiveRecUI() {
     var timerEl = $("msRecTimer");
     if (timerEl) timerEl.textContent = formatSec((Date.now() - recStartMs) / 1000);
-    var combined = (finalTranscriptParts.join(" ") + " " + interimTranscript).trim();
+
+    // Update live mic volume meter when MediaRecorder stream is active
+    var lvlEl = $("msMicLevelFill");
+    if (lvlEl && micAnalyser && micLevelData) {
+      try {
+        micAnalyser.getByteTimeDomainData(micLevelData);
+        var sum = 0;
+        for (var i = 0; i < micLevelData.length; i++) {
+          var v = (micLevelData[i] - 128) / 128;
+          sum += v * v;
+        }
+        var rms = Math.sqrt(sum / micLevelData.length);
+        var pctLvl = Math.min(100, Math.round(rms * 380));
+        lvlEl.style.width = Math.max(4, pctLvl) + "%";
+      } catch (e) {}
+    }
+
+    var combined = getCombinedTranscript();
     var liveEl = $("msLiveTranscript");
     if (liveEl) {
-      liveEl.textContent = combined || "กำลังฟังเสียงของคุณ... พูดตามบทได้เลยครับ";
+      if (captureMode === "audio") {
+        liveEl.textContent = "กำลังบันทึกเสียงพูดของคุณไว้ฟังย้อนหลัง...";
+      } else if (lastSrError === "audio-capture") {
+        liveEl.textContent = "ไมค์อุปกรณ์นี้ชนกันระหว่างอัดไฟล์กับถอดเสียง — กดหยุดแล้วสลับเป็นโหมด 'ตรวจบท (ไม่ชนไมค์)' ได้เลยครับ";
+      } else if (lastSrError === "not-allowed" || lastSrError === "service-not-allowed") {
+        liveEl.textContent = "ยังไม่ได้รับสิทธิ์ไมโครโฟน — กรุณากดอนุญาตสิทธิ์ไมค์ที่แถบที่อยู่เบราว์เซอร์ครับ";
+      } else if (lastSrError === "network") {
+        liveEl.textContent = "บริการถอดเสียงของเบราว์เซอร์เชื่อมต่ออินเทอร์เน็ตไม่ได้ (กำลังลองใหม่อัตโนมัติ...)";
+      } else {
+        liveEl.textContent = combined || "กำลังฟังเสียงของคุณ... พูดตามบทได้เลยครับ";
+      }
     }
-    if (activeScriptRef) {
+    if (activeScriptRef && captureMode !== "audio") {
       var target = getActiveTargetText(activeScriptRef);
       var liveRes = analyzeSpeech(target, combined, activeScriptRef.lang, 0);
       var pctEl = $("msLiveMatchPct");
@@ -486,38 +549,76 @@
     }
   }
 
-  function startSpeechRecognition(lang) {
+  function startSpeechRecognition(lang, onFinalStopDone) {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) return false;
+    if (!SR) {
+      lastSrError = "unsupported";
+      return false;
+    }
     try {
       var rec = new SR();
       rec.lang = lang === "zh" ? "zh-CN" : "en-US";
-      rec.continuous = true;
+      // Android Chrome handles continuous=false + clean restart MUCH more reliably than continuous=true
+      rec.continuous = !isMobileDevice;
       rec.interimResults = true;
-      rec.maxAlternatives = 1;
+      rec.maxAlternatives = 2;
+
+      sessionFinalTranscript = "";
+      interimTranscript = "";
 
       rec.onresult = function (e) {
-        var interim = "";
-        for (var i = e.resultIndex; i < e.results.length; i++) {
+        lastSrError = "";
+        var finals = [];
+        var interims = [];
+        for (var i = 0; i < e.results.length; i++) {
           var res = e.results[i];
           var txt = (res[0] && res[0].transcript) ? res[0].transcript.trim() : "";
           if (!txt) continue;
-          if (res.isFinal) finalTranscriptParts.push(txt);
-          else interim += (interim ? " " : "") + txt;
+          if (res.isFinal) finals.push(txt);
+          else interims.push(txt);
         }
-        interimTranscript = interim;
+        sessionFinalTranscript = finals.join(" ");
+        interimTranscript = interims.join(" ");
         updateLiveRecUI();
       };
 
       rec.onerror = function (e) {
-        // Ignore transient no-speech pauses while presenter breathes
-        if (e && (e.error === "no-speech" || e.error === "aborted")) return;
+        var code = (e && e.error) ? String(e.error) : "error";
+        if (code === "no-speech") return;
+        lastSrError = code;
+        updateLiveRecUI();
       };
 
       rec.onend = function () {
-        // Auto-restart recognition smoothly during long presentations until user clicks Stop!
+        // Commit anything heard in this session before deciding whether to restart or finish
+        var piece = (sessionFinalTranscript || interimTranscript || "").trim();
+        if (piece) {
+          committedTranscript = (committedTranscript ? (committedTranscript + " ") : "") + piece;
+          sessionFinalTranscript = "";
+          interimTranscript = "";
+        }
+
+        if (isFinalizing && recognition === rec) {
+          recognition = null;
+          if (typeof onFinalStopDone === "function") onFinalStopDone();
+          return;
+        }
+
+        // Auto-restart smoothly during long presentations (unless mic is blocked/conflicting)
         if (isRecording && !manualStopRequested && recognition === rec) {
-          try { rec.start(); } catch (e) {}
+          if (lastSrError === "not-allowed" || lastSrError === "service-not-allowed" || lastSrError === "audio-capture") {
+            return;
+          }
+          try {
+            rec.start();
+          } catch (e) {
+            // Brief retry if browser needs 150ms to release previous recognition turn
+            setTimeout(function () {
+              if (isRecording && !manualStopRequested && recognition === rec) {
+                try { rec.start(); } catch (e2) {}
+              }
+            }, 180);
+          }
         }
       };
 
@@ -525,93 +626,173 @@
       rec.start();
       return true;
     } catch (e) {
+      lastSrError = "error";
       return false;
     }
+  }
+
+  function startMediaCapture(script, afterStartedCb) {
+    if (!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function" && typeof window.MediaRecorder === "function")) {
+      if (typeof afterStartedCb === "function") afterStartedCb(false);
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      if (!isRecording) {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        return;
+      }
+      mediaStream = stream;
+
+      // Attach live mic level analyser so user sees mic volume bar immediately
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          audioCtx = new AC();
+          var src = audioCtx.createMediaStreamSource(stream);
+          micAnalyser = audioCtx.createAnalyser();
+          micAnalyser.fftSize = 256;
+          micLevelData = new Uint8Array(micAnalyser.fftSize);
+          src.connect(micAnalyser);
+        }
+      } catch (e) {}
+
+      var mimeType = "";
+      if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
+        mimeType = "audio/webm;codecs=opus";
+        lastRecordingExt = "webm";
+      } else if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("audio/mp4")) {
+        mimeType = "audio/mp4";
+        lastRecordingExt = "m4a";
+      } else {
+        lastRecordingExt = "webm";
+      }
+      try {
+        mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType: mimeType }) : new MediaRecorder(stream);
+      } catch (e) {
+        mediaRecorder = new MediaRecorder(stream);
+      }
+      mediaRecorder.ondataavailable = function (ev) {
+        if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+      };
+      mediaRecorder.onstop = function () {
+        if (audioChunks.length) {
+          var blob = new Blob(audioChunks, { type: (mediaRecorder && mediaRecorder.mimeType) || "audio/webm" });
+          revokeLastRecording();
+          lastRecordingUrl = URL.createObjectURL(blob);
+          var player = $("msSelfAudio");
+          var dl = $("msDownloadAudio");
+          var wrap = $("msAudioWrap");
+          if (player) { player.src = lastRecordingUrl; }
+          if (dl) { dl.href = lastRecordingUrl; dl.download = "baklae-speech." + lastRecordingExt; }
+          if (wrap) wrap.hidden = false;
+        }
+      };
+      mediaRecorder.start(250);
+      if (typeof afterStartedCb === "function") afterStartedCb(true);
+    }).catch(function () {
+      if ($("msMicWarn")) {
+        $("msMicWarn").hidden = false;
+        $("msMicWarn").textContent = "ไม่สามารถเข้าถึงไมโครโฟนได้ — กรุณาอนุญาตสิทธิ์ไมค์ในเบราว์เซอร์แล้วลองใหม่ครับ";
+      }
+      if (typeof afterStartedCb === "function") afterStartedCb(false);
+    });
   }
 
   function startRecordingSession(script) {
     var audio = getAudio();
     if (audio && typeof audio.stopSpeaking === "function") audio.stopSpeaking();
+    if (audio && typeof audio.stopListening === "function") audio.stopListening();
     revokeLastRecording();
     lastAnalysis = null;
-    finalTranscriptParts = [];
+    committedTranscript = "";
+    sessionFinalTranscript = "";
     interimTranscript = "";
+    lastSrError = "";
     audioChunks = [];
     manualStopRequested = false;
+    isFinalizing = false;
 
     isRecording = true;
     recStartMs = Date.now();
     renderPractice(script);
 
-    // 1. Start live speech recognition immediately
-    var srStarted = startSpeechRecognition(script.lang);
-    if (!srStarted && $("msLiveTranscript")) {
-      $("msLiveTranscript").textContent = "กำลังอัดเสียงของคุณ... (เบราว์เซอร์นี้ไม่รองรับถอดเสียงสด แต่อัดเสียงฟังตัวเองได้เต็มที่!)";
+    function beginSR() {
+      if (!isRecording || manualStopRequested) return;
+      var ok = startSpeechRecognition(script.lang, function () {
+        finalizeAnalysisNow(script, null);
+      });
+      if (!ok) updateLiveRecUI();
     }
 
-    // 2. Start MediaRecorder so user can listen back to their own voice!
-    if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function" && typeof window.MediaRecorder === "function") {
-      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-        if (!isRecording) {
-          stream.getTracks().forEach(function (t) { t.stop(); });
-          return;
-        }
-        mediaStream = stream;
-        var mimeType = "";
-        if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
-          mimeType = "audio/webm;codecs=opus";
-          lastRecordingExt = "webm";
-        } else if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("audio/mp4")) {
-          mimeType = "audio/mp4";
-          lastRecordingExt = "m4a";
-        } else {
-          lastRecordingExt = "webm";
-        }
-        try {
-          mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType: mimeType }) : new MediaRecorder(stream);
-        } catch (e) {
-          mediaRecorder = new MediaRecorder(stream);
-        }
-        mediaRecorder.ondataavailable = function (ev) {
-          if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
-        };
-        mediaRecorder.onstop = function () {
-          if (audioChunks.length) {
-            var blob = new Blob(audioChunks, { type: (mediaRecorder && mediaRecorder.mimeType) || "audio/webm" });
-            revokeLastRecording();
-            lastRecordingUrl = URL.createObjectURL(blob);
-            // Update audio player inside DOM if already rendered
-            var player = $("msSelfAudio");
-            var dl = $("msDownloadAudio");
-            var wrap = $("msAudioWrap");
-            if (player) { player.src = lastRecordingUrl; }
-            if (dl) { dl.href = lastRecordingUrl; dl.download = "baklae-speech." + lastRecordingExt; }
-            if (wrap) wrap.hidden = false;
-          }
-        };
-        mediaRecorder.start(250);
-      }).catch(function () {
-        if ($("msMicWarn")) {
-          $("msMicWarn").hidden = false;
-          $("msMicWarn").textContent = "ไม่สามารถเข้าถึงไมโครโฟนได้ — กรุณาอนุญาตสิทธิ์ไมค์ในเบราว์เซอร์แล้วลองใหม่ครับ";
-        }
+    if (captureMode === "check") {
+      // Pure SpeechRecognition — ZERO mic hardware conflict on Android, iOS & Bluetooth!
+      beginSR();
+    } else if (captureMode === "audio") {
+      // Pure MediaRecorder — records playable voice clip on every browser!
+      startMediaCapture(script, null);
+    } else {
+      // Simultaneous mode: start MediaRecorder FIRST, then SpeechRecognition 140ms later
+      // so getUserMedia never steals the mic mid-recognition!
+      startMediaCapture(script, function () {
+        srStartDelayId = setTimeout(beginSR, 140);
       });
     }
 
-    recTimerId = setInterval(updateLiveRecUI, 300);
+    recTimerId = setInterval(updateLiveRecUI, 180);
   }
 
-  function finishRecordingAndAnalyze(script, manualTypedText) {
+  function requestStopAndAnalyze(script) {
+    if (!isRecording && !isFinalizing) return;
+    manualStopRequested = true;
+    isRecording = false;
+    if (recTimerId) { clearInterval(recTimerId); recTimerId = 0; }
+    if (srStartDelayId) { clearTimeout(srStartDelayId); srStartDelayId = 0; }
+
+    // Stop MediaRecorder cleanly so audio blob finalizes immediately
+    stopMediaOnly();
+
+    // If SpeechRecognition is active, call rec.stop() gracefully and wait up to 950ms
+    // so Google Speech API flushes the final spoken words BEFORE we score!
+    if (recognition && captureMode !== "audio") {
+      isFinalizing = true;
+      var stopBtn = $("btnMsStopRec");
+      if (stopBtn) {
+        stopBtn.disabled = true;
+        stopBtn.textContent = "กำลังถอดเสียงและวิเคราะห์ผล...";
+      }
+      var rRef = recognition;
+      try {
+        rRef.stop();
+      } catch (e) {
+        finalizeAnalysisNow(script, null);
+        return;
+      }
+      finalizeTimerId = setTimeout(function () {
+        if (isFinalizing) finalizeAnalysisNow(script, null);
+      }, 950);
+    } else {
+      finalizeAnalysisNow(script, null);
+    }
+  }
+
+  function finalizeAnalysisNow(script, manualTypedText) {
+    if (finalizeTimerId) { clearTimeout(finalizeTimerId); finalizeTimerId = 0; }
     var isManual = manualTypedText != null;
     var elapsedSec = isManual ? 0 : (recStartMs ? Math.max(1, (Date.now() - recStartMs) / 1000) : 1);
-    var spoken = isManual
-      ? String(manualTypedText).trim()
-      : (finalTranscriptParts.join(" ") + " " + interimTranscript).trim();
+    var spoken = isManual ? String(manualTypedText).trim() : getCombinedTranscript();
 
     stopRecordingOnly();
 
+    if (captureMode === "audio" && !isManual) {
+      lastAnalysis = { pct: 0, matched: 0, total: 0, wpm: 0, durationSec: elapsedSec, chips: [], spoken: "", audioOnly: true };
+      renderPractice(script);
+      return;
+    }
+
     var target = getActiveTargetText(script);
     var res = analyzeSpeech(target, spoken, script.lang, elapsedSec);
+    res.srError = lastSrError;
+    res.captureMode = captureMode;
     lastAnalysis = res;
 
     // Save best score for this script/line strictly inside this user's account storage!
@@ -642,6 +823,14 @@
     }
 
     renderPractice(script);
+  }
+
+  function finishRecordingAndAnalyze(script, manualTypedText) {
+    if (manualTypedText != null) {
+      finalizeAnalysisNow(script, manualTypedText);
+    } else {
+      requestStopAndAnalyze(script);
+    }
   }
 
   // ---------------- Sample Presentation Builder (Optional 1-tap starter) ----------------
@@ -1162,28 +1351,45 @@
     }
 
     // Recording / Live Panel
+    var recBtnLabel = captureMode === "check"
+      ? "เริ่มพูด & ตรวจตรงตามบท"
+      : (captureMode === "audio" ? "เริ่มอัดเสียงไว้ฟังย้อนหลัง" : "เริ่มอัดเสียง & ตรวจตรงตามบท");
+
     var recPanelHtml = "";
     if (isRecording) {
       recPanelHtml =
         '<div class="ms-recording-live">' +
           '<div class="ms-rec-status-row">' +
             '<span class="ms-rec-dot" aria-hidden="true"></span>' +
-            '<strong>กำลังอัดเสียง &amp; ตรวจเทียบกับบทแบบสด...</strong>' +
+            '<strong>' + (captureMode === "audio" ? "กำลังอัดเสียงของคุณ..." : "กำลังฟัง &amp; ตรวจเทียบกับบทแบบสด...") + '</strong>' +
             '<span class="ms-rec-timer" id="msRecTimer">00:00</span>' +
           '</div>' +
-          '<div class="ms-live-match-row">' +
-            '<span>ตรงตามบทแล้ว: <strong id="msLiveMatchPct">0%</strong></span>' +
-            '<div class="ms-live-match-track"><div class="ms-live-match-fill" id="msLiveMatchFill" style="width:0%"></div></div>' +
-          '</div>' +
-          '<p class="ms-live-transcript" id="msLiveTranscript">กำลังฟังเสียงของคุณ... พูดตามบทได้เลยครับ</p>' +
-          '<button type="button" class="btn btn-danger btn-block ms-stop-rec-btn" id="btnMsStopRec">หยุดอัดเสียง &amp; ดูผลวิเคราะห์เต็ม</button>' +
+          (captureMode !== "check"
+            ? '<div class="ms-mic-meter-row"><span>ระดับเสียงไมค์</span><div class="ms-mic-meter-track"><div class="ms-mic-meter-fill" id="msMicLevelFill" style="width:6%"></div></div></div>'
+            : '') +
+          (captureMode !== "audio"
+            ? '<div class="ms-live-match-row">' +
+                '<span>ตรงตามบทแล้ว: <strong id="msLiveMatchPct">0%</strong></span>' +
+                '<div class="ms-live-match-track"><div class="ms-live-match-fill" id="msLiveMatchFill" style="width:0%"></div></div>' +
+              '</div>'
+            : '') +
+          '<p class="ms-live-transcript" id="msLiveTranscript">' + (captureMode === "audio" ? "กำลังบันทึกเสียงพูดของคุณไว้ฟังย้อนหลัง..." : "กำลังฟังเสียงของคุณ... พูดตามบทได้เลยครับ") + '</p>' +
+          '<button type="button" class="btn btn-danger btn-block ms-stop-rec-btn" id="btnMsStopRec">' + (captureMode === "audio" ? "หยุดอัดเสียง &amp; ฟังเสียงที่อัด" : "หยุดพูด &amp; ดูผลวิเคราะห์เต็ม") + '</button>' +
         '</div>';
     } else {
       recPanelHtml =
+        '<div class="ms-capture-mode-bar">' +
+          '<span class="ms-capture-label">โหมดไมค์:</span>' +
+          '<div class="segmented-control ms-capture-seg" role="group" aria-label="เลือกโหมดไมโครโฟน">' +
+            '<button type="button" class="seg-btn ' + (captureMode === "both" ? "is-active" : "") + '" data-ms-cmode="both">ตรวจบท + อัดฟัง</button>' +
+            '<button type="button" class="seg-btn ' + (captureMode === "check" ? "is-active" : "") + '" data-ms-cmode="check">ตรวจบท (ไม่ชนไมค์)</button>' +
+            '<button type="button" class="seg-btn ' + (captureMode === "audio" ? "is-active" : "") + '" data-ms-cmode="audio">อัดฟังอย่างเดียว</button>' +
+          '</div>' +
+        '</div>' +
         '<div class="ms-controls-row">' +
           '<button type="button" class="btn btn-primary ms-rec-main-btn" id="btnMsStartRec">' +
             '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>' +
-            '<span>เริ่มอัดเสียง &amp; ตรวจตรงตามบท</span>' +
+            '<span>' + recBtnLabel + '</span>' +
           '</button>' +
           '<button type="button" class="btn btn-outline ms-listen-btn" id="btnMsListenModel">ฟังต้นแบบ</button>' +
           '<button type="button" class="btn btn-outline ms-rate-btn" id="btnMsToggleRate">' + (playbackRate < 0.9 ? "ช้า 0.75x" : "ปกติ 1.0x") + '</button>' +
@@ -1233,14 +1439,34 @@
             '<div class="ms-word-diff">' + chipsHtml + '</div>' +
           '</div>' +
           '<details class="ms-heard-details"><summary>ดูข้อความที่ระบบได้ยินจากไมค์</summary><p>' + escapeHtml(lastAnalysis.spoken) + '</p></details>';
-      } else if (lastAnalysis && !lastAnalysis.spoken) {
+      } else if (lastAnalysis && lastAnalysis.audioOnly) {
         analysisBodyHtml =
           '<div class="ms-no-speech-box">' +
-            '<strong>อัดเสียงสำเร็จแล้ว แต่ระบบถอดเสียงไม่ได้ยินคำพูดชัดเจน</strong>' +
-            '<p class="muted">คุณสามารถกดฟังเสียงตัวเองด้านบนได้เลย หรือถ้าใช้เบราว์เซอร์ที่ไม่รองรับไมค์ถอดเสียง สามารถพิมพ์ข้อความที่พูดด้านล่างเพื่อตรวจเทียบกับบทได้ครับ</p>' +
+            '<strong>บันทึกเสียงเรียบร้อยแล้ว!</strong>' +
+            '<p class="muted">กดฟังเสียงตัวเองด้านบนเพื่อเช็กน้ำเสียงและจังหวะพูดได้เลย หรือสลับไปโหมด <strong>ตรวจบท (ไม่ชนไมค์)</strong> เพื่อตรวจคำพูดตรงตามบทครับ</p>' +
+          '</div>';
+      } else if (lastAnalysis && !lastAnalysis.spoken) {
+        var errCode = lastAnalysis.srError || "";
+        var reasonTxt = "ลองพูดใกล้ไมค์ให้ชัดขึ้น และเว้นสัก 1 วินาทีหลังพูดจบก่อนกดหยุดครับ";
+        if (errCode === "audio-capture" || (lastAnalysis.captureMode === "both" && lastRecordingUrl)) {
+          reasonTxt = "ไมโครโฟนอุปกรณ์นี้ไม่สามารถอัดไฟล์เสียงพร้อมถอดคำพูดในเวลาเดียวกันได้ — กดปุ่มด้านล่างเพื่อสลับเป็นโหมด 'ตรวจบท (ไม่ชนไมค์)' แล้วลองพูดใหม่ได้เลยครับ!";
+        } else if (errCode === "not-allowed" || errCode === "service-not-allowed") {
+          reasonTxt = "เบราว์เซอร์ยังไม่ได้รับอนุญาตให้ใช้ไมโครโฟน กรุณากดอนุญาตสิทธิ์ไมค์แล้วลองใหม่ครับ";
+        } else if (errCode === "network") {
+          reasonTxt = "บริการถอดเสียงของเบราว์เซอร์เชื่อมต่ออินเทอร์เน็ตไม่ได้ กรุณาเช็กเน็ตหรือลองเปิดใน Google Chrome ครับ";
+        } else if (errCode === "unsupported") {
+          reasonTxt = "เบราว์เซอร์นี้ยังไม่รองรับระบบถอดเสียงอัตโนมัติ แนะนำเปิดผ่าน Google Chrome (หรือพิมพ์ข้อความที่พูดด้านล่างเพื่อตรวจเทียบได้ครับ)";
+        }
+        analysisBodyHtml =
+          '<div class="ms-no-speech-box">' +
+            '<strong>ระบบถอดเสียงไม่ได้ยินคำพูดชัดเจน' + (errCode ? ' (' + escapeHtml(errCode) + ')' : '') + '</strong>' +
+            '<p class="muted">' + reasonTxt + '</p>' +
+            (lastAnalysis.captureMode === "both"
+              ? '<button type="button" class="btn btn-primary btn-sm" id="btnMsRetryCheckOnly">สลับเป็น "ตรวจบท (ไม่ชนไมค์)" แล้วลองพูดใหม่</button>'
+              : '') +
             '<div class="ms-manual-check-row">' +
-              '<input type="text" id="msManualTranscript" placeholder="พิมพ์ข้อความที่พูดเพื่อตรวจเทียบ..." />' +
-              '<button type="button" class="btn btn-primary btn-xs" id="btnMsManualCheck">ตรวจเทียบ</button>' +
+              '<input type="text" id="msManualTranscript" placeholder="หรือพิมพ์ข้อความที่พูดเพื่อตรวจเทียบ..." />' +
+              '<button type="button" class="btn btn-outline btn-xs" id="btnMsManualCheck">ตรวจเทียบ</button>' +
             '</div>' +
           '</div>';
       }
@@ -1305,6 +1531,20 @@
         renderPractice(script);
       };
     });
+
+    root.querySelectorAll("[data-ms-cmode]").forEach(function (btn) {
+      btn.onclick = function () {
+        if (isRecording) stopRecordingOnly();
+        captureMode = btn.getAttribute("data-ms-cmode") || "both";
+        renderPractice(script);
+      };
+    });
+
+    if ($("btnMsRetryCheckOnly")) $("btnMsRetryCheckOnly").onclick = function () {
+      captureMode = "check";
+      lastAnalysis = null;
+      startRecordingSession(script);
+    };
 
     if ($("btnMsStartRec")) $("btnMsStartRec").onclick = function () { startRecordingSession(script); };
     if ($("btnMsStopRec")) $("btnMsStopRec").onclick = function () { finishRecordingAndAnalyze(script, null); };

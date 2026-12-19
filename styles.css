@@ -19647,3 +19647,75 @@ button,
 [data-theme="dark"] .ms-live-match-track {
   background: rgba(148, 163, 184, 0.18);
 }
+
+/* v132: Mic Capture Mode Selector & Live Mic Volume Meter */
+.ms-capture-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ms-capture-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.ms-capture-seg {
+  flex: 1;
+  display: flex;
+  min-width: 220px;
+}
+
+.ms-capture-seg .seg-btn {
+  flex: 1;
+  justify-content: center;
+  font-size: 0.76rem;
+  padding: 6px 6px;
+  white-space: nowrap;
+}
+
+.ms-mic-meter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.ms-mic-meter-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+}
+
+.ms-mic-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10B981, #F59E0B);
+  transition: width 0.1s linear;
+}
+
+[data-theme="dark"] .ms-mic-meter-track {
+  background: rgba(148, 163, 184, 0.18);
+}
+
+@media (max-width: 640px) {
+  .ms-capture-mode-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ms-capture-seg {
+    min-width: 0;
+    width: 100%;
+  }
+  .ms-capture-seg .seg-btn {
+    font-size: 0.72rem;
+    padding: 6px 4px;
+  }
+}
