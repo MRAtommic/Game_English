@@ -13646,8 +13646,9 @@ button,
 #viewLearn .baklae-coach-strip .hero-speech-top {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 7px;
   margin: 0;
 }
 
@@ -13662,14 +13663,34 @@ button,
 
 #viewLearn .baklae-coach-strip .dialect-badge {
   font-size: 0.7rem;
-  padding: 2px 8px;
+  font-weight: 700;
+  padding: 2px 9px;
   border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  border: 1px solid var(--border-light);
 }
 
 #viewLearn .baklae-coach-strip .baklae-title-tag {
   font-size: 0.7rem;
-  padding: 2px 8px;
+  font-weight: 700;
+  padding: 2px 9px;
   border-radius: 999px;
+  background: var(--bg-green-soft);
+  color: var(--green-text);
+  border: 1px solid rgba(15, 118, 110, 0.18);
+}
+
+[data-theme="dark"] #viewLearn .baklae-coach-strip .dialect-badge {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  border-color: var(--border-light);
+}
+
+[data-theme="dark"] #viewLearn .baklae-coach-strip .baklae-title-tag {
+  background: rgba(45, 212, 191, 0.16);
+  color: #5EEAD4;
+  border-color: rgba(45, 212, 191, 0.3);
 }
 
 #viewLearn .baklae-coach-strip .hero-message {
