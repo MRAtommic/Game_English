@@ -192,6 +192,10 @@
         : window.firebase.initializeApp(cfg);
       fbAuth = window.firebase.auth();
       fbDb = window.firebase.firestore();
+      // Prevent mobile cellular / Safari / proxy WebChannel stalls that cause "unavailable" sync errors
+      try {
+        fbDb.settings({ experimentalAutoDetectLongPolling: true, merge: true });
+      } catch (e) {}
       initialized = true;
       if (sdkRetryTimer) {
         clearTimeout(sdkRetryTimer);
@@ -406,7 +410,13 @@
         if (typeof val === "object" && !Array.isArray(val)) {
           var pss = {};
           Object.keys(val).slice(0, 16).forEach(function (sk) {
-            if (val[sk] !== undefined && val[sk] !== null) pss[sk] = val[sk];
+            var sv = val[sk];
+            if (sv === undefined || sv === null) return;
+            if (typeof sv === "number") {
+              if (isFinite(sv)) pss[String(sk).slice(0, 40)] = sv;
+            } else if (typeof sv === "string" || typeof sv === "boolean") {
+              pss[String(sk).slice(0, 40)] = sv;
+            }
           });
           clean[k] = pss;
         }
@@ -428,8 +438,11 @@
           if (!ALLOWED_METRIC_KEYS[mk]) return;
           if (mk === "claimedQuests") {
             dm[mk] = cleanStringList(val[mk], 50);
-          } else if (typeof val[mk] === "number" && isFinite(val[mk])) {
-            dm[mk] = Math.max(0, Math.min(100000, Math.round(val[mk])));
+          } else {
+            var numVal = Number(val[mk]);
+            if (isFinite(numVal)) {
+              dm[mk] = Math.max(0, Math.min(100000, Math.round(numVal)));
+            }
           }
         });
         clean[k] = dm;
@@ -438,9 +451,22 @@
       if (k === "courseMeta" && typeof val === "object") {
         var cm = {};
         ["en", "zh"].forEach(function (langKey) {
-          if (val[langKey] && typeof val[langKey] === "object") {
-            var entry = Object.assign({}, val[langKey]);
-            if (entry.placementSkillScores === null) delete entry.placementSkillScores;
+          if (val[langKey] && typeof val[langKey] === "object" && !Array.isArray(val[langKey])) {
+            var entry = {};
+            var srcEntry = val[langKey];
+            if (typeof srcEntry.placementLevel === "string") entry.placementLevel = srcEntry.placementLevel.slice(0, 40);
+            if (typeof srcEntry.cefrEstimate === "string") entry.cefrEstimate = srcEntry.cefrEstimate.slice(0, 60);
+            if ("placementRewarded" in srcEntry) entry.placementRewarded = Boolean(srcEntry.placementRewarded);
+            if (Array.isArray(srcEntry.testedOutLessons)) entry.testedOutLessons = cleanStringList(srcEntry.testedOutLessons, 500);
+            if (srcEntry.placementSkillScores && typeof srcEntry.placementSkillScores === "object" && !Array.isArray(srcEntry.placementSkillScores)) {
+              var cpss = {};
+              Object.keys(srcEntry.placementSkillScores).slice(0, 16).forEach(function (sk) {
+                var sv = srcEntry.placementSkillScores[sk];
+                if (typeof sv === "number" && isFinite(sv)) cpss[String(sk).slice(0, 40)] = sv;
+                else if (typeof sv === "string" || typeof sv === "boolean") cpss[String(sk).slice(0, 40)] = sv;
+              });
+              entry.placementSkillScores = cpss;
+            }
             cm[langKey] = entry;
           }
         });
@@ -450,7 +476,19 @@
       if (k === "srsMap" && typeof val === "object" && !Array.isArray(val)) {
         var srs = {};
         Object.keys(val).slice(0, 10000).forEach(function (wid) {
-          if (val[wid] && typeof val[wid] === "object") srs[wid] = val[wid];
+          var item = val[wid];
+          if (!wid || !item || typeof item !== "object" || Array.isArray(item)) return;
+          var cleanItem = {};
+          Object.keys(item).forEach(function (ik) {
+            var iv = item[ik];
+            if (iv === undefined || iv === null) return;
+            if (typeof iv === "number") {
+              if (isFinite(iv)) cleanItem[ik] = iv;
+            } else if (typeof iv === "string" || typeof iv === "boolean") {
+              cleanItem[ik] = iv;
+            }
+          });
+          srs[String(wid).slice(0, 100)] = cleanItem;
         });
         clean[k] = srs;
         return;
@@ -478,6 +516,12 @@
     var fallbackDate = nowD.getFullYear() + "-" + (nowD.getMonth() + 1) + "-" + nowD.getDate();
     clean.lastDate = typeof clean.lastDate === "string" && clean.lastDate ? clean.lastDate.slice(0, 20) : fallbackDate;
     clean.updatedAt = Math.round(clampNum(clean.updatedAt, 0, 9999999999999, Date.now()));
+
+    // Strictly coerce boolean preference fields so legacy 0/1/"true" values NEVER trigger Firestore permission-denied
+    if ("soundEnabled" in clean) clean.soundEnabled = Boolean(clean.soundEnabled);
+    if ("baklaeVoiceEnabled" in clean) clean.baklaeVoiceEnabled = Boolean(clean.baklaeVoiceEnabled);
+    if ("hidePhonetics" in clean) clean.hidePhonetics = Boolean(clean.hidePhonetics);
+    if ("placementRewarded" in clean) clean.placementRewarded = Boolean(clean.placementRewarded);
 
     // Clamp optional numeric & string fields to exact Firestore rule bounds
     if ("lastHeartRegenAt" in clean) clean.lastHeartRegenAt = Math.round(clampNum(clean.lastHeartRegenAt, 0, 9999999999999, 0));
@@ -717,20 +761,25 @@
       }).catch(function (writeErr) {
         pullInFlight = false;
         initialPullDoneForUid = activeUid;
-        setStatus("error", writeErr && writeErr.code ? writeErr.code : "write-failed");
+        var wCode = (writeErr && writeErr.code) ? String(writeErr.code) : "write-failed";
+        if (window.console && console.warn) console.warn("[CloudSync] write failed:", wCode, writeErr);
+        setStatus("error", wCode);
         // CRITICAL: Even if write-back failed, STILL return cloud-merged state so player's saved progress & items are restored!
         return {
           state: cleanState,
           minigameBests: mergedBests,
           synced: Boolean(cloudState),
           writeFailed: true,
+          errorCode: wCode,
           hadCloudData: Boolean(cloudState)
         };
       });
     }).catch(function (err) {
       pullInFlight = false;
-      setStatus("error", err && err.code ? err.code : "read-failed");
-      return { state: localState, minigameBests: localBests, synced: false };
+      var rCode = (err && err.code) ? String(err.code) : "read-failed";
+      if (window.console && console.warn) console.warn("[CloudSync] read failed:", rCode, err);
+      setStatus("error", rCode);
+      return { state: localState, minigameBests: localBests, synced: false, errorCode: rCode };
     });
   }
 
@@ -747,9 +796,14 @@
       minigameBests: minigameBests || {},
       profile: profileMeta || {}
     };
-    // Prevent overwriting cloud data on a fresh device before initial pullAndMerge completes
-    if (pullInFlight || initialPullDoneForUid !== currentUser.uid) {
+    if (pullInFlight) {
       return Promise.resolve(false);
+    }
+    // If initial pull never succeeded (e.g. cold mobile network), run pullAndMerge now instead of deadlocking forever!
+    if (initialPullDoneForUid !== currentUser.uid) {
+      return pullAndMerge(stateObj, minigameBests || {}, profileMeta || {}).then(function (r) {
+        return Boolean(r && r.synced && !r.writeFailed);
+      });
     }
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       setStatus("offline");

@@ -1,4 +1,4 @@
-const CACHE_NAME = "baklae-english-v117";
+const CACHE_NAME = "baklae-english-v118";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -21,9 +21,9 @@ const PRECACHE_ASSETS = [
   "./assets/icons/icon-512.png",
   "./assets/icons/apple-touch-icon.png",
   "./js/firebase-config.js",
-  "./js/cloud-sync.js?v=101",
+  "./js/cloud-sync.js?v=118",
   "./js/baklae-fx.js?v=98",
-  "./js/audio.js?v=96",
+  "./js/audio.js?v=118",
   "./js/ai-tutor.js?v=92",
   "./js/account.js?v=92",
   "./js/piccards.js?v=105",
@@ -42,7 +42,7 @@ const PRECACHE_ASSETS = [
   "./js/shadowing.js?v=115",
   "./js/native-swipe.js?v=117",
   "./js/hanzi-lab.js?v=117",
-  "./js/app.js?v=117",
+  "./js/app.js?v=118",
   "./data/vocab.js",
   "./data/vocab-extra.js",
   "./data/vocab-more.js",

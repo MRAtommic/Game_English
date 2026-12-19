@@ -875,6 +875,17 @@
     applyTargetLanguageDatasets(state.targetLang || "en");
     initVocabFilter();
     applyTheme(state.theme || "light");
+    if (AUDIO) {
+      AUDIO.setSoundEnabled(state.soundEnabled);
+      AUDIO.setBaklaeVoiceEnabled(state.baklaeVoiceEnabled);
+      AUDIO.setPreferredThaiVoice(state.preferredThaiVoiceURI || "");
+      AUDIO.setVoiceGender(state.voiceGender || "female");
+      AUDIO.setSpeechSpeed(state.speechSpeed || "normal");
+    }
+    document.querySelectorAll("[data-voice-gender]").forEach(function (btn) {
+      btn.classList.toggle("is-active", btn.getAttribute("data-voice-gender") === (state.voiceGender || "female"));
+    });
+    renderThaiVoiceSelector();
     syncCharacterNameUI();
     syncLanguageUI(false);
     updateHud();
@@ -917,7 +928,13 @@
     if (CLOUD && CLOUD.isConfigured() && CLOUD.getCurrentUser()) {
       var localBests = MINIGAMES && typeof MINIGAMES.exportBests === "function" ? MINIGAMES.exportBests() : {};
       CLOUD.pullAndMerge(state, localBests).then(function (res) {
-        if (!res || (!res.synced && !res.hadCloudData)) return;
+        if (!res || (!res.synced && !res.hadCloudData)) {
+          if (isManualTrigger) {
+            var errTag = res && res.errorCode ? " (" + res.errorCode + ")" : "";
+            showToast("ซิงก์คลาวด์ไม่สำเร็จ" + errTag, "ตรวจสอบอินเทอร์เน็ต หรือกดออกจากระบบแล้วเข้าสู่ระบบ Google ใหม่อีกครั้งครับ", "info");
+          }
+          return;
+        }
         state = normalizeLoadedState(res.state);
         try {
           localStorage.setItem(getScopedStorageKey(accKey), JSON.stringify(state));
@@ -928,8 +945,14 @@
         refreshAllAfterStateSwap();
         if (res.synced && !res.writeFailed && (res.hadCloudData || isManualTrigger)) {
           showToast("ซิงก์ข้อมูลคลาวด์สำเร็จ!", "ความคืบหน้าและชุดแต่งตัวทั้งหมดตรงกับบัญชี Google ของคุณแล้ว", "trophy");
+        } else if (res.writeFailed && isManualTrigger) {
+          var wTag = res.errorCode ? " (" + res.errorCode + ")" : "";
+          showToast("ดึงข้อมูลได้แล้ว แต่บันทึกกลับคลาวด์ไม่สำเร็จ" + wTag, "ลองกดออกจากระบบแล้วล็อกอิน Google ใหม่อีกครั้งนะครับ", "info");
         }
       });
+    } else if (isManualTrigger && CLOUD && CLOUD.isConfigured()) {
+      showToast("เซสชัน Google หมดอายุ", "กำลังเปิดหน้าต่างยืนยันบัญชี Google เพื่อซิงก์คลาวด์ให้ใหม่ครับ", "info");
+      CLOUD.signInWithGooglePopup().catch(function () {});
     }
   }
 
@@ -2053,8 +2076,16 @@
       select.appendChild(opt);
     });
 
-    if (info.isNatural) {
-      hint.textContent = "กำลังใช้เสียงธรรมชาติ";
+    var wantMale = (state.voiceGender || "female") === "male";
+    var hasMaleThai = info.allVoices.some(function (v) {
+      var n = (v.name || "").toLowerCase();
+      return n.indexOf("niwat") !== -1 || n.indexOf("pattara") !== -1 || (n.indexOf("male") !== -1 && n.indexOf("female") === -1);
+    });
+    if (wantMale && !hasMaleThai) {
+      hint.textContent = "อุปกรณ์นี้ไม่มีเสียงชายไทยในระบบ ระบบจึงใช้เสียงชายในชุดเสียง + ปรับโทนทุ้มให้แทน (แนะนำ Edge เพื่อเสียงชาย Niwat แท้ 100%)";
+      hint.classList.remove("is-natural");
+    } else if (info.isNatural) {
+      hint.textContent = "กำลังใช้เสียงธรรมชาติ (" + info.name + ")";
       hint.classList.add("is-natural");
     } else {
       hint.textContent =
@@ -9513,6 +9544,9 @@
     renderLearningPath();
     renderVocabBook();
     bindEvents();
+    if (CLOUD && CLOUD.isConfigured() && CLOUD.getCurrentUser()) {
+      syncAccountState(false);
+    }
     startHeartRegenLoop();
     startBaklaeCompanionLoop();
     document.body.classList.add("is-learn-view");
