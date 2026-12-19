@@ -65,6 +65,7 @@
   var isTranslating = false;
   var pickSpanMode = false;
   var pickSpanStartIdx = -1;
+  var optionsOpen = false;
 
   // Live recording & recognition state
   var isMobileDevice = /Android|iPhone|iPad|iPod/i.test((typeof navigator !== "undefined" && navigator.userAgent) || "");
@@ -1563,24 +1564,31 @@
 
     var curLine = script.lines[curLineIdx];
     var isZh = script.lang === "zh";
+    var curBest = Number((script.lineBests && script.lineBests[curLineIdx]) || 0);
 
-    // Line jump pills (in line-by-line mode)
-    var pillsHtml = "";
-    if (practiceMode === "line") {
-      pillsHtml = '<div class="ms-line-pills">' + script.lines.map(function (ln, i) {
+    // Slim Story-style progress bars inside card (replaces bulky pill row!)
+    var stepBarsHtml = "";
+    if (practiceMode === "line" && script.lines.length > 1) {
+      stepBarsHtml = '<div class="ms-step-bars" role="tablist" aria-label="เลือกท่อน">' + script.lines.map(function (ln, i) {
         var b = Number((script.lineBests && script.lineBests[i]) || 0);
-        return '<button type="button" class="ms-line-pill ' + (i === curLineIdx ? "is-active" : "") + (b >= 80 ? " is-done" : "") + '" data-ms-jump="' + i + '">' +
-          'ท่อน ' + (i + 1) + (b > 0 ? ' · ' + b + '%' : '') +
-        '</button>';
+        return '<button type="button" class="ms-step-bar ' + (i === curLineIdx ? "is-active" : "") + (b >= 80 ? " is-done" : "") + '" data-ms-jump="' + i + '" title="ท่อนที่ ' + (i + 1) + (b > 0 ? ' (' + b + '%)' : '') + '" aria-label="ท่อนที่ ' + (i + 1) + '"></button>';
       }).join("") + '</div>';
     }
 
     var speakerSvg = '<svg class="ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+    var slidersSvg = '<svg class="ui-icon-xs" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>';
 
     // Script Display Area (honors Full / Hint / Blind + Thai reading & translation toggles + Tap & Press-Drag to Speak!)
     var scriptDisplayHtml = "";
     var curReadingTh = getLineThaiReading(curLine, script.lang);
     var curNoteTh = (curLine && curLine.noteTh) ? curLine.noteTh.trim() : "";
+
+    var pickBannerHtml = (pickSpanMode && memoryMode === "full")
+      ? '<div class="ms-pick-banner">' +
+          '<span>' + (pickSpanStartIdx >= 0 ? 'แตะคำสุดท้ายเพื่อฟังช่วงที่เลือก' : 'โหมดเลือกช่วงคำ: แตะคำเริ่มต้นก่อนเลย') + '</span>' +
+          '<button type="button" class="ms-pick-cancel" id="btnMsCancelPick">ปิด</button>' +
+        '</div>'
+      : '';
 
     var spanBarHtml = selectedSpan
       ? '<div class="ms-span-bar" id="msSpanBar">' +
@@ -1612,12 +1620,18 @@
       var lineContentHtml = memoryMode === "hint"
         ? escapeHtml(formatHintText(curLine.text, script.lang))
         : renderInteractiveWordsHtml(curLine.text, script.lang, 0);
+      var leftMeta =
+        '<div class="ms-line-meta-left">' +
+          (curLine.speaker ? '<span class="ms-speaker-tag">' + escapeHtml(curLine.speaker) + '</span>' : '') +
+          '<span class="ms-step-counter">ท่อน ' + (curLineIdx + 1) + '/' + script.lines.length + (curBest > 0 ? ' · ' + curBest + '%' : '') + '</span>' +
+        '</div>';
       scriptDisplayHtml =
         '<div class="ms-script-line-focus" id="msLineFocusBox">' +
           '<div class="ms-line-focus-head">' +
-            (curLine.speaker ? '<span class="ms-speaker-tag">' + escapeHtml(curLine.speaker) + '</span>' : '<span></span>') +
+            leftMeta +
             '<button type="button" class="ms-line-speak-btn" data-ms-speak-line="' + curLineIdx + '" title="กดเพื่อฟังทั้งประโยคนี้">' + speakerSvg + '<span>ฟังประโยค</span></button>' +
           '</div>' +
+          pickBannerHtml +
           '<div class="ms-main-text" id="msInteractiveScriptArea">' + lineContentHtml + '</div>' +
           wordCalloutHtml +
           spanBarHtml +
@@ -1636,6 +1650,7 @@
       var runningOffset = 0;
       var hasMissingTranslation = script.lines.some(function (l) { return l.text && !l.noteTh; });
       scriptDisplayHtml =
+        pickBannerHtml +
         wordCalloutHtml +
         spanBarHtml +
         '<div class="ms-full-script-list" id="msInteractiveScriptArea">' + script.lines.map(function (ln, idx) {
@@ -1661,11 +1676,7 @@
           : '');
     }
 
-    // Recording / Live Panel
-    var recBtnLabel = captureMode === "check"
-      ? "เริ่มพูด & ตรวจตรงตามบท"
-      : (captureMode === "audio" ? "เริ่มอัดเสียงไว้ฟังย้อนหลัง" : "เริ่มอัดเสียง & ตรวจตรงตามบท");
-
+    // Clean, unambiguous Action Panel — ZERO cryptic 3-tab mic selector!
     var recPanelHtml = "";
     if (isRecording) {
       recPanelHtml =
@@ -1685,23 +1696,19 @@
               '</div>'
             : '') +
           '<p class="ms-live-transcript" id="msLiveTranscript">' + (captureMode === "audio" ? "กำลังบันทึกเสียงพูดของคุณไว้ฟังย้อนหลัง..." : "กำลังฟังเสียงของคุณ... พูดตามบทได้เลยครับ") + '</p>' +
-          '<button type="button" class="btn btn-danger btn-block ms-stop-rec-btn" id="btnMsStopRec">' + (captureMode === "audio" ? "หยุดอัดเสียง &amp; ฟังเสียงที่อัด" : "หยุดพูด &amp; ดูผลวิเคราะห์เต็ม") + '</button>' +
+          '<button type="button" class="btn btn-danger btn-block ms-stop-rec-btn" id="btnMsStopRec">' + (captureMode === "audio" ? "หยุดอัด &amp; ฟังเสียงตัวเอง" : "หยุดพูด &amp; ตรวจความเป๊ะ") + '</button>' +
         '</div>';
     } else {
       recPanelHtml =
         '<div class="ms-controls-row">' +
           '<button type="button" class="btn btn-primary ms-rec-main-btn" id="btnMsStartRec">' +
             '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>' +
-            '<span>' + recBtnLabel + '</span>' +
+            '<span>' + (isMobileDevice ? "พูดตรวจตรงตามบท" : "อัดเสียง &amp; ตรวจตรงตามบท") + '</span>' +
           '</button>' +
-          '<button type="button" class="btn btn-outline ms-listen-btn" id="btnMsListenModel">ฟังต้นแบบ</button>' +
-          '<button type="button" class="btn btn-outline ms-rate-btn" id="btnMsToggleRate">' + (playbackRate < 0.9 ? "0.75x" : "1.0x") + '</button>' +
-        '</div>' +
-        '<div class="ms-capture-mode-bar">' +
-          '<div class="segmented-control ms-capture-seg" role="group" aria-label="เลือกโหมดไมโครโฟน">' +
-            '<button type="button" class="seg-btn ' + (captureMode === "both" ? "is-active" : "") + '" data-ms-cmode="both">ตรวจ + อัดฟัง</button>' +
-            '<button type="button" class="seg-btn ' + (captureMode === "check" ? "is-active" : "") + '" data-ms-cmode="check">ตรวจบท</button>' +
-            '<button type="button" class="seg-btn ' + (captureMode === "audio" ? "is-active" : "") + '" data-ms-cmode="audio">อัดฟัง</button>' +
+          '<div class="ms-sub-controls">' +
+            '<button type="button" class="btn btn-outline ms-sub-btn" id="btnMsRecordMemoOnly" title="อัดเสียงตัวเองเพื่อเปิดฟังย้อนหลัง">อัดฟังเสียง</button>' +
+            '<button type="button" class="btn btn-outline ms-sub-btn" id="btnMsListenModel">ฟังต้นแบบ</button>' +
+            '<button type="button" class="btn btn-outline ms-sub-btn ms-rate-btn" id="btnMsToggleRate">' + (playbackRate < 0.9 ? "0.75x" : "1.0x") + '</button>' +
           '</div>' +
         '</div>' +
         '<p class="ms-mic-warn" id="msMicWarn" hidden></p>';
@@ -1787,49 +1794,62 @@
         '</div>'
       : "";
 
+    var optionsPanelHtml = optionsOpen
+      ? '<div class="ms-options-panel" id="msOptionsPanel">' +
+          '<div class="ms-opt-row">' +
+            '<span>รูปแบบซ้อม</span>' +
+            '<div class="segmented-control ms-seg-compact" role="group">' +
+              '<button type="button" class="seg-btn ' + (practiceMode === "line" ? "is-active" : "") + '" data-ms-pmode="line">ทีละท่อน</button>' +
+              '<button type="button" class="seg-btn ' + (practiceMode === "full" ? "is-active" : "") + '" data-ms-pmode="full">ทั้งบท</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="ms-opt-row">' +
+            '<span>การแสดงบท</span>' +
+            '<div class="segmented-control ms-seg-compact" role="group">' +
+              '<button type="button" class="seg-btn ' + (memoryMode === "full" ? "is-active" : "") + '" data-ms-mmode="full">แสดง</button>' +
+              '<button type="button" class="seg-btn ' + (memoryMode === "hint" ? "is-active" : "") + '" data-ms-mmode="hint">ใบ้คำ</button>' +
+              '<button type="button" class="seg-btn ' + (memoryMode === "blind" ? "is-active" : "") + '" data-ms-mmode="blind">ซ่อน</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="ms-opt-switches">' +
+            '<button type="button" class="ms-toggle-chip ' + (showReadingTh ? "is-on" : "") + '" id="btnMsToggleReading"><span class="ms-tc-dot"></span><span>คำอ่านไทย</span></button>' +
+            '<button type="button" class="ms-toggle-chip ' + (showMeaningTh ? "is-on" : "") + '" id="btnMsToggleMeaning"><span class="ms-tc-dot"></span><span>แปลไทย</span></button>' +
+            (memoryMode === "full"
+              ? '<button type="button" class="ms-toggle-chip ' + (pickSpanMode ? "is-on" : "") + '" id="btnMsTogglePickSpan"><span class="ms-tc-dot"></span><span>เลือกช่วงคำ</span></button>'
+              : '') +
+          '</div>' +
+        '</div>'
+      : '';
+
     root.innerHTML =
       '<div class="studio-topbar">' +
         '<button type="button" class="btn btn-outline btn-xs" id="btnMsBackToHub">&lsaquo; คลังบท</button>' +
         '<strong class="studio-topbar-title">' + escapeHtml(script.title) + '</strong>' +
-        '<button type="button" class="btn btn-outline btn-xs" id="btnMsEditThis">แก้ไข</button>' +
-      '</div>' +
-      '<div class="ms-mode-bar">' +
-        '<div class="segmented-control ms-seg-compact" role="group" aria-label="โหมดการซ้อม">' +
-          '<button type="button" class="seg-btn ' + (practiceMode === "line" ? "is-active" : "") + '" data-ms-pmode="line">ทีละท่อน</button>' +
-          '<button type="button" class="seg-btn ' + (practiceMode === "full" ? "is-active" : "") + '" data-ms-pmode="full">ทั้งบท</button>' +
-        '</div>' +
-        '<div class="segmented-control ms-seg-compact" role="group" aria-label="โหมดท่องจำ">' +
-          '<button type="button" class="seg-btn ' + (memoryMode === "full" ? "is-active" : "") + '" data-ms-mmode="full">แสดง</button>' +
-          '<button type="button" class="seg-btn ' + (memoryMode === "hint" ? "is-active" : "") + '" data-ms-mmode="hint">ใบ้</button>' +
-          '<button type="button" class="seg-btn ' + (memoryMode === "blind" ? "is-active" : "") + '" data-ms-mmode="blind">ซ่อน</button>' +
+        '<div class="ms-topbar-right">' +
+          '<button type="button" class="btn btn-outline btn-xs ms-opt-trigger ' + (optionsOpen ? "is-active" : "") + '" id="btnMsToggleOptions" title="ตั้งค่าการแสดงผล">' + slidersSvg + '<span>ตัวเลือก</span></button>' +
+          '<button type="button" class="btn btn-outline btn-xs" id="btnMsEditThis">แก้ไข</button>' +
         '</div>' +
       '</div>' +
-      '<div class="ms-assist-toggles" role="group" aria-label="ตัวช่วย">' +
-        '<button type="button" class="ms-toggle-chip ' + (showReadingTh ? "is-on" : "") + '" id="btnMsToggleReading">' +
-          '<span class="ms-tc-dot" aria-hidden="true"></span>' +
-          '<span>คำอ่านไทย</span>' +
-        '</button>' +
-        '<button type="button" class="ms-toggle-chip ' + (showMeaningTh ? "is-on" : "") + '" id="btnMsToggleMeaning">' +
-          '<span class="ms-tc-dot" aria-hidden="true"></span>' +
-          '<span>แปลไทย</span>' +
-        '</button>' +
-        (memoryMode === "full"
-          ? '<button type="button" class="ms-toggle-chip ' + (pickSpanMode ? "is-on" : "") + '" id="btnMsTogglePickSpan">' +
-              '<span class="ms-tc-dot" aria-hidden="true"></span>' +
-              '<span>' + (pickSpanMode ? (pickSpanStartIdx >= 0 ? "แตะคำท้าย" : "แตะคำแรก") : "เลือกช่วงคำ") + '</span>' +
-            '</button>'
-          : '') +
-      '</div>' +
-      pillsHtml +
+      optionsPanelHtml +
       '<div class="ms-practice-card">' +
+        stepBarsHtml +
         scriptDisplayHtml +
         recPanelHtml +
       '</div>' +
       resultHtml +
       navFooterHtml;
 
-    if ($("btnMsBackToHub")) $("btnMsBackToHub").onclick = function () { stopAll(); renderHub(); };
-    if ($("btnMsEditThis")) $("btnMsEditThis").onclick = function () { stopAll(); openEditor(script.id); };
+    if ($("btnMsBackToHub")) $("btnMsBackToHub").onclick = function () { stopAll(); optionsOpen = false; renderHub(); };
+    if ($("btnMsEditThis")) $("btnMsEditThis").onclick = function () { stopAll(); optionsOpen = false; openEditor(script.id); };
+    if ($("btnMsToggleOptions")) $("btnMsToggleOptions").onclick = function () {
+      optionsOpen = !optionsOpen;
+      renderPractice(script);
+    };
+    if ($("btnMsCancelPick")) $("btnMsCancelPick").onclick = function () {
+      pickSpanMode = false;
+      pickSpanStartIdx = -1;
+      renderPractice(script);
+    };
 
     if ($("btnMsToggleReading")) $("btnMsToggleReading").onclick = function () {
       showReadingTh = !showReadingTh;
@@ -1929,7 +1949,14 @@
       startRecordingSession(script);
     };
 
-    if ($("btnMsStartRec")) $("btnMsStartRec").onclick = function () { startRecordingSession(script); };
+    if ($("btnMsStartRec")) $("btnMsStartRec").onclick = function () {
+      captureMode = isMobileDevice ? "check" : "both";
+      startRecordingSession(script);
+    };
+    if ($("btnMsRecordMemoOnly")) $("btnMsRecordMemoOnly").onclick = function () {
+      captureMode = "audio";
+      startRecordingSession(script);
+    };
     if ($("btnMsStopRec")) $("btnMsStopRec").onclick = function () { finishRecordingAndAnalyze(script, null); };
     if ($("btnMsListenModel")) $("btnMsListenModel").onclick = function () { playNativeModel(script); };
     if ($("btnMsToggleRate")) $("btnMsToggleRate").onclick = function () {

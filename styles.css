@@ -20064,6 +20064,161 @@ button,
 }
 
 /* =========================================================================
+   v135: Minimal Single-Card Studio Layout (Options Popover + Step Bars)
+   ========================================================================= */
+.ms-topbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ms-opt-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ms-opt-trigger.is-active {
+  background: rgba(15, 118, 110, 0.12);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.ms-options-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ms-opt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.ms-opt-switches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-light);
+}
+
+.ms-step-bars {
+  display: flex;
+  gap: 5px;
+  margin-bottom: -4px;
+}
+
+.ms-step-bar {
+  flex: 1;
+  height: 5px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--border-light);
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.14s ease;
+}
+
+.ms-step-bar.is-done {
+  background: rgba(15, 118, 110, 0.42);
+}
+
+.ms-step-bar.is-active {
+  background: var(--green);
+  transform: scaleY(1.25);
+}
+
+.ms-line-meta-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ms-step-counter {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.ms-pick-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(15, 118, 110, 0.09);
+  color: var(--green);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.ms-pick-cancel {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ms-controls-row {
+  display: flex !important;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ms-rec-main-btn {
+  width: 100%;
+}
+
+.ms-sub-controls {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+}
+
+.ms-sub-btn {
+  justify-content: center;
+  font-size: 0.84rem;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+[data-theme="dark"] .ms-opt-trigger.is-active,
+[data-theme="dark"] .ms-pick-banner {
+  background: rgba(45, 212, 191, 0.14);
+  border-color: #2DD4BF;
+  color: #5EEAD4;
+}
+
+[data-theme="dark"] .ms-step-bar.is-done {
+  background: rgba(45, 212, 191, 0.4);
+}
+
+[data-theme="dark"] .ms-step-bar.is-active {
+  background: #2DD4BF;
+}
+
+/* =========================================================================
    v134: Baklae Red Carpet Fashion Runway Showcase (Outfit Purchase FX)
    ========================================================================= */
 .bfx-runway-wrap {
