@@ -63,6 +63,8 @@
   var selectedSpan = null; // { start, end, text, readingTh }
   var tappedWordInfo = null; // { word, readingTh, meaningTh }
   var isTranslating = false;
+  var pickSpanMode = false;
+  var pickSpanStartIdx = -1;
 
   // Live recording & recognition state
   var isMobileDevice = /Android|iPhone|iPad|iPod/i.test((typeof navigator !== "undefined" && navigator.userAgent) || "");
@@ -1582,14 +1584,10 @@
 
     var spanBarHtml = selectedSpan
       ? '<div class="ms-span-bar" id="msSpanBar">' +
-          '<div class="ms-span-copy">' +
-            '<span class="ms-span-badge">ช่วงที่เลือก (' + selectedSpan.count + ' คำ)</span>' +
-            '<strong class="ms-span-text">' + escapeHtml(selectedSpan.text) + '</strong>' +
-            (showReadingTh && selectedSpan.readingTh ? '<span class="ms-span-reading">' + escapeHtml(selectedSpan.readingTh) + '</span>' : '') +
-          '</div>' +
+          '<span class="ms-span-badge">เลือกไว้ ' + selectedSpan.count + ' คำ</span>' +
           '<div class="ms-span-actions">' +
             '<button type="button" class="btn btn-primary btn-xs" id="btnMsReplaySpan">ฟังช่วงนี้</button>' +
-            '<button type="button" class="btn btn-outline btn-xs" id="btnMsClearSpan">ล้าง</button>' +
+            '<button type="button" class="btn btn-ghost btn-xs" id="btnMsClearSpan" aria-label="ล้างช่วงที่เลือก">&times;</button>' +
           '</div>' +
         '</div>'
       : '<div class="ms-span-bar" id="msSpanBar" hidden></div>';
@@ -1605,10 +1603,10 @@
     if (memoryMode === "blind") {
       scriptDisplayHtml =
         '<div class="ms-blind-box">' +
-          '<strong>โหมดท่องปากเปล่า (ซ่อนบท)</strong>' +
-          '<p class="muted">กดพูดจากความจำได้เลย พูดจบระบบจะเฉลยเทียบคำต่อคำให้ทันที</p>' +
-          (practiceMode === "line" && showReadingTh && curReadingTh ? '<div class="ms-reading-cue"><span>คำอ่านไทย:</span> ' + escapeHtml(curReadingTh) + '</div>' : '') +
-          (practiceMode === "line" && showMeaningTh && curNoteTh ? '<div class="ms-note-cue"><span>แปลไทย:</span> ' + escapeHtml(curNoteTh) + '</div>' : '') +
+          '<strong>โหมดซ่อนบท (ท่องปากเปล่า)</strong>' +
+          '<p class="muted">กดพูดจากความจำได้เลย พูดจบระบบจะเฉลยเทียบคำต่อคำ</p>' +
+          (practiceMode === "line" && showReadingTh && curReadingTh ? '<p class="ms-reading-line">' + escapeHtml(curReadingTh) + '</p>' : '') +
+          (practiceMode === "line" && showMeaningTh && curNoteTh ? '<p class="ms-meaning-line">' + escapeHtml(curNoteTh) + '</p>' : '') +
         '</div>';
     } else if (practiceMode === "line") {
       var lineContentHtml = memoryMode === "hint"
@@ -1617,27 +1615,27 @@
       scriptDisplayHtml =
         '<div class="ms-script-line-focus" id="msLineFocusBox">' +
           '<div class="ms-line-focus-head">' +
-            (curLine.speaker ? '<span class="ms-speaker-tag">' + escapeHtml(curLine.speaker) + '</span>' : '<span class="ms-tap-hint-pill">แตะคำ หรือ กดค้างลากคลุมเพื่อฟัง</span>') +
-            '<button type="button" class="ms-line-speak-btn" data-ms-speak-line="' + curLineIdx + '" title="กดเพื่อฟังทั้งประโยคนี้">' + speakerSvg + '<span>ฟังทั้งประโยค</span></button>' +
+            (curLine.speaker ? '<span class="ms-speaker-tag">' + escapeHtml(curLine.speaker) + '</span>' : '<span></span>') +
+            '<button type="button" class="ms-line-speak-btn" data-ms-speak-line="' + curLineIdx + '" title="กดเพื่อฟังทั้งประโยคนี้">' + speakerSvg + '<span>ฟังประโยค</span></button>' +
           '</div>' +
           '<div class="ms-main-text" id="msInteractiveScriptArea">' + lineContentHtml + '</div>' +
-          (memoryMode === "full" ? '<div class="ms-tap-subhint">แตะคำเพื่อฟังทีละคำ · กดค้างคำแรกแล้วลากไปถึงคำสุดท้ายเพื่อฟังเฉพาะช่วงนั้น</div>' : '') +
           wordCalloutHtml +
           spanBarHtml +
-          (showReadingTh && curReadingTh
-            ? '<div class="ms-reading-cue"><span class="ms-cue-tag">คำอ่านไทย</span><span>' + escapeHtml(curReadingTh) + '</span></div>'
-            : '') +
-          (showMeaningTh
-            ? (curNoteTh
-                ? '<div class="ms-note-cue"><span class="ms-cue-tag is-mean">แปลไทย</span><span>' + escapeHtml(curNoteTh) + '</span></div>'
-                : '<div class="ms-note-cue is-empty"><span class="ms-cue-tag is-mean">แปลไทย</span><button type="button" class="btn btn-outline btn-xs" id="btnMsTranslateLine"' + (isTranslating ? ' disabled' : '') + '>' + (isTranslating ? 'กำลังแปลไทย...' : 'แปลประโยคนี้เป็นไทยอัตโนมัติ') + '</button></div>')
+          ((showReadingTh && curReadingTh) || showMeaningTh
+            ? '<div class="ms-assist-lines">' +
+                (showReadingTh && curReadingTh ? '<p class="ms-reading-line">' + escapeHtml(curReadingTh) + '</p>' : '') +
+                (showMeaningTh
+                  ? (curNoteTh
+                      ? '<p class="ms-meaning-line">' + escapeHtml(curNoteTh) + '</p>'
+                      : '<button type="button" class="ms-inline-tr-btn" id="btnMsTranslateLine"' + (isTranslating ? ' disabled' : '') + '>' + (isTranslating ? 'กำลังแปลไทย...' : '+ แปลไทยอัตโนมัติ') + '</button>')
+                  : '') +
+              '</div>'
             : '') +
         '</div>';
     } else {
       var runningOffset = 0;
       var hasMissingTranslation = script.lines.some(function (l) { return l.text && !l.noteTh; });
       scriptDisplayHtml =
-        '<div class="ms-tap-subhint ms-full-tap-hint">แตะคำเพื่อฟัง · กดค้างคำเริ่มต้นแล้วลากข้ามคำเพื่อฟังช่วงนั้น · กดลำโพงเพื่อฟังทั้งบรรทัด</div>' +
         wordCalloutHtml +
         spanBarHtml +
         '<div class="ms-full-script-list" id="msInteractiveScriptArea">' + script.lines.map(function (ln, idx) {
@@ -1659,7 +1657,7 @@
           '</div>';
         }).join("") + '</div>' +
         (showMeaningTh && hasMissingTranslation
-          ? '<div class="ms-translate-all-row"><button type="button" class="btn btn-outline btn-xs" id="btnMsTranslateAll"' + (isTranslating ? ' disabled' : '') + '>' + (isTranslating ? 'กำลังแปลไทยทั้งบท...' : 'แปลไทยทั้งบทอัตโนมัติ') + '</button></div>'
+          ? '<div class="ms-translate-all-row"><button type="button" class="ms-inline-tr-btn" id="btnMsTranslateAll"' + (isTranslating ? ' disabled' : '') + '>' + (isTranslating ? 'กำลังแปลไทยทั้งบท...' : '+ แปลไทยทั้งบทอัตโนมัติ') + '</button></div>'
           : '');
     }
 
@@ -1691,21 +1689,20 @@
         '</div>';
     } else {
       recPanelHtml =
-        '<div class="ms-capture-mode-bar">' +
-          '<span class="ms-capture-label">โหมดไมค์:</span>' +
-          '<div class="segmented-control ms-capture-seg" role="group" aria-label="เลือกโหมดไมโครโฟน">' +
-            '<button type="button" class="seg-btn ' + (captureMode === "both" ? "is-active" : "") + '" data-ms-cmode="both">ตรวจบท + อัดฟัง</button>' +
-            '<button type="button" class="seg-btn ' + (captureMode === "check" ? "is-active" : "") + '" data-ms-cmode="check">ตรวจบท (ไม่ชนไมค์)</button>' +
-            '<button type="button" class="seg-btn ' + (captureMode === "audio" ? "is-active" : "") + '" data-ms-cmode="audio">อัดฟังอย่างเดียว</button>' +
-          '</div>' +
-        '</div>' +
         '<div class="ms-controls-row">' +
           '<button type="button" class="btn btn-primary ms-rec-main-btn" id="btnMsStartRec">' +
             '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>' +
             '<span>' + recBtnLabel + '</span>' +
           '</button>' +
           '<button type="button" class="btn btn-outline ms-listen-btn" id="btnMsListenModel">ฟังต้นแบบ</button>' +
-          '<button type="button" class="btn btn-outline ms-rate-btn" id="btnMsToggleRate">' + (playbackRate < 0.9 ? "ช้า 0.75x" : "ปกติ 1.0x") + '</button>' +
+          '<button type="button" class="btn btn-outline ms-rate-btn" id="btnMsToggleRate">' + (playbackRate < 0.9 ? "0.75x" : "1.0x") + '</button>' +
+        '</div>' +
+        '<div class="ms-capture-mode-bar">' +
+          '<div class="segmented-control ms-capture-seg" role="group" aria-label="เลือกโหมดไมโครโฟน">' +
+            '<button type="button" class="seg-btn ' + (captureMode === "both" ? "is-active" : "") + '" data-ms-cmode="both">ตรวจ + อัดฟัง</button>' +
+            '<button type="button" class="seg-btn ' + (captureMode === "check" ? "is-active" : "") + '" data-ms-cmode="check">ตรวจบท</button>' +
+            '<button type="button" class="seg-btn ' + (captureMode === "audio" ? "is-active" : "") + '" data-ms-cmode="audio">อัดฟัง</button>' +
+          '</div>' +
         '</div>' +
         '<p class="ms-mic-warn" id="msMicWarn" hidden></p>';
     }
@@ -1768,19 +1765,15 @@
         } else if (errCode === "network") {
           reasonTxt = "บริการถอดเสียงของเบราว์เซอร์เชื่อมต่ออินเทอร์เน็ตไม่ได้ กรุณาเช็กเน็ตหรือลองเปิดใน Google Chrome ครับ";
         } else if (errCode === "unsupported") {
-          reasonTxt = "เบราว์เซอร์นี้ยังไม่รองรับระบบถอดเสียงอัตโนมัติ แนะนำเปิดผ่าน Google Chrome (หรือพิมพ์ข้อความที่พูดด้านล่างเพื่อตรวจเทียบได้ครับ)";
+          reasonTxt = "เบราว์เซอร์นี้ยังไม่รองรับระบบถอดเสียงอัตโนมัติ แนะนำเปิดผ่าน Google Chrome ครับ";
         }
         analysisBodyHtml =
           '<div class="ms-no-speech-box">' +
             '<strong>ระบบถอดเสียงไม่ได้ยินคำพูดชัดเจน' + (errCode ? ' (' + escapeHtml(errCode) + ')' : '') + '</strong>' +
             '<p class="muted">' + reasonTxt + '</p>' +
             (lastAnalysis.captureMode === "both"
-              ? '<button type="button" class="btn btn-primary btn-sm" id="btnMsRetryCheckOnly">สลับเป็น "ตรวจบท (ไม่ชนไมค์)" แล้วลองพูดใหม่</button>'
+              ? '<button type="button" class="btn btn-primary btn-sm" id="btnMsRetryCheckOnly">สลับเป็นโหมด "ตรวจบท" แล้วลองพูดใหม่</button>'
               : '') +
-            '<div class="ms-manual-check-row">' +
-              '<input type="text" id="msManualTranscript" placeholder="หรือพิมพ์ข้อความที่พูดเพื่อตรวจเทียบ..." />' +
-              '<button type="button" class="btn btn-outline btn-xs" id="btnMsManualCheck">ตรวจเทียบ</button>' +
-            '</div>' +
           '</div>';
       }
 
@@ -1801,25 +1794,31 @@
         '<button type="button" class="btn btn-outline btn-xs" id="btnMsEditThis">แก้ไข</button>' +
       '</div>' +
       '<div class="ms-mode-bar">' +
-        '<div class="segmented-control" role="group" aria-label="โหมดการซ้อม">' +
-          '<button type="button" class="seg-btn ' + (practiceMode === "line" ? "is-active" : "") + '" data-ms-pmode="line">ทีละท่อน (' + script.lines.length + ')</button>' +
-          '<button type="button" class="seg-btn ' + (practiceMode === "full" ? "is-active" : "") + '" data-ms-pmode="full">พูดรวดเดียวทั้งบท</button>' +
+        '<div class="segmented-control ms-seg-compact" role="group" aria-label="โหมดการซ้อม">' +
+          '<button type="button" class="seg-btn ' + (practiceMode === "line" ? "is-active" : "") + '" data-ms-pmode="line">ทีละท่อน</button>' +
+          '<button type="button" class="seg-btn ' + (practiceMode === "full" ? "is-active" : "") + '" data-ms-pmode="full">ทั้งบท</button>' +
         '</div>' +
-        '<div class="segmented-control" role="group" aria-label="โหมดท่องจำ">' +
-          '<button type="button" class="seg-btn ' + (memoryMode === "full" ? "is-active" : "") + '" data-ms-mmode="full">แสดงบท</button>' +
-          '<button type="button" class="seg-btn ' + (memoryMode === "hint" ? "is-active" : "") + '" data-ms-mmode="hint">ใบ้คำแรก</button>' +
-          '<button type="button" class="seg-btn ' + (memoryMode === "blind" ? "is-active" : "") + '" data-ms-mmode="blind">ซ่อนบท</button>' +
+        '<div class="segmented-control ms-seg-compact" role="group" aria-label="โหมดท่องจำ">' +
+          '<button type="button" class="seg-btn ' + (memoryMode === "full" ? "is-active" : "") + '" data-ms-mmode="full">แสดง</button>' +
+          '<button type="button" class="seg-btn ' + (memoryMode === "hint" ? "is-active" : "") + '" data-ms-mmode="hint">ใบ้</button>' +
+          '<button type="button" class="seg-btn ' + (memoryMode === "blind" ? "is-active" : "") + '" data-ms-mmode="blind">ซ่อน</button>' +
         '</div>' +
       '</div>' +
-      '<div class="ms-assist-toggles" role="group" aria-label="เปิดหรือปิดคำอ่านไทยและคำแปลไทย">' +
+      '<div class="ms-assist-toggles" role="group" aria-label="ตัวช่วย">' +
         '<button type="button" class="ms-toggle-chip ' + (showReadingTh ? "is-on" : "") + '" id="btnMsToggleReading">' +
           '<span class="ms-tc-dot" aria-hidden="true"></span>' +
-          '<span>คำอ่านไทย: ' + (showReadingTh ? "เปิด" : "ปิด") + '</span>' +
+          '<span>คำอ่านไทย</span>' +
         '</button>' +
         '<button type="button" class="ms-toggle-chip ' + (showMeaningTh ? "is-on" : "") + '" id="btnMsToggleMeaning">' +
           '<span class="ms-tc-dot" aria-hidden="true"></span>' +
-          '<span>แปลไทย: ' + (showMeaningTh ? "เปิด" : "ปิด") + '</span>' +
+          '<span>แปลไทย</span>' +
         '</button>' +
+        (memoryMode === "full"
+          ? '<button type="button" class="ms-toggle-chip ' + (pickSpanMode ? "is-on" : "") + '" id="btnMsTogglePickSpan">' +
+              '<span class="ms-tc-dot" aria-hidden="true"></span>' +
+              '<span>' + (pickSpanMode ? (pickSpanStartIdx >= 0 ? "แตะคำท้าย" : "แตะคำแรก") : "เลือกช่วงคำ") + '</span>' +
+            '</button>'
+          : '') +
       '</div>' +
       pillsHtml +
       '<div class="ms-practice-card">' +
@@ -1840,6 +1839,12 @@
     if ($("btnMsToggleMeaning")) $("btnMsToggleMeaning").onclick = function () {
       showMeaningTh = !showMeaningTh;
       saveDisplayPrefs();
+      renderPractice(script);
+    };
+    if ($("btnMsTogglePickSpan")) $("btnMsTogglePickSpan").onclick = function () {
+      pickSpanMode = !pickSpanMode;
+      pickSpanStartIdx = -1;
+      if (!pickSpanMode) selectedSpan = null;
       renderPractice(script);
     };
 
@@ -1965,14 +1970,10 @@
       }
       bar.hidden = false;
       bar.innerHTML =
-        '<div class="ms-span-copy">' +
-          '<span class="ms-span-badge">ช่วงที่เลือก (' + spanObj.count + ' คำ)</span>' +
-          '<strong class="ms-span-text">' + escapeHtml(spanObj.text) + '</strong>' +
-          (showReadingTh && spanObj.readingTh ? '<span class="ms-span-reading">' + escapeHtml(spanObj.readingTh) + '</span>' : '') +
-        '</div>' +
+        '<span class="ms-span-badge">เลือกไว้ ' + spanObj.count + ' คำ</span>' +
         '<div class="ms-span-actions">' +
           '<button type="button" class="btn btn-primary btn-xs" id="btnMsReplaySpan">ฟังช่วงนี้</button>' +
-          '<button type="button" class="btn btn-outline btn-xs" id="btnMsClearSpan">ล้าง</button>' +
+          '<button type="button" class="btn btn-ghost btn-xs" id="btnMsClearSpan" aria-label="ล้างช่วงที่เลือก">&times;</button>' +
         '</div>';
       if ($("btnMsReplaySpan")) $("btnMsReplaySpan").onclick = function () {
         speakSingleUnit(spanObj.text, script.lang, playbackRate < 0.9);
@@ -2004,96 +2005,94 @@
       updateSpanBarDom(selectedSpan);
     }
 
-    // Unified Tap-Word + Press-Hold-Drag Range Selection (Desktop Mouse & Mobile Touch!)
+    // Unified Tap-Word + Mobile Touch Press-Hold-Drag + Desktop Mouse Drag + 2-Tap Pick Mode!
     var interactiveArea = $("msInteractiveScriptArea");
     if (interactiveArea && memoryMode === "full") {
       var dragStartIdx = -1;
       var dragCurIdx = -1;
       var dragStartX = 0;
       var dragStartY = 0;
-      var dragPointerType = "mouse";
       var isRangeSelecting = false;
       var holdTimer = 0;
       var dragMovedEnough = false;
+      var lastTouchEndMs = 0;
 
       function clearHoldTimer() {
         if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; }
       }
 
+      // Finds the word directly under (x, y) OR nearest word within 18px (handles gaps between words/lines!)
       function getWordElAtPoint(x, y) {
         var el = document.elementFromPoint(x, y);
-        return el && el.closest ? el.closest(".ms-tap-word[data-ms-widx]") : null;
+        var hit = el && el.closest ? el.closest(".ms-tap-word[data-ms-widx]") : null;
+        if (hit) return hit;
+        var all = interactiveArea.querySelectorAll(".ms-tap-word[data-ms-widx]");
+        var best = null;
+        var bestDist = 22;
+        for (var i = 0; i < all.length; i++) {
+          var rc = all[i].getBoundingClientRect();
+          var cx = Math.max(rc.left, Math.min(x, rc.right));
+          var cy = Math.max(rc.top, Math.min(y, rc.bottom));
+          var d = Math.hypot(x - cx, y - cy);
+          if (d < bestDist) {
+            bestDist = d;
+            best = all[i];
+          }
+        }
+        return best;
       }
 
-      function onDocPointerMove(ev) {
-        if (dragStartIdx < 0) return;
-        var dx = Math.abs(ev.clientX - dragStartX);
-        var dy = Math.abs(ev.clientY - dragStartY);
+      function updateSelectionRange(startI, endI, liveHint) {
+        var lo = Math.min(startI, endI);
+        var hi = Math.max(startI, endI);
+        var picked = applySpanHighlight(lo, hi);
+        var joined = picked.join(isZh ? "" : " ");
+        selectedSpan = {
+          start: lo,
+          end: hi,
+          count: picked.length,
+          text: joined,
+          readingTh: autoGenerateThaiReading(joined, script.lang)
+        };
+        tappedWordInfo = null;
+        updateWordCalloutDom(null);
+        updateSpanBarDom(selectedSpan);
+        if (liveHint) {
+          var badge = $("msSpanBar") && $("msSpanBar").querySelector(".ms-span-badge");
+          if (badge) badge.textContent = liveHint;
+        }
+      }
 
-        // On touch: if user scrolls vertically before holding 220ms, cancel range gesture so scroll feels natural!
-        if (dragPointerType === "touch" && !isRangeSelecting) {
-          if (dy > 12 && dy > dx) {
-            clearHoldTimer();
-            dragStartIdx = -1;
-            detachDragListeners();
+      function handleSingleWordTap(wIdx) {
+        // If user enabled 2-tap "เลือกช่วงคำ" mode: 1st tap sets start, 2nd tap sets end & reads span!
+        if (pickSpanMode) {
+          if (pickSpanStartIdx < 0) {
+            pickSpanStartIdx = wIdx;
+            updateSelectionRange(wIdx, wIdx, "เลือกคำเริ่มต้นแล้ว — แตะคำสุดท้ายได้เลย!");
+            var chip = $("btnMsTogglePickSpan");
+            if (chip) {
+              var sp = chip.querySelector("span:last-child");
+              if (sp) sp.textContent = "แตะคำสุดท้ายเลย!";
+            }
             return;
           }
-          // Horizontal drag across words also enters range selection smoothly
-          if (dx > 16) {
-            clearHoldTimer();
-            isRangeSelecting = true;
+          var s0 = pickSpanStartIdx;
+          pickSpanStartIdx = -1;
+          pickSpanMode = false;
+          updateSelectionRange(s0, wIdx, null);
+          var chip2 = $("btnMsTogglePickSpan");
+          if (chip2) {
+            chip2.classList.remove("is-on");
+            var sp2 = chip2.querySelector("span:last-child");
+            if (sp2) sp2.textContent = "เลือกช่วงคำ";
           }
-        }
-
-        var overEl = getWordElAtPoint(ev.clientX, ev.clientY);
-        if (!overEl) return;
-        var overIdx = Number(overEl.getAttribute("data-ms-widx"));
-        if (overIdx !== dragStartIdx) {
-          dragMovedEnough = true;
-          isRangeSelecting = true;
-          clearHoldTimer();
-        }
-        if (isRangeSelecting) {
-          if (ev.cancelable) ev.preventDefault();
-          dragCurIdx = overIdx;
-          var lo = Math.min(dragStartIdx, dragCurIdx);
-          var hi = Math.max(dragStartIdx, dragCurIdx);
-          var picked = applySpanHighlight(lo, hi);
-          var joined = picked.join(isZh ? "" : " ");
-          selectedSpan = {
-            start: lo,
-            end: hi,
-            count: picked.length,
-            text: joined,
-            readingTh: autoGenerateThaiReading(joined, script.lang)
-          };
-          tappedWordInfo = null;
-          updateWordCalloutDom(null);
-          updateSpanBarDom(selectedSpan);
-        }
-      }
-
-      function onDocPointerUp() {
-        clearHoldTimer();
-        var sIdx = dragStartIdx;
-        var eIdx = dragCurIdx;
-        var wasRange = isRangeSelecting && (eIdx !== sIdx || dragMovedEnough);
-        dragStartIdx = -1;
-        dragCurIdx = -1;
-        isRangeSelecting = false;
-        dragMovedEnough = false;
-        detachDragListeners();
-
-        if (sIdx < 0) return;
-
-        if (wasRange && selectedSpan && selectedSpan.text) {
-          // Immediately speak the exact dragged range!
-          speakSingleUnit(selectedSpan.text, script.lang, playbackRate < 0.9);
+          if (selectedSpan && selectedSpan.text) {
+            speakSingleUnit(selectedSpan.text, script.lang, playbackRate < 0.9);
+          }
           return;
         }
 
-        // Otherwise: crisp single-word tap!
-        var singleBtn = root.querySelector('.ms-tap-word[data-ms-widx="' + sIdx + '"]');
+        var singleBtn = root.querySelector('.ms-tap-word[data-ms-widx="' + wIdx + '"]');
         if (!singleBtn) return;
         var word = singleBtn.getAttribute("data-ms-tap-word");
         if (!word) return;
@@ -2112,46 +2111,146 @@
         speakSingleUnit(word, script.lang, playbackRate < 0.9);
       }
 
-      function detachDragListeners() {
-        window.removeEventListener("pointermove", onDocPointerMove);
-        window.removeEventListener("pointerup", onDocPointerUp);
-        window.removeEventListener("pointercancel", onDocPointerUp);
+      // ---- 1) NATIVE MOBILE TOUCH HANDLERS (100% reliable on Android Chrome & iOS Safari!) ----
+      interactiveArea.addEventListener("touchstart", function (ev) {
+        if (!ev.touches || ev.touches.length !== 1) return;
+        var t = ev.touches[0];
+        var targetWord = ev.target && ev.target.closest ? ev.target.closest(".ms-tap-word[data-ms-widx]") : null;
+        if (!targetWord) return;
+
+        dragStartIdx = Number(targetWord.getAttribute("data-ms-widx"));
+        dragCurIdx = dragStartIdx;
+        dragStartX = t.clientX;
+        dragStartY = t.clientY;
+        isRangeSelecting = false;
+        dragMovedEnough = false;
+        clearHoldTimer();
+
+        if (!pickSpanMode) {
+          holdTimer = setTimeout(function () {
+            if (dragStartIdx < 0) return;
+            isRangeSelecting = true;
+            if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) {} }
+            updateSelectionRange(dragStartIdx, dragStartIdx, "กำลังเลือกช่วงคำ — ลากนิ้วไปถึงคำสุดท้ายแล้วปล่อย");
+          }, 180);
+        }
+      }, { passive: true });
+
+      interactiveArea.addEventListener("touchmove", function (ev) {
+        if (dragStartIdx < 0 || !ev.touches || !ev.touches.length) return;
+        var t = ev.touches[0];
+        var dx = Math.abs(t.clientX - dragStartX);
+        var dy = Math.abs(t.clientY - dragStartY);
+
+        if (!isRangeSelecting) {
+          // If user drags horizontally across words, immediately enter range selection!
+          if (!pickSpanMode && dx > 12 && dx >= dy) {
+            clearHoldTimer();
+            isRangeSelecting = true;
+            dragMovedEnough = true;
+          } else if (dy > 14 && dy > dx) {
+            // Genuine vertical scroll -> cancel hold so scrolling feels natural
+            clearHoldTimer();
+            dragStartIdx = -1;
+            return;
+          } else {
+            return;
+          }
+        }
+
+        // Range selection is ACTIVE -> lock out browser scroll completely!
+        if (ev.cancelable) ev.preventDefault();
+        var overEl = getWordElAtPoint(t.clientX, t.clientY);
+        if (!overEl) return;
+        var overIdx = Number(overEl.getAttribute("data-ms-widx"));
+        if (overIdx !== dragStartIdx) dragMovedEnough = true;
+        if (overIdx !== dragCurIdx || dragMovedEnough) {
+          dragCurIdx = overIdx;
+          updateSelectionRange(dragStartIdx, dragCurIdx, "กำลังเลือก (" + (Math.abs(dragCurIdx - dragStartIdx) + 1) + " คำ) — ปล่อยนิ้วเพื่อฟัง");
+        }
+      }, { passive: false });
+
+      function finishTouchGesture() {
+        lastTouchEndMs = Date.now();
+        clearHoldTimer();
+        var sIdx = dragStartIdx;
+        var eIdx = dragCurIdx;
+        var wasRange = isRangeSelecting;
+        var moved = dragMovedEnough;
+        dragStartIdx = -1;
+        dragCurIdx = -1;
+        isRangeSelecting = false;
+        dragMovedEnough = false;
+        if (sIdx < 0) return;
+
+        if (wasRange && (eIdx !== sIdx || moved) && selectedSpan && selectedSpan.text) {
+          updateSelectionRange(sIdx, eIdx, null);
+          speakSingleUnit(selectedSpan.text, script.lang, playbackRate < 0.9);
+          return;
+        }
+        handleSingleWordTap(sIdx);
       }
 
-      interactiveArea.addEventListener("pointerdown", function (ev) {
-        if (ev.button && ev.button !== 0) return;
+      interactiveArea.addEventListener("touchend", function () {
+        if (dragStartIdx < 0) return;
+        finishTouchGesture();
+      });
+      interactiveArea.addEventListener("touchcancel", function () {
+        clearHoldTimer();
+        dragStartIdx = -1;
+        dragCurIdx = -1;
+        isRangeSelecting = false;
+        dragMovedEnough = false;
+      });
+
+      // ---- 2) DESKTOP MOUSE HANDLERS (click 1 word OR click-drag across words) ----
+      function onMouseMove(ev) {
+        if (dragStartIdx < 0) return;
+        var overEl = getWordElAtPoint(ev.clientX, ev.clientY);
+        if (!overEl) return;
+        var overIdx = Number(overEl.getAttribute("data-ms-widx"));
+        if (overIdx !== dragStartIdx) {
+          dragMovedEnough = true;
+          isRangeSelecting = true;
+        }
+        if (isRangeSelecting) {
+          dragCurIdx = overIdx;
+          updateSelectionRange(dragStartIdx, dragCurIdx, null);
+        }
+      }
+
+      function onMouseUp() {
+        window.removeEventListener("mousemove", onMouseMove);
+        window.removeEventListener("mouseup", onMouseUp);
+        var sIdx = dragStartIdx;
+        var eIdx = dragCurIdx;
+        var wasRange = isRangeSelecting && (eIdx !== sIdx || dragMovedEnough);
+        dragStartIdx = -1;
+        dragCurIdx = -1;
+        isRangeSelecting = false;
+        dragMovedEnough = false;
+        if (sIdx < 0) return;
+
+        if (wasRange && selectedSpan && selectedSpan.text) {
+          speakSingleUnit(selectedSpan.text, script.lang, playbackRate < 0.9);
+          return;
+        }
+        handleSingleWordTap(sIdx);
+      }
+
+      interactiveArea.addEventListener("mousedown", function (ev) {
+        if (Date.now() - lastTouchEndMs < 550) return; // ignore emulated mouse events after touch
+        if (ev.button !== 0) return;
         var targetWord = ev.target && ev.target.closest ? ev.target.closest(".ms-tap-word[data-ms-widx]") : null;
         if (!targetWord) return;
         dragStartIdx = Number(targetWord.getAttribute("data-ms-widx"));
         dragCurIdx = dragStartIdx;
         dragStartX = ev.clientX;
         dragStartY = ev.clientY;
-        dragPointerType = ev.pointerType || "mouse";
         isRangeSelecting = false;
         dragMovedEnough = false;
-        clearHoldTimer();
-
-        if (dragPointerType === "touch") {
-          holdTimer = setTimeout(function () {
-            if (dragStartIdx < 0) return;
-            isRangeSelecting = true;
-            if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
-            var picked = applySpanHighlight(dragStartIdx, dragStartIdx);
-            var joined = picked.join(isZh ? "" : " ");
-            selectedSpan = {
-              start: dragStartIdx,
-              end: dragStartIdx,
-              count: picked.length,
-              text: joined,
-              readingTh: autoGenerateThaiReading(joined, script.lang)
-            };
-            updateSpanBarDom(selectedSpan);
-          }, 220);
-        }
-
-        window.addEventListener("pointermove", onDocPointerMove, { passive: false });
-        window.addEventListener("pointerup", onDocPointerUp);
-        window.addEventListener("pointercancel", onDocPointerUp);
+        window.addEventListener("mousemove", onMouseMove);
+        window.addEventListener("mouseup", onMouseUp);
       });
 
       // Prevent native iOS/Android context menu on long-press of script words
@@ -2166,11 +2265,7 @@
         btn.onkeydown = function (ev) {
           if (ev.key === "Enter" || ev.key === " ") {
             ev.preventDefault();
-            var w = btn.getAttribute("data-ms-tap-word");
-            var wInfo = lookupWordInfo(w, script.lang);
-            tappedWordInfo = { word: btn.textContent.trim(), readingTh: wInfo.readingTh, meaningTh: wInfo.meaningTh };
-            updateWordCalloutDom(tappedWordInfo);
-            speakSingleUnit(w, script.lang, playbackRate < 0.9);
+            handleSingleWordTap(Number(btn.getAttribute("data-ms-widx")));
           }
         };
       });

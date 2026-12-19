@@ -69,6 +69,12 @@
       north: ["เก่งแต๊ๆ! ผ่านด่านแล้วเน้อ!", "ฉลองใหญ่เลยเจ้า!"],
       south: ["หรอยแรง! ผ่านด่านแล้วเหอ!", "ฉลองใหญ่เลยต๊ะ!"]
     },
+    redCarpet: {
+      th: ["ชุดใหม่หล่อระดับเดินพรมแดงเลยไหมครับ!", "เปิดตัวลุคใหม่! แฟลชมาทางนี้เลยครับ!"],
+      isan: ["เบิ่งชุดใหม่ข่อยแหน่เด้อ! หล่อคักปานดาราพรมแดง!", "เปิดตัวลุคใหม่คักๆ! กดแฟลชให้แหน่เด้อ!"],
+      north: ["ผ่อกอยชุดใหม่เน้อ! หล่อแต๊ๆ ปานดาราพรมแดงเจ้า!", "เปิดตัวลุคใหม่แล้วเจ้า! ถ่ายรูปหื้อกำเน้อ!"],
+      south: ["แลชุดใหม่ต๊ะ! หล่อจังหูเดินพรมแดงเลยเหอ!", "เปิดตัวลุคใหม่แล้วเหอ! ถ่ายรูปกันเลยต๊ะ!"]
+    },
     cryingRain: {
       th: ["ฮือ... ขอเดินตากฝนไปทำใจแป๊บ", "เสียใจจัง... เดี๋ยวมาสู้ใหม่นะ"],
       isan: ["ฮือ... ข่อยย่างตากฝนไปทำใจก่อนเด้อ", "บ่เป็นหยัง... เดี๋ยวมาเอาคืนเด้อ"],
@@ -210,6 +216,21 @@
     var rightArm =
       '<path d="M80 82 Q96 62 102 42" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
       '<circle cx="102" cy="40" r="5.2" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.8"/>';
+    return replaceArm(replaceArm(svg, "walk-arm-l", leftArm), "walk-arm-r", rightArm);
+  }
+
+  function buildPoseRedCarpet(svg, skin) {
+    var sl = extractSleeveColor(svg);
+    // Natural runway model pose: left hand confidently on hip, right hand waving & showing off the new look!
+    var leftArm =
+      '<path d="M40 82 Q24 94 38 106" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="39" cy="106" r="4.8" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.7"/>';
+    var rightArm =
+      '<path d="M80 82 Q98 72 104 52" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="104" cy="50" r="5.2" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.8"/>' +
+      '<g class="bfx-runway-glint" transform="translate(112, 38)">' +
+        '<path d="M0,-9 L2.2,-2.2 L9,0 L2.2,2.2 L0,9 L-2.2,2.2 L-9,0 L-2.2,-2.2 Z" fill="#FDE047" stroke="#F59E0B" stroke-width="0.7"/>' +
+      '</g>';
     return replaceArm(replaceArm(svg, "walk-arm-l", leftArm), "walk-arm-r", rightArm);
   }
 
@@ -502,6 +523,22 @@
       var angle = -Math.PI * 0.92 + Math.random() * Math.PI * 0.84;
       var spd = 1.4 + Math.random() * 3.0;
       particles.push({ kind: "spark", x: x, y: y, vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd, drag: 0.94, gravity: 0.12, color: i % 3 === 0 ? "#FFFFFF" : (i % 2 === 0 ? "#FDE047" : "#FB923C"), size: 1.8 + Math.random() * 1.4, alpha: 1, decay: 0.042 + Math.random() * 0.025, twinkle: true, trailMax: 4, trail: [] });
+    }
+    startLoop();
+  }
+
+  function spawnCameraFlash(x, y) {
+    var reduced = prefersReducedMotion();
+    particles.push({ kind: "halo", x: x, y: y, radius: 6, maxRadius: reduced ? 36 : 74, color: "#FEF08A", alpha: 0.85 });
+    var n = reduced ? 6 : 14;
+    for (var i = 0; i < n; i++) {
+      var ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.25;
+      var spd = 1.8 + Math.random() * 3.2;
+      particles.push({
+        kind: "spark", x: x, y: y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+        drag: 0.93, gravity: 0.03, color: i % 2 === 0 ? "#FFFFFF" : "#FDE047",
+        size: 2.2 + Math.random() * 1.4, alpha: 1, decay: 0.035 + Math.random() * 0.018, twinkle: true, trailMax: 4, trail: []
+      });
     }
     startLoop();
   }
@@ -927,6 +964,103 @@
     scheduleActorCleanup(".bfx-faint-actor", 3300, 480);
   }
 
+  // =========================================================================
+  // RED CARPET FASHION RUNWAY SHOWCASE (When buying new outfits / items!)
+  // =========================================================================
+  function redCarpetShowcase(options) {
+    if (!ensureLayer()) return;
+    clearFxTimers();
+    var opts = options || {};
+    var info = getContext();
+    var lang = info.lang || "th";
+    var skin = getSkinColors(info.outfit);
+    var itemName = String(opts.itemName || "").trim();
+    var quote = opts.quote ? String(opts.quote) : pickQuote("redCarpet", lang);
+    var svgModel = buildPoseRedCarpet(getFullBodyMarkup("cheer", info.outfit), skin);
+    var isMob = vw <= 768;
+
+    setSkyMood("warm", 4500);
+    if (!opts.skipSpeak) speakReaction(quote);
+
+    var stanchionSvg =
+      '<svg class="bfx-stanchion-svg" viewBox="0 0 120 74" aria-hidden="true">' +
+        '<defs><linearGradient id="bfxBrass" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#B45309"/><stop offset="45%" stop-color="#FDE68A"/><stop offset="100%" stop-color="#92400E"/></linearGradient></defs>' +
+        '<path d="M18 22 Q60 44 102 22" stroke="#991B1B" stroke-width="6.5" stroke-linecap="round" fill="none"/>' +
+        '<path d="M18 22 Q60 44 102 22" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.65"/>' +
+        '<rect x="13" y="16" width="10" height="50" rx="4" fill="url(#bfxBrass)"/>' +
+        '<circle cx="18" cy="14" r="6.5" fill="url(#bfxBrass)"/>' +
+        '<ellipse cx="18" cy="68" rx="14" ry="4.5" fill="#78350F"/>' +
+        '<rect x="97" y="16" width="10" height="50" rx="4" fill="url(#bfxBrass)"/>' +
+        '<circle cx="102" cy="14" r="6.5" fill="url(#bfxBrass)"/>' +
+        '<ellipse cx="102" cy="68" rx="14" ry="4.5" fill="#78350F"/>' +
+      '</svg>';
+
+    stageEl.innerHTML =
+      '<div class="bfx-runway-wrap">' +
+        '<div class="bfx-spotlight bfx-spotlight-l" aria-hidden="true"></div>' +
+        '<div class="bfx-spotlight bfx-spotlight-r" aria-hidden="true"></div>' +
+        '<div class="bfx-runway-floor">' +
+          '<div class="bfx-runway-carpet">' +
+            '<div class="bfx-carpet-trim is-top"></div>' +
+            '<div class="bfx-carpet-sheen"></div>' +
+            '<div class="bfx-carpet-trim is-bottom"></div>' +
+          '</div>' +
+          '<div class="bfx-runway-stanchions">' +
+            stanchionSvg +
+            stanchionSvg +
+          '</div>' +
+        '</div>' +
+        '<div class="bfx-runway-actor">' +
+          (itemName ? '<div class="bfx-runway-badge"><span>NEW LOOK</span><strong>' + escapeHtml(itemName) + '</strong></div>' : '') +
+          '<div class="bfx-speech-bubble is-runway">' + escapeHtml(quote) + '</div>' +
+          '<div class="bfx-char-rig is-runway-model"><div class="bfx-fullbody-wrap is-runway-walk">' + svgModel + '</div></div>' +
+        '</div>' +
+      '</div>';
+
+    // Paparazzi camera flashes + golden couture sparkles when Baklae hits center stage!
+    if (!prefersReducedMotion()) {
+      var flashPoints = [
+        [0.24, 0.56, 750],
+        [0.76, 0.52, 1180],
+        [0.34, 0.44, 1560],
+        [0.68, 0.46, 1950],
+        [0.28, 0.58, 2450],
+        [0.74, 0.54, 2950]
+      ];
+      flashPoints.forEach(function (fp) {
+        fxTimers.push(setTimeout(function () {
+          spawnCameraFlash(vw * fp[0], vh * fp[1]);
+        }, fp[2]));
+      });
+
+      // Gold & rose-gold ribbon confetti shower at center pose!
+      fxTimers.push(setTimeout(function () {
+        var goldPalette = ["#FDE047", "#F59E0B", "#FFFBEB", "#FB7185", "#FCD34D"];
+        spawnConfettiBurst(vw * 0.5, vh * (isMob ? 0.54 : 0.6), goldPalette, isMob ? 26 : 42, 7.2);
+      }, 1480));
+    }
+
+    // Switch legs from strutting to confident center-stage pose!
+    fxTimers.push(setTimeout(function () {
+      var wrap = stageEl && stageEl.querySelector(".bfx-fullbody-wrap.is-runway-walk");
+      if (wrap) wrap.classList.add("is-posing");
+    }, 1520));
+
+    // Resume strutting offstage at the end
+    fxTimers.push(setTimeout(function () {
+      var wrap = stageEl && stageEl.querySelector(".bfx-fullbody-wrap.is-runway-walk");
+      if (wrap) wrap.classList.remove("is-posing");
+    }, 3650));
+
+    hideActorTimer = setTimeout(function () {
+      var rw = stageEl && stageEl.querySelector(".bfx-runway-wrap");
+      if (rw) rw.classList.add("is-leaving");
+      fxTimers.push(setTimeout(function () {
+        if (stageEl && stageEl.querySelector(".bfx-runway-wrap")) stageEl.innerHTML = "";
+      }, 420));
+    }, 4350);
+  }
+
   function clear() {
     clearFxTimers();
     setSkyMood("", 0);
@@ -940,6 +1074,7 @@
   window.BAKLAE_FX = {
     celebrate: celebrate,
     walkOff: walkOff,
+    redCarpetShowcase: redCarpetShowcase,
     clear: clear,
     _testBuildPoses: function (outfit) {
       var base = getFullBodyMarkup("cheer", outfit);
@@ -951,6 +1086,7 @@
         giantThumbsUp: buildPoseGiantThumbsUp(base, skin),
         trophyLift: buildPoseTrophyLift(base, skin),
         partyPopper: buildPosePartyPopper(base, skin),
+        redCarpet: buildPoseRedCarpet(base, skin),
         cryingRain: buildPoseCrying(sad),
         bananaSplat: buildPoseBananaThrow(sad, skin),
         facepalmSigh: buildPoseFacepalm(sad, skin),

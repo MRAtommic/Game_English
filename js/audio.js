@@ -368,12 +368,12 @@
     }
   }
 
-  function playComplete() {
+  function playComplete(options) {
     playTone(523.25, 0.14, "triangle", 0, 0.14);
     playTone(659.25, 0.14, "triangle", 0.1, 0.14);
     playTone(783.99, 0.16, "triangle", 0.2, 0.14);
     playTone(1046.5, 0.36, "triangle", 0.32, 0.15);
-    if (window.BAKLAE_FX && typeof window.BAKLAE_FX.celebrate === "function") {
+    if (!(options && options.silentFx) && window.BAKLAE_FX && typeof window.BAKLAE_FX.celebrate === "function") {
       window.BAKLAE_FX.celebrate({ grand: true });
     }
   }

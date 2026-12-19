@@ -1757,7 +1757,7 @@
         if (hasInitialized) {
           var badgeObj = (ASSISTANT.badges || []).find(function (b) { return b.id === id; });
           if (badgeObj) {
-            AUDIO.playComplete();
+            AUDIO.playComplete({ silentFx: currentView === "shop" });
             showToast("ปลดล็อกฉายาใหม่!", badgeObj.name + " — " + badgeObj.desc, "trophy");
           }
         }
@@ -4117,7 +4117,7 @@
       if ((state.streakShields || 0) >= 2 || state.xp < item.price) return;
       state.xp -= item.price;
       state.streakShields = (state.streakShields || 0) + 1;
-      AUDIO.playComplete();
+      AUDIO.playComplete({ silentFx: true });
       var shieldMsg = "เก็บยันต์กันไฟดับไว้เรียบร้อย! ตอนนี้พกอยู่ " + state.streakShields + "/2 ชิ้นครับ";
       saveState();
       updateHud();
@@ -4126,20 +4126,21 @@
       return;
     }
     var owned = state.ownedItems.indexOf(item.id) !== -1;
-    var isIsan = state.assistantLang === "isan";
     var reaction = "";
+    var justPurchased = false;
 
     if (!owned) {
       if (state.xp < item.price) return;
       state.xp -= item.price;
       state.ownedItems.push(item.id);
       state.equippedOutfit[item.slot] = item.id;
-      AUDIO.playComplete();
+      justPurchased = true;
+      AUDIO.playComplete({ silentFx: true });
       reaction = tDialect({
-        th: "หล่อเลยครับ ขอบคุณมากนะครับที่แลก " + item.name + " ให้บักแหล่!",
-        isan: "โอ๊ย หล่อคัก! ขอบคุณหลายๆ เด้อที่แลก " + item.name + " ให้บักแหล่!",
-        north: "หล่อแต๊ๆ เน้อ! ขอบคุณจ๊าดนักตี้แลก " + item.name + " หื้อบักแหล่!",
-        south: "หล่อจังหู! ขอบคุณมากนะที่แลก " + item.name + " ให้บักแหล่!"
+        th: "เป็นไงครับ " + item.name + " ชุดใหม่! หล่อระดับเดินพรมแดงเลยไหมครับ!",
+        isan: "เบิ่ง " + item.name + " ชุดใหม่ข่อยแหน่เด้อ! หล่อคักปานดาราเดินพรมแดง!",
+        north: "ผ่อกอย " + item.name + " ชุดใหม่เน้อ! หล่อแต๊ๆ ปานดาราพรมแดงเจ้า!",
+        south: "แล " + item.name + " ชุดใหม่ต๊ะ! หล่อจังหูเดินพรมแดงเลยเหอ!"
       });
     } else {
       state.equippedOutfit[item.slot] = item.id;
@@ -4157,7 +4158,15 @@
     renderAvatars("cheer");
     renderWardrobeShop();
     if ($("shopMessage")) $("shopMessage").textContent = reaction;
-    AUDIO.speakThai(reaction, 60);
+    if (justPurchased && window.BAKLAE_FX && typeof window.BAKLAE_FX.redCarpetShowcase === "function") {
+      window.BAKLAE_FX.redCarpetShowcase({
+        itemName: item.name,
+        slot: item.slot,
+        quote: reaction,
+        skipSpeak: true
+      });
+    }
+    AUDIO.speakThai(reaction, 120);
   }
 
   // Study Flashcard Mode
