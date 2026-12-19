@@ -10877,6 +10877,8 @@ button,
 @media (max-width: 960px) {
   .nav-tab {
     position: relative;
+    padding-top: 10px;
+    padding-bottom: 5px;
     transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
   }
 
@@ -10885,7 +10887,7 @@ button,
   }
 
   .nav-tab.is-active .ui-icon {
-    transform: scale(1.08);
+    transform: scale(1.06);
     transition: transform 0.15s ease;
   }
 
@@ -10895,10 +10897,14 @@ button,
     top: 2px;
     left: 50%;
     transform: translateX(-50%);
-    width: 24px;
-    height: 3px;
+    width: 22px;
+    height: 2px;
     border-radius: 999px;
-    background: var(--green);
+    background: rgba(15, 118, 110, 0.36);
+  }
+
+  [data-theme="dark"] .nav-tab.is-active::before {
+    background: rgba(94, 234, 212, 0.4);
   }
 }
 
