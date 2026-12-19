@@ -114,6 +114,18 @@ button {
   display: none !important;
 }
 
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
 .ui-icon {
   width: 20px;
   height: 20px;
@@ -14079,6 +14091,18 @@ button,
   display: none !important;
 }
 
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
 #viewLearn .home-focus-hero .guided-next-kicker,
 #viewLearn .home-focus-hero .resume-session-badge {
   display: inline-flex;
@@ -14173,6 +14197,18 @@ button,
 
 #viewLearn .home-bento-card[hidden] {
   display: none !important;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
 }
 
 #viewLearn .daily-plan-card.home-bento-card {
@@ -14325,6 +14361,18 @@ button,
 
 #viewLearn .units-filter-bar[hidden] {
   display: none !important;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
 }
 
 #viewLearn .units-filter-bar {
@@ -14688,22 +14736,26 @@ button,
     display: contents !important;
   }
 
-  /* 1. Compact Status Strip + Slim 1-Line Daily Goal */
+  /* 1. Compact Status Strip + Slim 1-Line Daily Goal (V128 decluttered) */
   #viewLearn .hud-goal-card {
     order: 1 !important;
     width: 100%;
-    padding: 10px 12px;
-    gap: 7px;
-    border-radius: 16px;
+    padding: 9px 12px;
+    gap: 6px;
+    border-radius: 15px;
   }
 
   #viewLearn .hud-goal-card .hud-goal-divider {
-    margin: 0;
+    display: none;
   }
 
   #viewLearn .hud-goal-card .daily-goal-info {
-    margin: 0;
-    font-size: 0.82rem;
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+  }
+
+  #viewLearn .hud-stats-jump-btn {
+    display: none;
   }
 
   #viewLearn #dailyGoalSub {
@@ -14716,20 +14768,24 @@ button,
     width: 100%;
     flex-direction: column;
     align-items: stretch;
-    padding: 14px 16px;
-    gap: 10px;
+    padding: 13px 15px;
+    gap: 9px;
     border-radius: 18px;
   }
 
   #viewLearn .home-focus-hero strong,
   #viewLearn .home-focus-hero .resume-session-title {
-    font-size: 1.02rem;
+    font-size: 0.98rem;
+    line-height: 1.35;
   }
 
-  #viewLearn .home-focus-hero p,
+  #viewLearn .home-focus-hero #guidedNextSub {
+    display: none;
+  }
+
   #viewLearn .home-focus-hero .resume-session-sub {
     -webkit-line-clamp: 1;
-    font-size: 0.82rem;
+    font-size: 0.78rem;
   }
 
   #viewLearn .home-focus-hero .guided-next-actions,
@@ -14741,40 +14797,37 @@ button,
 
   #viewLearn .home-focus-hero .btn-primary {
     flex: 1;
-    padding: 10px 14px;
+    padding: 9px 14px;
   }
 
-  /* 3. Ultra-Minimal Baklae Coach Strip (No duplicate badges/buttons) */
+  /* 3. Ultra-Minimal 1-Line Baklae Coach Strip (V128 slim pill) */
   #viewLearn .assistant-hero-card.baklae-coach-strip {
     order: 3 !important;
     width: 100%;
     flex-wrap: nowrap;
     align-items: center;
-    padding: 10px 12px;
-    gap: 10px;
-    border-radius: 16px;
+    padding: 8px 11px;
+    gap: 9px;
+    border-radius: 15px;
   }
 
   #viewLearn .baklae-coach-strip .baklae-avatar-box {
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
   }
 
+  #viewLearn .baklae-coach-strip .hero-speech-top,
   #viewLearn .baklae-coach-strip .dialect-badge,
   #viewLearn .baklae-coach-strip .baklae-title-tag,
   #viewLearn #btnToggleBaklaeVoice {
     display: none;
   }
 
-  #viewLearn .baklae-coach-strip .baklae-nametag {
-    font-size: 0.82rem;
-  }
-
   #viewLearn .baklae-coach-strip .hero-message {
     font-size: 0.8rem;
     line-height: 1.35;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 1;
   }
 
   #viewLearn .baklae-coach-strip .hero-icon-actions {
@@ -14794,7 +14847,7 @@ button,
     padding: 0;
   }
 
-  /* 4. Compact 2-Column Mode Bento (Stays side-by-side even on phones!) */
+  /* 4. Compact 2-Column Mode Bento (V128 clean & text-light) */
   #viewLearn .home-bento-row {
     order: 4 !important;
     width: 100%;
@@ -14804,12 +14857,14 @@ button,
 
   #viewLearn .home-bento-card {
     order: 0 !important;
-    padding: 11px 11px;
+    padding: 10px 11px;
     gap: 8px;
     border-radius: 14px;
+    justify-content: space-between;
   }
 
-  #viewLearn .daily-plan-card.home-bento-card .daily-plan-icon {
+  #viewLearn .daily-plan-card.home-bento-card .daily-plan-icon,
+  #viewLearn .daily-plan-card.home-bento-card .daily-plan-sub {
     display: none;
   }
 
@@ -14817,12 +14872,12 @@ button,
     font-size: 0.84rem;
   }
 
-  #viewLearn .daily-plan-card.home-bento-card .daily-plan-sub {
-    font-size: 0.72rem;
+  #viewLearn .home-bento-card .hsk-home-banner-copy {
+    gap: 3px;
   }
 
   #viewLearn .home-bento-card .hsk-home-banner-copy strong {
-    font-size: 0.84rem;
+    font-size: 0.86rem;
   }
 
   #viewLearn .home-bento-card .toeic-banner-actions {
@@ -14841,11 +14896,33 @@ button,
     width: 100%;
   }
 
-  /* 6-8. Clean Unit Catalog */
+  /* 6-8. Clean 1-Row Unit Catalog Header */
   #viewLearn .units-section-head {
     order: 6 !important;
     width: 100%;
     margin-top: 2px;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  #viewLearn .units-section-title {
+    font-size: 0.96rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #viewLearn .units-head-actions {
+    flex-shrink: 0;
+    gap: 5px;
+  }
+
+  #viewLearn .units-head-actions .btn {
+    padding: 5px 9px;
+    font-size: 0.74rem;
   }
 
   #viewLearn .units-filter-bar {
