@@ -1675,31 +1675,62 @@
 
   var hasInitialized = false;
   var notifiedQuests = {};
+  var activeToastEl = null;
+  var activeToastTimer = null;
+  var activeToastRemoveTimer = null;
+
+  function dismissActiveToast() {
+    if (activeToastTimer) { clearTimeout(activeToastTimer); activeToastTimer = null; }
+    if (!activeToastEl) return;
+    var el = activeToastEl;
+    activeToastEl = null;
+    el.classList.remove("is-visible");
+    activeToastRemoveTimer = setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+      activeToastRemoveTimer = null;
+    }, 220);
+  }
 
   function showToast(title, subtitle, icon) {
     var box = $("toastContainer");
     if (!box) return;
-    var el = document.createElement("div");
-    el.className = "toast-item";
     var iconSvg = icon === "trophy"
       ? '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>'
       : '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
-    el.innerHTML =
+    var html =
       '<span class="toast-icon">' + iconSvg + "</span>" +
       '<div class="toast-body">' +
       "<strong>" + escapeHtml(title) + "</strong>" +
       (subtitle ? "<small>" + escapeHtml(subtitle) + "</small>" : "") +
-      "</div>";
-    box.appendChild(el);
-    requestAnimationFrame(function () {
-      el.classList.add("is-visible");
-    });
-    setTimeout(function () {
-      el.classList.remove("is-visible");
-      setTimeout(function () {
-        if (el.parentNode) el.parentNode.removeChild(el);
-      }, 280);
-    }, 3600);
+      "</div>" +
+      '<span class="toast-dismiss" aria-hidden="true">&times;</span>';
+
+    if (activeToastTimer) { clearTimeout(activeToastTimer); activeToastTimer = null; }
+    if (activeToastRemoveTimer) { clearTimeout(activeToastRemoveTimer); activeToastRemoveTimer = null; }
+
+    // V124: Single-slot toast — smoothly replace in place instead of stacking downward!
+    if (activeToastEl && activeToastEl.parentNode === box) {
+      activeToastEl.innerHTML = html;
+      activeToastEl.classList.remove("is-updating");
+      void activeToastEl.offsetWidth;
+      activeToastEl.classList.add("is-visible", "is-updating");
+    } else {
+      box.innerHTML = "";
+      var el = document.createElement("div");
+      el.className = "toast-item";
+      el.setAttribute("role", "status");
+      el.setAttribute("title", "แตะเพื่อปิด");
+      el.innerHTML = html;
+      el.addEventListener("click", dismissActiveToast);
+      box.appendChild(el);
+      activeToastEl = el;
+      requestAnimationFrame(function () {
+        if (activeToastEl === el) el.classList.add("is-visible");
+      });
+    }
+
+    var duration = subtitle && String(subtitle).length > 42 ? 3200 : 2500;
+    activeToastTimer = setTimeout(dismissActiveToast, duration);
   }
 
   function applyTheme(theme) {
@@ -1807,8 +1838,8 @@
     var zhMode = isChineseCourse();
     var validPrefix = {};
     (DATA.categories || []).forEach(function (c) { validPrefix[c.id + "-"] = true; });
-    (GRAMMAR_STAGES || []).forEach(function (g) { validPrefix[g.id] = true; });
-    (TINGLISH_SETS || []).forEach(function (t) { validPrefix[t.id] = true; });
+    ((DATA && DATA.GRAMMAR_STAGES) || []).forEach(function (g) { validPrefix[g.id] = true; });
+    ((DATA && DATA.TINGLISH_SETS) || []).forEach(function (t) { validPrefix[t.id] = true; });
     return (state.completedLessons || []).filter(function (id) {
       if (!id || id.indexOf("story-") === 0 || id.indexOf("camp-") === 0) return false;
       if (validPrefix[id]) return true;

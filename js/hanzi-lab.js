@@ -480,7 +480,7 @@
             '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>' +
             '<span>หน้าหลัก</span>' +
           "</button>" +
-          '<strong class="studio-topbar-title">คัดอักษรจีน (40 ตัว)</strong>' +
+          '<strong class="studio-topbar-title">คัดอักษรจีน (' + allChars.length + ' ตัว)</strong>' +
           '<span class="studio-counter">ผ่าน ' + masteredCount + "/" + allChars.length + "</span>" +
         "</div>" +
 
