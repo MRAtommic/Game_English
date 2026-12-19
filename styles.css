@@ -14557,45 +14557,52 @@ button,
 }
 
 #viewLearn .quick-hub-card {
-  padding: 14px;
-  border-radius: 18px;
+  padding: 16px;
+  border-radius: 20px;
   background: var(--bg-surface);
-  border: 1px solid var(--border-light);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow: var(--shadow-card);
 }
 
 #viewLearn .quick-hub-head {
-  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
 }
 
 #viewLearn .quick-hub-head strong {
+  font-size: 0.94rem;
+  font-weight: 700;
   color: var(--text-main);
+  letter-spacing: -0.01em;
 }
 
 .quick-hub-compact-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .quick-hub-item {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   padding: 9px 10px;
-  border-radius: 12px;
-  border: 1px solid var(--border-light);
-  background: var(--bg-soft);
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--text-main);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.14s ease;
+  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
 }
 
 .quick-hub-item:hover {
-  background: var(--bg-surface);
-  border-color: var(--green);
+  background: var(--bg-page);
+  border-color: rgba(15, 118, 110, 0.22);
   transform: translateX(2px);
 }
 
@@ -14604,25 +14611,30 @@ button,
 }
 
 .quick-hub-item .qhi-icon {
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
-  border-radius: 9px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 11px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-green-soft);
+  background: rgba(15, 118, 110, 0.1);
   color: var(--green-text);
+  transition: transform 0.16s ease;
+}
+
+.quick-hub-item:hover .qhi-icon {
+  transform: scale(1.05);
 }
 
 .quick-hub-item.is-clip .qhi-icon {
-  background: var(--bg-blue-soft);
-  color: var(--indigo-text);
+  background: rgba(79, 70, 229, 0.1);
+  color: #4338CA;
 }
 
 .quick-hub-item.is-highlight .qhi-icon {
-  background: var(--bg-amber-soft);
-  color: var(--gold-dark);
+  background: rgba(217, 119, 6, 0.12);
+  color: #B45309;
 }
 
 .quick-hub-item .qhi-text {
@@ -14630,18 +14642,19 @@ button,
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
 }
 
 .quick-hub-item .qhi-text strong {
-  font-size: 0.84rem;
-  font-weight: 800;
+  font-size: 0.86rem;
+  font-weight: 700;
   line-height: 1.25;
   color: var(--text-main);
 }
 
 .quick-hub-item .qhi-text small {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
+  font-weight: 500;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -14649,14 +14662,40 @@ button,
 }
 
 .quick-hub-item .qhi-arrow {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--text-muted);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--border-strong);
   line-height: 1;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.quick-hub-item:hover .qhi-arrow {
+  color: var(--green);
+  transform: translateX(2px);
 }
 
 /* Dark Theme Fine-Tuning for High Contrast (WCAG AA) */
+[data-theme="dark"] #viewLearn .quick-hub-card {
+  border-color: rgba(148, 163, 184, 0.14);
+}
+
+[data-theme="dark"] .quick-hub-item:hover {
+  background: rgba(30, 41, 59, 0.72);
+  border-color: rgba(45, 212, 191, 0.28);
+}
+
+[data-theme="dark"] .quick-hub-item .qhi-icon {
+  background: rgba(45, 212, 191, 0.14);
+  color: #5EEAD4;
+}
+
+[data-theme="dark"] .quick-hub-item.is-clip .qhi-icon {
+  background: rgba(129, 140, 248, 0.16);
+  color: #A5B4FC;
+}
+
 [data-theme="dark"] .quick-hub-item.is-highlight .qhi-icon {
+  background: rgba(251, 191, 36, 0.16);
   color: #FCD34D;
 }
 
@@ -14935,41 +14974,112 @@ button,
     width: 100%;
   }
 
-  /* 9. Compact 2-Column Practice Hub (includes mobile shortcuts for Stats & Survival) */
+  /* 9. Soft Elevated 2-Column Bento Practice Hub (V129 — airy, tactile, zero truncation) */
   #viewLearn .quick-hub-card {
     order: 9 !important;
     width: 100%;
-    padding: 12px;
-    border-radius: 16px;
+    padding: 4px 0 2px;
+    border-radius: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  #viewLearn .quick-hub-head {
+    margin: 0 2px 10px;
+  }
+
+  #viewLearn .quick-hub-head strong {
+    font-size: 0.98rem;
+    font-weight: 700;
   }
 
   #viewLearn .quick-hub-compact-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 10px;
   }
 
   #viewLearn .quick-hub-item {
-    padding: 9px 10px;
-    gap: 8px;
+    position: relative;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px 13px 12px;
+    border-radius: 18px;
+    background: var(--bg-surface);
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.045);
+  }
+
+  #viewLearn .quick-hub-item:hover {
+    transform: translateY(-2px);
+    background: var(--bg-surface);
+    border-color: rgba(15, 118, 110, 0.28);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  }
+
+  #viewLearn .quick-hub-item:active {
+    transform: scale(0.98);
   }
 
   #viewLearn .quick-hub-item .qhi-icon {
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-radius: 12px;
+  }
+
+  #viewLearn .quick-hub-item .qhi-text {
+    width: 100%;
+    gap: 2px;
   }
 
   #viewLearn .quick-hub-item .qhi-text strong {
-    font-size: 0.78rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.25;
   }
 
   #viewLearn .quick-hub-item .qhi-text small {
-    font-size: 0.68rem;
+    font-size: 0.74rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   #viewLearn .quick-hub-item .qhi-arrow {
-    display: none;
+    display: block;
+    position: absolute;
+    top: 13px;
+    right: 12px;
+    font-size: 1rem;
+    color: var(--border-strong);
+  }
+
+  /* Featured full-width Hanzi card in ZH mode keeps the 2-col grid 100% symmetrical */
+  #viewLearn .quick-hub-item.is-zh-feature:not([hidden]) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    padding: 13px 14px;
+    gap: 12px;
+  }
+
+  #viewLearn .quick-hub-item.is-zh-feature:not([hidden]) .qhi-arrow {
+    position: static;
+    margin-left: auto;
+  }
+
+  [data-theme="dark"] #viewLearn .quick-hub-item {
+    background: var(--bg-surface);
+    border-color: rgba(148, 163, 184, 0.14);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  }
+
+  [data-theme="dark"] #viewLearn .quick-hub-item:hover {
+    border-color: rgba(45, 212, 191, 0.35);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
   }
 
   /* 10. Daily Quests */
@@ -14980,7 +15090,7 @@ button,
 }
 
 @media (max-width: 760px) {
-  .quick-hub-item.is-mobile-only {
+  .quick-hub-item.is-mobile-only:not([hidden]) {
     display: flex;
   }
 }
