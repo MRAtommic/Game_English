@@ -1085,6 +1085,9 @@
     if (currentView === "unit") renderUnitDetail(currentUnitIndex, currentLevelId);
     if (currentView === "shop") renderWardrobeShop();
     if (currentView === "stats") renderStatsView();
+    if (window.LINGO_MY_SCRIPTS && typeof window.LINGO_MY_SCRIPTS.onAccountChanged === "function") {
+      window.LINGO_MY_SCRIPTS.onAccountChanged();
+    }
   }
 
   function syncAccountState(isManualTrigger) {
@@ -2547,6 +2550,7 @@
     if (window.LINGO_LISTENING_CLIPS && typeof window.LINGO_LISTENING_CLIPS.stop === "function") window.LINGO_LISTENING_CLIPS.stop();
     if (window.LINGO_NATIVE_SWIPE && typeof window.LINGO_NATIVE_SWIPE.stop === "function") window.LINGO_NATIVE_SWIPE.stop();
     if (window.LINGO_HANZI_LAB && typeof window.LINGO_HANZI_LAB.stop === "function") window.LINGO_HANZI_LAB.stop();
+    if (window.LINGO_MY_SCRIPTS && typeof window.LINGO_MY_SCRIPTS.stop === "function") window.LINGO_MY_SCRIPTS.stop();
     if (PRON && typeof PRON.stop === "function") PRON.stop();
     AUDIO.playPop();
     syncLanguageUI(false);
@@ -2629,7 +2633,8 @@
     roleplay: "viewRoleplay",
     shadowing: "viewShadowing",
     nativeswipe: "viewNativeSwipe",
-    hanzilab: "viewHanziLab"
+    hanzilab: "viewHanziLab",
+    myscripts: "viewMyScripts"
   };
 
   window.__baklaeSwitchView = switchView;
@@ -2688,6 +2693,9 @@
     }
     if (currentView === "hanzilab" && viewName !== "hanzilab" && window.LINGO_HANZI_LAB && typeof window.LINGO_HANZI_LAB.stop === "function") {
       window.LINGO_HANZI_LAB.stop();
+    }
+    if (currentView === "myscripts" && viewName !== "myscripts" && window.LINGO_MY_SCRIPTS && typeof window.LINGO_MY_SCRIPTS.stop === "function") {
+      window.LINGO_MY_SCRIPTS.stop();
     }
     currentView = viewName;
     if (!(options && options.fromPopState) && prevView !== viewName && window.history && typeof window.history.pushState === "function") {
@@ -8247,6 +8255,22 @@
         if (!window.LINGO_HANZI_LAB || !$("hanziLabRoot")) return;
         window.LINGO_HANZI_LAB.init(makeStudioHooks("คัดอักษรจีนสำเร็จ!"));
         window.LINGO_HANZI_LAB.openHub();
+      });
+    }
+    if ($("btnOpenMyScriptsHome")) {
+      $("btnOpenMyScriptsHome").addEventListener("click", function () {
+        if (!window.LINGO_MY_SCRIPTS || !$("myScriptsRoot")) return;
+        var msHooks = Object.assign(makeStudioHooks("ซ้อมบทพูดส่วนตัวสำเร็จ!"), {
+          getAccountKey: getActiveAccountKey,
+          getAccountLabel: function () {
+            var u = CLOUD && typeof CLOUD.getCurrentUser === "function" ? CLOUD.getCurrentUser() : null;
+            if (u && (u.name || u.email)) return u.name || u.email;
+            return ($("guestProfileLabel") && $("guestProfileLabel").textContent) || "ผู้เรียน (Guest)";
+          },
+          showToast: showToast
+        });
+        window.LINGO_MY_SCRIPTS.init(msHooks);
+        window.LINGO_MY_SCRIPTS.openHub();
       });
     }
 
