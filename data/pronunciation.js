@@ -58,6 +58,40 @@
           { left: { word: "Bus", phoneticTh: "บัส (มี ซ)", meaningTh: "รถเมล์" }, right: { word: "But", phoneticTh: "บัท (มี ท)", meaningTh: "แต่" } },
           { left: { word: "Cat", phoneticTh: "แคท (มี ท)", meaningTh: "แมว" }, right: { word: "Cap", phoneticTh: "แคพ (มี พ)", meaningTh: "หมวกแก๊ป" } }
         ]
+      },
+      {
+        id: "pair-pf",
+        title: "คู่เสียง P กับ F (ระเบิดลมริมฝีปาก vs ฟันแตะปาก)",
+        tipTh: "ตัว P = เม้มริมฝีปากสองข้างแล้วระเบิดลมพ่นออก | ตัว F = ฟันบนแตะริมฝีปากล่างแล้วเป่าลมยาวๆ ไม่สั่นคอ",
+        pairs: [
+          { left: { word: "Pan", phoneticTh: "แพน", meaningTh: "กระทะ" }, right: { word: "Fan", phoneticTh: "แฟน", meaningTh: "พัดลม / แฟนคลับ" } },
+          { left: { word: "Coffee", phoneticTh: "คอฟ-ฟี่", meaningTh: "กาแฟ" }, right: { word: "Copy", phoneticTh: "คอพ-พี่", meaningTh: "ถ่ายเอกสาร / ก๊อปปี้" } },
+          { left: { word: "Pork", phoneticTh: "พอร์ค", meaningTh: "เนื้อหมู" }, right: { word: "Fork", phoneticTh: "ฟอร์ค", meaningTh: "ส้อม" } },
+          { left: { word: "Pin", phoneticTh: "พิน", meaningTh: "เข็มหมุด / รหัส PIN" }, right: { word: "Fin", phoneticTh: "ฟิน", meaningTh: "ครีบปลา" } }
+        ]
+      },
+      {
+        id: "pair-sz",
+        title: "คู่เสียง S กับ Z (เสียงลมเบา vs สั่นเส้นเสียงเหมือนผึ้ง)",
+        tipTh: "ตัว S = เป่าลมซู่เบาๆ ไม่สั่นลำคอ | ตัว Z = วางลิ้นเหมือน S แต่สั่นลำคอเหมือนเสียงผึ้งบิน 'ซซซ~'",
+        pairs: [
+          { left: { word: "Sip", phoneticTh: "ซิพ (ลมเบา)", meaningTh: "จิบน้ำ" }, right: { word: "Zip", phoneticTh: "ซิพ (สั่นคอ)", meaningTh: "รูดซิป" } },
+          { left: { word: "Price", phoneticTh: "ไพรซ์ (ลง ซ)", meaningTh: "ราคา" }, right: { word: "Prize", phoneticTh: "ไพรซ์ (สั่นคอ)", meaningTh: "รางวัล" } },
+          { left: { word: "Sue", phoneticTh: "ซู (ลมเบา)", meaningTh: "ฟ้องร้อง" }, right: { word: "Zoo", phoneticTh: "ซู (สั่นคอ)", meaningTh: "สวนสัตว์" } },
+          { left: { word: "Bus", phoneticTh: "บัส (ลมเบา)", meaningTh: "รถเมล์" }, right: { word: "Buzz", phoneticTh: "บัซ (สั่นคอ)", meaningTh: "เสียงหึ่งๆ" } }
+        ]
+      },
+      {
+        id: "pair-vowels",
+        title: "สระสั้น vs สระยาว (พูดสั้นไปฝรั่งเข้าใจผิดทันที!)",
+        tipTh: "สระสั้นพูดกระชับสั้นแล้วหยุด | สระยาวลากเสียงชัดและยิ้มปากกว้างกว่า (ระวัง Beach กับคำหยาบ!)",
+        pairs: [
+          { left: { word: "Live", phoneticTh: "ลิฟ (สั้น)", meaningTh: "อาศัยอยู่" }, right: { word: "Leave", phoneticTh: "ลีฟ (ยาว)", meaningTh: "ออกจาก / ลางาน" } },
+          { left: { word: "Sit", phoneticTh: "ซิท (สั้น)", meaningTh: "นั่ง" }, right: { word: "Seat", phoneticTh: "ซีท (ยาว)", meaningTh: "ที่นั่ง" } },
+          { left: { word: "Full", phoneticTh: "ฟุล (สั้น)", meaningTh: "เต็ม / อิ่ม" }, right: { word: "Fool", phoneticTh: "ฟูล (ยาว)", meaningTh: "คนโง่ / หลอก" } },
+          { left: { word: "Slip", phoneticTh: "สลิพ (สั้น)", meaningTh: "ลื่นหกล้ม" }, right: { word: "Sleep", phoneticTh: "สลีพ (ยาว)", meaningTh: "นอนหลับ" } },
+          { left: { word: "Reach", phoneticTh: "รีช (ยาว)", meaningTh: "เอื้อมถึง / ไปถึง" }, right: { word: "Rich", phoneticTh: "ริช (สั้น)", meaningTh: "ร่ำรวย" } }
+        ]
       }
     ],
 
@@ -71,7 +105,15 @@
       { id: "sh-7", level: "กลาง", en: "Let me check the schedule for you.", th: "เดี๋ยวฉันเช็กตารางเวลาให้นะครับ" },
       { id: "sh-8", level: "สูง", en: "I would like to check in for my flight.", th: "ฉันต้องการเช็กอินเที่ยวบินครับ" },
       { id: "sh-9", level: "สูง", en: "We should discuss the project tomorrow morning.", th: "พวกเราควรคุยเรื่องโปรเจกต์พรุ่งนี้เช้า" },
-      { id: "sh-10", level: "สูง", en: "Think carefully before you make a decision.", th: "คิดให้รอบคอบก่อนตัดสินใจนะ" }
+      { id: "sh-10", level: "สูง", en: "Think carefully before you make a decision.", th: "คิดให้รอบคอบก่อนตัดสินใจนะ" },
+      { id: "sh-11", level: "ง่าย", en: "What is the Wi-Fi password here?", th: "รหัส Wi-Fi ที่นี่คืออะไรครับ?" },
+      { id: "sh-12", level: "ง่าย", en: "Take your time, there is no rush.", th: "ตามสบายเลย ไม่ต้องรีบครับ" },
+      { id: "sh-13", level: "กลาง", en: "Sorry, I did not quite catch that.", th: "ขอโทษนะ เมื่อกี้ฉันฟังไม่ค่อยทัน" },
+      { id: "sh-14", level: "กลาง", en: "Can I pay by credit card or QR code?", th: "จ่ายด้วยบัตรเครดิตหรือสแกน QR ได้ไหมครับ?" },
+      { id: "sh-15", level: "กลาง", en: "Could you recommend something popular on the menu?", th: "ช่วยแนะนำเมนูยอดนิยมของร้านหน่อยได้ไหมครับ?" },
+      { id: "sh-16", level: "สูง", en: "I will keep you posted as soon as I hear back.", th: "เดี๋ยวฉันรีบอัปเดตให้ทันทีที่ได้รับข่าวกลับนะ" },
+      { id: "sh-17", level: "สูง", en: "Thank you for waiting, I really appreciate your patience.", th: "ขอบคุณที่รอครับ ซาบซึ้งในความใจเย็นของคุณจริงๆ" },
+      { id: "sh-18", level: "สูง", en: "Let us schedule a quick catch-up call next Tuesday.", th: "เรานัดโทรอัปเดตงานสั้นๆ วันอังคารหน้ากันเถอะ" }
     ]
   };
 })();

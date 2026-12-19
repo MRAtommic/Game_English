@@ -52,7 +52,7 @@
 
   function speakChar(ch) {
     if (window.LINGO_AUDIO && typeof window.LINGO_AUDIO.speakChinese === "function") {
-      window.LINGO_AUDIO.speakChinese(ch, { rate: 0.85 });
+      window.LINGO_AUDIO.speakChinese(ch, false);
     }
   }
 

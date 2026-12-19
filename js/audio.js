@@ -751,7 +751,17 @@
     }
   }
 
+  function normalizeSlowArg(slowOrOpts) {
+    if (typeof slowOrOpts === "boolean") return slowOrOpts;
+    if (slowOrOpts && typeof slowOrOpts === "object") {
+      if (typeof slowOrOpts.slow === "boolean") return slowOrOpts.slow;
+      if (typeof slowOrOpts.rate === "number") return slowOrOpts.rate < 0.86;
+    }
+    return false;
+  }
+
   function speakChinese(text, slow, onEnd, genderOverride) {
+    slow = normalizeSlowArg(slow);
     if (typeof window.onLingoEnglishSpoken === "function") {
       window.onLingoEnglishSpoken(text);
     }
@@ -793,6 +803,7 @@
   }
 
   function speakEnglish(text, slow, onEnd, genderOverride) {
+    slow = normalizeSlowArg(slow);
     if (isChineseText(text)) {
       speakChinese(text, slow, onEnd, genderOverride);
       return;

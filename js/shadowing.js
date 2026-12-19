@@ -233,9 +233,9 @@
   function speakTtsFallback(text, lang) {
     if (!window.LINGO_AUDIO) return;
     if (lang === "zh" && window.LINGO_AUDIO.speakChinese) {
-      window.LINGO_AUDIO.speakChinese(text, { rate: isSlow ? 0.75 : 0.94 });
+      window.LINGO_AUDIO.speakChinese(text, Boolean(isSlow));
     } else if (window.LINGO_AUDIO.speakEnglish) {
-      window.LINGO_AUDIO.speakEnglish(text, { rate: isSlow ? 0.75 : 0.95 });
+      window.LINGO_AUDIO.speakEnglish(text, Boolean(isSlow));
     }
   }
 

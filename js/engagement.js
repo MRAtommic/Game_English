@@ -846,6 +846,70 @@
         { word: "size medium", ph: "ไซส์ มี-เดียม", th: "ไซส์ M" },
         { word: "a taxi", ph: "อะ แท็ก-ซี่", th: "รถแท็กซี่" }
       ]
+    },
+    {
+      id: "tpl-en-polite",
+      title: "ขอความช่วยเหลือแบบสุภาพสุดๆ",
+      prefix: "Could you help me ",
+      suffix: ", please?",
+      prefixPh: "คุด ยู เฮลพ์ มี ",
+      suffixPh: ", พลีส?",
+      meaningPrefix: "รบกวนช่วยฉัน ",
+      meaningSuffix: " หน่อยได้ไหมครับ?",
+      slots: [
+        { word: "take a photo", ph: "เทค อะ โฟ-โท", th: "ถ่ายรูปสักรูป" },
+        { word: "find this address", ph: "ไฟนด์ ดิส แอด-เดรส", th: "หาที่อยู่นี้" },
+        { word: "carry this bag", ph: "แค-รี่ ดิส แบ็ก", th: "ยกกระเป๋าใบนี้" },
+        { word: "call a taxi", ph: "คอล อะ แท็ก-ซี่", th: "เรียกแท็กซี่" }
+      ]
+    },
+    {
+      id: "tpl-en-work",
+      title: "คุยงาน & ประชุมออนไลน์แบบโปร",
+      prefix: "Let me ",
+      suffix: " and get back to you.",
+      prefixPh: "เล็ท มี ",
+      suffixPh: " แอนด์ เก็ท แบ็ก ทู ยู",
+      meaningPrefix: "เดี๋ยวขอฉัน ",
+      meaningSuffix: " แล้วจะรีบแจ้งกลับนะครับ",
+      slots: [
+        { word: "check with my team", ph: "เช็ค วิธ มาย ทีม", th: "เช็กกับทีมก่อน" },
+        { word: "review the file", ph: "รี-วิว เดอะ ไฟล์", th: "ตรวจไฟล์เอกสารก่อน" },
+        { word: "confirm the date", ph: "คอน-เฟิร์ม เดอะ เดท", th: "ยืนยันวันเวลาก่อน" },
+        { word: "double check the price", ph: "ดับ-เบิล เช็ค เดอะ ไพรซ์", th: "เช็กราคาให้ชัวร์ก่อน" }
+      ]
+    },
+    {
+      id: "tpl-en-prefer",
+      title: "บอกระดับความชอบ / สั่งปรับแต่ง",
+      prefix: "I would prefer ",
+      suffix: ", if possible.",
+      prefixPh: "ไอ วูด พรี-เฟอร์ ",
+      suffixPh: ", อิฟ พอซ-ซิ-เบิล",
+      meaningPrefix: "ฉันขอแบบ ",
+      meaningSuffix: " ถ้าเป็นไปได้นะครับ",
+      slots: [
+        { word: "a window seat", ph: "อะ วิน-โดว์ ซีท", th: "ที่นั่งริมหน้าต่าง" },
+        { word: "less sugar", ph: "เลส ชู-การ์", th: "หวานน้อย" },
+        { word: "a quiet room", ph: "อะ ไคว-เอ็ท รูม", th: "ห้องเงียบๆ" },
+        { word: "no spicy sauce", ph: "โน สไป-ซี่ ซอส", th: "ไม่ใส่ซอสเผ็ด" }
+      ]
+    },
+    {
+      id: "tpl-en-sorry",
+      title: "ขอโทษและขอให้พูดช้าลงอย่างมั่นใจ",
+      prefix: "Sorry, could you ",
+      suffix: "?",
+      prefixPh: "ซอ-รี่, คุด ยู ",
+      suffixPh: "?",
+      meaningPrefix: "ขอโทษนะครับ ช่วย ",
+      meaningSuffix: " ได้ไหมครับ?",
+      slots: [
+        { word: "say that again", ph: "เซย์ แดท อะ-เกน", th: "พูดอีกรอบ" },
+        { word: "speak a bit slower", ph: "สพีค อะ บิท สโลว-เออร์", th: "พูดช้าลงหน่อย" },
+        { word: "write it down", ph: "ไรท์ อิท ดาวน์", th: "เขียนให้ดูหน่อย" },
+        { word: "spell your name", ph: "สเปล ยัวร์ เนม", th: "สะกดชื่อให้หน่อย" }
+      ]
     }
   ];
 
@@ -920,6 +984,78 @@
         { word: "火车站", py: "huǒchēzhàn", ph: "หั่ว-เชอ-จ้าน", th: "สถานีรถไฟ" },
         { word: "药店", py: "yàodiàn", ph: "เย่า-เตี้ยน", th: "ร้านขายยา" },
         { word: "市中心", py: "shìzhōngxīn", ph: "ซื่อ-จง-ซิน", th: "ใจกลางเมือง" }
+      ]
+    },
+    {
+      id: "tpl-zh-help",
+      title: "ขอให้คนจีนช่วยแบบน่ารักสุภาพ",
+      prefix: "麻烦帮我",
+      suffix: "，谢谢！",
+      prefixPy: "Máfan bāng wǒ ",
+      suffixPy: ", xièxie!",
+      prefixPh: "หมา-ฝาน ปัง หว่อ ",
+      suffixPh: ", เซี่ย-เซี่ย!",
+      meaningPrefix: "รบกวนช่วยฉัน ",
+      meaningSuffix: " ขอบคุณมากครับ!",
+      slots: [
+        { word: "拍张照片", py: "pāi zhāng zhàopiàn", ph: "ไพ จาง เจ้า-เพี่ยน", th: "ถ่ายรูปสักรูป" },
+        { word: "打包一下", py: "dǎbāo yíxià", ph: "ต่า-เปา อี๋-เซี่ย", th: "ห่อกลับบ้านหน่อย" },
+        { word: "叫辆出租车", py: "jiào liàng chūzūchē", ph: "เจี้ยว เลี่ยง ชู-จู-เชอ", th: "เรียกแท็กซี่ให้หน่อย" },
+        { word: "加热一下", py: "jiārè yíxià", ph: "เจีย-เย่อ อี๋-เซี่ย", th: "อุ่นอาหารให้หน่อย" }
+      ]
+    },
+    {
+      id: "tpl-zh-can",
+      title: "ถามขออนุญาต / เช็กว่าทำได้ไหม",
+      prefix: "请问，可以",
+      suffix: "吗？",
+      prefixPy: "Qǐngwèn, kěyǐ ",
+      suffixPy: " ma?",
+      prefixPh: "ฉิ่ง-เวิ่น, เข่อ-อี่ ",
+      suffixPh: " มะ?",
+      meaningPrefix: "ขอโทษนะครับ สามารถ ",
+      meaningSuffix: " ได้ไหมครับ?",
+      slots: [
+        { word: "扫码支付", py: "sǎomǎ zhīfù", ph: "เส่า-หม่า จือ-ฟู่", th: "สแกนจ่ายเงิน" },
+        { word: "试穿一下", py: "shìchuān yíxià", ph: "ซื่อ-ชวน อี๋-เซี่ย", th: "ลองสวมดูหน่อย" },
+        { word: "在这里拍照", py: "zài zhèlǐ pāizhào", ph: "ไจ้ เจ้อ-หลี่ ไพ-เจ้า", th: "ถ่ายรูปตรงนี้" },
+        { word: "寄存行李", py: "jìcún xíngli", ph: "จี้-ฉุน สิง-หลี่", th: "ฝากกระเป๋าเดินทาง" }
+      ]
+    },
+    {
+      id: "tpl-zh-adjust",
+      title: "สั่งปรับรสชาติอาหาร / เครื่องดื่ม",
+      prefix: "不好意思，麻烦",
+      suffix: "。",
+      prefixPy: "Bù hǎoyìsi, máfan ",
+      suffixPy: ".",
+      prefixPh: "ปู้ ห่าว-อี้-ซือ, หมา-ฝาน ",
+      suffixPh: "",
+      meaningPrefix: "ขอโทษนะครับ รบกวนขอแบบ ",
+      meaningSuffix: "",
+      slots: [
+        { word: "少糖去冰", py: "shǎotáng qùbīng", ph: "เส่า-ถัง ชวี่-ปิง", th: "หวานน้อยไม่ใส่น้ำแข็ง" },
+        { word: "不要辣", py: "búyào là", ph: "ปู๋-เย่า ล่า", th: "ไม่ใส่พริกเลย" },
+        { word: "微辣就好", py: "wēilà jiù hǎo", ph: "เวย-ล่า จิ้ว ห่าว", th: "เผ็ดน้อยก็พอ" },
+        { word: "不要香菜", py: "búyào xiāngcài", ph: "ปู๋-เย่า เซียง-ไช่", th: "ไม่ใส่ผักชี" }
+      ]
+    },
+    {
+      id: "tpl-zh-hotel",
+      title: "สื่อสารกับโรงแรมในจีน",
+      prefix: "你好，我想",
+      suffix: "。",
+      prefixPy: "Nǐ hǎo, wǒ xiǎng ",
+      suffixPy: ".",
+      prefixPh: "หนี ห่าว, หว่อ เสี่ยง ",
+      suffixPh: "",
+      meaningPrefix: "สวัสดีครับ ฉันต้องการ ",
+      meaningSuffix: "",
+      slots: [
+        { word: "办理入住", py: "bànlǐ rùzhù", ph: "ปั้น-หลี่ ยู่-จู้", th: "เช็กอินเข้าพัก" },
+        { word: "延迟退房", py: "yánchí tuìfáng", ph: "เหยียน-ฉือ ทุ่ย-ฝาง", th: "ขอเช็กเอาต์เลท" },
+        { word: "问一下Wi-Fi密码", py: "wèn yíxià Wi-Fi mìmǎ", ph: "เวิ่น อี๋-เซี่ย ไวไฟ มี่-หม่า", th: "ถามรหัส Wi-Fi" },
+        { word: "再要一张房卡", py: "zài yào yì zhāng fángkǎ", ph: "ไจ้ เย่า อี้ จาง ฝาง-ข่า", th: "ขอคีย์การ์ดเพิ่ม 1 ใบ" }
       ]
     }
   ];

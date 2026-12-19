@@ -46,9 +46,9 @@
   function speakPhrase(text, lang) {
     if (!window.LINGO_AUDIO) return;
     if (lang === "zh" && window.LINGO_AUDIO.speakChinese) {
-      window.LINGO_AUDIO.speakChinese(text, { rate: 0.92 });
+      window.LINGO_AUDIO.speakChinese(text, false);
     } else if (window.LINGO_AUDIO.speakEnglish) {
-      window.LINGO_AUDIO.speakEnglish(text, { rate: 0.95 });
+      window.LINGO_AUDIO.speakEnglish(text, false);
     }
   }
 

@@ -461,6 +461,60 @@
             options: ["prepares", "is preparing", "had already prepared", "will prepare"],
             answer: 2,
             explainTh: "โครงสร้าง 'By the time + Past Simple (arrived), S + had + V3' = เหตุการณ์หนึ่งเสร็จก่อนอีกเหตุการณ์ในอดีต → 'had already prepared' ครับ"
+          },
+          {
+            id: "t2-11",
+            section: "reading",
+            partLabel: "Part 5: Word Form",
+            prompt: "The marketing director praised the team for their _______ campaign launch.",
+            options: ["succeed", "success", "successful", "successfully"],
+            answer: 2,
+            explainTh: "หน้าคำนาม (campaign launch) ต้องวางคำคุณศัพท์ (Adjective) → 'successful' (ที่ประสบความสำเร็จ) ครับ"
+          },
+          {
+            id: "t2-12",
+            section: "reading",
+            partLabel: "Part 5: Conjunctions",
+            prompt: "_______ the heavy rain, all outdoor booths remained open until 8 P.M.",
+            options: ["Although", "Despite", "Because", "Unless"],
+            answer: 1,
+            explainTh: "'the heavy rain' เป็นคำนาม (ไม่ใช่ประโยคมีกริยา) จึงต้องใช้บุพบท 'Despite' (ทั้งๆ ที่) ห้ามใช้ Although ครับ"
+          },
+          {
+            id: "t2-13",
+            section: "reading",
+            partLabel: "Part 5: Pronouns",
+            prompt: "Ms. Tanaka designed the entire quarterly brochure by _______.",
+            options: ["her", "hers", "herself", "she"],
+            answer: 2,
+            explainTh: "สำนวน 'by + Reflexive Pronoun (herself)' = ทำด้วยตัวเองคนเดียวครับ"
+          },
+          {
+            id: "t2-14",
+            section: "reading",
+            partLabel: "Part 5: Vocabulary",
+            prompt: "Passengers are reminded to keep their boarding passes _______ during security checks.",
+            options: ["accessible", "accidental", "affordable", "optional"],
+            answer: 0,
+            explainTh: "'keep ... accessible' = เก็บไว้ในที่ที่หยิบใช้งานได้สะดวก เป็นคำศัพท์สนามบินที่ออกสอบ TOEIC บ่อยมากครับ"
+          },
+          {
+            id: "t2-15",
+            section: "reading",
+            partLabel: "Part 6: Business Email",
+            prompt: "Please notify the HR department at least two weeks in advance _______ you plan to take annual leave.",
+            options: ["if", "during", "despite", "among"],
+            answer: 0,
+            explainTh: "ตามหลังด้วยประโยคเงื่อนไข (you plan to take...) → ใช้คำเชื่อม 'if' (หาก/ถ้า) ครับ"
+          },
+          {
+            id: "t2-16",
+            section: "reading",
+            partLabel: "Part 6: Passive Voice",
+            prompt: "The updated employee handbook will be _______ to all new hires on Monday morning.",
+            options: ["distribute", "distributing", "distributed", "distribution"],
+            answer: 2,
+            explainTh: "โครงสร้าง Passive Voice 'will be + V.3' (จะถูกแจกจ่ายให้พนักงานใหม่) → 'distributed' ครับ"
           }
         ]
       },
@@ -593,6 +647,164 @@
             ],
             answer: 2,
             explainTh: "คลินิกแจ้งว่า 'Please arrive ten minutes early to update your insurance form.' → เพื่ออัปเดตแบบฟอร์มประกันครับ"
+          },
+          {
+            id: "t3-7",
+            section: "listening",
+            partLabel: "Part 2: Question–Response",
+            audioLines: [
+              { speaker: "Question", gender: "male", text: "Where should I store the extra boxes of printer paper?" },
+              { speaker: "A", gender: "female", text: "A. In the supply closet next to Room 204." },
+              { speaker: "B", gender: "female", text: "B. Yes, the store opens at nine." },
+              { speaker: "C", gender: "female", text: "C. About twenty dollars per box." }
+            ],
+            prompt: "ฟังคำถามและเลือกคำตอบ (A)–(C) ที่ถูกต้องที่สุด",
+            options: ["(A)", "(B)", "(C)"],
+            optionTranscripts: [
+              "A. In the supply closet next to Room 204.",
+              "B. Yes, the store opens at nine.",
+              "C. About twenty dollars per box."
+            ],
+            answer: 0,
+            explainTh: "ถาม 'Where' (ควรเก็บกล่องกระดาษไว้ที่ไหน) → ตอบสถานที่ (A) ข้อ B เป็นกับดักคำพ้องเสียง 'store' (เก็บ vs ร้านค้า) ครับ"
+          },
+          {
+            id: "t3-8",
+            section: "listening",
+            partLabel: "Part 2: Question–Response",
+            audioLines: [
+              { speaker: "Question", gender: "female", text: "Why was the product launch postponed until next month?" },
+              { speaker: "A", gender: "male", text: "A. At the downtown convention center." },
+              { speaker: "B", gender: "male", text: "B. We're still waiting for final safety approval." },
+              { speaker: "C", gender: "male", text: "C. No, I already had lunch." }
+            ],
+            prompt: "ฟังคำถามและเลือกคำตอบ (A)–(C) ที่ถูกต้องที่สุด",
+            options: ["(A)", "(B)", "(C)"],
+            optionTranscripts: [
+              "A. At the downtown convention center.",
+              "B. We're still waiting for final safety approval.",
+              "C. No, I already had lunch."
+            ],
+            answer: 1,
+            explainTh: "ถาม 'Why' (ทำไมงานเปิดตัวสินค้าถึงถูกเลื่อน) → ตอบเหตุผล (B) ข้อ C เป็นกับดักเสียงคล้าย 'launch' กับ 'lunch' ครับ!"
+          },
+          {
+            id: "t3-9",
+            section: "listening",
+            partLabel: "Part 2: Question–Response",
+            audioLines: [
+              { speaker: "Question", gender: "male", text: "Has the IT department fixed the projector in Conference Room B yet?" },
+              { speaker: "A", gender: "female", text: "A. I'm heading to the conference tomorrow." },
+              { speaker: "B", gender: "female", text: "B. Let me check with Mark; he was just in there." },
+              { speaker: "C", gender: "female", text: "C. It's a three-year project." }
+            ],
+            prompt: "ฟังคำถามและเลือกคำตอบ (A)–(C) ที่ถูกต้องที่สุด",
+            options: ["(A)", "(B)", "(C)"],
+            optionTranscripts: [
+              "A. I'm heading to the conference tomorrow.",
+              "B. Let me check with Mark; he was just in there.",
+              "C. It's a three-year project."
+            ],
+            answer: 1,
+            explainTh: "แนวคำตอบทางอ้อม (Indirect Answer) ที่ออกสอบ TOEIC บ่อยมาก! ไม่ตอบ Yes/No ตรงๆ แต่บอกว่า 'เดี๋ยวถาม Mark ให้ เขาเพิ่งเข้าไปเมื่อกี้' → (B) ครับ"
+          },
+          {
+            id: "t3-10",
+            section: "listening",
+            partLabel: "Part 2: Question–Response",
+            audioLines: [
+              { speaker: "Question", gender: "female", text: "How often do you back up the customer database?" },
+              { speaker: "A", gender: "male", text: "A. Automatically every night at midnight." },
+              { speaker: "B", gender: "male", text: "B. Please step back from the line." },
+              { speaker: "C", gender: "male", text: "C. For about three hours." }
+            ],
+            prompt: "ฟังคำถามและเลือกคำตอบ (A)–(C) ที่ถูกต้องที่สุด",
+            options: ["(A)", "(B)", "(C)"],
+            optionTranscripts: [
+              "A. Automatically every night at midnight.",
+              "B. Please step back from the line.",
+              "C. For about three hours."
+            ],
+            answer: 0,
+            explainTh: "ถาม 'How often' (บ่อยแค่ไหน) → ตอบความถี่ 'every night at midnight' (ทุกคืนตอนเที่ยงคืน) → (A) ครับ"
+          },
+          {
+            id: "t3-11",
+            section: "listening",
+            partLabel: "Part 3: Office Conversation",
+            audioLines: [
+              { speaker: "Woman", gender: "female", text: "Hi Tom, did you receive the revised budget spreadsheet I emailed this morning?" },
+              { speaker: "Man", gender: "male", text: "Yes, I just finished reviewing it. The travel expenses look much more realistic now, but we still need to cut ten percent from the printing budget." },
+              { speaker: "Woman", gender: "female", text: "Good point. If we share the brochures digitally instead of printing five hundred copies, we'll easily save more than that." },
+              { speaker: "Man", gender: "male", text: "Brilliant idea! Go ahead and update the file before our three P.M. review with the director." }
+            ],
+            prompt: "What cost-saving solution does the woman suggest?",
+            options: [
+              "Canceling the business trip",
+              "Sharing brochures in digital format",
+              "Postponing the three P.M. meeting",
+              "Hiring a cheaper printing shop"
+            ],
+            answer: 1,
+            explainTh: "ผู้หญิงเสนอว่า 'share the brochures digitally instead of printing five hundred copies' → ส่งโบรชัวร์แบบดิจิทัลแทนการพิมพ์ครับ"
+          },
+          {
+            id: "t3-12",
+            section: "listening",
+            partLabel: "Part 3: Office Conversation",
+            audioLines: [
+              { speaker: "Woman", gender: "female", text: "Hi Tom, did you receive the revised budget spreadsheet I emailed this morning?" },
+              { speaker: "Man", gender: "male", text: "Yes, I just finished reviewing it. The travel expenses look much more realistic now, but we still need to cut ten percent from the printing budget." },
+              { speaker: "Woman", gender: "female", text: "Good point. If we share the brochures digitally instead of printing five hundred copies, we'll easily save more than that." },
+              { speaker: "Man", gender: "male", text: "Brilliant idea! Go ahead and update the file before our three P.M. review with the director." }
+            ],
+            prompt: "When will the speakers meet with the director?",
+            options: [
+              "At 10:00 A.M.",
+              "At noon",
+              "At 3:00 P.M.",
+              "Tomorrow morning"
+            ],
+            answer: 2,
+            explainTh: "ผู้ชายพูดท้ายประโยคว่า 'before our three P.M. review with the director.' → บ่าย 3 โมงครับ"
+          },
+          {
+            id: "t3-13",
+            section: "listening",
+            partLabel: "Part 4: Airport Announcement",
+            audioLines: [
+              { speaker: "Announcer", gender: "male", text: "Attention passengers on Flight TG 640 to Tokyo Narita. Due to a minor technical check, boarding has been delayed by thirty minutes." },
+              { speaker: "Announcer", gender: "male", text: "The new boarding time is nine-fifteen P.M. at Gate E6. Complimentary refreshments are now available at the gate counter." },
+              { speaker: "Announcer", gender: "male", text: "We apologize for the inconvenience and appreciate your patience." }
+            ],
+            prompt: "Why is Flight TG 640 delayed?",
+            options: [
+              "Because of severe weather in Tokyo",
+              "Due to a minor technical check",
+              "Because the crew arrived late",
+              "Due to a runway closure"
+            ],
+            answer: 1,
+            explainTh: "ประกาศแจ้งว่า 'Due to a minor technical check' → เนื่องจากการตรวจเช็กทางเทคนิคเล็กน้อยครับ"
+          },
+          {
+            id: "t3-14",
+            section: "listening",
+            partLabel: "Part 4: Airport Announcement",
+            audioLines: [
+              { speaker: "Announcer", gender: "male", text: "Attention passengers on Flight TG 640 to Tokyo Narita. Due to a minor technical check, boarding has been delayed by thirty minutes." },
+              { speaker: "Announcer", gender: "male", text: "The new boarding time is nine-fifteen P.M. at Gate E6. Complimentary refreshments are now available at the gate counter." },
+              { speaker: "Announcer", gender: "male", text: "We apologize for the inconvenience and appreciate your patience." }
+            ],
+            prompt: "What is being offered to waiting passengers at Gate E6?",
+            options: [
+              "Free seat upgrades",
+              "Hotel vouchers",
+              "Complimentary refreshments",
+              "Duty-free discount coupons"
+            ],
+            answer: 2,
+            explainTh: "'Complimentary refreshments are now available at the gate counter.' (Complimentary = ฟรี!) → เครื่องดื่ม/ของว่างฟรีครับ"
           }
         ]
       }

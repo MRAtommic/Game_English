@@ -93,9 +93,9 @@
   function speakTts(text, lang) {
     if (!window.LINGO_AUDIO) return;
     if (lang === "zh" && typeof window.LINGO_AUDIO.speakChinese === "function") {
-      window.LINGO_AUDIO.speakChinese(text, { rate: 0.92 });
+      window.LINGO_AUDIO.speakChinese(text, false);
     } else if (typeof window.LINGO_AUDIO.speakEnglish === "function") {
-      window.LINGO_AUDIO.speakEnglish(text, { rate: 0.95 });
+      window.LINGO_AUDIO.speakEnglish(text, false);
     }
   }
 
