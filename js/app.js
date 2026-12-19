@@ -3762,68 +3762,83 @@
         " คำ";
     }
 
+    var SPEAKER_SVG = '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+    var STAR_SVG_OUTLINE = '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+    var STAR_SVG_FILLED = '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+
     visibleWords.forEach(function (w) {
       var isMastered = Boolean(masteredIdSet[w.id] || masteredWordSet[(w.word || "").toLowerCase().trim()]);
       var isSaved = bmIds.indexOf(w.id) !== -1;
       var card = document.createElement("div");
-      card.className = "vocab-card";
+      card.className = "vocab-card" + (isMastered ? " is-mastered" : "");
       card.setAttribute("data-word-id", w.id);
+
+      var shortLevel = String(w.levelBadge || w.levelName || "").replace(/^.*\(([^)]+)\).*$/, "$1").trim() || w.levelName;
+      var shortUnit = String(w.unitTitle || "").split(":")[0].trim();
+      var phoneticStr = state.hidePhonetics ? "ซ่อนคำอ่าน" : w.phoneticTh;
 
       card.innerHTML =
         '<div class="vocab-card-top">' +
-        '<span class="pos-badge">' + w.pos + "</span>" +
-        (isMastered
-          ? '<span class="mastered-tag">จำได้แล้ว</span>'
-          : '<span class="pos-badge">' + w.unitTitle.split(":")[0] + " • " + w.levelName + "</span>") +
-        "</div>" +
-        '<div class="vocab-word-en">' + formatPhonicsWordHtml(w.word) + "</div>" +
-        (w.pinyin ? '<div class="vocab-pinyin">' + formatPinyinHtml(w.pinyin) + "</div>" : "") +
-        '<div class="vocab-phonetic">' + (state.hidePhonetics ? "คำอ่าน: (ซ่อนเพื่อฝึกอ่านจริง)" : "คำอ่าน: " + w.phoneticTh) + "</div>" +
-        '<div class="vocab-meaning-th">' + w.meaningTh + "</div>" +
-        '<div class="vocab-example"><strong>' + w.exampleEn + "</strong>" +
-        (w.examplePinyin ? '<div class="vocab-pinyin">' + escapeHtml(w.examplePinyin) + "</div>" : "") +
-        "<br>" + w.exampleTh + "</div>";
+          '<div class="vocab-meta-line">' +
+            (isMastered
+              ? '<span class="vocab-chip is-mastered">จำได้แล้ว</span>'
+              : '<span class="vocab-chip">' + escapeHtml(shortLevel) + '</span>') +
+            '<span class="vocab-meta-text" title="' + escapeHtml(shortUnit + " · " + w.pos) + '">' + escapeHtml(shortUnit) + ' · ' + escapeHtml(w.pos) + '</span>' +
+          '</div>' +
+          '<button type="button" class="vocab-bm-icon' + (isSaved ? " is-saved" : "") + '" aria-label="' + (isSaved ? "นำออกจากคำที่ปักหมุด" : "ปักหมุดคำนี้") + '" title="' + (isSaved ? "นำออกจากคำที่ปักหมุด" : "ปักหมุดคำนี้") + '">' +
+            (isSaved ? STAR_SVG_FILLED : STAR_SVG_OUTLINE) +
+          '</button>' +
+        '</div>' +
+        '<div class="vocab-hero-block">' +
+          '<div class="vocab-word-en">' + formatPhonicsWordHtml(w.word) + '</div>' +
+          '<div class="vocab-reading-row">' +
+            (w.pinyin ? '<span class="vocab-pinyin-inline">' + formatPinyinHtml(w.pinyin) + '</span><span class="vocab-reading-dot" aria-hidden="true">·</span>' : '') +
+            '<span class="vocab-phonetic' + (state.hidePhonetics ? ' is-hidden-hint' : '') + '">' + escapeHtml(phoneticStr) + '</span>' +
+          '</div>' +
+          '<div class="vocab-meaning-th">' + escapeHtml(w.meaningTh) + '</div>' +
+        '</div>' +
+        '<div class="vocab-example">' +
+          '<div class="vocab-ex-main">' + escapeHtml(w.exampleEn) + '</div>' +
+          (w.examplePinyin ? '<div class="vocab-ex-pinyin">' + escapeHtml(w.examplePinyin) + '</div>' : '') +
+          '<div class="vocab-ex-th">' + escapeHtml(w.exampleTh) + '</div>' +
+        '</div>';
+
+      var btnBm = card.querySelector(".vocab-bm-icon");
+      if (btnBm) {
+        btnBm.addEventListener("click", function () {
+          var nowSaved = toggleWordBookmark(w.id);
+          btnBm.classList.toggle("is-saved", nowSaved);
+          btnBm.innerHTML = nowSaved ? STAR_SVG_FILLED : STAR_SVG_OUTLINE;
+          btnBm.title = nowSaved ? "นำออกจากคำที่ปักหมุด" : "ปักหมุดคำนี้";
+          btnBm.setAttribute("aria-label", btnBm.title);
+          if (vocabBookmarkedOnly) renderVocabBook(false);
+          else if ($("btnVocabFilterBookmarked")) {
+            $("btnVocabFilterBookmarked").textContent = "คำที่ปักหมุด (" + (state.bookmarkedIds || []).length + ")";
+          }
+        });
+      }
 
       var actions = document.createElement("div");
       actions.className = "vocab-audio-actions";
 
       var btnNormal = document.createElement("button");
       btnNormal.type = "button";
-      btnNormal.className = "btn btn-secondary btn-sm";
-      btnNormal.textContent = "ฟังปกติ";
+      btnNormal.className = "vocab-play-btn";
+      btnNormal.innerHTML = SPEAKER_SVG + "<span>ฟังเสียง</span>";
       btnNormal.addEventListener("click", function () {
         AUDIO.speakEnglish(w.word, false);
       });
 
       var btnSlow = document.createElement("button");
       btnSlow.type = "button";
-      btnSlow.className = "btn btn-outline btn-sm";
-      btnSlow.textContent = "ฟังช้าๆ";
+      btnSlow.className = "vocab-slow-btn";
+      btnSlow.textContent = "ช้าๆ";
       btnSlow.addEventListener("click", function () {
         AUDIO.speakEnglish(w.word, true);
       });
 
-      var STAR_SVG_OUTLINE = '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
-      var STAR_SVG_FILLED = '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
-      var btnBm = document.createElement("button");
-      btnBm.type = "button";
-      btnBm.className = "btn btn-outline btn-sm bookmark-toggle-btn" + (isSaved ? " is-saved" : "");
-      btnBm.innerHTML = isSaved ? STAR_SVG_FILLED : STAR_SVG_OUTLINE;
-      btnBm.title = isSaved ? "นำออกจากคำที่ปักหมุด" : "ปักหมุดคำนี้";
-      btnBm.setAttribute("aria-label", btnBm.title);
-      btnBm.addEventListener("click", function () {
-        var nowSaved = toggleWordBookmark(w.id);
-        btnBm.classList.toggle("is-saved", nowSaved);
-        btnBm.innerHTML = nowSaved ? STAR_SVG_FILLED : STAR_SVG_OUTLINE;
-        if (vocabBookmarkedOnly) renderVocabBook(false);
-        else if ($("btnVocabFilterBookmarked")) {
-          $("btnVocabFilterBookmarked").textContent = "คำที่ปักหมุด (" + (state.bookmarkedIds || []).length + ")";
-        }
-      });
-
       actions.appendChild(btnNormal);
       actions.appendChild(btnSlow);
-      actions.appendChild(btnBm);
       card.appendChild(actions);
       grid.appendChild(card);
     });
