@@ -1,4 +1,4 @@
-const CACHE_NAME = "baklae-english-v135";
+const CACHE_NAME = "baklae-english-v136";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -42,7 +42,7 @@ const PRECACHE_ASSETS = [
   "./js/shadowing.js?v=121",
   "./js/native-swipe.js?v=121",
   "./js/hanzi-lab.js?v=124",
-  "./js/my-scripts.js?v=135",
+  "./js/my-scripts.js?v=136",
   "./js/app.js?v=134",
   "./data/vocab.js",
   "./data/vocab-extra.js",

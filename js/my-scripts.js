@@ -1706,7 +1706,7 @@
             '<span>' + (isMobileDevice ? "พูดตรวจตรงตามบท" : "อัดเสียง &amp; ตรวจตรงตามบท") + '</span>' +
           '</button>' +
           '<div class="ms-sub-controls">' +
-            '<button type="button" class="btn btn-outline ms-sub-btn" id="btnMsRecordMemoOnly" title="อัดเสียงตัวเองเพื่อเปิดฟังย้อนหลัง">อัดฟังเสียง</button>' +
+            '<button type="button" class="btn btn-outline ms-sub-btn" id="btnMsRecordMemoOnly" title="อัดเสียงตัวเองเพื่อเปิดฟังย้อนหลัง">อัดเสียง</button>' +
             '<button type="button" class="btn btn-outline ms-sub-btn" id="btnMsListenModel">ฟังต้นแบบ</button>' +
             '<button type="button" class="btn btn-outline ms-sub-btn ms-rate-btn" id="btnMsToggleRate">' + (playbackRate < 0.9 ? "0.75x" : "1.0x") + '</button>' +
           '</div>' +
