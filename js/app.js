@@ -8364,14 +8364,14 @@
       updateHud();
     });
 
-    // V125: Display Preferences (5 Minimal Fonts + 4 Size Scales, Default: Prompt loopless + Medium)
+    // V126: Display Preferences (5 Minimal Fonts + 4 Size Scales, Default: Anuphan loopless + Medium)
     var DISPLAY_PREFS_KEY = "baklae_display_prefs_v1";
     var FONT_LABELS = {
-      prompt: "Prompt (ไม่มีหัว เรียบหรู)",
-      kanit: "Kanit (ไม่มีหัว โมเดิร์น)",
-      noto: "Noto Sans Thai (คลีนมาตรฐาน)",
-      ibm: "IBM Plex Thai (มินิมอลพรีเมียม)",
-      sarabun: "Sarabun (อ่านสบายตา)"
+      anuphan: "Anuphan (ไม่มีหัว เรียบหรู)",
+      ibm: "IBM Plex Thai (ไม่มีหัว มินิมอล)",
+      prompt: "Prompt (ไม่มีหัว เรขาคณิต)",
+      noto: "Noto Sans Thai (มีหัวคลีน)",
+      sarabun: "Sarabun (มีหัวเบา สบายตา)"
     };
     var SIZE_ORDER = ["sm", "md", "lg", "xl"];
     var SIZE_LABELS = {
@@ -8386,11 +8386,11 @@
         var raw = localStorage.getItem(DISPLAY_PREFS_KEY);
         var p = raw ? JSON.parse(raw) : {};
         return {
-          font: FONT_LABELS[p.font] ? p.font : "prompt",
+          font: FONT_LABELS[p.font] ? p.font : "anuphan",
           size: SIZE_LABELS[p.size] ? p.size : "md"
         };
       } catch (e) {
-        return { font: "prompt", size: "md" };
+        return { font: "anuphan", size: "md" };
       }
     }
 
@@ -8413,7 +8413,7 @@
 
     function applyDisplayPrefs(nextPrefs, shouldSave, toastText) {
       var prefs = {
-        font: FONT_LABELS[nextPrefs && nextPrefs.font] ? nextPrefs.font : "prompt",
+        font: FONT_LABELS[nextPrefs && nextPrefs.font] ? nextPrefs.font : "anuphan",
         size: SIZE_LABELS[nextPrefs && nextPrefs.size] ? nextPrefs.size : "md"
       };
       document.documentElement.setAttribute("data-font", prefs.font);
@@ -8476,7 +8476,7 @@
     if ($("btnResetDisplayPrefs")) {
       $("btnResetDisplayPrefs").addEventListener("click", function () {
         AUDIO.playPop();
-        applyDisplayPrefs({ font: "prompt", size: "md" }, true, "คืนค่าเริ่มต้น (Prompt ไม่มีหัว • ขนาดกลาง)");
+        applyDisplayPrefs({ font: "anuphan", size: "md" }, true, "คืนค่าเริ่มต้น (Anuphan ไม่มีหัว • ขนาดกลาง)");
       });
     }
 

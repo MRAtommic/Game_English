@@ -36,28 +36,28 @@
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 20px;
-  --font-app: "Prompt", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-app: "Anuphan", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-en: var(--font-app);
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
   --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03);
   --shadow-float: 0 14px 34px rgba(15, 23, 42, 0.14);
 }
 
-/* V125: 5 Minimal Thai + Latin Fonts & Smooth Global Font/Card Scale */
-html[data-font="prompt"] {
-  --font-app: "Prompt", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-en: var(--font-app);
-}
-html[data-font="kanit"] {
-  --font-app: "Kanit", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-en: var(--font-app);
-}
-html[data-font="noto"] {
-  --font-app: "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+/* V126: 5 Curated Minimal Thai + Latin Fonts (Default: Anuphan Loopless) & Global Scale */
+html[data-font="anuphan"] {
+  --font-app: "Anuphan", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-en: var(--font-app);
 }
 html[data-font="ibm"] {
   --font-app: "IBM Plex Sans Thai", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-en: var(--font-app);
+}
+html[data-font="prompt"] {
+  --font-app: "Prompt", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-en: var(--font-app);
+}
+html[data-font="noto"] {
+  --font-app: "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-en: var(--font-app);
 }
 html[data-font="sarabun"] {

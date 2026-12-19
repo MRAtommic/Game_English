@@ -28,24 +28,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Kanit:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
   <script>
     (function () {
       try {
         var raw = localStorage.getItem("baklae_display_prefs_v1");
         var p = raw ? JSON.parse(raw) : {};
-        var allowedFonts = { prompt: 1, kanit: 1, noto: 1, ibm: 1, sarabun: 1 };
+        var allowedFonts = { anuphan: 1, ibm: 1, prompt: 1, noto: 1, sarabun: 1 };
         var allowedSizes = { sm: 1, md: 1, lg: 1, xl: 1 };
-        document.documentElement.setAttribute("data-font", allowedFonts[p.font] ? p.font : "prompt");
+        document.documentElement.setAttribute("data-font", allowedFonts[p.font] ? p.font : "anuphan");
         document.documentElement.setAttribute("data-font-size", allowedSizes[p.size] ? p.size : "md");
       } catch (e) {
-        document.documentElement.setAttribute("data-font", "prompt");
+        document.documentElement.setAttribute("data-font", "anuphan");
         document.documentElement.setAttribute("data-font-size", "md");
       }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=125" />
+  <link rel="stylesheet" href="styles.css?v=126" />
 </head>
 
 <body>
@@ -1588,45 +1588,45 @@
 
           <div class="display-section-label">รูปแบบฟอนต์ (5 สไตล์ Minimal)</div>
           <div class="font-picker-grid" id="fontPickerGrid" role="radiogroup" aria-label="เลือกรูปแบบฟอนต์">
-            <button class="font-option-card is-active" type="button" data-app-font="prompt" role="radio" aria-checked="true">
+            <button class="font-option-card is-active" type="button" data-app-font="anuphan" role="radio" aria-checked="true">
+              <div class="foc-top">
+                <span class="foc-sample" style="font-family:'Anuphan',sans-serif;">กข Aa</span>
+                <span class="foc-tag is-loopless">ไม่มีหัว</span>
+              </div>
+              <strong class="foc-name" style="font-family:'Anuphan',sans-serif;">Anuphan</strong>
+              <small class="foc-desc">เรียบหรู คม อ่านง่าย (เริ่มต้น)</small>
+            </button>
+            <button class="font-option-card" type="button" data-app-font="ibm" role="radio" aria-checked="false">
+              <div class="foc-top">
+                <span class="foc-sample" style="font-family:'IBM Plex Sans Thai',sans-serif;">กข Aa</span>
+                <span class="foc-tag is-loopless">ไม่มีหัว</span>
+              </div>
+              <strong class="foc-name" style="font-family:'IBM Plex Sans Thai',sans-serif;">IBM Plex</strong>
+              <small class="foc-desc">มินิมอลเฉียบ สไตล์สตูดิโอ</small>
+            </button>
+            <button class="font-option-card" type="button" data-app-font="prompt" role="radio" aria-checked="false">
               <div class="foc-top">
                 <span class="foc-sample" style="font-family:'Prompt',sans-serif;">กข Aa</span>
                 <span class="foc-tag is-loopless">ไม่มีหัว</span>
               </div>
               <strong class="foc-name" style="font-family:'Prompt',sans-serif;">Prompt</strong>
-              <small class="foc-desc">เรียบหรู มินิมอล (เริ่มต้น)</small>
-            </button>
-            <button class="font-option-card" type="button" data-app-font="kanit" role="radio" aria-checked="false">
-              <div class="foc-top">
-                <span class="foc-sample" style="font-family:'Kanit',sans-serif;">กข Aa</span>
-                <span class="foc-tag is-loopless">ไม่มีหัว</span>
-              </div>
-              <strong class="foc-name" style="font-family:'Kanit',sans-serif;">Kanit</strong>
-              <small class="foc-desc">โมเดิร์น กว้างอ่านง่าย</small>
+              <small class="foc-desc">เรขาคณิต กว้างโปร่ง นุ่มตา</small>
             </button>
             <button class="font-option-card" type="button" data-app-font="noto" role="radio" aria-checked="false">
               <div class="foc-top">
                 <span class="foc-sample" style="font-family:'Noto Sans Thai',sans-serif;">กข Aa</span>
-                <span class="foc-tag">คลีน</span>
+                <span class="foc-tag">มีหัวคลีน</span>
               </div>
               <strong class="foc-name" style="font-family:'Noto Sans Thai',sans-serif;">Noto Sans</strong>
-              <small class="foc-desc">มินิมอลสมดุล มาตรฐาน</small>
-            </button>
-            <button class="font-option-card" type="button" data-app-font="ibm" role="radio" aria-checked="false">
-              <div class="foc-top">
-                <span class="foc-sample" style="font-family:'IBM Plex Sans Thai',sans-serif;">กข Aa</span>
-                <span class="foc-tag">พรีเมียม</span>
-              </div>
-              <strong class="foc-name" style="font-family:'IBM Plex Sans Thai',sans-serif;">IBM Plex</strong>
-              <small class="foc-desc">มินิมอลคมชัด สไตล์สตูดิโอ</small>
+              <small class="foc-desc">มาตรฐานสมดุล อ่านชัดทุกขนาด</small>
             </button>
             <button class="font-option-card" type="button" data-app-font="sarabun" role="radio" aria-checked="false">
               <div class="foc-top">
                 <span class="foc-sample" style="font-family:'Sarabun',sans-serif;">กข Aa</span>
-                <span class="foc-tag">สบายตา</span>
+                <span class="foc-tag">มีหัวเบา</span>
               </div>
               <strong class="foc-name" style="font-family:'Sarabun',sans-serif;">Sarabun</strong>
-              <small class="foc-desc">นุ่มนวล เหมาะอ่านยาวๆ</small>
+              <small class="foc-desc">สบายตา เหมาะอ่านนิทานและข้อสอบยาวๆ</small>
             </button>
           </div>
 
@@ -1790,7 +1790,7 @@
   <script defer src="js/shadowing.js?v=121"></script>
   <script defer src="js/native-swipe.js?v=121"></script>
   <script defer src="js/hanzi-lab.js?v=124"></script>
-  <script defer src="js/app.js?v=125"></script>
+  <script defer src="js/app.js?v=126"></script>
 </body>
 
 </html>
