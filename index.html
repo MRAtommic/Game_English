@@ -28,9 +28,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Prompt:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Kanit:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=124" />
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("baklae_display_prefs_v1");
+        var p = raw ? JSON.parse(raw) : {};
+        var allowedFonts = { prompt: 1, kanit: 1, noto: 1, ibm: 1, sarabun: 1 };
+        var allowedSizes = { sm: 1, md: 1, lg: 1, xl: 1 };
+        document.documentElement.setAttribute("data-font", allowedFonts[p.font] ? p.font : "prompt");
+        document.documentElement.setAttribute("data-font-size", allowedSizes[p.size] ? p.size : "md");
+      } catch (e) {
+        document.documentElement.setAttribute("data-font", "prompt");
+        document.documentElement.setAttribute("data-font-size", "md");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css?v=125" />
 </head>
 
 <body>
@@ -256,7 +271,7 @@
                   <span class="coach-btn-label">ถาม</span>
                 </button>
                 <button class="coach-icon-btn is-icon-only" id="btnOpenVoiceSettings" type="button"
-                  title="ตั้งค่าความเร็วและเสียงพูด" aria-label="ตั้งค่าความเร็วและเสียงพูด">
+                  title="ตั้งค่าฟอนต์ ขนาดตัวอักษร และเสียงพูด" aria-label="ตั้งค่าฟอนต์ ขนาดตัวอักษร และเสียงพูด">
                   <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="3" />
@@ -1511,7 +1526,8 @@
         </form>
       </div>
 
-      <div class="modal-actions" style="margin-top:14px;">
+      <div class="modal-actions" style="margin-top:14px; display:flex; flex-direction:column; gap:8px;">
+        <button class="btn btn-secondary btn-block" id="btnOpenDisplayFromAuth" type="button">ตั้งค่าฟอนต์ &amp; ขนาดตัวอักษร / เสียงพูด</button>
         <button class="btn btn-outline btn-block" id="btnCloseAuthModal" type="button">ข้าม /
           เล่นต่อโดยไม่ต้องล็อกอิน</button>
       </div>
@@ -1549,13 +1565,91 @@
     </div>
   </div>
 
-  <!-- หน้าต่างตั้งค่าเสียงพูดของบักแหล่ -->
+  <!-- หน้าต่างตั้งค่าการแสดงผล (ฟอนต์ & ขนาด) และเสียงพูดของบักแหล่ -->
   <div class="modal-backdrop" id="voiceSettingsModal" role="dialog" aria-modal="true"
     aria-labelledby="voiceSettingsTitle" hidden>
-    <div class="modal-card voice-modal-card">
-      <h2 id="voiceSettingsTitle">ตั้งค่าเสียงพูด &amp; คำอ่าน</h2>
-      <p class="muted">ปรับเสียงของบักแหล่และความยากในการฝึกอ่าน</p>
+    <div class="modal-card voice-modal-card display-settings-modal">
+      <div class="display-modal-head">
+        <div>
+          <h2 id="voiceSettingsTitle">ตั้งค่าการแสดงผล &amp; เสียง</h2>
+          <p class="muted">เลือกฟอนต์มินิมอล ปรับขนาดตัวอักษร/การ์ด และปรับเสียงบักแหล่</p>
+        </div>
+        <button class="btn btn-outline btn-xs display-reset-btn" id="btnResetDisplayPrefs" type="button" title="คืนค่าฟอนต์และขนาดเริ่มต้น">รีเซ็ต</button>
+      </div>
+
       <div class="voice-modal-body">
+        <!-- หมวด 1: ฟอนต์และขนาดตัวอักษร -->
+        <div class="display-settings-section">
+          <div class="display-section-label">ตัวอย่างการแสดงผลจริง</div>
+          <div class="display-live-preview" id="displayLivePreview">
+            <strong class="dlp-title">สวัสดีครับ! Hello, let's learn!</strong>
+            <span class="dlp-sub">ปรับฟอนต์และขนาดตัวอักษรให้สบายตาทั้งมือถือและคอม</span>
+          </div>
+
+          <div class="display-section-label">รูปแบบฟอนต์ (5 สไตล์ Minimal)</div>
+          <div class="font-picker-grid" id="fontPickerGrid" role="radiogroup" aria-label="เลือกรูปแบบฟอนต์">
+            <button class="font-option-card is-active" type="button" data-app-font="prompt" role="radio" aria-checked="true">
+              <div class="foc-top">
+                <span class="foc-sample" style="font-family:'Prompt',sans-serif;">กข Aa</span>
+                <span class="foc-tag is-loopless">ไม่มีหัว</span>
+              </div>
+              <strong class="foc-name" style="font-family:'Prompt',sans-serif;">Prompt</strong>
+              <small class="foc-desc">เรียบหรู มินิมอล (เริ่มต้น)</small>
+            </button>
+            <button class="font-option-card" type="button" data-app-font="kanit" role="radio" aria-checked="false">
+              <div class="foc-top">
+                <span class="foc-sample" style="font-family:'Kanit',sans-serif;">กข Aa</span>
+                <span class="foc-tag is-loopless">ไม่มีหัว</span>
+              </div>
+              <strong class="foc-name" style="font-family:'Kanit',sans-serif;">Kanit</strong>
+              <small class="foc-desc">โมเดิร์น กว้างอ่านง่าย</small>
+            </button>
+            <button class="font-option-card" type="button" data-app-font="noto" role="radio" aria-checked="false">
+              <div class="foc-top">
+                <span class="foc-sample" style="font-family:'Noto Sans Thai',sans-serif;">กข Aa</span>
+                <span class="foc-tag">คลีน</span>
+              </div>
+              <strong class="foc-name" style="font-family:'Noto Sans Thai',sans-serif;">Noto Sans</strong>
+              <small class="foc-desc">มินิมอลสมดุล มาตรฐาน</small>
+            </button>
+            <button class="font-option-card" type="button" data-app-font="ibm" role="radio" aria-checked="false">
+              <div class="foc-top">
+                <span class="foc-sample" style="font-family:'IBM Plex Sans Thai',sans-serif;">กข Aa</span>
+                <span class="foc-tag">พรีเมียม</span>
+              </div>
+              <strong class="foc-name" style="font-family:'IBM Plex Sans Thai',sans-serif;">IBM Plex</strong>
+              <small class="foc-desc">มินิมอลคมชัด สไตล์สตูดิโอ</small>
+            </button>
+            <button class="font-option-card" type="button" data-app-font="sarabun" role="radio" aria-checked="false">
+              <div class="foc-top">
+                <span class="foc-sample" style="font-family:'Sarabun',sans-serif;">กข Aa</span>
+                <span class="foc-tag">สบายตา</span>
+              </div>
+              <strong class="foc-name" style="font-family:'Sarabun',sans-serif;">Sarabun</strong>
+              <small class="foc-desc">นุ่มนวล เหมาะอ่านยาวๆ</small>
+            </button>
+          </div>
+
+          <div class="display-size-head">
+            <span class="display-section-label" style="margin:0;">ขนาดตัวอักษร &amp; การ์ด</span>
+            <div class="display-size-stepper">
+              <button class="size-step-btn" id="btnFontSizeDown" type="button" aria-label="ลดขนาดตัวอักษร">A-</button>
+              <span class="size-step-val" id="fontSizeValueLabel">กลาง (100%)</span>
+              <button class="size-step-btn" id="btnFontSizeUp" type="button" aria-label="เพิ่มขนาดตัวอักษร">A+</button>
+            </div>
+          </div>
+          <div class="segmented-control font-size-control" id="fontSizeControl" role="group" aria-label="เลือกขนาดตัวอักษรและการ์ด">
+            <button class="seg-btn" data-font-size="sm" type="button">เล็ก</button>
+            <button class="seg-btn is-active" data-font-size="md" type="button">กลาง</button>
+            <button class="seg-btn" data-font-size="lg" type="button">ใหญ่</button>
+            <button class="seg-btn" data-font-size="xl" type="button">ใหญ่มาก</button>
+          </div>
+        </div>
+
+        <div class="display-settings-divider"></div>
+
+        <!-- หมวด 2: เสียงพูดและคำอ่าน -->
+        <div class="display-section-label">เสียงพูดและคำอ่าน</div>
         <div class="voice-speed-row">
           <span>เพศเสียงพูด:</span>
           <div class="segmented-control" id="voiceGenderControl" role="group" aria-label="เลือกเพศเสียงพูด">
@@ -1696,7 +1790,7 @@
   <script defer src="js/shadowing.js?v=121"></script>
   <script defer src="js/native-swipe.js?v=121"></script>
   <script defer src="js/hanzi-lab.js?v=124"></script>
-  <script defer src="js/app.js?v=124"></script>
+  <script defer src="js/app.js?v=125"></script>
 </body>
 
 </html>

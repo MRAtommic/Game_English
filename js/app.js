@@ -8364,10 +8364,135 @@
       updateHud();
     });
 
+    // V125: Display Preferences (5 Minimal Fonts + 4 Size Scales, Default: Prompt loopless + Medium)
+    var DISPLAY_PREFS_KEY = "baklae_display_prefs_v1";
+    var FONT_LABELS = {
+      prompt: "Prompt (ไม่มีหัว เรียบหรู)",
+      kanit: "Kanit (ไม่มีหัว โมเดิร์น)",
+      noto: "Noto Sans Thai (คลีนมาตรฐาน)",
+      ibm: "IBM Plex Thai (มินิมอลพรีเมียม)",
+      sarabun: "Sarabun (อ่านสบายตา)"
+    };
+    var SIZE_ORDER = ["sm", "md", "lg", "xl"];
+    var SIZE_LABELS = {
+      sm: "เล็ก (90%)",
+      md: "กลาง (100%)",
+      lg: "ใหญ่ (110%)",
+      xl: "ใหญ่มาก (120%)"
+    };
+
+    function loadDisplayPrefs() {
+      try {
+        var raw = localStorage.getItem(DISPLAY_PREFS_KEY);
+        var p = raw ? JSON.parse(raw) : {};
+        return {
+          font: FONT_LABELS[p.font] ? p.font : "prompt",
+          size: SIZE_LABELS[p.size] ? p.size : "md"
+        };
+      } catch (e) {
+        return { font: "prompt", size: "md" };
+      }
+    }
+
+    function syncDisplayPrefsUI(prefs) {
+      document.querySelectorAll("#fontPickerGrid [data-app-font]").forEach(function (btn) {
+        var active = btn.getAttribute("data-app-font") === prefs.font;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-checked", active ? "true" : "false");
+      });
+      document.querySelectorAll("#fontSizeControl [data-font-size]").forEach(function (btn) {
+        btn.classList.toggle("is-active", btn.getAttribute("data-font-size") === prefs.size);
+      });
+      if ($("fontSizeValueLabel")) {
+        $("fontSizeValueLabel").textContent = SIZE_LABELS[prefs.size] || SIZE_LABELS.md;
+      }
+      var idx = SIZE_ORDER.indexOf(prefs.size);
+      if ($("btnFontSizeDown")) $("btnFontSizeDown").disabled = idx <= 0;
+      if ($("btnFontSizeUp")) $("btnFontSizeUp").disabled = idx >= SIZE_ORDER.length - 1;
+    }
+
+    function applyDisplayPrefs(nextPrefs, shouldSave, toastText) {
+      var prefs = {
+        font: FONT_LABELS[nextPrefs && nextPrefs.font] ? nextPrefs.font : "prompt",
+        size: SIZE_LABELS[nextPrefs && nextPrefs.size] ? nextPrefs.size : "md"
+      };
+      document.documentElement.setAttribute("data-font", prefs.font);
+      document.documentElement.setAttribute("data-font-size", prefs.size);
+      if (shouldSave) {
+        try { localStorage.setItem(DISPLAY_PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
+      }
+      syncDisplayPrefsUI(prefs);
+      if (toastText) {
+        showToast("ปรับการแสดงผลแล้ว", toastText, "info");
+      }
+    }
+
+    applyDisplayPrefs(loadDisplayPrefs(), false, "");
+
+    document.querySelectorAll("#fontPickerGrid [data-app-font]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var cur = loadDisplayPrefs();
+        var nextFont = btn.getAttribute("data-app-font");
+        if (!FONT_LABELS[nextFont]) return;
+        AUDIO.playPop();
+        applyDisplayPrefs({ font: nextFont, size: cur.size }, true, "ฟอนต์ " + FONT_LABELS[nextFont]);
+      });
+    });
+
+    document.querySelectorAll("#fontSizeControl [data-font-size]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var cur = loadDisplayPrefs();
+        var nextSize = btn.getAttribute("data-font-size");
+        if (!SIZE_LABELS[nextSize]) return;
+        AUDIO.playPop();
+        applyDisplayPrefs({ font: cur.font, size: nextSize }, true, "ขนาดตัวอักษร: " + SIZE_LABELS[nextSize]);
+      });
+    });
+
+    if ($("btnFontSizeDown")) {
+      $("btnFontSizeDown").addEventListener("click", function () {
+        var cur = loadDisplayPrefs();
+        var idx = SIZE_ORDER.indexOf(cur.size);
+        if (idx > 0) {
+          var nextSize = SIZE_ORDER[idx - 1];
+          AUDIO.playPop();
+          applyDisplayPrefs({ font: cur.font, size: nextSize }, true, "ขนาดตัวอักษร: " + SIZE_LABELS[nextSize]);
+        }
+      });
+    }
+
+    if ($("btnFontSizeUp")) {
+      $("btnFontSizeUp").addEventListener("click", function () {
+        var cur = loadDisplayPrefs();
+        var idx = SIZE_ORDER.indexOf(cur.size);
+        if (idx < SIZE_ORDER.length - 1) {
+          var nextSize = SIZE_ORDER[idx + 1];
+          AUDIO.playPop();
+          applyDisplayPrefs({ font: cur.font, size: nextSize }, true, "ขนาดตัวอักษร: " + SIZE_LABELS[nextSize]);
+        }
+      });
+    }
+
+    if ($("btnResetDisplayPrefs")) {
+      $("btnResetDisplayPrefs").addEventListener("click", function () {
+        AUDIO.playPop();
+        applyDisplayPrefs({ font: "prompt", size: "md" }, true, "คืนค่าเริ่มต้น (Prompt ไม่มีหัว • ขนาดกลาง)");
+      });
+    }
+
+    function openDisplayAndVoiceSettings() {
+      syncDisplayPrefsUI(loadDisplayPrefs());
+      renderThaiVoiceSelector();
+      if ($("voiceSettingsModal")) $("voiceSettingsModal").hidden = false;
+    }
+
     if ($("btnOpenVoiceSettings") && $("voiceSettingsModal")) {
-      $("btnOpenVoiceSettings").addEventListener("click", function () {
-        renderThaiVoiceSelector();
-        $("voiceSettingsModal").hidden = false;
+      $("btnOpenVoiceSettings").addEventListener("click", openDisplayAndVoiceSettings);
+    }
+    if ($("btnOpenDisplayFromAuth") && $("voiceSettingsModal")) {
+      $("btnOpenDisplayFromAuth").addEventListener("click", function () {
+        if ($("authModal")) $("authModal").hidden = true;
+        openDisplayAndVoiceSettings();
       });
     }
     if ($("btnCloseVoiceSettings") && $("voiceSettingsModal")) {

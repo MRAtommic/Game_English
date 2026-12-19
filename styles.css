@@ -36,10 +36,49 @@
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 20px;
-  --font-en: "Plus Jakarta Sans", "Nunito", "Noto Sans Thai", sans-serif;
+  --font-app: "Prompt", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-en: var(--font-app);
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
   --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03);
   --shadow-float: 0 14px 34px rgba(15, 23, 42, 0.14);
+}
+
+/* V125: 5 Minimal Thai + Latin Fonts & Smooth Global Font/Card Scale */
+html[data-font="prompt"] {
+  --font-app: "Prompt", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-en: var(--font-app);
+}
+html[data-font="kanit"] {
+  --font-app: "Kanit", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-en: var(--font-app);
+}
+html[data-font="noto"] {
+  --font-app: "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-en: var(--font-app);
+}
+html[data-font="ibm"] {
+  --font-app: "IBM Plex Sans Thai", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-en: var(--font-app);
+}
+html[data-font="sarabun"] {
+  --font-app: "Sarabun", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-en: var(--font-app);
+}
+
+html {
+  font-size: 16px;
+}
+html[data-font-size="sm"] {
+  font-size: 14.5px;
+}
+html[data-font-size="md"] {
+  font-size: 16px;
+}
+html[data-font-size="lg"] {
+  font-size: 17.5px;
+}
+html[data-font-size="xl"] {
+  font-size: 19px;
 }
 
 *,
@@ -56,7 +95,7 @@ body {
   overflow-x: clip;
   background-color: var(--bg-page);
   color: var(--text-main);
-  font-family: "Noto Sans Thai", "Prompt", sans-serif;
+  font-family: var(--font-app);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
@@ -156,7 +195,7 @@ button {
 }
 
 .brand-text strong {
-  font-family: "Prompt", "Noto Sans Thai", sans-serif;
+  font-family: var(--font-app);
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--green-text);
@@ -906,7 +945,7 @@ button {
 
 .units-section-title {
   margin: 0;
-  font-family: "Prompt", "Noto Sans Thai", sans-serif;
+  font-family: var(--font-app);
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--text-main);
@@ -997,7 +1036,7 @@ button {
 
 .unit-summary-title {
   margin: 2px 0 0;
-  font-family: "Prompt", "Noto Sans Thai", sans-serif;
+  font-family: var(--font-app);
   font-size: 1.04rem;
   font-weight: 700;
 }
@@ -1315,7 +1354,7 @@ button {
 
 .unit-header-text h2 {
   margin: 0 0 2px;
-  font-family: "Prompt", "Noto Sans Thai", sans-serif;
+  font-family: var(--font-app);
   font-size: 1.15rem;
 }
 
@@ -1389,7 +1428,7 @@ button {
   border: 3px solid rgba(0, 0, 0, 0.14);
   border-bottom-width: 7px;
   color: #FFFFFF;
-  font-family: "Nunito", "Prompt", sans-serif;
+  font-family: var(--font-app);
   font-weight: 900;
   font-size: 1.24rem;
   display: flex;
@@ -1453,7 +1492,7 @@ button {
 
 .vocab-header h1 {
   margin: 0 0 4px;
-  font-family: "Prompt", "Noto Sans Thai", sans-serif;
+  font-family: var(--font-app);
   font-size: 1.45rem;
 }
 
@@ -1520,7 +1559,7 @@ button {
 }
 
 .vocab-word-en {
-  font-family: "Nunito", sans-serif;
+  font-family: var(--font-app);
   font-size: 1.4rem;
   font-weight: 900;
 }
@@ -1578,7 +1617,7 @@ button {
 
 .shop-hero-info h1 {
   margin: 8px 0 4px;
-  font-family: "Prompt", "Noto Sans Thai", sans-serif;
+  font-family: var(--font-app);
   font-size: 1.38rem;
 }
 
@@ -1743,7 +1782,7 @@ button {
 }
 
 .wardrobe-name {
-  font-family: "Prompt", "Noto Sans Thai", sans-serif;
+  font-family: var(--font-app);
   font-weight: 700;
   font-size: 0.96rem;
 }
@@ -1772,7 +1811,7 @@ button {
 
 .badges-section h2 {
   margin: 0 0 4px;
-  font-family: "Prompt", "Noto Sans Thai", sans-serif;
+  font-family: var(--font-app);
   font-size: 1.15rem;
 }
 
@@ -1935,7 +1974,7 @@ button {
 }
 
 .exercise-title {
-  font-family: "Prompt", "Noto Sans Thai", sans-serif;
+  font-family: var(--font-app);
   font-size: 1.3rem;
   font-weight: 700;
   margin: 0 0 18px;
@@ -1950,7 +1989,7 @@ button {
 }
 
 .word-showcase-en {
-  font-family: "Nunito", sans-serif;
+  font-family: var(--font-app);
   font-size: 2.1rem;
   font-weight: 900;
   margin-bottom: 4px;
@@ -2099,7 +2138,7 @@ button {
   border: 2px solid var(--border-strong);
   border-bottom-width: 4px;
   background: var(--bg-surface);
-  font-family: "Nunito", "Noto Sans Thai", sans-serif;
+  font-family: var(--font-app);
   font-size: 1.08rem;
   font-weight: 800;
   color: var(--text-main);
@@ -2242,7 +2281,7 @@ button {
 }
 
 .flashcard-word {
-  font-family: "Nunito", sans-serif;
+  font-family: var(--font-app);
   font-size: 2.5rem;
   font-weight: 900;
   line-height: 1.2;
@@ -2290,7 +2329,7 @@ button {
 }
 
 .example-en {
-  font-family: "Nunito", sans-serif;
+  font-family: var(--font-app);
   font-weight: 800;
 }
 
@@ -2576,7 +2615,7 @@ button {
 
 .modal-card h2 {
   margin: 0 0 10px;
-  font-family: "Prompt", "Noto Sans Thai", sans-serif;
+  font-family: var(--font-app);
   color: var(--green-text);
 }
 
@@ -4842,7 +4881,7 @@ button {
 
 .stats-page-header h1 {
   margin: 0 0 4px;
-  font-family: "Prompt", "Noto Sans Thai", sans-serif;
+  font-family: var(--font-app);
   font-size: 1.45rem;
 }
 
@@ -4871,7 +4910,7 @@ button {
 }
 
 .stats-card-val {
-  font-family: "Prompt", "Noto Sans Thai", sans-serif;
+  font-family: var(--font-app);
   font-size: 1.35rem;
   color: var(--green-text);
 }
@@ -4887,7 +4926,7 @@ button {
 
 .stats-section-card h2 {
   margin: 0 0 14px;
-  font-family: "Prompt", "Noto Sans Thai", sans-serif;
+  font-family: var(--font-app);
   font-size: 1.08rem;
 }
 
@@ -4925,7 +4964,7 @@ button {
 
 .grammar-page-head h1 {
   margin: 0 0 6px;
-  font-family: "Prompt", "Noto Sans Thai", sans-serif;
+  font-family: var(--font-app);
   font-size: 1.45rem;
 }
 
@@ -4955,7 +4994,7 @@ button {
 
 .grammar-lesson-head h3 {
   margin: 0;
-  font-family: "Prompt", "Noto Sans Thai", sans-serif;
+  font-family: var(--font-app);
   font-size: 1.08rem;
 }
 
@@ -5041,7 +5080,7 @@ button {
 
 .grammar-quiz-head h2 {
   margin: 0 0 2px;
-  font-family: "Prompt", "Noto Sans Thai", sans-serif;
+  font-family: var(--font-app);
   font-size: 1.15rem;
 }
 
@@ -8853,7 +8892,7 @@ body.is-immersive .left-rail {
   justify-content: space-between;
   gap: 10px;
   padding: 4px 2px;
-  font-family: "Prompt", "Noto Sans Thai", sans-serif;
+  font-family: var(--font-app);
   font-weight: 700;
   font-size: 1rem;
   color: var(--text-main);
@@ -17732,4 +17771,264 @@ button,
   .stats-mode-tile {
     padding: 10px 11px;
   }
+}
+
+/* V125: Display Settings (5 Minimal Fonts + Live Font/Card Size Scaler) */
+.display-settings-modal {
+  max-width: 500px;
+  max-height: 88vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.display-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.display-modal-head h2 {
+  margin: 0 0 2px;
+}
+
+.display-modal-head p {
+  margin: 0;
+  font-size: 0.84rem;
+}
+
+.display-reset-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.display-settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.display-section-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+.display-live-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--bg-soft);
+  border: 1.5px solid var(--border-light);
+}
+
+.display-live-preview .dlp-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.35;
+}
+
+.display-live-preview .dlp-sub {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.font-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.font-picker-grid .font-option-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.font-option-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 11px;
+  border-radius: 13px;
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+
+.font-option-card:hover {
+  border-color: var(--green);
+  transform: translateY(-1px);
+}
+
+.font-option-card.is-active {
+  border-color: var(--green);
+  background: var(--bg-green-soft);
+  box-shadow: 0 0 0 1px var(--green);
+}
+
+.foc-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.foc-sample {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--green);
+  line-height: 1.2;
+}
+
+.foc-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.foc-tag.is-loopless {
+  background: rgba(15, 118, 110, 0.12);
+  color: var(--green);
+}
+
+.foc-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+.foc-desc {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.display-size-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.display-size-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.size-step-btn {
+  min-width: 34px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.size-step-btn:hover:not(:disabled) {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.size-step-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.size-step-val {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--green);
+  min-width: 78px;
+  text-align: center;
+}
+
+.font-size-control {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.font-size-control .seg-btn {
+  justify-content: center;
+  padding: 7px 4px;
+  font-size: 0.82rem;
+}
+
+.display-settings-divider {
+  height: 1px;
+  background: var(--border-light);
+  margin: 4px 0;
+}
+
+/* Comfortable card padding boost when user picks Large / XL on Mobile */
+@media (max-width: 600px) {
+  html[data-font-size="lg"] .home-bento-row,
+  html[data-font-size="xl"] .home-bento-row {
+    grid-template-columns: 1fr;
+  }
+  html[data-font-size="xl"] .stats-summary-grid,
+  html[data-font-size="xl"] .stats-modes-grid {
+    grid-template-columns: 1fr;
+  }
+  .font-picker-grid {
+    gap: 7px;
+  }
+  .font-option-card {
+    padding: 9px 10px;
+  }
+}
+
+[data-theme="dark"] .display-live-preview {
+  background: rgba(30, 41, 59, 0.7);
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+[data-theme="dark"] .font-option-card {
+  background: rgba(30, 41, 59, 0.55);
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+[data-theme="dark"] .font-option-card.is-active {
+  background: rgba(45, 212, 191, 0.14);
+  border-color: #2DD4BF;
+  box-shadow: 0 0 0 1px #2DD4BF;
+}
+
+[data-theme="dark"] .foc-sample,
+[data-theme="dark"] .size-step-val {
+  color: #5EEAD4;
+}
+
+[data-theme="dark"] .foc-tag.is-loopless {
+  background: rgba(45, 212, 191, 0.16);
+  color: #5EEAD4;
+}
+
+[data-theme="dark"] .size-step-btn {
+  background: rgba(30, 41, 59, 0.7);
+  border-color: rgba(148, 163, 184, 0.25);
+  color: var(--text-main);
 }
