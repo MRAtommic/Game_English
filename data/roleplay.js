@@ -2,8 +2,8 @@
   "use strict";
   var DATA = (window.LINGO_DATA = window.LINGO_DATA || {});
 
-  // Mode 1: Interactive Roleplay Simulator (v113 — 12 Full Scenarios x 6 Turns = 72 Partner Audio Clips)
-  // Strictly separated by course: 6 EN + 6 ZH
+  // Mode 1: Interactive Roleplay Simulator (v122 — 24 Full Scenarios x 6 Turns = 144 Partner Audio Clips)
+  // Strictly separated by course: 12 EN + 12 ZH
   // Audio: assets/roleplay/audio/{id}-t{1..6}.mp3
   DATA.ROLEPLAY_SCENARIOS = [
     // ======================== EN 1: Coffee Shop Order (6 turns) ========================
@@ -457,6 +457,462 @@
             { style: "สุภาพแบบเจ้าของภาษา", text: "Thank you so much for making the exchange so smooth! Have a great day.", th: "ขอบคุณมากที่ช่วยเปลี่ยนสินค้าให้ราบรื่นขนาดนี้นะครับ ขอให้มีวันที่ดีครับ!", tip: "'making it so smooth' = ช่วยให้ทุกอย่างราบรื่น พนักงานประทับใจแน่นอน!", score: 100 },
             { style: "กันเองสั้นกระชับ", text: "Appreciate your help, Liam! Take care.", th: "ขอบคุณที่ช่วยนะเลียม ดูแลตัวเองด้วยครับ", tip: "'Take care' ใช้บอกลาได้อย่างอบอุ่นมากครับ!", score: 96 },
             { style: "เอาตัวรอดง่ายๆ", text: "Thank you! Goodbye!", th: "ขอบคุณครับ ลาก่อนครับ!", tip: "สุภาพชัดเจนครับ!", score: 85 }
+          ]
+        }
+      ]
+    },
+
+    // ======================== EN 7: Lost Luggage at Airport (6 turns) ========================
+    {
+      id: "rp-en-luggage",
+      lang: "en",
+      level: "B1 • สนามบินฉุกเฉิน",
+      accent: "#DC2626",
+      titleEn: "Lost Luggage Desk",
+      titleTh: "แจ้งกระเป๋าเดินทางหายที่สนามบิน",
+      partnerName: "Claire",
+      partnerRole: "เจ้าหน้าที่ฝ่ายสัมภาระ (Baggage Agent)",
+      partnerVoice: "female",
+      settingTh: "คุณเพิ่งลงเครื่องแต่กระเป๋าเดินทางไม่มาบนสายพาน จึงรีบไปแจ้งเรื่องที่เคาน์เตอร์ Baggage Claim",
+      turns: [
+        {
+          partnerText: "Good evening, Airline Baggage Service. How can I help you today?",
+          partnerTh: "สวัสดีตอนเย็นค่ะ ฝ่ายบริการสัมภาระสายการบิน มีอะไรให้ช่วยคะ?",
+          goalTh: "แจ้งว่ากระเป๋าเดินทางที่โหลดไว้ไม่มาบนสายพาน",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Hi, my checked suitcase didn't show up on the baggage carousel.", th: "สวัสดีครับ กระเป๋าที่ผมโหลดไว้ไม่ออกมาบนสายพานครับ", tip: "'didn't show up' + 'baggage carousel' ภาษาสนามบินระดับเจ้าของภาษาเป๊ะ!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Hello, I think my luggage is missing from Flight TG 640.", th: "สวัสดีครับ ผมว่ากระเป๋าเดินทางจากไฟลต์ TG 640 หายครับ", tip: "แจ้งหมายเลขไฟลต์ตั้งแต่ประโยคแรกช่วยประหยัดเวลาได้เยอะ!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "My suitcase did not arrive. Can you help me?", th: "กระเป๋าผมไม่มาครับ ช่วยดูให้หน่อยได้ไหมครับ?", tip: "สื่อสารเข้าใจทันทีครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "I'm so sorry about that! Could I see your boarding pass and the baggage claim tag?",
+          partnerTh: "ขออภัยด้วยนะคะ ขอดูบอร์ดดิ้งพาสกับสติกเกอร์แท็กกระเป๋าหน่อยได้ไหมคะ?",
+          goalTh: "ยื่นบอร์ดดิ้งพาสและแท็กกระเป๋าให้เจ้าหน้าที่",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Of course, here is my boarding pass with the claim tag attached on the back.", th: "ได้ครับ นี่บอร์ดดิ้งพาสพร้อมแท็กกระเป๋าที่ติดไว้ด้านหลังครับ", tip: "'attached on the back' = ติดไว้ด้านหลัง", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Sure, here you go — I kept the sticker right here.", th: "ได้ครับ นี่ครับ ผมเก็บสติกเกอร์ไว้ตรงนี้เลย", tip: "'here you go' ธรรมชาติมากเวลาส่งของให้ใคร!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Here is my boarding pass and baggage tag.", th: "นี่บอร์ดดิ้งพาสกับแท็กกระเป๋าครับ", tip: "สั้นและชัดครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "Thank you. Let me track it... Can you describe what your suitcase looks like — color and size?",
+          partnerTh: "ขอบคุณค่ะ ขอเช็กในระบบแป๊บนะคะ ช่วยบอกลักษณะกระเป๋าหน่อยได้ไหมคะ สีอะไรและขนาดไหน?",
+          goalTh: "บรรยายลักษณะกระเป๋า (เช่น สีกรมท่า ขนาดใหญ่ มีริบบิ้นแดงผูกไว้)",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "It's a large dark blue hard-shell suitcase with a red ribbon on the handle.", th: "เป็นกระเป๋าแบบแข็งใบใหญ่สีกรมท่า มีริบบิ้นสีแดงผูกไว้ที่หูจับครับ", tip: "'hard-shell suitcase' = กระเป๋าเดินทางแบบแข็ง, 'handle' = หูจับ!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Medium black spinner suitcase with a yellow name tag.", th: "กระเป๋าล้อลากสีดำขนาดกลาง มีป้ายชื่อสีเหลืองครับ", tip: "บอกจุดสังเกตเด่นๆ ช่วยให้เจ้าหน้าที่หาเจอไวขึ้นเยอะ!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "It is a large blue suitcase with a red ribbon.", th: "เป็นกระเป๋าใบใหญ่สีน้ำเงินมีริบบิ้นแดงครับ", tip: "ชัดเจนเข้าใจง่ายครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "Great news — it was accidentally left on the connecting flight and will arrive tonight! Where should we deliver it?",
+          partnerTh: "ข่าวดีค่ะ กระเป๋าตกค้างอยู่ที่เที่ยวบินต่อเครื่องและจะมาถึงคืนนี้! ให้เราส่งไปที่ไหนดีคะ?",
+          goalTh: "บอกชื่อโรงแรมที่จะให้ส่งกระเป๋าไปถึงหน้าฟรอนต์",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "What a relief! Please deliver it to the Grand View Hotel downtown under my name.", th: "โล่งอกเลยครับ! รบกวนส่งไปที่โรงแรมแกรนด์วิวใจกลางเมืองในชื่อผมได้เลย", tip: "'What a relief!' = โล่งอกไปที! ประโยคเจ้าของภาษาสุดๆ!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Awesome! Here's my hotel address and phone number.", th: "เยี่ยมเลยครับ! นี่ที่อยู่โรงแรมกับเบอร์โทรของผมครับ", tip: "ให้ทั้งที่อยู่และเบอร์โทรครบจบทีเดียว!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Please send it to Grand View Hotel.", th: "รบกวนส่งไปที่โรงแรมแกรนด์วิวครับ", tip: "ชัดเจนทันทีครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "Got it! We'll send it directly to your hotel by ten A.M. tomorrow. Do you need an overnight amenity kit?",
+          partnerTh: "รับทราบค่ะ เราจะส่งตรงถึงโรงแรมก่อนสิบโมงเช้าพรุ่งนี้ ต้องการชุดของใช้ค้างคืน (แปรงสีฟัน/เสื้อยืด) ด้วยไหมคะ?",
+          goalTh: "ขอรับชุดของใช้ค้างคืนและถามเลข Reference เอาไว้ติดตามสถานะ",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Yes, an amenity kit would be super helpful! Could I also get a tracking reference number?", th: "เอาครับ ชุดของใช้ช่วยได้เยอะเลย! ขอเลขติดตามสถานะกระเป๋าด้วยได้ไหมครับ?", tip: "'tracking reference number' = เลขอ้างอิงสำหรับติดตามกระเป๋า!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Yes please, and will I get an SMS update when it's on the way?", th: "เอาครับ แล้วจะมี SMS แจ้งตอนกระเป๋ากำลังมาส่งไหมครับ?", tip: "ถามเรื่องแจ้งเตือนได้โปรสุดๆ!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Yes please, and my reference number too.", th: "เอาครับ แล้วขอเลขอ้างอิงด้วยครับ", tip: "เข้าใจตรงกันครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "Here is your file reference and amenity kit. Again, we're very sorry for the trouble — enjoy your stay!",
+          partnerTh: "นี่ใบเลขอ้างอิงกับชุดของใช้ค่ะ ขออภัยในความไม่สะดวกอีกครั้ง ขอให้พักผ่อนอย่างมีความสุขนะคะ!",
+          goalTh: "ขอบคุณเจ้าหน้าที่ที่ช่วยจัดการให้รวดเร็วและกล่าวลา",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Thank you so much for sorting this out so quickly, Claire! Have a great evening.", th: "ขอบคุณมากที่ช่วยจัดการให้ไวขนาดนี้นะแคลร์! ขอให้มีค่ำคืนที่ดีครับ", tip: "'sorting this out' = จัดการแก้ปัญหาให้เรียบร้อย!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "No worries, thanks for your help tonight!", th: "ไม่เป็นไรครับ ขอบคุณที่ช่วยคืนนี้นะครับ!", tip: "ใจเย็นและสุภาพมากครับ!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Thank you for helping! Goodbye!", th: "ขอบคุณที่ช่วยครับ ลาก่อนครับ!", tip: "สุภาพชัดเจนครับ!", score: 85 }
+          ]
+        }
+      ]
+    },
+
+    // ======================== EN 8: Airport Taxi & Directions (6 turns) ========================
+    {
+      id: "rp-en-taxi",
+      lang: "en",
+      level: "A1–A2 • ท่องเที่ยว & เดินทาง",
+      accent: "#EA580C",
+      titleEn: "Taking a Taxi to the Hotel",
+      titleTh: "นั่งแท็กซี่จากสนามบินไปโรงแรม",
+      partnerName: "Sam",
+      partnerRole: "คนขับแท็กซี่ (Taxi Driver)",
+      partnerVoice: "male",
+      settingTh: "คุณเพิ่งออกจากสนามบินพร้อมกระเป๋าเดินทาง ขึ้นแท็กซี่เพื่อไปยังโรงแรมใจกลางเมือง",
+      turns: [
+        {
+          partnerText: "Hop right in! I'll put your suitcase in the trunk. Where are we heading today?",
+          partnerTh: "ขึ้นมาเลยครับ! เดี๋ยวผมยกกระเป๋าใส่ท้ายรถให้ วันนี้จะไปที่ไหนดีครับ?",
+          goalTh: "บอกชื่อโรงแรมและที่อยู่ให้คนขับ",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Hi! Could you take me to the Grand River Hotel downtown, please?", th: "สวัสดีครับ รบกวนพาไปโรงแรมแกรนด์ริเวอร์ใจกลางเมืองหน่อยครับ", tip: "'Could you take me to...' ประโยคบอกจุดหมายแท็กซี่ที่สุภาพที่สุด!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Grand River Hotel, please. I have the address right here on my phone.", th: "ไปโรงแรมแกรนด์ริเวอร์ครับ ผมมีที่อยู่บนมือถือตรงนี้เลย", tip: "ยื่นแผนที่ประกอบคำพูด ช่วยลดโอกาสสื่อสารผิดพลาดได้ 100%!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "To Grand River Hotel, please.", th: "ไปโรงแรมแกรนด์ริเวอร์ครับ", tip: "สั้นชัด ตรงจุดครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "Sure thing, I know exactly where that is. Is this your first time visiting the city?",
+          partnerTh: "ได้เลยครับ ผมรู้จักดีเลย มาเที่ยวเมืองนี้ครั้งแรกหรือเปล่าครับ?",
+          goalTh: "ตอบว่าเป็นครั้งแรกที่มาและถามว่าจะใช้เวลาเดินทางกี่นาที",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Yes, it's my first time! Roughly how long will it take to get there?", th: "ใช่ครับ ครั้งแรกเลย! ประมาณกี่นาทีถึงโรงแรมเหรอครับ?", tip: "'Roughly how long...' = ใช้เวลาประมาณนานแค่ไหน ฟังดูโปรมาก!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Yeah, first visit! How's the traffic right now?", th: "ใช่ครับ มาครั้งแรกเลย ตอนนี้รถติดไหมครับ?", tip: "'How's the traffic?' ชวนคนขับคุยได้ธรรมชาติสุดๆ!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Yes, first time. How many minutes to the hotel?", th: "ครับ ครั้งแรก กี่นาทีถึงโรงแรมครับ?", tip: "เข้าใจง่ายทันทีครับ!", score: 85 }
+          ]
+        },
+        {
+          partnerText: "About twenty-five minutes if we take the highway. Would you like me to use the tollway to save time?",
+          partnerTh: "ประมาณ 25 นาทีถ้าขึ้นทางด่วนครับ อยากให้ผมขึ้นทางด่วนเพื่อประหยัดเวลาไหมครับ?",
+          goalTh: "ตกลงขึ้นทางด่วนหรือเลือกทางธรรมดาก็ได้",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Yes, please take the tollway. I'd love to get there a bit faster.", th: "ขึ้นทางด่วนเลยครับ อยากไปถึงเร็วหน่อยครับ", tip: "'tollway / expressway' = ทางด่วนเก็บค่าผ่านทาง", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "No rush at all — the regular road is totally fine!", th: "ไม่รีบเลยครับ วิ่งทางธรรมดาก็ได้สบายๆ!", tip: "'No rush at all' = ไม่รีบเลย ใช้ได้หลายสถานการณ์มาก!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Yes, tollway is fine.", th: "ครับ ทางด่วนได้เลย", tip: "ชัดเจนทันทีครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "You got it! By the way, is the air conditioning comfortable back there?",
+          partnerTh: "จัดไปครับ! ว่าแต่ข้างหลังแอร์เย็นสบายดีไหมครับ?",
+          goalTh: "บอกว่าเย็นสบายดี หรือขอปรับแอร์ให้เบาลงนิดหน่อย",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "It's super comfortable, thank you for asking!", th: "เย็นสบายมากเลยครับ ขอบคุณที่ถามนะครับ!", tip: "'thank you for asking' ฟังดูน่ารักและมีมารยาทสุดๆ!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Could you turn the AC down just a little bit? It's a bit chilly.", th: "ช่วยเบาแอร์ลงนิดนึงได้ไหมครับ เริ่มหนาวนิดหน่อย", tip: "'turn the AC down' = ลดแอร์, 'a bit chilly' = เย็น/หนาวนิดๆ", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Yes, it feels great. Thanks!", th: "ครับ สบายดีมาก ขอบคุณ!", tip: "สั้นและสุภาพครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "Here we are — Grand River Hotel! Would you like me to pull right up to the main entrance?",
+          partnerTh: "ถึงแล้วครับ โรงแรมแกรนด์ริเวอร์! ให้ผมจอดเทียบหน้าประตูใหญ่เลยไหมครับ?",
+          goalTh: "บอกว่าจอดตรงหน้าประตูได้เลย และถามว่าจ่ายด้วยบัตรได้ไหม",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Right by the entrance is perfect! Do you accept credit cards?", th: "จอดหน้าประตูได้เลยครับ รับบัตรเครดิตไหมครับ?", tip: "'Right by the entrance is perfect' ลื่นหูเหมือนเจ้าของภาษาเป๊ะ!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Right here is great, thanks! How much do I owe you?", th: "จอดตรงนี้ได้เลยครับ ขอบคุณ! ทั้งหมดเท่าไหร่ครับ?", tip: "'How much do I owe you?' = ค่าโดยสารเท่าไหร่ ฝรั่งพูดบ่อยมาก!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Stop here please. Can I pay by card?", th: "จอดตรงนี้ครับ จ่ายบัตรได้ไหมครับ?", tip: "ชัดและใช้งานได้จริง 100%!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "Card works great — thirty-two dollars total. Here's your suitcase. Enjoy your trip!",
+          partnerTh: "จ่ายบัตรได้เลยครับ ทั้งหมด 32 ดอลลาร์ นี่กระเป๋าเดินทางของคุณครับ ขอให้เที่ยวให้สนุกนะครับ!",
+          goalTh: "ขอบคุณคนขับและบอกลาอย่างเป็นมิตร",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Thanks for the smooth ride! Have a great rest of your day.", th: "ขอบคุณที่ขับรถนิ่มมากนะครับ ขอให้วันนี้ราบรื่นนะครับ!", tip: "'smooth ride' = นั่งรถสบาย/ขับดีมาก คนขับยิ้มแก้มปริแน่นอน!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Thanks a lot, Sam! Drive safely!", th: "ขอบคุณมากครับแซม ขับรถปลอดภัยนะครับ!", tip: "'Drive safely!' ปิดท้ายได้อบอุ่นสุดๆ!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Thank you! Goodbye!", th: "ขอบคุณครับ บ๊ายบายครับ!", tip: "ง่าย สุภาพ ชัดเจนครับ!", score: 85 }
+          ]
+        }
+      ]
+    },
+
+    // ======================== EN 9: Office Daily Standup (6 turns) ========================
+    {
+      id: "rp-en-office",
+      lang: "en",
+      level: "B1 • ทำงาน & ประชุมทีม",
+      accent: "#4F46E5",
+      titleEn: "Team Standup Meeting",
+      titleTh: "ประชุมอัปเดตงานตอนเช้ากับทีมอินเตอร์",
+      partnerName: "Rachel",
+      partnerRole: "หัวหน้าทีม (Project Manager)",
+      partnerVoice: "female",
+      settingTh: "คุณเข้าประชุม Daily Standup ออนไลน์กับหัวหน้าทีมต่างชาติ เพื่ออัปเดตงานและแจ้งเดดไลน์",
+      turns: [
+        {
+          partnerText: "Morning everyone! Let's do a quick round of updates. How is your part of the launch going?",
+          partnerTh: "มอร์นิ่งทุกคน! เรามาอัปเดตงานสั้นๆ กันเถอะ ส่วนงานเปิดตัวของคุณคืบหน้าไปถึงไหนแล้วคะ?",
+          goalTh: "บอกว่างานคืบหน้าไปได้ดี และทำส่วนดีไซน์เสร็จแล้ว",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Morning Rachel! Things are moving smoothly — I finished the main design yesterday.", th: "มอร์นิ่งเรเชล! ทุกอย่างเดินหน้าไปได้สวยครับ ผมทำดีไซน์หลักเสร็จเมื่อวานแล้ว", tip: "'moving smoothly' = ราบรื่นดีมาก ภาษาประชุมระดับโปร!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Going well! I wrapped up the first draft and I'm testing it today.", th: "ไปได้ดีเลยครับ ผมทำดราฟต์แรกเสร็จแล้ว วันนี้กำลังเทสต์อยู่", tip: "'wrapped up' = ทำเสร็จเรียบร้อยแล้ว ใช้บ่อยมากในออฟฟิศ!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "It is going well. I finished my main task yesterday.", th: "ไปได้ดีครับ ผมทำงานหลักเสร็จเมื่อวานแล้ว", tip: "ชัดเจนเข้าใจง่ายครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "That's awesome progress! Are there any blockers or anything the team can help you with?",
+          partnerTh: "คืบหน้าดีมากเลยค่ะ มีติดขัดตรงไหนหรือมีอะไรให้ทีมช่วยไหมคะ?",
+          goalTh: "บอกว่าตอนนี้ยังรอไฟล์จากทีมลูกค้า หรือบอกว่ายังไม่ติดขัดอะไร",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Just one small blocker — I'm still waiting for the final images from the client.", th: "ติดอยู่นิดเดียวครับ ตอนนี้ยังรอรูปชุดสุดท้ายจากฝั่งลูกค้าอยู่", tip: "'blocker' = จุดติดขัดที่ทำให้งานไปต่อไม่ได้ ศัพท์ฮิตทีม Tech/Startup!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "No blockers on my end right now, everything is on track!", th: "ฝั่งผมยังไม่ติดขัดอะไรครับ ทุกอย่างเป็นไปตามแผน!", tip: "'on my end' = ในส่วนของฉัน, 'on track' = ตามกำหนดการเป๊ะ!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "No problems right now, thank you.", th: "ตอนนี้ไม่มีปัญหาอะไรครับ ขอบคุณครับ", tip: "สั้นและชัดเจนครับ!", score: 85 }
+          ]
+        },
+        {
+          partnerText: "Got it, I'll follow up with them right after this call. Do you think we'll be ready for Friday's demo?",
+          partnerTh: "รับทราบค่ะ เดี๋ยวฉันช่วยตามเรื่องให้หลังจบสายนี้ คิดว่าเราจะพร้อมสำหรับเดโม่วันศุกร์ไหมคะ?",
+          goalTh: "ยืนยันว่าน่าจะทันวันศุกร์ หรือเสนอส่งตัวพรีวิวให้ดูก่อนวันพฤหัส",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Definitely! I'll share a preview link by Thursday afternoon so we can review it.", th: "ทันแน่นอนครับ! เดี๋ยวผมส่งลิงก์พรีวิวให้ภายในบ่ายวันพฤหัส จะได้ช่วยกันตรวจก่อน", tip: "'by Thursday afternoon' = ภายในบ่ายวันพฤหัส (เส้นตายชัดเจน!)", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Yes, we should be totally ready by Friday morning.", th: "ครับ เราน่าจะพร้อมเต็มที่ภายในเช้าวันศุกร์เลย", tip: "'totally ready' สร้างความมั่นใจให้หัวหน้าทีมครับ!", score: 95 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Yes, it will be ready on Friday.", th: "ครับ จะพร้อมในวันศุกร์ครับ", tip: "ตรงประเด็นชัดเจนครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "Perfect! Also, would you be free for a quick fifteen-minute sync at two P.M. today?",
+          partnerTh: "เยี่ยมเลยค่ะ แล้ววันนี้บ่ายสองโมงคุณพอจะว่างคุยสั้นๆ สัก 15 นาทีไหมคะ?",
+          goalTh: "ตอบตกลงเวลาบ่ายสอง หรือขอเลื่อนเป็นบ่ายสามเพราะติดนัดอื่น",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Two P.M. works perfectly for me. Feel free to send over the calendar invite!", th: "บ่ายสองสะดวกมากเลยครับ ส่งปฏิทินนัดหมายมาได้เลยครับ!", tip: "'works perfectly for me' = สะดวกมากสำหรับผม ประโยคนัดประชุมอันดับ 1!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "I have a quick call at two — could we push it to three P.M. instead?", th: "บ่ายสองผมติดสายสั้นๆ นิดนึง เลื่อนเป็นบ่ายสามแทนได้ไหมครับ?", tip: "'push it to...' = ขอเลื่อนเวลาไปเป็น... สุภาพและมืออาชีพสุดๆ!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Yes, two P.M. is fine for me.", th: "ครับ บ่ายสองผมว่างครับ", tip: "ชัดเจนเข้าใจง่ายครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "Sounds great, I'll lock that in! Before we wrap up, do you have any questions for the group?",
+          partnerTh: "ดีเลยค่ะ เดี๋ยวฉันล็อกตารางไว้ให้! ก่อนจะจบประชุม มีคำถามอะไรฝากถึงทีมไหมคะ?",
+          goalTh: "บอกว่าไม่มีคำถามเพิ่มเติมแล้ว ทุกอย่างเคลียร์มาก",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Everything is crystal clear on my side. Thanks for organizing, Rachel!", th: "ฝั่งผมชัดเจนทุกอย่างแล้วครับ ขอบคุณที่จัดประชุมนะเรเชล!", tip: "'crystal clear' = ชัดเจนแจ่มแจ้งสุดๆ!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "All good here! Ready to dive in.", th: "เรียบร้อยดีครับ พร้อมลุยงานเลย!", tip: "'dive in' = ลงมือลุยงานทันที ฟังดูแอ็กทีฟมาก!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "No questions from me, thank you.", th: "ผมไม่มีคำถามครับ ขอบคุณครับ", tip: "สุภาพชัดเจนครับ!", score: 85 }
+          ]
+        },
+        {
+          partnerText: "Awesome, thanks everyone! Let's have a productive day and talk later!",
+          partnerTh: "ยอดเยี่ยมค่ะ ขอบคุณทุกคน! ขอให้ทำงานราบรื่นแล้วคุยกันทีหลังนะคะ!",
+          goalTh: "ขอบคุณและบอกลาเพื่อนร่วมทีม",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Thanks everyone! Catch you all later.", th: "ขอบคุณทุกคนครับ แล้วเจอกันทีหลังนะครับ", tip: "'Catch you all later' ปิดสายประชุม Zoom ได้เป็นธรรมชาติมาก!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Have a great one, team! Bye!", th: "ขอให้มีวันที่ดีนะทุกคน บายครับ!", tip: "'Have a great one' ฝรั่งพูดปิดท้ายทุกวัน!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Thank you, bye everyone!", th: "ขอบคุณครับ บ๊ายบายทุกคน!", tip: "สุภาพน่ารักครับ!", score: 85 }
+          ]
+        }
+      ]
+    },
+
+    // ======================== EN 10: Gym Membership Inquiry (6 turns) ========================
+    {
+      id: "rp-en-gym",
+      lang: "en",
+      level: "A2 • ไลฟ์สไตล์ & สุขภาพ",
+      accent: "#0284C7",
+      titleEn: "Joining a Fitness Club",
+      titleTh: "สอบถามสมัครสมาชิกฟิตเนส & ทดลองเล่นฟรี",
+      partnerName: "Jake",
+      partnerRole: "เจ้าหน้าที่ฟิตเนส (Club Advisor)",
+      partnerVoice: "male",
+      settingTh: "คุณแวะเข้าไปดูฟิตเนสใกล้ที่พัก เพื่อสอบถามราคารายเดือน คลาสโยคะ และขอทดลองเล่นฟรี",
+      turns: [
+        {
+          partnerText: "Hey there! Welcome to Pulse Fitness. Are you here for a workout or looking to check out our memberships?",
+          partnerTh: "สวัสดีครับ! ยินดีต้อนรับสู่ Pulse Fitness วันนี้มาออกกำลังกายหรือมาดูแพ็กเกจสมาชิกครับ?",
+          goalTh: "บอกว่าสนใจดูแพ็กเกจสมาชิกรายเดือน",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Hi! I just moved nearby and I'm interested in a monthly membership.", th: "สวัสดีครับ ผมเพิ่งย้ายมาอยู่แถวนี้ เลยสนใจสมัครสมาชิกรายเดือนครับ", tip: "'interested in...' ใช้เปิดบทสนทนาสอบถามบริการได้ดีมากครับ!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Hey! Could you tell me a bit about your membership plans?", th: "หวัดดีครับ ช่วยเล่าเรื่องแพ็กเกจสมาชิกให้ฟังหน่อยได้ไหมครับ?", tip: "'tell me a bit about...' ฟังดูเป็นกันเองและสุภาพมาก!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Hi, I want to check monthly membership prices.", th: "สวัสดีครับ อยากเช็กราคาสมาชิกรายเดือนครับ", tip: "ตรงประเด็นชัดเจนครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "Welcome to the neighborhood! Our standard plan is forty dollars a month with full gym access. What kind of workouts do you enjoy?",
+          partnerTh: "ยินดีต้อนรับสู่ย่านนี้ครับ! แพ็กเกจมาตรฐานเดือนละ 40 ดอลลาร์ เข้าใช้เครื่องเล่นได้ครบ ปกติชอบออกกำลังกายแนวไหนครับ?",
+          goalTh: "บอกว่าชอบวิ่งคาร์ดิโอ เวตเทรนนิ่ง หรือคลาสโยคะ",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Mostly weight training and treadmill running, plus yoga classes on weekends.", th: "ส่วนใหญ่เล่นเวตกับวิ่งลู่วิ่งครับ แล้วก็อยากเข้าคลาสโยคะวันหยุดด้วย", tip: "'treadmill' = ลู่วิ่งไฟฟ้า, 'weight training' = เวตเทรนนิ่ง", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "I'm mainly into cardio and group cycling classes!", th: "ผมเน้นคาร์ดิโอกับคลาสปั่นจักรยานเป็นหลักเลยครับ!", tip: "'I'm mainly into...' = ฉันเน้น/ชอบแนวนี้เป็นหลัก!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "I like running and yoga classes.", th: "ผมชอบวิ่งกับคลาสโยคะครับ", tip: "สื่อสารเข้าใจ 100% ครับ!", score: 85 }
+          ]
+        },
+        {
+          partnerText: "You're in luck — all group classes like yoga and cycling are included! Do you have any questions about our opening hours?",
+          partnerTh: "โชคดีเลยครับ คลาสกลุ่มอย่างโยคะและปั่นจักรยานรวมในราคาแล้ว! อยากสอบถามเรื่องเวลาเปิด-ปิดด้วยไหมครับ?",
+          goalTh: "ถามเวลาเปิดปิดและถามว่ามีห้องอาบน้ำ/ล็อกเกอร์ฟรีไหม",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Yes, what time do you open and close, and are lockers and showers free?", th: "ครับ ที่นี่เปิดปิดกี่โมงครับ แล้วล็อกเกอร์กับห้องอาบน้ำใช้ฟรีไหมครับ?", tip: "'lockers and showers' = ตู้ล็อกเกอร์และห้องอาบน้ำ", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "How late are you open on weekdays? I usually work out after work.", th: "วันธรรมดาเปิดดึกสุดกี่โมงครับ? ปกติผมมาเล่นหลังเลิกงาน", tip: "'How late are you open?' = เปิดดึกถึงกี่โมง ฝรั่งถามแบบนี้ประจำ!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "What are your opening hours?", th: "เปิดปิดกี่โมงครับ?", tip: "สั้นและชัดครับ!", score: 85 }
+          ]
+        },
+        {
+          partnerText: "We're open six A.M. to eleven P.M. every day, with free showers and towels! Would you like to try a free three-day pass first?",
+          partnerTh: "เปิดทุกวัน 6 โมงเช้าถึง 5 ทุ่ม พร้อมห้องอาบน้ำและผ้าเช็ดตัวฟรีครับ! อยากลองรับบัตรทดลองเล่นฟรี 3 วันก่อนไหมครับ?",
+          goalTh: "ตอบรับบัตรทดลองเล่นฟรี 3 วันอย่างยินดี",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "That sounds amazing! I'd love to try the three-day pass before signing up.", th: "ฟังดูเยี่ยมเลยครับ! ขอลองบัตร 3 วันก่อนตัดสินใจสมัครนะครับ", tip: "'signing up' = สมัครสมาชิก", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Yes please! That's a great way to test out the equipment.", th: "เอาเลยครับ! จะได้ลองเทสต์เครื่องเล่นดูด้วย", tip: "'test out' = ทดลองใช้งานจริง", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Yes, I want the free pass please.", th: "ครับ ขอบัตรทดลองเล่นฟรีครับ", tip: "สื่อสารเข้าใจทันทีครับ!", score: 85 }
+          ]
+        },
+        {
+          partnerText: "Awesome! I just need your name and email to activate your pass, and there's no cancellation fee if you join later.",
+          partnerTh: "เยี่ยมเลยครับ! ขอแค่ชื่อกับอีเมลเพื่อเปิดสิทธิ์ให้ แล้วถ้าสมัครทีหลังก็ไม่มีค่ายกเลิกสัญญานะครับ",
+          goalTh: "ให้ชื่อและบอกว่าพร้อมเริ่มเล่นวันพรุ่งนี้เช้า",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Sure, my name is Alex and I'm planning to start tomorrow morning!", th: "ได้เลยครับ ผมชื่ออเล็กซ์ ตั้งใจจะมาเริ่มเล่นพรุ่งนี้เช้าเลยครับ!", tip: "'planning to...' = วางแผนจะ...", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "No problem, I'll type my email right here. Good to know there's no fee!", th: "ได้เลยครับ เดี๋ยวพิมพ์อีเมลให้ตรงนี้ ดีเลยที่ไม่มีค่ายกเลิก!", tip: "'Good to know' = ดีเลยที่ได้รู้ไว้ ฝรั่งพูดบ่อยสุดๆ!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "My name is Alex. I will start tomorrow.", th: "ชื่ออเล็กซ์ครับ เดี๋ยวเริ่มพรุ่งนี้ครับ", tip: "ชัดเจนเข้าใจง่ายครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "All activated! Just scan your phone at the front gate whenever you arrive. See you tomorrow!",
+          partnerTh: "เปิดสิทธิ์เรียบร้อยครับ! มาถึงเมื่อไหร่สแกนมือถือหน้าประตูได้เลย แล้วเจอกันพรุ่งนี้นะครับ!",
+          goalTh: "ขอบคุณและบอกลา",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Thank you so much for showing me around, Jake! See you tomorrow.", th: "ขอบคุณมากที่พาชมฟิตเนสนะเจค! เจอกันพรุ่งนี้ครับ", tip: "'showing me around' = พาเดินชมสถานที่", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Thanks a lot! Looking forward to my first workout!", th: "ขอบคุณมากครับ ตื่นเต้นอยากมาเล่นวันแรกแล้ว!", tip: "'Looking forward to...' = ตั้งตารอคอย...", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Thank you! See you tomorrow!", th: "ขอบคุณครับ เจอกันพรุ่งนี้ครับ!", tip: "สั้นและเป็นมิตรครับ!", score: 85 }
+          ]
+        }
+      ]
+    },
+
+    // ======================== EN 11: Rescheduling by Phone (6 turns) ========================
+    {
+      id: "rp-en-dentist",
+      lang: "en",
+      level: "B1 • โทรศัพท์ & นัดหมาย",
+      accent: "#7C3AED",
+      titleEn: "Rescheduling an Appointment",
+      titleTh: "โทรเลื่อนนัดหมอฟันทางโทรศัพท์",
+      partnerName: "Hannah",
+      partnerRole: "เจ้าหน้าที่คลินิก (Receptionist)",
+      partnerVoice: "female",
+      settingTh: "คุณติดงานด่วนจึงต้องโทรไปคลินิกทันตกรรมเพื่อขอเลื่อนนัดขูดหินปูนจากวันพรุ่งนี้ไปเป็นสัปดาห์หน้า",
+      turns: [
+        {
+          partnerText: "Good afternoon, BrightSmile Dental Clinic, Hannah speaking. How may I assist you?",
+          partnerTh: "สวัสดีตอนบ่ายค่ะ คลินิกทันตกรรม BrightSmile ฮันนาห์รับสายค่ะ ให้ช่วยเรื่องอะไรดีคะ?",
+          goalTh: "แจ้งว่าโทรมาขอเลื่อนนัดตรวจฟันวันพรุ่งนี้",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Hi Hannah, I'm calling to reschedule my dental appointment for tomorrow.", th: "สวัสดีครับฮันนาห์ ผมโทรมาขอเลื่อนนัดตรวจฟันของวันพรุ่งนี้ครับ", tip: "'I'm calling to reschedule...' ประโยคเปิดสายเลื่อนนัดที่โปรที่สุด!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Hello! Something came up at work, so I need to move my appointment tomorrow.", th: "สวัสดีครับ พอดีมีงานด่วนเข้า เลยต้องขอขยับนัดวันพรุ่งนี้ออกไปหน่อยครับ", tip: "'Something came up' = มีธุระด่วนเข้ามา เจ้าของภาษาใช้บ่อยมาก!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Hello, I want to change my appointment tomorrow.", th: "สวัสดีครับ ผมอยากเปลี่ยนวันนัดพรุ่งนี้ครับ", tip: "ชัดเจนเข้าใจทันทีครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "No problem at all! May I have your full name so I can pull up your booking?",
+          partnerTh: "ไม่มีปัญหาเลยค่ะ ขอทราบชื่อ-นามสกุลเพื่อดึงข้อมูลการจองหน่อยได้ไหมคะ?",
+          goalTh: "บอกชื่อและเวลาที่นัดไว้เดิม (10 โมงเช้า)",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Sure, it's Alex Lee, and my original slot was ten A.M. tomorrow.", th: "ได้ครับ ชื่ออเล็กซ์ ลี ครับ นัดเดิมคือสิบโมงเช้าพรุ่งนี้ครับ", tip: "'original slot' = ช่วงเวลานัดเดิม ศัพท์ธรรมชาติมาก!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "It's under Alex Lee — ten o'clock tomorrow morning.", th: "จองไว้ในชื่ออเล็กซ์ ลี ครับ สิบโมงเช้าพรุ่งนี้", tip: "'under [ชื่อ]' ใช้ได้ทั้งโรงแรม ร้านอาหาร และคลินิก!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "My name is Alex Lee. Ten A.M. tomorrow.", th: "ผมชื่ออเล็กซ์ ลี ครับ สิบโมงเช้าพรุ่งนี้", tip: "สั้นและชัดครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "Found it! We have openings next Tuesday at eleven A.M. or next Thursday at three P.M. Which works better for you?",
+          partnerTh: "เจอแล้วค่ะ เรามีคิวว่างวันอังคารหน้า 11:00 น. หรือวันพฤหัสหน้า 15:00 น. สะดวกวันไหนกว่าคะ?",
+          goalTh: "เลือกวันอังคารหน้า 11 โมง หรือวันพฤหัสหน้าบ่ายสาม",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Next Thursday at three P.M. works much better for me, please!", th: "วันพฤหัสหน้าบ่ายสามสะดวกกว่าเยอะเลยครับ เอาคิวนั้นนะครับ!", tip: "'works much better for me' ใช้เลือกเวลานัดได้เนียนมาก!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Let's go with next Tuesday at eleven A.M.!", th: "เอาเป็นวันอังคารหน้า 11 โมงเช้าเลยครับ!", tip: "'Let's go with...' = ตกลงเอาตัวเลือกนี้เลย!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Next Tuesday at eleven A.M., please.", th: "วันอังคารหน้า 11 โมงเช้าครับ", tip: "เข้าใจตรงกัน 100% ครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "Got you booked in! Would you like us to send a reminder message by SMS or email?",
+          partnerTh: "ลงคิวใหม่ให้เรียบร้อยแล้วค่ะ อยากให้ส่งข้อความแจ้งเตือนทาง SMS หรืออีเมลดีคะ?",
+          goalTh: "เลือกรับแจ้งเตือนทาง SMS หรืออีเมล",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "An SMS reminder would be super helpful, thank you!", th: "แจ้งเตือนทาง SMS จะช่วยได้มากเลยครับ ขอบคุณครับ!", tip: "'would be super helpful' ฟังดูน่ารักและขอบคุณอย่างจริงใจ!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Email works best for me, thanks!", th: "ทางอีเมลสะดวกสุดครับ ขอบคุณครับ!", tip: "สั้น กระชับ ชัดเจนครับ!", score: 95 },
+            { style: "เอาตัวรอดง่ายๆ", text: "By SMS, please.", th: "ทาง SMS ครับ", tip: "เข้าใจทันทีครับ!", score: 85 }
+          ]
+        },
+        {
+          partnerText: "Done! Just a quick reminder to arrive ten minutes early. Is there anything else I can help with?",
+          partnerTh: "เรียบร้อยค่ะ ฝากมาถึงก่อนเวลา 10 นาทีนะคะ มีอะไรให้ช่วยเพิ่มเติมไหมคะ?",
+          goalTh: "บอกว่าไม่มีแล้ว ขอบคุณมากที่ช่วยเลื่อนนัดให้",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "That's everything! Sorry again for the last-minute change.", th: "เรียบร้อยแค่นี้เลยครับ ขอโทษอีกครั้งที่ขอเลื่อนกะทันหันนะครับ", tip: "'last-minute change' = การเปลี่ยนแปลงกะทันหัน มารยาทดีมากครับ!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "All set, thanks for being so flexible!", th: "เรียบร้อยครับ ขอบคุณที่ยืดหยุ่นช่วยเลื่อนให้นะครับ!", tip: "'so flexible' = ยืดหยุ่น/ใจดีมาก ฝรั่งชอบคำชมนี้!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "No, that is all. Thank you!", th: "ไม่มีแล้วครับ แค่นี้ครับ ขอบคุณ!", tip: "สุภาพชัดเจนครับ!", score: 85 }
+          ]
+        },
+        {
+          partnerText: "No worries at all! We'll see you next week. Have a lovely afternoon!",
+          partnerTh: "ไม่เป็นไรเลยค่ะ แล้วเจอกันสัปดาห์หน้านะคะ ขอให้มีช่วงบ่ายที่สดใสค่ะ!",
+          goalTh: "กล่าวขอบคุณและวางสายอย่างสุภาพ",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Thank you, Hannah! You have a lovely afternoon too. Goodbye!", th: "ขอบคุณครับฮันนาห์ ขอให้มีช่วงบ่ายที่ดีเช่นกันนะครับ สวัสดีครับ!", tip: "การทวนคำอวยพรกลับก่อนวางสายทำให้ดูมืออาชีพมากครับ!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Thanks again, bye!", th: "ขอบคุณอีกครั้งนะครับ บายครับ!", tip: "สั้นและเป็นธรรมชาติครับ!", score: 95 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Thank you, goodbye!", th: "ขอบคุณครับ สวัสดีครับ!", tip: "สุภาพใช้ได้ทุกสายครับ!", score: 85 }
+          ]
+        }
+      ]
+    },
+
+    // ======================== EN 12: Fine Dining Restaurant (6 turns) ========================
+    {
+      id: "rp-en-restaurant",
+      lang: "en",
+      level: "A2 • ร้านอาหาร & การกิน",
+      accent: "#D97706",
+      titleEn: "Dinner at a Bistro",
+      titleTh: "จองโต๊ะ สั่งสเต๊ก และเช็กบิลที่ร้านอาหารฝรั่ง",
+      partnerName: "Marco",
+      partnerRole: "บริกร (Waiter)",
+      partnerVoice: "male",
+      settingTh: "คุณพาเพื่อนมากินมื้อค่ำที่ร้านอาหารฝรั่ง เลือกโต๊ะ ถามเมนูแนะนำ สั่งระดับความสุกสเต๊ก และขอเช็กบิล",
+      turns: [
+        {
+          partnerText: "Good evening! Welcome to Olive Bistro. Do you have a reservation or a table for how many?",
+          partnerTh: "สวัสดีตอนเย็นครับ ยินดีต้อนรับสู่ Olive Bistro จองโต๊ะไว้ไหมครับ หรือมากันกี่ท่านครับ?",
+          goalTh: "บอกว่าไม่ได้จองไว้ และขอโต๊ะสำหรับ 2 ท่าน",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Hi! No reservation, could we get a table for two, please?", th: "สวัสดีครับ ไม่ได้จองไว้ ขอโต๊ะสำหรับ 2 ที่หน่อยได้ไหมครับ?", tip: "'a table for two' = โต๊ะสำหรับ 2 ท่าน ประโยคมาตรฐานทุกร้านอาหาร!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Just two of us tonight — anywhere near the window would be lovely!", th: "คืนนี้มากัน 2 คนครับ ถ้าได้โต๊ะริมหน้าต่างจะดีมากเลย!", tip: "'Just two of us' ฟังดูอบอุ่นและธรรมชาติสุดๆ!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Table for two, please.", th: "โต๊ะ 2 ที่ครับ", tip: "สั้น ชัด รอด 100% ครับ!", score: 85 }
+          ]
+        },
+        {
+          partnerText: "Right this way! Here are your menus. Can I start you off with some drinks?",
+          partnerTh: "เชิญทางนี้เลยครับ! นี่เมนูครับ รับเครื่องดื่มอะไรก่อนไหมครับ?",
+          goalTh: "สั่งน้ำเปล่าหรือน้ำส้มคั้นก่อนดูเมนูอาหาร",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Could we start with two glasses of sparkling water, please?", th: "ขอเริ่มด้วยน้ำแร่มีฟอง 2 แก้วก่อนนะครับ", tip: "ในร้านฝรั่งจะมี 'still water' (น้ำเปล่าธรรมดา) กับ 'sparkling water' (น้ำมีฟอง)!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Just tap water with ice for now, thanks!", th: "ขอน้ำเปล่าใส่น้ำแข็งก่อนนะครับ ขอบคุณครับ!", tip: "'for now' = เอาแค่นี้ก่อนในตอนนี้ ใช้บ่อยมากในร้านอาหาร!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Two iced waters, please.", th: "ขอน้ำเย็น 2 แก้วครับ", tip: "เข้าใจง่ายทันทีครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "Coming right up! Have you had a chance to look at the mains, or would you like a recommendation?",
+          partnerTh: "รอสักครู่ครับ! ดูอาหารจานหลักหรือยังครับ หรืออยากให้ผมแนะนำเมนูเด็ดไหมครับ?",
+          goalTh: "ขอให้พนักงานแนะนำเมนูซิกเนเจอร์ของร้าน",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Yes please! What's your most popular dish here?", th: "แนะนำหน่อยครับ! เมนูที่ขายดีที่สุดของที่นี่คืออะไรครับ?", tip: "'most popular dish' = เมนูยอดฮิตที่สุด สั่งตามนี้ไม่มีพลาด!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "I'm ready to order — I'll go with the grilled salmon and a side salad.", th: "พร้อมสั่งแล้วครับ ผมเอาแซลมอนย่างกับสลัดจานเล็กครับ", tip: "'I'll go with...' = ผมเลือกสั่งจานนี้ครับ!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "What do you recommend?", th: "คุณแนะนำจานไหนครับ?", tip: "สั้นและใช้ได้ผลทุกร้านครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "Our ribeye steak and truffle pasta are top favorites! If you order steak, how would you like it cooked — or any food allergies?",
+          partnerTh: "สเต๊กริบอายกับพาสต้าทรัฟเฟิลคือจานโปรดของลูกค้าเลยครับ! ถ้าสั่งสเต๊กชอบความสุกระดับไหน หรือแพ้อาหารอะไรไหมครับ?",
+          goalTh: "สั่งความสุกแบบ Medium Rare และบอกว่าไม่แพ้อาหารอะไร",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "I'll have the ribeye cooked medium rare, please, and no allergies at all.", th: "ผมเอาสเต๊กริบอายแบบมีเดียมแรร์ครับ และไม่แพ้อาหารเลยครับ", tip: "ความสุกสเต๊ก: rare → medium rare → medium → well done!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Sounds delicious! Let's do the truffle pasta instead — I'm allergic to nuts.", th: "ฟังดูน่ากินมาก! เอาเป็นพาสต้าทรัฟเฟิลแทนครับ ผมแพ้ถั่วนะครับ", tip: "บอกเรื่องแพ้อาหาร ('allergic to...') สำคัญมากเวลาเที่ยวต่างประเทศ!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Medium steak please. No allergies.", th: "สเต๊กสุกกลางครับ ไม่แพ้อาหารครับ", tip: "สื่อสารชัดเจนครับ!", score: 85 }
+          ]
+        },
+        {
+          partnerText: "Excellent choice! How is everything tasting so far? Would you like dessert or the check when you're ready?",
+          partnerTh: "เลือกได้ดีมากครับ! อาหารอร่อยถูกปากไหมครับ? รับของหวานเพิ่มหรือจะรับเช็กบิลเมื่อพร้อมดีครับ?",
+          goalTh: "ชมว่าอาหารอร่อยมาก และขอเช็กบิลเลย",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Everything was absolutely delicious! Could we get the check whenever you're ready?", th: "อาหารอร่อยมากทุกจานเลยครับ ขอเช็กบิลตอนที่คุณสะดวกได้เลยนะครับ", tip: "'whenever you're ready' ทำให้การเรียกเช็กบิลดูมีระดับและสุภาพสุดๆ!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "It was amazing, we're stuffed! Just the bill, please.", th: "อร่อยมากเลย อิ่มแปล้แล้วครับ! ขอเช็กบิลเลยครับ", tip: "'I'm stuffed!' = อิ่มจนพุงกางแล้ว ธรรมชาติกว่า 'I'm very full'!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Very delicious! Check please.", th: "อร่อยมากครับ เช็กบิลด้วยครับ", tip: "เข้าใจทันทีครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "Here is your receipt! Thank you for dining with us tonight — hope to see you again soon!",
+          partnerTh: "นี่ใบเสร็จครับ! ขอบคุณที่มาทานมื้อค่ำกับเราคืนนี้นะครับ หวังว่าจะได้ต้อนรับอีกเร็วๆ นี้ครับ!",
+          goalTh: "ขอบคุณบริกรและชมการบริการก่อนออกจากร้าน",
+          options: [
+            { style: "สุภาพแบบเจ้าของภาษา", text: "Thank you for the wonderful service, Marco! We'll definitely be back.", th: "ขอบคุณสำหรับการบริการที่ยอดเยี่ยมนะมาร์โค! พวกเราจะกลับมาอีกแน่นอนครับ", tip: "'We'll definitely be back' คำชมที่ร้านอาหารชอบได้ยินที่สุด!", score: 100 },
+            { style: "กันเองสั้นกระชับ", text: "Thanks for a great dinner! Have a good night!", th: "ขอบคุณสำหรับมื้อค่ำที่ยอดเยี่ยมครับ ฝันดีครับ!", tip: "สั้นและอบอุ่นมากครับ!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "Thank you! Good night!", th: "ขอบคุณครับ ราตรีสวัสดิ์ครับ!", tip: "สุภาพชัดเจนครับ!", score: 85 }
           ]
         }
       ]
@@ -949,6 +1405,498 @@
             { style: "พูดแบบคนจีนแท้", text: "收到！周五不见不散，到时候见！", pinyin: "Shōudào! Zhōuwǔ bújiànbúsàn, dàoshíhou jiàn!", th: "รับทราบ! วันศุกร์เจอกันแน่นอน แล้วเจอกันนะ!", tip: "到时候见 (ไว้เจอกันตอนนั้นนะ) พูดปิดแชตกับเพื่อนจีนได้เป๊ะสุดๆ!", score: 100 },
             { style: "สุภาพนุ่มนวล", text: "好的，辛苦你了，周五见！", pinyin: "Hǎo de, xīnkǔ nǐ le, zhōuwǔ jiàn!", th: "โอเค ขอบใจมากนะ เจอกันวันศุกร์!", tip: "อบอุ่นเป็นกันเองครับ!", score: 95 },
             { style: "เอาตัวรอดง่ายๆ", text: "好，周五见，拜拜！", pinyin: "Hǎo, zhōuwǔ jiàn, bàibài!", th: "โอเค เจอกันวันศุกร์ บ๊ายบาย!", tip: "ง่าย ชัด ใช้ได้จริงครับ!", score: 86 }
+          ]
+        }
+      ]
+    },
+
+    // ======================== ZH 7: Buying a China SIM Card (6 turns) ========================
+    {
+      id: "rp-zh-simcard",
+      lang: "zh",
+      level: "HSK 2 • สนามบิน & ซิมเน็ต",
+      accent: "#0284C7",
+      titleEn: "办手机卡 (Bàn shǒujīkǎ)",
+      titleTh: "ซื้อซิมเน็ต & เบอร์โทรจีนที่สนามบิน",
+      partnerName: "林小姐 (Lín xiǎojiě)",
+      partnerRole: "พนักงานศูนย์มือถือ",
+      partnerVoice: "female",
+      settingTh: "คุณเพิ่งลงเครื่องที่สนามบินจีน อยากซื้อซิมมือถือพร้อมเน็ต 5G สำหรับท่องเที่ยว 7 วัน",
+      turns: [
+        {
+          partnerText: "您好，欢迎光临！请问您想办理本地手机卡还是流量套餐？",
+          partnerPinyin: "Nínhǎo, huānyíng guānglín! Qǐngwèn nín xiǎng bànlǐ běndì shǒujīkǎ háishì liúliàng tàocān?",
+          partnerTh: "สวัสดีค่ะ ยินดีต้อนรับค่ะ ต้องการเปิดซิมมือถือท้องถิ่นหรือแพ็กเกจอินเทอร์เน็ตคะ?",
+          goalTh: "บอกว่ามาเที่ยว 7 วัน อยากซื้อซิมท่องเที่ยวพร้อมอินเทอร์เน็ต",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "你好，我来旅游七天，想办一张带流量的旅游手机卡。", pinyin: "Nǐ hǎo, wǒ lái lǚyóu qī tiān, xiǎng bàn yì zhāng dài liúliàng de lǚyóu shǒujīkǎ.", th: "สวัสดีครับ ผมมาเที่ยว 7 วัน อยากเปิดซิมท่องเที่ยวที่มีเน็ตด้วยครับ", tip: "流量 (หลิวเลี่ยง = ดาต้าอินเทอร์เน็ต), 手机卡 (ซิมการ์ด)!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "请问有适合外国游客的短期上网卡吗？", pinyin: "Qǐngwèn yǒu shìhé wàiguó yóukè de duǎnqī shàngwǎngkǎ ma?", th: "มีซิมเน็ตระยะสั้นที่เหมาะกับนักท่องเที่ยวต่างชาติไหมครับ?", tip: "短期 (ระยะสั้น) + 上网卡 (ซิมเล่นเน็ต)!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "你好，我想买一张七天上网卡。", pinyin: "Nǐ hǎo, wǒ xiǎng mǎi yì zhāng qī tiān shàngwǎngkǎ.", th: "สวัสดีครับ อยากซื้อซิมเน็ต 7 วันครับ", tip: "สั้น ชัด เข้าใจทันทีครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "有的！我们有七天30G的5G旅游卡，八十八块钱，还送本地通话时间。",
+          partnerPinyin: "Yǒu de! Wǒmen yǒu qī tiān sānshí-G de wǔ-G lǚyóukǎ, bāshíbā kuài qián, hái sòng běndì tōnghuà shíjiān.",
+          partnerTh: "มีค่ะ เรามีซิม 5G ท่องเที่ยว 7 วัน 30GB ราคา 88 หยวน แถมค่าโทรในประเทศด้วยค่ะ",
+          goalTh: "ตกลงเอาแพ็กเกจนี้ และถามว่าต้องใช้พาสปอร์ตลงทะเบียนใช่ไหม",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "这个套餐很合适！是不是需要护照实名登记？", pinyin: "Zhège tàocān hěn héshì! Shì bú shì xūyào hùzhào shímíng dēngjì?", th: "แพ็กเกจนี้เหมาะมากเลยครับ! ต้องใช้พาสปอร์ตลงทะเบียนตัวตนใช่ไหมครับ?", tip: "实名登记 (ลงทะเบียนยืนยันตัวตนด้วยพาสปอร์ต — บังคับในจีน)!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "挺划算的，我要这个！给您我的护照。", pinyin: "Tǐng huásuàn de, wǒ yào zhège! Gěi nín wǒ de hùzhào.", th: "คุ้มดีเลยครับ ผมเอาอันนี้! นี่พาสปอร์ตของผมครับ", tip: "挺划算的 (คุ้มดีเลย) พูดเป็นธรรมชาติสุดๆ!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "好的，我要这个，这是我的护照。", pinyin: "Hǎo de, wǒ yào zhège, zhè shì wǒ de hùzhào.", th: "โอเคครับ เอาอันนี้ นี่พาสปอร์ตครับ", tip: "ตรงประเด็นชัดเจนครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "对的，只需要扫描一下护照就行。请问您的手机支持双卡还是需要换卡？",
+          partnerPinyin: "Duì de, zhǐ xūyào sǎomiáo yíxià hùzhào jiù xíng. Qǐngwèn nín de shǒujī zhīchí shuāngkǎ háishì xūyào huànkǎ?",
+          partnerTh: "ใช่ค่ะ แค่สแกนพาสปอร์ตแป๊บเดียว มือถือคุณรองรับ 2 ซิมหรือต้องถอดเปลี่ยนซิมคะ?",
+          goalTh: "บอกว่าช่วยใส่ซิมให้หน่อยได้ไหม และถามว่าจะรับ SMS แอปจีนได้ไหม",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "麻烦帮我装一下卡吧！这个号能收美团和滴滴的短信吗？", pinyin: "Máfan bāng wǒ zhuāng yíxià kǎ ba! Zhège hào néng shōu Měituán hé Dīdī de duǎnxìn ma?", th: "รบกวนช่วยใส่ซิมให้หน่อยนะครับ! เบอร์นี้รับ SMS ของ Meituan กับ DiDi ได้ไหมครับ?", tip: "收短信 (รับ SMS) จำเป็นมากเวลาสมัครแอปเรียกรถ/สั่งอาหารในจีน!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "我的手机支持双卡，麻烦您帮我插进卡槽吧。", pinyin: "Wǒ de shǒujī zhīchí shuāngkǎ, máfan nín bāng wǒ chājìn kǎcáo ba.", th: "มือถือผมรองรับ 2 ซิมครับ รบกวนช่วยใส่เข้าถาดซิมให้หน่อยนะครับ", tip: "双卡 (2 ซิม) สุภาพและโปรมาก!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "麻烦帮我换一下手机卡，谢谢。", pinyin: "Máfan bāng wǒ huàn yíxià shǒujīkǎ, xièxie.", th: "รบกวนช่วยเปลี่ยนซิมให้หน่อยครับ ขอบคุณ", tip: "ชัดเจนเข้าใจง่ายครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "都可以接收短信，而且我已经帮您装好激活了！您打开浏览器试试能不能上网？",
+          partnerPinyin: "Dōu kěyǐ jiēshōu duǎnxìn, érqiě wǒ yǐjīng bāng nín zhuānghǎo jīhuó le! Nín dǎkāi liúlǎnqì shìshi néng bù néng shàngwǎng?",
+          partnerTh: "รับ SMS ได้หมดค่ะ และใส่ซิมเปิดใช้งานให้เรียบร้อยแล้ว ลองเปิดเว็บเช็กดูนะคะว่าเล่นเน็ตได้ไหม?",
+          goalTh: "เช็กแล้วบอกว่าขึ้นสัญญาณ 5G เร็วมาก ใช้ได้แล้ว!",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "可以了，信号满格而且网速特别快！太方便了！", pinyin: "Kěyǐ le, xìnhào mǎngé érqiě wǎngsù tèbié kuài! Tài fāngbiàn le!", th: "ได้แล้วครับ สัญญาณเต็มขีดแถมเน็ตเร็วมากเลย! สะดวกสุดๆ!", tip: "信号满格 (สัญญาณเต็มขีด), 网速快 (เน็ตเร็ว)!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "已经连上5G网络了，非常顺利！", pinyin: "Yǐjīng liánshàng wǔ-G wǎngluò le, fēicháng shùnlì!", th: "เชื่อมต่อเน็ต 5G ได้แล้วครับ ราบรื่นมาก!", tip: "连上网络 (เชื่อมต่อเน็ตได้แล้ว)!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "可以上网了，很快！", pinyin: "Kěyǐ shàngwǎng le, hěn kuài!", th: "เล่นเน็ตได้แล้ว เร็วมากครับ!", tip: "สั้นและชัดครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "太好了！一共八十八块钱，微信、支付宝或者现金都可以。",
+          partnerPinyin: "Tài hǎo le! Yígòng bāshíbā kuài qián, Wēixìn, Zhīfùbǎo huòzhě xiànjīn dōu kěyǐ.",
+          partnerTh: "เยี่ยมเลยค่ะ ทั้งหมด 88 หยวน รับทั้ง WeChat, Alipay หรือเงินสดค่ะ",
+          goalTh: "จ่ายเงินและถามว่าครบ 7 วันแล้วซิมจะตัดอัตโนมัติเลยใช่ไหม",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "我扫支付宝付钱！请问七天到期后会自动停机吗？", pinyin: "Wǒ sǎo Zhīfùbǎo fùqián! Qǐngwèn qī tiān dàoqī hòu huì zìdòng tíngjī ma?", th: "ผมสแกน Alipay จ่ายนะครับ! ครบ 7 วันแล้วมันจะตัดอัตโนมัติใช่ไหมครับ?", tip: "到期 (ครบกำหนด) + 自动停机 (ตัดสัญญาณอัตโนมัติ ไม่มีบิลค้าง)!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "我用微信扫码付钱，谢谢你的帮忙！", pinyin: "Wǒ yòng Wēixìn sǎomǎ fùqián, xièxie nǐ de bāngmáng!", th: "ผมสแกนจ่ายด้วย WeChat นะครับ ขอบคุณที่ช่วยครับ!", tip: "สุภาพและเป็นธรรมชาติครับ!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "我用支付宝付钱。", pinyin: "Wǒ yòng Zhīfùbǎo fùqián.", th: "ผมจ่ายด้วย Alipay ครับ", tip: "สั้นชัดครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "是的，到期自动失效不会乱扣费，卡针也送您备用。祝您在中国玩得开心！",
+          partnerPinyin: "Shì de, dàoqī zìdòng shīxiào búhuì luàn kòufèi, kǎzhēn yě sòng nín bèiyòng. Zhù nín zài Zhōngguó wán de kāixīn!",
+          partnerTh: "ใช่ค่ะ ครบกำหนดตัดอัตโนมัติไม่หักเงินเพิ่ม แถมเข็มจิ้มซิมไว้สำรองด้วยค่ะ ขอให้เที่ยวจีนให้สนุกนะคะ!",
+          goalTh: "ขอบคุณพนักงานและกล่าวลา",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "太周到了，非常感谢！辛苦你了，再见！", pinyin: "Tài zhōudào le, fēicháng gǎnxiè! Xīnkǔ nǐ le, zàijiàn!", th: "บริการรอบคอบมากเลย ขอบคุณมากๆ นะครับ! เหนื่อยหน่อยนะครับ ลาก่อนครับ!", tip: "周到 (โจวเต้า = ดูแลเอาใจใส่รอบคอบ) คำชมระดับสูง!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "谢谢你，卡针太有用了，再见！", pinyin: "Xièxie nǐ, kǎzhēn tài yǒuyòng le, zàijiàn!", th: "ขอบคุณนะครับ เข็มจิ้มซิมมีประโยชน์มากเลย ลาก่อนครับ!", tip: "เป็นมิตรและน่ารักมากครับ!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "谢谢，再见！", pinyin: "Xièxie, zàijiàn!", th: "ขอบคุณครับ ลาก่อนครับ!", tip: "สุภาพชัดเจนครับ!", score: 85 }
+          ]
+        }
+      ]
+    },
+
+    // ======================== ZH 8: High-Speed Train Station (6 turns) ========================
+    {
+      id: "rp-zh-train",
+      lang: "zh",
+      level: "HSK 2 • รถไฟความเร็วสูง",
+      accent: "#2563EB",
+      titleEn: "坐高铁 (Zuò gāotiě)",
+      titleTh: "ซื้อตั๋ว & ขึ้นรถไฟความเร็วสูงเมืองจีน",
+      partnerName: "张师傅 (Zhāng shīfu)",
+      partnerRole: "เจ้าหน้าที่สถานีรถไฟ",
+      partnerVoice: "male",
+      settingTh: "คุณอยู่ที่สถานีรถไฟความเร็วสูง (高铁) เพื่อซื้อตั๋วไปหางโจว เลือกที่นั่งริมหน้าต่าง และถามช่องตรวจตั๋ว",
+      turns: [
+        {
+          partnerText: "您好，请问您要买去哪里的车票？",
+          partnerPinyin: "Nínhǎo, qǐngwèn nín yào mǎi qù nǎlǐ de chēpiào?",
+          partnerTh: "สวัสดีครับ ต้องการซื้อตั๋วรถไฟไปที่ไหนครับ?",
+          goalTh: "บอกว่าต้องการซื้อตั๋วรถไฟความเร็วสูงไปหางโจว (杭州) 1 ใบ",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "你好，我想买一张今天去杭州的高铁票。", pinyin: "Nǐ hǎo, wǒ xiǎng mǎi yì zhāng jīntiān qù Hángzhōu de gāotiěpiào.", th: "สวัสดีครับ อยากซื้อตั๋วรถไฟความเร็วสูงไปหางโจววันนี้ 1 ใบครับ", tip: "高铁票 (เกาเถี่ยเพี่ยว) = ตั๋วรถไฟความเร็วสูง, ลักษณนามตั๋วคือ 张!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "请问去杭州下一班高铁是几点？我想买一张。", pinyin: "Qǐngwèn qù Hángzhōu xià yì bān gāotiě shì jǐ diǎn? Wǒ xiǎng mǎi yì zhāng.", th: "ขอถามหน่อย รถไฟความเร็วสูงไปหางโจวรอบถัดไปกี่โมงครับ? ขอซื้อ 1 ใบครับ", tip: "下一班 (เซี่ย อี้ ปัน = รอบ/ขบวนถัดไป)!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "一张去杭州的高铁票，谢谢。", pinyin: "Yì zhāng qù Hángzhōu de gāotiěpiào, xièxie.", th: "ตั๋วรถไฟไปหางโจว 1 ใบครับ ขอบคุณ", tip: "สั้นชัด ใช้งานได้จริงครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "最近一班是十点半的G7305次，二等座七十三块。您需要靠窗的座位吗？",
+          partnerPinyin: "Zuìjìn yì bān shì shí diǎn bàn de G-qī-sān-líng-wǔ cì, èrděngzuò qīshísān kuài. Nín xūyào kàochuāng de zuòwèi ma?",
+          partnerTh: "รอบใกล้สุดคือ 10:30 น. ขบวน G7305 ชั้นสอง 73 หยวน ต้องการที่นั่งริมหน้าต่างไหมครับ?",
+          goalTh: "บอกว่าเอาชั้นสองและขอที่นั่งริมหน้าต่าง (靠窗)",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "好的，就这班二等座，麻烦给我靠窗的位置！", pinyin: "Hǎo de, jiù zhè bān èrděngzuò, máfan gěi wǒ kàochuāng de wèizhi!", th: "ได้ครับ เอารอบนี้ชั้นสองเลย รบกวนขอที่นั่งริมหน้าต่างนะครับ!", tip: "靠窗 (เข้าชวง = ริมหน้าต่าง), 靠过道 (ริมทางเดิน)!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "靠窗或者靠过道都可以，谢谢你！", pinyin: "Kàochuāng huòzhě kàoguòdào dōu kěyǐ, xièxie nǐ!", th: "ริมหน้าต่างหรือริมทางเดินก็ได้หมดครับ ขอบคุณ!", tip: "都可以 (ได้หมดเลย) สุภาพเป็นกันเอง!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "要靠窗的，谢谢。", pinyin: "Yào kàochuāng de, xièxie.", th: "เอาที่นั่งติดหน้าต่างครับ ขอบคุณ", tip: "เข้าใจทันทีครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "好的，请刷一下您的护照，然后再扫码支付七十三块。",
+          partnerPinyin: "Hǎo de, qǐng shuā yíxià nín de hùzhào, ránhòu zài sǎomǎ zhīfù qīshísān kuài.",
+          partnerTh: "ได้ครับ รบกวนสแกนพาสปอร์ต แล้วค่อยสแกนจ่าย 73 หยวนนะครับ",
+          goalTh: "ยื่นพาสปอร์ตและถามว่าใช้ Alipay สแกนจ่ายได้ไหม",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "给您护照！请问用支付宝扫码付款可以吗？", pinyin: "Gěi nín hùzhào! Qǐngwèn yòng Zhīfùbǎo sǎomǎ fùkuǎn kěyǐ ma?", th: "นี่พาสปอร์ตครับ! ใช้ Alipay สแกนจ่ายได้ไหมครับ?", tip: "支付宝 (จือฟู่เป่า = Alipay) ใช้ซื้อตั๋วในจีนสะดวกสุดๆ!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "好的，我用微信扫这里付钱吧。", pinyin: "Hǎo de, wǒ yòng Wēixìn sǎo zhèlǐ fùqián ba.", th: "ได้ครับ ผมใช้ WeChat สแกนจ่ายตรงนี้นะครับ", tip: "ชัดเจนเป็นธรรมชาติครับ!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "这是护照，我扫码付钱。", pinyin: "Zhè shì hùzhào, wǒ sǎomǎ fùqián.", th: "นี่พาสปอร์ต ผมสแกนจ่ายครับ", tip: "สั้นตรงประเด็นครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "已经出票成功了！外国人直接刷护照就能进站，不用纸质票。",
+          partnerPinyin: "Yǐjīng chūpiào chénggōng le! Wàiguórén zhíjiē shuā hùzhào jiù néng jìnzhàn, búyòng zhǐzhìpiào.",
+          partnerTh: "ออกตั๋วเรียบร้อยแล้วครับ! ชาวต่างชาติสแกนพาสปอร์ตเข้าสถานีได้เลย ไม่ต้องใช้ตั๋วกระดาษ",
+          goalTh: "ถามว่าช่องตรวจตั๋ว (检票口) อยู่ชั้นไหนและหมายเลขอะไร",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "太方便了！请问这班车的检票口在几楼，几号口？", pinyin: "Tài fāngbiàn le! Qǐngwèn zhè bān chē de jiǎnpiàokǒu zài jǐ lóu, jǐ hào kǒu?", th: "สะดวกมากเลย! ช่องตรวจตั๋วของขบวนนี้อยู่ชั้นไหน ประตูเบอร์อะไรครับ?", tip: "检票口 (เจี่ยนเพี่ยวโข่ว = ช่องตรวจตั๋ว) คำช่วยชีวิตในสถานีจีน!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "明白了，请问我现在怎么去候车大厅？", pinyin: "Míngbai le, qǐngwèn wǒ xiànzài zěnme qù hòuchē dàtīng?", th: "เข้าใจแล้วครับ ตอนนี้เดินไปโถงพักผู้โดยสารทางไหนครับ?", tip: "候车大厅 (โถงรอขึ้นรถไฟ) ศัพท์ระดับโปร!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "请问检票口在哪里？", pinyin: "Qǐngwèn jiǎnpiàokǒu zài nǎlǐ?", th: "ช่องตรวจตั๋วอยู่ตรงไหนครับ?", tip: "สั้นและได้คำตอบทันทีครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "坐扶梯上二楼，去8B检票口候车，提前十五分钟开始检票。",
+          partnerPinyin: "Zuò fútī shàng èr lóu, qù bā-B jiǎnpiàokǒu hòuchē, tíqián shíwǔ fēnzhōng kāishǐ jiǎnpiào.",
+          partnerTh: "ขึ้นบันไดเลื่อนไปชั้น 2 ไปรอที่ช่อง 8B จะเปิดตรวจตั๋วล่วงหน้า 15 นาทีครับ",
+          goalTh: "ทวนความเข้าใจ (ชั้น 2 ช่อง 8B) และถามว่าใช้เวลานั่งกี่ชั่วโมงถึงหางโจว",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "二楼8B检票口，记住了！请问到杭州大概要坐多久？", pinyin: "Èr lóu bā-B jiǎnpiàokǒu, jìzhù le! Qǐngwèn dào Hángzhōu dàgài yào zuò duōjiǔ?", th: "ชั้น 2 ช่อง 8B จำได้แล้วครับ! นั่งไปหางโจวประมาณนานแค่ไหนครับ?", tip: "要坐多久 (ต้องนั่งนานแค่ไหน) ใช้ถามได้ทั้งรถไฟ รถเมล์ เครื่องบิน!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "好的，二楼8B，我现在就上去等车。", pinyin: "Hǎo de, èr lóu bā-B, wǒ xiànzài jiù shàngqù děngchē.", th: "โอเคครับ ชั้น 2 ช่อง 8B เดี๋ยวผมขึ้นไปรอเลยครับ", tip: "ธรรมชาติมากครับ!", score: 95 },
+            { style: "เอาตัวรอดง่ายๆ", text: "二楼8B，知道了，谢谢！", pinyin: "Èr lóu bā-B, zhīdào le, xièxie!", th: "ชั้น 2 ช่อง 8B รับทราบครับ ขอบคุณ!", tip: "สั้นชัดครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "不到一个小时就到了，非常快！祝您一路平安！",
+          partnerPinyin: "Búdào yí gè xiǎoshí jiù dào le, fēicháng kuài! Zhù nín yílù píng'ān!",
+          partnerTh: "ไม่ถึงชั่วโมงก็ถึงแล้วครับ เร็วมาก! ขอให้เดินทางปลอดภัยนะครับ!",
+          goalTh: "ขอบคุณเจ้าหน้าที่และบอกลา",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "太快了！谢谢师傅，辛苦了！", pinyin: "Tài kuài le! Xièxie shīfu, xīnkǔ le!", th: "เร็วมากเลย! ขอบคุณมากครับพี่ เหนื่อยหน่อยนะครับ!", tip: "เป็นมิตรและธรรมชาติเหมือนคนจีนแท้!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "非常感谢您的帮忙，再见！", pinyin: "Fēicháng gǎnxiè nín de bāngmáng, zàijiàn!", th: "ขอบคุณมากๆ สำหรับความช่วยเหลือครับ ลาก่อนครับ!", tip: "สุภาพครบสูตรครับ!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "谢谢您，再见！", pinyin: "Xièxie nín, zàijiàn!", th: "ขอบคุณครับ ลาก่อนครับ!", tip: "สุภาพใช้งานได้จริงครับ!", score: 85 }
+          ]
+        }
+      ]
+    },
+
+    // ======================== ZH 9: Seeing a Doctor / Pharmacy (6 turns) ========================
+    {
+      id: "rp-zh-clinic",
+      lang: "zh",
+      level: "HSK 2–3 • สุขภาพ & ร้านยา",
+      accent: "#059669",
+      titleEn: "看病买药 (Kànbìng mǎiyào)",
+      titleTh: "บอกอาการไข้หวัดและซื้อยากับหมอจีน",
+      partnerName: "李医生 (Lǐ yīshēng)",
+      partnerRole: "แพทย์/เภสัชกร (Doctor)",
+      partnerVoice: "male",
+      settingTh: "อากาศที่ปักกิ่งเย็นลงกะทันหันจนคุณเริ่มมีไข้และเจ็บคอ จึงแวะมาคลินิกเพื่อบอกอาการและรับยา",
+      turns: [
+        {
+          partnerText: "你好，请坐。请问你哪里不舒服？",
+          partnerPinyin: "Nǐ hǎo, qǐng zuò. Qǐngwèn nǐ nǎlǐ bù shūfu?",
+          partnerTh: "สวัสดีครับ เชิญนั่งครับ ไม่สบายตรงไหนบ้างครับ?",
+          goalTh: "บอกว่าฉันปวดหัว เจ็บคอ และมีไข้เล็กน้อย",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "医生你好，我从昨天开始头疼、嗓子疼，还有点发烧。", pinyin: "Yīshēng nǐ hǎo, wǒ cóng zuótiān kāishǐ tóuténg, sǎngzi téng, hái yǒudiǎn fāshāo.", th: "สวัสดีครับคุณหมอ ผมเริ่มปวดหัว เจ็บคอ แล้วก็มีไข้นิดหน่อยตั้งแต่เมื่อวานครับ", tip: "嗓子疼 (ส่างจึ เถิง = เจ็บคอ), 发烧 (มีไข้) ใช้จริงได้ทันที!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "我好像感冒了，一直流鼻涕，有点咳嗽。", pinyin: "Wǒ hǎoxiàng gǎnmào le, yìzhí liúbítì, yǒudiǎn késou.", th: "ผมเหมือนจะเป็นหวัดครับ น้ำมูกไหลตลอด แล้วก็ไอนิดหน่อย", tip: "流鼻涕 (น้ำมูกไหล), 咳嗽 (ไอ)!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "医生，我头疼，有点发烧。", pinyin: "Yīshēng, wǒ tóuténg, yǒudiǎn fāshāo.", th: "หมอครับ ผมปวดหัว มีไข้นิดหน่อย", tip: "สื่อสารอาการชัดเจนครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "量了一下体温，三十七度八，确实有点低烧。请问你对什么药物过敏吗？",
+          partnerPinyin: "Liáng le yíxià tǐwēn, sānshíqī dù bā, quèshí yǒudiǎn dīshāo. Qǐngwèn nǐ duì shénme yàowù guòmǐn ma?",
+          partnerTh: "วัดไข้ดูแล้ว 37.8 องศา มีไข้ต่ำๆ จริงด้วยครับ ไม่ทราบว่าแพ้ยาตัวไหนไหมครับ?",
+          goalTh: "บอกว่าไม่แพ้ยาตัวไหนเลย",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "没有，我对任何药物都不过敏。", pinyin: "Méiyǒu, wǒ duì rènhé yàowù dōu bù guòmǐn.", th: "ไม่มีครับ ผมไม่แพ้ยาตัวไหนเลยครับ", tip: "对...过敏 (แพ้...) ใช้บอกได้ทั้งแพ้ยาและแพ้อาหาร!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "我不过敏，医生放心开药吧。", pinyin: "Wǒ bù guòmǐn, yīshēng fàngxīn kāiyào ba.", th: "ผมไม่แพ้ยาครับ คุณหมอจัดยาได้เลยสบายใจครับ", tip: "开药 (ไคเย่า = สั่งจ่ายยา)!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "没有过敏。", pinyin: "Méiyǒu guòmǐn.", th: "ไม่แพ้ครับ", tip: "สั้นและชัดครับ!", score: 85 }
+          ]
+        },
+        {
+          partnerText: "好的，只是普通着凉感冒，不用担心。我给你开感冒药和润喉糖，可以吗？",
+          partnerPinyin: "Hǎo de, zhǐshì pǔtōng zháoliáng gǎnmào, búyòng dānxīn. Wǒ gěi nǐ kāi gǎnmàoyào hé rùnhóutáng, kěyǐ ma?",
+          partnerTh: "โอเคครับ เป็นแค่หวัดธรรมดาจากอากาศเย็น ไม่ต้องกังวล หมอจัดยาแก้หวัดกับยาอมชุ่มคอให้นะครับ?",
+          goalTh: "ตกลง และถามว่ายานี้กินแล้วจะง่วงนอนไหม",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "好的谢谢！请问这个感冒药吃了会犯困吗？", pinyin: "Hǎo de xièxie! Qǐngwèn zhège gǎnmàoyào chī le huì fànkùn ma?", th: "ได้ครับขอบคุณ! ยาแก้หวัดนี้กินแล้วจะง่วงนอนไหมครับ?", tip: "犯困 (ฟั่นคุ่น = ง่วงนอน) ถามหมอเรื่องนี้สำคัญมาก!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "太好了，请问大概要吃几天才能好？", pinyin: "Tài hǎo le, qǐngwèn dàgài yào chī jǐ tiān cái néng hǎo?", th: "ดีเลยครับ ต้องทานประมาณกี่วันถึงจะหายครับ?", tip: "ถามระยะเวลาหายได้เป็นธรรมชาติมาก!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "可以，谢谢医生。", pinyin: "Kěyǐ, xièxie yīshēng.", th: "ได้ครับ ขอบคุณคุณหมอครับ", tip: "เข้าใจตรงกันทันทีครับ!", score: 85 }
+          ]
+        },
+        {
+          partnerText: "这种是白天吃的，不会犯困，大概两三天就会好转。关于吃法你清楚了吗？",
+          partnerPinyin: "Zhè zhǒng shì báitiān chī de, búhuì fànkùn, dàgài liǎng-sān tiān jiù huì hǎozhuǎn. Guānyú chīfǎ nǐ qīngchu le ma?",
+          partnerTh: "ตัวนี้เป็นสูตรกลางวัน ไม่ง่วงครับ ประมาณ 2-3 วันก็ดีขึ้นแล้ว เรื่องวิธีทานยาเข้าใจหรือยังครับ?",
+          goalTh: "ถามให้ชัวร์ว่าต้องทานวันละกี่ครั้ง และทานก่อนหรือหลังอาหาร",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "请问这个药一天吃几次？饭前吃还是饭后吃？", pinyin: "Qǐngwèn zhège yào yìtiān chī jǐ cì? Fànqián chī háishì fànhòu chī?", th: "ยานี้กินวันละกี่ครั้งครับ? กินก่อนอาหารหรือหลังอาหารครับ?", tip: "饭前 (ก่อนอาหาร) vs 饭后 (หลังอาหาร) ต้องรู้ติดตัวไว้เลย!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "麻烦医生再告诉我一下，每次吃几片？", pinyin: "Máfan yīshēng zài gàosu wǒ yíxià, měi cì chī jǐ piàn?", th: "รบกวนคุณหมอบอกอีกทีนะครับ ครั้งละกี่เม็ดครับ?", tip: "片 (เพี่ยน) = ลักษณนามของเม็ดยา!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "一天吃几次，一次几片？", pinyin: "Yìtiān chī jǐ cì, yí cì jǐ piàn?", th: "วันละกี่ครั้ง ครั้งละกี่เม็ดครับ?", tip: "สั้น ชัด ปลอดภัยครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "一天吃三次，饭后吃两片，记得多喝温水，少吃辣的。",
+          partnerPinyin: "Yìtiān chī sān cì, fànhòu chī liǎng piàn, jìde duō hē wēnshuǐ, shǎo chī là de.",
+          partnerTh: "ทานวันละ 3 ครั้ง หลังอาหารครั้งละ 2 เม็ด อย่าลืมดื่มน้ำอุ่นเยอะๆ และงดของเผ็ดนะครับ",
+          goalTh: "รับทราบคำแนะนำและถามว่าไปจ่ายเงินรับยาที่ไหน",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "记住了，多喝热水少吃辣！请问我在哪里交费拿药？", pinyin: "Jìzhù le, duō hē rèshuǐ shǎo chī là! Qǐngwèn wǒ zài nǎlǐ jiāofèi náyào?", th: "จำได้แล้วครับ ดื่มน้ำอุ่นเยอะๆ งดเผ็ด! ผมไปจ่ายเงินรับยาที่ตรงไหนครับ?", tip: "交费 (จ่ายเงิน) + 拿药 (รับยา) ใช้ได้ทุกโรงพยาบาลในจีน!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "明白了，谢谢医生提醒！一共多少钱？", pinyin: "Míngbai le, xièxie yīshēng tíxǐng! Yígòng duōshao qián?", th: "เข้าใจแล้วครับ ขอบคุณที่เตือนครับ! ทั้งหมดกี่หยวนครับ?", tip: "สุภาพชัดเจนมากครับ!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "知道了，谢谢，在哪里付钱？", pinyin: "Zhīdào le, xièxie, zài nǎlǐ fùqián?", th: "รับทราบครับ ขอบคุณ จ่ายเงินตรงไหนครับ?", tip: "เข้าใจทันทีครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "出门右转在一楼窗口扫码交费拿药就行。早日康复！",
+          partnerPinyin: "Chūmén yòuzhuǎn zài yī lóu chuāngkǒu sǎomǎ jiāofèi náyào jiù xíng. Zǎorì kāngfù!",
+          partnerTh: "ออกจากห้องเลี้ยวขวา สแกนจ่ายและรับยาที่ช่องชั้น 1 ได้เลยครับ ขอให้หายไวๆ นะครับ!",
+          goalTh: "ขอบคุณคุณหมอและกล่าวลา",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "非常感谢李医生，您辛苦了！再见！", pinyin: "Fēicháng gǎnxiè Lǐ yīshēng, nín xīnkǔ le! Zàijiàn!", th: "ขอบคุณมากครับคุณหมอหลี่ เหนื่อยหน่อยนะครับ! ลาก่อนครับ!", tip: "เรียกแซ่ + 医生 (李医生) สุภาพเป๊ะสไตล์จีน!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "谢谢医生，我会好好休息的！", pinyin: "Xièxie yīshēng, wǒ huì hǎohao xiūxi de!", th: "ขอบคุณครับหมอ ผมจะพักผ่อนดีๆ ครับ!", tip: "น่ารักและเป็นธรรมชาติครับ!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "谢谢医生，再见！", pinyin: "Xièxie yīshēng, zàijiàn!", th: "ขอบคุณครับหมอ ลาก่อนครับ!", tip: "สั้นสุภาพครับ!", score: 85 }
+          ]
+        }
+      ]
+    },
+
+    // ======================== ZH 10: Convenience Store & Power Bank (6 turns) ========================
+    {
+      id: "rp-zh-convenience",
+      lang: "zh",
+      level: "HSK 1–2 • ชีวิตประจำวัน",
+      accent: "#0D9488",
+      titleEn: "便利店购物 (Biànlìdiàn gòuwù)",
+      titleTh: "ร้านสะดวกซื้อ อุ่นข้าวกล่อง & เช่าพาวเวอร์แบงก์",
+      partnerName: "小陈 (Xiǎo Chén)",
+      partnerRole: "พนักงานร้านสะดวกซื้อ",
+      partnerVoice: "female",
+      settingTh: "ดึกแล้วคุณหิวจึงแวะร้านสะดวกซื้อในจีน ซื้อข้าวกล่องอุ่นร้อนและถามหาตู้เช่าพาวเวอร์แบงก์",
+      turns: [
+        {
+          partnerText: "欢迎光临！您买的这个便当需要帮您加热吗？",
+          partnerPinyin: "Huānyíng guānglín! Nín mǎi de zhège biàndāng xūyào bāng nín jiārè ma?",
+          partnerTh: "ยินดีต้อนรับค่ะ ข้าวกล่องที่ซื้อต้องการให้ช่วยอุ่นร้อนให้ไหมคะ?",
+          goalTh: "ตอบว่าขออุ่นร้อนด้วยครับ",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "要的，麻烦帮我加热一下，谢谢！", pinyin: "Yào de, máfan bāng wǒ jiārè yíxià, xièxie!", th: "เอาครับ รบกวนช่วยอุ่นให้หน่อยนะครับ ขอบคุณครับ!", tip: "加热一下 (เจียเย่อ อี๋เซี่ย = อุ่นร้อนให้หน่อย) พูดทุกครั้งที่ซื้อของกินในร้าน!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "不用加热了，我带回酒店吃。", pinyin: "Búyòng jiārè le, wǒ dàihuí jiǔdiàn chī.", th: "ไม่ต้องอุ่นครับ เดี๋ยวผมเอากลับไปกินที่โรงแรม", tip: "带回酒店 (เอากลับโรงแรม) ชัดเจนมากครับ!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "要加热，谢谢。", pinyin: "Yào jiārè, xièxie.", th: "อุ่นร้อนครับ ขอบคุณ", tip: "สั้นและเข้าใจ 100% ครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "好的，大概一分钟就好。请问还需要塑料袋或者一次性筷子吗？",
+          partnerPinyin: "Hǎo de, dàgài yì fēnzhōng jiù hǎo. Qǐngwèn hái xūyào sùliàodài huòzhě yícìxìng kuàizi ma?",
+          partnerTh: "ได้ค่ะ ประมาณ 1 นาทีเสร็จค่ะ รับถุงพลาสติกหรือตะเกียบใช้แล้วทิ้งด้วยไหมคะ?",
+          goalTh: "บอกว่าขอตะเกียบ 1 คู่ แต่ไม่ต้องเอาถุง",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "给我一双筷子就行，不用袋子了。", pinyin: "Gěi wǒ yì shuāng kuàizi jiù xíng, búyòng dàizi le.", th: "ขอตะเกียบคู่เดียวพอครับ ไม่ต้องเอาถุงแล้วครับ", tip: "一双筷子 (อี้ ซวง ไคว่จึ = ตะเกียบ 1 คู่)!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "麻烦都要一个吧，谢谢你！", pinyin: "Máfan dōu yào yí gè ba, xièxie nǐ!", th: "รบกวนขอทั้งสองอย่างเลยนะครับ ขอบคุณ!", tip: "都要 (เอาทั้งคู่เลย) สั้นและใช้คล่องมาก!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "要筷子，不要袋子。", pinyin: "Yào kuàizi, búyào dàizi.", th: "เอาตะเกียบ ไม่เอาถุงครับ", tip: "ตรงประเด็นทันทีครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "好的，热好了，小心烫哦！一共是二十八块五。",
+          partnerPinyin: "Hǎo de, rè hǎo le, xiǎoxīn tàng o! Yígòng shì èrshíbā kuài wǔ.",
+          partnerTh: "ได้แล้วค่ะ อุ่นเสร็จแล้ว ระวังร้อนนะคะ! ทั้งหมด 28.5 หยวนค่ะ",
+          goalTh: "บอกว่าสแกนจ่ายด้วย Alipay หรือ WeChat Pay",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "谢谢提醒！我扫微信付钱吧。", pinyin: "Xièxie tíxǐng! Wǒ sǎo Wēixìn fùqián ba.", th: "ขอบคุณที่เตือนครับ! ผมสแกนจ่าย WeChat นะครับ", tip: "小心烫 (ระวังร้อนลวกนะ) พนักงานจีนพูดประโยคนี้ทุกวัน!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "好的，请扫我的支付宝付款码。", pinyin: "Hǎo de, qǐng sǎo wǒ de Zhīfùbǎo fùkuǎnmǎ.", th: "ได้ครับ เชิญสแกนบาร์โค้ดจ่ายเงิน Alipay ของผมได้เลย", tip: "付款码 (ฟู่ข่วนหม่า = QR/บาร์โค้ดสำหรับให้ร้านสแกน)!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "我扫码付钱。", pinyin: "Wǒ sǎomǎ fùqián.", th: "ผมสแกนจ่ายครับ", tip: "สั้นและเข้าใจทันทีครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "付款成功啦！请问还有什么需要帮忙的吗？",
+          partnerPinyin: "Fùkuǎn chénggōng la! Qǐngwèn hái yǒu shénme xūyào bāngmáng de ma?",
+          partnerTh: "จ่ายเงินสำเร็จแล้วค่ะ! มีอะไรให้ช่วยเพิ่มเติมอีกไหมคะ?",
+          goalTh: "ถามว่าในร้านมีตู้เช่าพาวเวอร์แบงก์ไหมเพราะแบตมือถือใกล้หมด",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "我的手机快没电了，请问店里有共享充电宝吗？", pinyin: "Wǒ de shǒujī kuài méidiàn le, qǐngwèn diànlǐ yǒu gòngxiǎng chōngdiànbǎo ma?", th: "มือถือผมแบตจะหมดแล้ว ในร้านมีพาวเวอร์แบงก์ให้เช่าไหมครับ?", tip: "快没电了 (แบตใกล้หมดแล้ว) + 共享充电宝 (พาวเวอร์แบงก์เช่า)!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "顺便问一下，这里能借充电宝吗？", pinyin: "Shùnbiàn wèn yíxià, zhèlǐ néng jiè chōngdiànbǎo ma?", th: "ถามเผื่อหน่อย ตรงนี้ยืม/เช่าพาวเวอร์แบงก์ได้ไหมครับ?", tip: "借充电宝 (ยืมพาวเวอร์แบงก์) สั้นและธรรมชาติมาก!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "请问有充电宝吗？", pinyin: "Qǐngwèn yǒu chōngdiànbǎo ma?", th: "มีพาวเวอร์แบงก์ไหมครับ?", tip: "เข้าใจทันทีครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "有的，就在门口左边！用微信或者支付宝扫一下就能弹出来，归还也很方便。",
+          partnerPinyin: "Yǒu de, jiù zài ménkǒu zuǒbiān! Yòng Wēixìn huòzhě Zhīfùbǎo sǎo yíxià jiù néng tán chūlái, guīhuán yě hěn fāngbiàn.",
+          partnerTh: "มีค่ะ อยู่ด้านซ้ายหน้าประตูเลย! สแกนด้วย WeChat หรือ Alipay ก็เด้งออกมาแล้ว คืนที่ไหนก็ได้สะดวกมากค่ะ",
+          goalTh: "ถามว่าเช่าชั่วโมงละกี่หยวน หรือบอกว่าขอบคุณมากเดี๋ยวไปสแกนเลย",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "太给力了！请问这个大概多少钱一个小时？", pinyin: "Tài gěilì le! Qǐngwèn zhège dàgài duōshao qián yí gè xiǎoshí?", th: "เจ๋งสุดๆ! อันนี้ประมาณชั่วโมงละกี่หยวนครับ?", tip: "多少钱一个小时 (ชั่วโมงละกี่หยวน) ใช้ถามค่าเช่าได้ทุกอย่าง!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "找到了，太方便了！谢谢你告诉我。", pinyin: "Zhǎodào le, tài fāngbiàn le! Xièxie nǐ gàosu wǒ.", th: "เจอแล้วครับ สะดวกมากเลย! ขอบคุณที่บอกนะครับ", tip: "อบอุ่นเป็นมิตรมากครับ!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "看到了，谢谢你！", pinyin: "Kàndào le, xièxie nǐ!", th: "เห็นแล้วครับ ขอบคุณ!", tip: "สั้นและชัดครับ!", score: 85 }
+          ]
+        },
+        {
+          partnerText: "大概三四块一小时，用完在附近任意机柜都能还。慢走，欢迎下次光临！",
+          partnerPinyin: "Dàgài sān-sì kuài yì xiǎoshí, yòngwán zài fùjìn rènyì jīguì dōu néng huán. Mànzǒu, huānyíng xiàcì guānglín!",
+          partnerTh: "ประมาณ 3-4 หยวนต่อชั่วโมง ใช้เสร็จคืนตู้ไหนก็ได้แถวนี้ค่ะ เดินทางปลอดภัย โอกาสหน้าเชิญใหม่นะคะ!",
+          goalTh: "ขอบคุณพนักงานและบอกลา",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "明白了，真的帮大忙了！拜拜！", pinyin: "Míngbai le, zhēnde bāng dàmáng le! Bàibài!", th: "เข้าใจแล้วครับ ช่วยได้เยอะมากจริงๆ! บ๊ายบาย!", tip: "帮大忙了 = ช่วยชีวิตไว้เยอะมาก!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "太谢谢你了，晚上辛苦了！", pinyin: "Tài xièxie nǐ le, wǎnshang xīnkǔ le!", th: "ขอบคุณมากๆ เลยครับ ทำงานกะดึกเหนื่อยหน่อยนะครับ!", tip: "มารยาทดีมาก คนจีนยิ้มแน่นอน!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "谢谢，再见！", pinyin: "Xièxie, zàijiàn!", th: "ขอบคุณครับ ลาก่อนครับ!", tip: "สุภาพใช้ได้ทุกที่ครับ!", score: 85 }
+          ]
+        }
+      ]
+    },
+
+    // ======================== ZH 11: Clothing Store & Sizing (6 turns) ========================
+    {
+      id: "rp-zh-clothing",
+      lang: "zh",
+      level: "HSK 2 • ชอปปิงเสื้อผ้า",
+      accent: "#E11D48",
+      titleEn: "试穿衣服 (Shìchuān yīfu)",
+      titleTh: "ลองเสื้อผ้า ถามไซส์ และเปลี่ยนสีในร้านจีน",
+      partnerName: "王店长 (Wáng diànzhǎng)",
+      partnerRole: "พนักงานร้านเสื้อผ้า",
+      partnerVoice: "female",
+      settingTh: "คุณเจอเสื้อแจ็กเก็ตสวยๆ ในห้างเมืองจีน อยากขอลองสวม ขอเปลี่ยนไซส์ และดูสีอื่น",
+      turns: [
+        {
+          partnerText: "你好，欢迎随便看！请问您想找什么款式的衣服？",
+          partnerPinyin: "Nǐ hǎo, huānyíng suíbiàn kàn! Qǐngwèn nín xiǎng zhǎo shénme kuǎnshì de yīfu?",
+          partnerTh: "สวัสดีค่ะ เชิญดูตามสบายนะคะ กำลังมองหาเสื้อผ้าสไตล์ไหนอยู่คะ?",
+          goalTh: "บอกว่าสนใจเสื้อแจ็กเก็ตตัวนี้ ขอลองสวมดูหน่อยได้ไหม",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "你好，我很喜欢这件外套，可以试穿一下吗？", pinyin: "Nǐ hǎo, wǒ hěn xǐhuan zhè jiàn wàitào, kěyǐ shìchuān yíxià ma?", th: "สวัสดีครับ ผมชอบเสื้อแจ็กเก็ตตัวนี้มาก ขอลองสวมหน่อยได้ไหมครับ?", tip: "外套 (ว่ายเท่า = เสื้อคลุม/แจ็กเก็ต), 试穿 (ซื่อชวน = ลองสวมเสื้อผ้า)!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "我先随便看看，待会儿有喜欢的再叫您。", pinyin: "Wǒ xiān suíbiàn kànkan, dāihuìr yǒu xǐhuan de zài jiào nín.", th: "ผมขอดูไปเรื่อยๆ ก่อนนะครับ เดี๋ยวเจอตัวที่ชอบจะเรียกครับ", tip: "待会儿 (เดี๋ยวสักครู่) เป็นธรรมชาติมากเวลาปฏิเสธคนขายเดินตาม!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "我想试穿这件，谢谢。", pinyin: "Wǒ xiǎng shìchuān zhè jiàn, xièxie.", th: "ผมอยากลองตัวนี้ครับ ขอบคุณ", tip: "สั้นและชัดครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "当然可以，试衣间在最里面！您平时穿多大码的？",
+          partnerPinyin: "Dāngrán kěyǐ, shìyījiān zài zuì lǐmiàn! Nín píngshí chuān duōdà mǎ de?",
+          partnerTh: "ได้แน่นอนค่ะ ห้องลองชุดอยู่ด้านในสุดค่ะ ปกติใส่ไซส์อะไรคะ?",
+          goalTh: "บอกว่าปกติใส่ไซส์ M (中码) หรือไซส์ L (大码)",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "我平时穿L码，麻烦帮我拿一件大码的试试。", pinyin: "Wǒ píngshí chuān L mǎ, máfan bāng wǒ ná yí jiàn dàmǎ de shìshi.", th: "ปกติผมใส่ไซส์ L ครับ รบกวนหยิบไซส์ใหญ่มาให้ลองสักตัวนะครับ", tip: "ไซส์เสื้อในจีน: S=小码, M=中码, L=大码!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "一般穿M码，不过宽松一点的也可以。", pinyin: "Yìbān chuān M mǎ, búguò kuānsōng yìdiǎn de yě kěyǐ.", th: "ปกติใส่ไซส์ M ครับ แต่ถ้าทรงหลวมหน่อยก็ได้เหมือนกัน", tip: "宽松 (ควนซง = ทรงหลวมสบาย)!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "我穿M码的，谢谢。", pinyin: "Wǒ chuān M mǎ de, xièxie.", th: "ผมใส่ไซส์ M ครับ ขอบคุณ", tip: "เข้าใจทันทีครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "穿上去真精神！请问您觉得大小合适吗？",
+          partnerPinyin: "Chuān shàngqù zhēn jīngshen! Qǐngwèn nín juéde dàxiǎo héshì ma?",
+          partnerTh: "ใส่แล้วดูหล่อ/ดูดีมากเลยค่ะ! รู้สึกว่าขนาดพอดีไหมคะ?",
+          goalTh: "บอกว่าขนาดพอดีมาก หรือบอกว่าเล็กไปนิดขอใหญ่ขึ้น 1 ไซส์",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "肩膀有点紧，请问有再大一号的吗？", pinyin: "Jiānbǎng yǒudiǎn jǐn, qǐngwèn yǒu zài dà yí hào de ma?", th: "ช่วงไหล่คับไปนิดนึงครับ มีใหญ่ขึ้นอีก 1 เบอร์ไหมครับ?", tip: "有点紧 (คับไปนิด), 大一号 (ใหญ่ขึ้น 1 ไซส์)!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "大小刚刚好，穿着很舒服！", pinyin: "Dàxiǎo gānggāng hǎo, chuānzhe hěn shūfu!", th: "ขนาดพอดีเป๊ะเลยครับ ใส่สบายมาก!", tip: "刚刚好 (กังกังห่าว = พอดีเป๊ะเลย)!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "有点小，有大一号的吗？", pinyin: "Yǒudiǎn xiǎo, yǒu dà yí hào de ma?", th: "เล็กไปนิด มีใหญ่กว่านี้ 1 ไซส์ไหมครับ?", tip: "เข้าใจทันที 100% ครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "有的，我们还有黑色、米白色和深蓝色。您想看看别的颜色吗？",
+          partnerPinyin: "Yǒu de, wǒmen hái yǒu hēisè, mǐbáisè hé shēnlánsè. Nín xiǎng kànkan biéde yánsè ma?",
+          partnerTh: "มีค่ะ เรายังมีสีดำ สีขาวครีม และสีกรมท่าด้วย อยากดูสีอื่นเพิ่มไหมคะ?",
+          goalTh: "บอกว่าอยากลองดูสีดำหรือสีกรมท่า หรือเอาสีนี้เลย",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "我看看深蓝色的吧，感觉比较百搭！", pinyin: "Wǒ kànkan shēnlánsè de ba, gǎnjué bǐjiào bǎidā!", th: "ขอดูสีกรมท่าหน่อยครับ รู้สึกว่าแมตช์กับชุดอื่นง่ายดี!", tip: "百搭 (ไป่ตา = ใส่เข้าได้กับทุกชุด) ศัพท์แฟชั่นจีนยอดฮิต!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "我觉得黑色最好看，就拿黑色这件吧。", pinyin: "Wǒ juéde hēisè zuì hǎokàn, jiù ná hēisè zhè jiàn ba.", th: "ผมว่าสีดำสวยสุดแล้ว เอาตัวสีดำนี้เลยครับ", tip: "就拿...吧 (ตกลงเอาตัวนี้เลย)!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "我要黑色的，谢谢。", pinyin: "Wǒ yào hēisè de, xièxie.", th: "ผมเอาสีดำครับ ขอบคุณ", tip: "ชัดเจนทันทีครับ!", score: 85 }
+          ]
+        },
+        {
+          partnerText: "太有眼光了！这件原价三百九十九，今天会员打八折，只要三百一十九块。",
+          partnerPinyin: "Tài yǒu yǎnguāng le! Zhè jiàn yuánjià sānbǎi jiǔshíjiǔ, jīntiān huìyuán dǎ bāzhé, zhǐyào sānbǎi yīshíjiǔ kuài.",
+          partnerTh: "ตาถึงมากเลยค่ะ! ตัวนี้ราคาเต็ม 399 วันนี้สมาชิกลด 20% เหลือแค่ 319 หยวนเองค่ะ",
+          goalTh: "ตกลงซื้อตัวนี้เลยและถามว่าขอใบทำ Tax Refund (退税) ได้ไหม",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "挺划算的，我要这件！请问这里可以办退税吗？", pinyin: "Tǐng huásuàn de, wǒ yào zhè jiàn! Qǐngwèn zhèlǐ kěyǐ bàn tuìshuì ma?", th: "คุ้มดีเลยครับ ผมเอาตัวนี้! ที่นี่ทำ Tax Refund คืนภาษีได้ไหมครับ?", tip: "打八折 = ลด 20% (จ่าย 80%), 退税 (ทุ่ยซุ่ย) = ขอคืนภาษีนักท่องเที่ยว!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "好的，那我要这件，麻烦帮我包一下！", pinyin: "Hǎo de, nà wǒ yào zhè jiàn, máfan bāng wǒ bāo yíxià!", th: "โอเคครับ งั้นเอาตัวนี้เลย รบกวนช่วยห่อใส่ถุงให้หน่อยนะครับ!", tip: "ใช้งานได้ทุกห้างในจีนครับ!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "好的，我要这件，扫码付钱。", pinyin: "Hǎo de, wǒ yào zhè jiàn, sǎomǎ fùqián.", th: "โอเคครับ เอาตัวนี้ สแกนจ่ายเงินครับ", tip: "สั้นชัดเจนครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "已经帮您装好啦，退税单也放袋子里了！祝您购物愉快！",
+          partnerPinyin: "Yǐjīng bāng nín zhuānghǎo la, tuìshuìdān yě fàng dàizi lǐ le! Zhù nín gòuwù yúkuài!",
+          partnerTh: "ใส่ถุงให้เรียบร้อยพร้อมใบคืนภาษีแล้วค่ะ! ขอให้ชอปปิงอย่างมีความสุขนะคะ!",
+          goalTh: "ขอบคุณพนักงานและบอกลา",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "太贴心了，非常感谢！再见！", pinyin: "Tài tiēxīn le, fēicháng gǎnxiè! Zàijiàn!", th: "ใส่ใจมากเลย ขอบคุณมากๆ นะครับ! ลาก่อนครับ!", tip: "贴心 (เทียซิน = ใส่ใจรายละเอียดดีมาก) คำชมระดับโปร!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "谢谢你的耐心介绍，再见！", pinyin: "Xièxie nǐ de nàixīn jièshào, zàijiàn!", th: "ขอบคุณที่ใจเย็นช่วยแนะนำนะครับ ลาก่อนครับ!", tip: "สุภาพประทับใจมากครับ!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "谢谢，再见！", pinyin: "Xièxie, zàijiàn!", th: "ขอบคุณครับ บ๊ายบาย!", tip: "ง่ายชัดเจนครับ!", score: 85 }
+          ]
+        }
+      ]
+    },
+
+    // ======================== ZH 12: Business Meeting Reception (6 turns) ========================
+    {
+      id: "rp-zh-office",
+      lang: "zh",
+      level: "HSK 3 • ธุรกิจ & การทำงาน",
+      accent: "#4F46E5",
+      titleEn: "商务会议 (Shāngwù huìyì)",
+      titleTh: "ต้อนรับลูกค้าจีน & ประชุมประสานงานธุรกิจ",
+      partnerName: "陈总 (Chén zǒng)",
+      partnerRole: "ผู้บริหารพาร์ตเนอร์จีน (Director)",
+      partnerVoice: "male",
+      settingTh: "คุณต้อนรับผู้บริหารจากบริษัทพาร์ตเนอร์จีนที่มาเยี่ยมออฟฟิศที่ไทย แลกนามบัตร คุยแผนงาน และนัดส่งใบเสนอราคา",
+      turns: [
+        {
+          partnerText: "你好！很高兴终于在线下见到你们团队，今天辛苦安排了。",
+          partnerPinyin: "Nǐ hǎo! Hěn gāoxìng zhōngyú zài xiànxià jiàndào nǐmen tuánduì, jīntiān xīnkǔ ānpái le.",
+          partnerTh: "สวัสดีครับ! ยินดีมากที่ในที่สุดก็ได้เจอทีมของคุณตัวจริง ขอบคุณที่ช่วยจัดเตรียมงานวันนี้นะครับ",
+          goalTh: "ทักทายต้อนรับคุณเฉินสู่กรุงเทพฯ และเชิญนั่งในห้องประชุม",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "陈总您好，欢迎来到曼谷！一路辛苦了，快请进会议室坐！", pinyin: "Chén zǒng nínhǎo, huānyíng láidào Màngǔ! Yílù xīnkǔ le, kuài qǐng jìn huìyìshì zuò!", th: "สวัสดีครับท่านประธานเฉิน ยินดีต้อนรับสู่กรุงเทพฯ ครับ! เดินทางมาเหนื่อยเลย เชิญนั่งในห้องประชุมก่อนครับ!", tip: "一路辛苦了 (เดินทางมาเหนื่อยหน่อยนะ) ประโยคต้อนรับแขกธุรกิจจีนระดับมือโปร!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "陈总好，非常荣幸见到您！这是我的名片。", pinyin: "Chén zǒng hǎo, fēicháng róngxìng jiàndào nín! Zhè shì wǒ de míngpiàn.", th: "สวัสดีครับคุณเฉิน เป็นเกียรติมากที่ได้พบครับ! นี่นามบัตรของผมครับ", tip: "荣幸 (เป็นเกียรติอย่างยิ่ง) + 名片 (นามบัตร) เป๊ะมาก!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "陈总你好，欢迎光临，请坐！", pinyin: "Chén zǒng nǐ hǎo, huānyíng guānglín, qǐng zuò!", th: "สวัสดีครับคุณเฉิน ยินดีต้อนรับ เชิญนั่งครับ!", tip: "สุภาพชัดเจนครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "谢谢！这是我的名片。曼谷天气真热情，你们平时工作节奏怎么样？",
+          partnerPinyin: "Xièxie! Zhè shì wǒ de míngpiàn. Màngǔ tiānqì zhēn rèqíng, nǐmen píngshí gōngzuò jiézòu zěnmeyàng?",
+          partnerTh: "ขอบคุณครับ! นี่นามบัตรผม อากาศกรุงเทพฯ อบอุ่นมาก ปกติทีมคุณทำงานกันเป็นยังไงบ้างครับ?",
+          goalTh: "ชวนคุยเบาๆ และถามว่าคุณเฉินรับน้ำชาหรือกาแฟดี",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "我们团队节奏挺紧凑但很开心！开会前您想喝点热茶还是咖啡？", pinyin: "Wǒmen tuánduì jiézòu tǐng jǐncòu dàn hěn kāixīn! Kāihuì qián nín xiǎng hē diǎn rèchá háishì kāfēi?", th: "ทีมเราทำงานไวแต่สนุกมากครับ! ก่อนเริ่มประชุมรับชาร้อนหรือกาแฟดีครับ?", tip: "ชวนดื่มชาก่อนคุยธุรกิจเป็นมารยาทสำคัญของคนจีนเลยครับ!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "非常充实！先请您喝杯茶休息一下，我们再看方案。", pinyin: "Fēicháng chōngshí! Xiān qǐng nín hē bēi chá xiūxi yíxià, wǒmen zài kàn fāng'àn.", th: "งานแน่นแต่สนุกครับ! เชิญดื่มชาพักสักครู่ก่อนค่อยดูแผนงานนะครับ", tip: "看方案 (ดูแผนงาน/Proposal)!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "很好，您想喝茶还是咖啡？", pinyin: "Hěn hǎo, nín xiǎng hē chá háishì kāfēi?", th: "ดีมากครับ รับชาหรือกาแฟดีครับ?", tip: "สุภาพและเข้าใจทันทีครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "来杯热茶就好，谢谢！关于这次泰国市场的合作方案，你们最看重哪一部分？",
+          partnerPinyin: "Lái bēi rèchá jiù hǎo, xièxie! Guānyú zhè cì Tàiguó shìchǎng de hézuò fāng'àn, nǐmen zuì kànzhòng nǎ yí bùfen?",
+          partnerTh: "ขอชาร้อนสักแก้วก็พอครับ ขอบคุณ! สำหรับแผนความร่วมมือตลาดไทยรอบนี้ ทางคุณให้ความสำคัญกับส่วนไหนที่สุดครับ?",
+          goalTh: "บอกว่าเราให้ความสำคัญกับคุณภาพสินค้าและการส่งมอบตรงเวลา",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "我们最看重产品质量和按时交货，这样客户才会长期信任我们。", pinyin: "Wǒmen zuì kànzhòng chǎnpǐn zhìliàng hé ànshí jiāohuò, zhèyàng kèhù cái huì chángqī xìnrèn wǒmen.", th: "เราให้ความสำคัญกับคุณภาพสินค้าและการส่งมอบตรงเวลาที่สุดครับ ลูกค้าจะได้เชื่อใจเราระยะยาว", tip: "产品质量 (คุณภาพสินค้า) + 按时交货 (ส่งมอบตรงเวลา) ศัพท์ธุรกิจจีนตัวท็อป!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "质量和售后服务都很重要，希望能实现双赢合作。", pinyin: "Zhìliàng hé shòuhòu fúwù dōu hěn zhòngyào, xīwàng néng shíxiàn shuāngyíng hézuò.", th: "ทั้งคุณภาพและบริการหลังการขายสำคัญมากครับ หวังว่าจะร่วมมือกันแบบ Win-Win", tip: "双赢 (ซวงอิ๋ง = Win-Win) คำโปรดของนักธุรกิจจีน!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "我们最看重质量和时间。", pinyin: "Wǒmen zuì kànzhòng zhìliàng hé shíjiān.", th: "เราให้ความสำคัญกับคุณภาพและเวลาที่สุดครับ", tip: "สั้นตรงจุดครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "说得太对了，我们完全同意！请问最新版的报价单大概什么时候能发给我们？",
+          partnerPinyin: "Shuō de tài duì le, wǒmen wánquán tóngyì! Qǐngwèn zuìxīnbǎn de bàojiàdān dàgài shénme shíhou néng fā gěi wǒmen?",
+          partnerTh: "พูดได้ถูกใจมากครับ เราเห็นด้วยเต็มร้อย! ใบเสนอราคาเวอร์ชันล่าสุดจะส่งให้เราได้ประมาณเมื่อไหร่ครับ?",
+          goalTh: "แจ้งว่าจะส่งใบเสนอราคาเข้าอีเมลให้ภายในพรุ่งนี้บ่าย",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "没问题，我们明天下午五点之前一定把报价单发到您邮箱。", pinyin: "Méi wèntí, wǒmen míngtiān xiàwǔ wǔ diǎn zhīqián yídìng bǎ bàojiàdān fā dào nín yóuxiāng.", th: "ไม่มีปัญหาครับ พรุ่งนี้ก่อน 5 โมงเย็นเราจะส่งใบเสนอราคาเข้าอีเมลท่านแน่นอนครับ", tip: "报价单 (ใบเสนอราคา) + 之前 (ก่อนเวลา...) ชัดเจนระดับมืออาชีพ!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "今天整理好细节后，明天一早就发给您确认！", pinyin: "Jīntiān zhěnglǐ hǎo xìjié hòu, míngtiān yìzǎo jiù fā gěi nín quèrèn!", th: "วันนี้สรุปรายละเอียดเสร็จแล้ว พรุ่งนี้เช้าตรู่จะส่งให้ยืนยันทันทีครับ!", tip: "确认 (เชวี่ยเริ่น = ยืนยัน/คอนเฟิร์ม)!", score: 98 },
+            { style: "เอาตัวรอดง่ายๆ", text: "明天下午发给您，没问题。", pinyin: "Míngtiān xiàwǔ fā gěi nín, méi wèntí.", th: "พรุ่งนี้บ่ายส่งให้ครับ ไม่มีปัญหา", tip: "ชัดและตรงประเด็นครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "效率真高！要不我们加个微信吧，以后平时沟通更方便。",
+          partnerPinyin: "Xiàolǜ zhēn gāo! Yàobu wǒmen jiā gè Wēixìn ba, yǐhòu píngshí gōutōng gèng fāngbiàn.",
+          partnerTh: "ทำงานไวมากครับ! งั้นเรามาแอด WeChat กันไว้ดีกว่า ต่อไปคุยประสานงานกันจะได้สะดวกขึ้น",
+          goalTh: "ตอบตกลงแอด WeChat อย่างยินดี",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "太好了，我扫您吧！以后有任何消息随时微信联系。", pinyin: "Tài hǎo le, wǒ sǎo nín ba! Yǐhòu yǒu rènhé xiāoxi suíshí Wēixìn liánxì.", th: "ดีเลยครับ เดี๋ยวผมสแกนท่านเอง! ต่อไปมีข่าวอะไรทัก WeChat ได้ตลอดเลยครับ", tip: "我扫您 (ให้ผมเป็นฝ่ายสแกน QR ของคุณนะ) มารยาทธุรกิจจีนเป๊ะ!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "好的陈总，这是我的微信二维码，请扫一下！", pinyin: "Hǎo de Chén zǒng, zhè shì wǒ de Wēixìn èrwéimǎ, qǐng sǎo yíxià!", th: "ได้ครับคุณเฉิน นี่ QR Code WeChat ของผมครับ เชิญสแกนได้เลย!", tip: "二维码 (เอ้อร์เหวยหม่า = QR Code)!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "好的，我们加微信吧！", pinyin: "Hǎo de, wǒmen jiā Wēixìn ba!", th: "ได้ครับ แอด WeChat กันเลยครับ!", tip: "สั้นและเป็นกันเองครับ!", score: 86 }
+          ]
+        },
+        {
+          partnerText: "加上了！非常期待我们接下来的合作，合作愉快！",
+          partnerPinyin: "Jiāshàng le! Fēicháng qīdài wǒmen jiēxiàlái de hézuò, hézuò yúkuài!",
+          partnerTh: "แอดเรียบร้อยครับ! ตั้งตารอความร่วมมือของเราต่อจากนี้มากครับ ขอให้ร่วมงานกันอย่างราบรื่น!",
+          goalTh: "กล่าวปิดท้าย '合作愉快' (ยินดีที่ได้ร่วมงานกัน) และส่งแขก",
+          options: [
+            { style: "พูดแบบคนจีนแท้", text: "合作愉快，陈总！我送您到楼下，路上小心！", pinyin: "Hézuò yúkuài, Chén zǒng! Wǒ sòng nín dào lóuxià, lùshang xiǎoxīn!", th: "ยินดีที่ได้ร่วมงานกันครับคุณเฉิน! เดี๋ยวผมเดินลงไปส่งข้างล่าง เดินทางปลอดภัยนะครับ!", tip: "合作愉快 (เหอจั้ว อวี๋ไคว่ = ขอให้ร่วมงานกันอย่างราบรื่น) ประโยคปิดดีลอันดับ 1 ของจีน!", score: 100 },
+            { style: "สุภาพนุ่มนวล", text: "合作愉快！期待下次再见到您！", pinyin: "Hézuò yúkuài! Qīdài xiàcì zài jiàndào nín!", th: "ยินดีที่ได้ร่วมงานกันครับ! หวังว่าจะได้พบกันอีกเร็วๆ นี้ครับ!", tip: "สุภาพระดับผู้บริหารครับ!", score: 96 },
+            { style: "เอาตัวรอดง่ายๆ", text: "合作愉快，再见！", pinyin: "Hézuò yúkuài, zàijiàn!", th: "ยินดีที่ได้ร่วมงานกันครับ ลาก่อนครับ!", tip: "สั้นแต่โปรมากครับ!", score: 88 }
           ]
         }
       ]

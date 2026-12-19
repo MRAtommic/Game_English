@@ -275,7 +275,7 @@
         ]
       },
       {
-        id: "clip-en-hotel",
+        id: "clip-en-hotel-checkin",
         level: "A2",
         category: "ท่องเที่ยว & โรงแรม",
         title: "เช็กอินโรงแรม & ขอห้องชั้นสูง (Grand View Hotel)",
@@ -511,6 +511,166 @@
             options: ["ลดราคา 50% เดือนแรก", "แถมฟรีเทรนเนอร์ส่วนตัว 2 ครั้ง", "แถมกระเป๋าฟิตเนส", "ฟรีค่าจอดรถ 1 ปี"],
             answer: 1,
             explainTh: "'two free sessions with a personal trainer!' ครับ"
+          }
+        ]
+      },
+      {
+        id: "clip-en-banking",
+        level: "B1",
+        category: "ชีวิตประจำวัน & การเงิน",
+        title: "โทรแจ้งอายัดบัตรเครดิตกับธนาคาร (Card Support)",
+        subtitle: "ฝึกฟังการแจ้งบัตรหาย ยืนยันตัวตน และกำหนดวันจัดส่งบัตรใบใหม่",
+        durationLabel: "26 วินาที",
+        color: "#2563EB",
+        lines: [
+          { speaker: "Agent", gender: "female", text: "Thank you for calling Metro Bank Card Support. How may I assist you today?", th: "ขอบคุณที่โทรติดต่อฝ่ายดูแลบัตรเมโทรแบงก์ค่ะ วันนี้ให้ช่วยเรื่องอะไรดีคะ?" },
+          { speaker: "Caller", gender: "male", text: "Hi, I just realized I lost my debit card at the mall an hour ago. Could you freeze it right away?", th: "สวัสดีครับ ผมเพิ่งรู้ตัวว่าทำบัตรเดบิตหายที่ห้างเมื่อชั่วโมงก่อน ช่วยอายัดทันทีได้ไหมครับ?" },
+          { speaker: "Agent", gender: "female", text: "I've frozen your card immediately, and there haven't been any unauthorized charges since noon.", th: "ดิฉันอายัดบัตรให้ทันทีแล้วค่ะ และตรวจสอบแล้วไม่มียอดใช้จ่ายผิดปกติเลยตั้งแต่เที่ยงค่ะ" },
+          { speaker: "Agent", gender: "female", text: "We'll mail a replacement card to your home address within three business days, free of charge.", th: "ทางธนาคารจะส่งบัตรใบใหม่ไปที่อยู่บ้านของคุณภายใน 3 วันทำการโดยไม่มีค่าธรรมเนียมนะคะ" }
+        ],
+        vocab: [
+          { word: "freeze a card", th: "อายัดบัตรชั่วคราว/ระงับบัตร" },
+          { word: "unauthorized charges", th: "ยอดรูดที่ไม่ได้รับอนุญาต" },
+          { word: "replacement card", th: "บัตรใบใหม่ทดแทน" }
+        ],
+        questions: [
+          {
+            q: "ทำไมลูกค้าจึงโทรติดต่อธนาคาร?",
+            options: ["ต้องการเพิ่มวงเงินบัตร", "ทำบัตรเดบิตหายที่ห้างสรรพสินค้า", "ลืมรหัส PIN หน้าตู้ ATM", "ต้องการปิดบัญชีออมทรัพย์"],
+            answer: 1,
+            explainTh: "ลูกค้าบอกว่า 'I lost my debit card at the mall an hour ago.' ครับ"
+          },
+          {
+            q: "จากการตรวจสอบของเจ้าหน้าที่ มียอดใช้จ่ายแปลกปลอมหรือไม่?",
+            options: ["มียอดรูดไปแล้ว 2 รายการ", "ยังไม่มียอดใช้จ่ายผิดปกติตั้งแต่เที่ยง", "ระบบล่มตรวจสอบไม่ได้", "มียอดโอนออกต่างประเทศ"],
+            answer: 1,
+            explainTh: "'there haven't been any unauthorized charges since noon.' ครับ"
+          },
+          {
+            q: "บัตรใบใหม่จะถูกจัดส่งภายในกี่วันทำการ และมีค่าธรรมเนียมเท่าไหร่?",
+            options: ["1 วันทำการ ค่าธรรมเนียม 100 บาท", "3 วันทำการ ไม่มีค่าธรรมเนียม", "5 วันทำการ ค่าธรรมเนียม 200 บาท", "7 วันทำการ ต้องมารับที่สาขาเอง"],
+            answer: 1,
+            explainTh: "'within three business days, free of charge.' = 3 วันทำการ ฟรีค่าธรรมเนียมครับ"
+          }
+        ]
+      },
+      {
+        id: "clip-en-tech-support",
+        level: "B1–B2",
+        category: "ทำงาน & ออฟฟิศ",
+        title: "โทรแจ้งฝ่าย IT ออฟฟิศเรื่องโน้ตบุ๊ก (IT Helpdesk)",
+        subtitle: "ฝึกฟังการแจ้งปัญหาไอทีในที่ทำงาน รหัสคำร้อง และเวลาเข้าซ่อม",
+        durationLabel: "25 วินาที",
+        color: "#0F766E",
+        lines: [
+          { speaker: "IT Staff", gender: "male", text: "IT Helpdesk, this is Ben speaking. What seems to be the issue today?", th: "ฝ่าย IT Helpdesk เบนรับสายครับ วันนี้มีปัญหาอะไรให้ช่วยครับ?" },
+          { speaker: "Employee", gender: "female", text: "Hi Ben! My laptop keeps disconnecting from the office Wi-Fi, and I can't open the shared project folder either.", th: "สวัสดีค่ะเบน โน้ตบุ๊กพี่หลุดจาก Wi-Fi ออฟฟิศตลอดเลย แล้วก็เปิดโฟลเดอร์งานแชร์ไม่ได้ด้วยค่ะ" },
+          { speaker: "IT Staff", gender: "male", text: "Got it. It sounds like your network driver needs an update after last night's security patch.", th: "รับทราบครับ ฟังดูเหมือนไดรเวอร์เน็ตเวิร์กต้องอัปเดตหลังแพตช์ความปลอดภัยเมื่อคืนครับ" },
+          { speaker: "IT Staff", gender: "male", text: "I've logged ticket number 4092. I'll swing by your desk on the seventh floor at two P.M. to fix it.", th: "ผมเปิดใบงานเลข 4092 ให้แล้ว เดี๋ยวบ่าย 2 โมงผมแวะไปแก้ให้ที่โต๊ะชั้น 7 นะครับ" }
+        ],
+        vocab: [
+          { word: "keeps disconnecting", th: "หลุดการเชื่อมต่ออยู่เรื่อยๆ" },
+          { word: "security patch", th: "อัปเดตแพตช์ความปลอดภัย" },
+          { word: "swing by your desk", th: "แวะไปที่โต๊ะทำงานของคุณ" }
+        ],
+        questions: [
+          {
+            q: "พนักงานเจอปัญหาอะไรกับโน้ตบุ๊ก?",
+            options: ["หน้าจอแตกเปิดไม่ติด", "Wi-Fi หลุดบ่อยและเปิดโฟลเดอร์งานแชร์ไม่ได้", "แบตเตอรี่เสื่อมชาร์จไม่เข้า", "ลืมรหัสผ่านเข้าเครื่อง"],
+            answer: 1,
+            explainTh: "'keeps disconnecting from the office Wi-Fi, and I can't open the shared project folder' ครับ"
+          },
+          {
+            q: "เบนคาดว่าสาเหตุเกิดจากอะไร?",
+            options: ["เราเตอร์ออฟฟิศพัง", "ไดรเวอร์เน็ตเวิร์กต้องอัปเดตหลังแพตช์เมื่อคืน", "เครื่องติดไวรัสจากอีเมล", "สายแลนหลวม"],
+            answer: 1,
+            explainTh: "'your network driver needs an update after last night's security patch.' ครับ"
+          },
+          {
+            q: "เบนจะไปช่วยแก้ปัญหาที่ชั้นไหนและเวลาใด?",
+            options: ["ชั้น 4 เวลา 11:00 น.", "ชั้น 7 เวลา 14:00 น.", "ชั้น 7 เวลา 16:00 น.", "ให้พนักงานยกเครื่องลงไปชั้น 2"],
+            answer: 1,
+            explainTh: "'swing by your desk on the seventh floor at two P.M.' ครับ"
+          }
+        ]
+      },
+      {
+        id: "clip-en-allergy",
+        level: "A2–B1",
+        category: "ร้านอาหาร & ท่องเที่ยว",
+        title: "แจ้งอาการแพ้อาหารก่อนสั่ง (Bistro Table)",
+        subtitle: "ฝึกฟังการสื่อสารเรื่องแพ้อาหารทะเล/ถั่ว และการแนะนำเมนูทดแทนที่ปลอดภัย",
+        durationLabel: "24 วินาที",
+        color: "#E11D48",
+        lines: [
+          { speaker: "Server", gender: "female", text: "Good evening! Before I take your order, does anyone at the table have any food allergies?", th: "สวัสดีตอนเย็นค่ะ ก่อนรับออเดอร์ มีท่านไหนที่โต๊ะแพ้อาหารอะไรไหมคะ?" },
+          { speaker: "Guest", gender: "male", text: "Yes, thank you for asking! I have a severe peanut allergy, so I need to make sure there are no peanuts or peanut oil in my dish.", th: "มีครับ ขอบคุณที่ถาม! ผมแพ้ถั่วลิสงรุนแรง เลยต้องแน่ใจว่าไม่มีถั่วลิสงหรือน้ำมันถั่วลิสงในอาหารครับ" },
+          { speaker: "Server", gender: "female", text: "Understood! In that case, I'd skip our spicy noodle bowl, since its sauce contains crushed peanuts.", th: "รับทราบเลยค่ะ ถ้าอย่างนั้นแนะนำให้เลี่ยงเมนูก๋วยเตี๋ยวเผ็ดนะคะ เพราะซอสมีถั่วลิสงบดผสมค่ะ" },
+          { speaker: "Server", gender: "female", text: "Our grilled salmon with lemon butter is completely nut-free, and I'll alert the kitchen to use separate pans for you.", th: "แซลมอนย่างซอสเลมอนบัตเตอร์ของเราปลอดถั่ว 100% ค่ะ และเดี๋ยวแจ้งครัวให้ใช้กระทะแยกสำหรับคุณเลยนะคะ" }
+        ],
+        vocab: [
+          { word: "severe allergy", th: "อาการแพ้ขั้นรุนแรง" },
+          { word: "crushed peanuts", th: "ถั่วลิสงบด/คั่วป่น" },
+          { word: "separate pans", th: "กระทะแยกเฉพาะ" }
+        ],
+        questions: [
+          {
+            q: "ลูกค้ามีอาการแพ้อาหารชนิดใด?",
+            options: ["นมวัวและชีส", "ถั่วลิสงและน้ำมันถั่วลิสง", "อาหารทะเลเปลือกแข็ง", "กลูเตนในแป้งสาลี"],
+            answer: 1,
+            explainTh: "'I have a severe peanut allergy' ครับ"
+          },
+          {
+            q: "พนักงานแนะนำให้หลีกเลี่ยงเมนูใด?",
+            options: ["แซลมอนย่าง", "สลัดผักออร์แกนิก", "ก๋วยเตี๋ยวเผ็ด (spicy noodle bowl)", "ซุปเห็ดครีม"],
+            answer: 2,
+            explainTh: "'I'd skip our spicy noodle bowl, since its sauce contains crushed peanuts.' ครับ"
+          },
+          {
+            q: "พนักงานรับปากว่าจะแจ้งห้องครัวให้ทำอะไรเป็นพิเศษ?",
+            options: ["เสิร์ฟอาหารเร็วขึ้น 10 นาที", "แยกกระทะปรุงอาหารให้เฉพาะลูกค้า", "ลดราคาเมนูแซลมอน 20%", "แถมเครื่องดื่มฟรี"],
+            answer: 1,
+            explainTh: "'I'll alert the kitchen to use separate pans for you.' ครับ"
+          }
+        ]
+      },
+      {
+        id: "clip-en-weekend-trip",
+        level: "A2–B1",
+        category: "ชีวิตประจำวัน & เพื่อนฝูง",
+        title: "วางแผนทริปทะเลวันหยุดกับเพื่อน (Weekend Plan)",
+        subtitle: "ฝึกฟังบทสนทนากันเองเรื่องนัดเวลารถออก ที่พัก และของที่ต้องแบ่งกันเตรียม",
+        durationLabel: "25 วินาที",
+        color: "#7C3AED",
+        lines: [
+          { speaker: "Maya", gender: "female", text: "Hey Sam! Are we still on for our Hua Hin beach trip this Saturday?", th: "เฮ้แซม! ทริปทะเลหัวหินวันเสาร์นี้เรายังไปเหมือนเดิมใช่ไหม?" },
+          { speaker: "Sam", gender: "male", text: "Definitely! Let's leave at seven A.M. sharp so we can beat the weekend traffic and arrive before lunch.", th: "ไปแน่นอน! ออกสัก 7 โมงเช้าตรงเลยนะ จะได้หนีรถติดวันหยุดแล้วไปถึงก่อนมื้อเที่ยง" },
+          { speaker: "Maya", gender: "female", text: "Sounds like a plan! I already booked two ocean-view rooms near the night market. Should I bring snacks for the drive?", th: "โอเคเลย! ฉันจองห้องวิวทะเลใกล้ตลาดกลางคืนไว้ 2 ห้องแล้ว เดี๋ยวเอาขนมขึ้นรถไปด้วยดีไหม?" },
+          { speaker: "Sam", gender: "male", text: "That'd be awesome! I'll handle the car rental and bring a Bluetooth speaker for the beach.", th: "เยี่ยมเลย! เดี๋ยวฉันจัดการเรื่องเช่ารถแล้วพกลำโพงบลูทูธไปเปิดริมทะเลเอง" }
+        ],
+        vocab: [
+          { word: "are we still on for...", th: "เรายังนัดกันตามเดิมใช่ไหม?" },
+          { word: "beat the traffic", th: "หนีรถติด / ออกก่อนรถติด" },
+          { word: "handle the car rental", th: "จัดการเรื่องเช่ารถ" }
+        ],
+        questions: [
+          {
+            q: "ทั้งคู่ตกลงจะออกเดินทางเวลาใดในวันเสาร์?",
+            options: ["6:00 น.", "7:00 น. ตรง", "9:00 น.", "12:00 น."],
+            answer: 1,
+            explainTh: "'Let's leave at seven A.M. sharp' = ออก 7 โมงเช้าตรงครับ"
+          },
+          {
+            q: "มายาจัดการจองอะไรไว้เรียบร้อยแล้ว?",
+            options: ["ตั๋วรถไฟด่วน 2 ใบ", "ห้องพักวิวทะเล 2 ห้องใกล้ตลาดกลางคืน", "โต๊ะร้านอาหารทะเล", "รถตู้เช่าพร้อมคนขับ"],
+            answer: 1,
+            explainTh: "'I already booked two ocean-view rooms near the night market.' ครับ"
+          },
+          {
+            q: "แซมรับผิดชอบเตรียมอะไรสำหรับทริปนี้?",
+            options: ["ขนมขบเคี้ยวและน้ำดื่ม", "เช่ารถและนำลำโพงบลูทูธไปด้วย", "จองทัวร์ดำน้ำ", "ซื้อครีมกันแดดและหมวก"],
+            answer: 1,
+            explainTh: "'I'll handle the car rental and bring a Bluetooth speaker for the beach.' ครับ"
           }
         ]
       }
@@ -867,6 +1027,147 @@
             options: ["3 อัน 60 หยวน", "4 อัน 80 หยวน", "4 อัน 100 หยวน", "5 อัน 90 หยวน"],
             answer: 1,
             explainTh: "'我要买四个... 八十块成交' = ซื้อ 4 อัน จ่าย 80 หยวนครับ"
+          }
+        ]
+      },
+      {
+        id: "clip-zh-didi",
+        level: "HSK 2",
+        category: "ท่องเที่ยว & เดินทาง",
+        title: "坐滴滴确认尾号 (ขึ้นรถ DiDi ยืนยันเลขท้าย & เส้นทาง)",
+        subtitle: "ฝึกฟังประโยคยอดฮิตเวลาขึ้นรถ DiDi ที่จีน: เช็กเลขท้ายเบอร์โทร และถามเรื่องทางด่วน",
+        durationLabel: "22 วินาที",
+        color: "#2563EB",
+        lines: [
+          { speaker: "司机", gender: "male", text: "你好，请问手机尾号是五八二九吗？去外滩对吧？", pinyin: "Nǐ hǎo, qǐngwèn shǒujī wěihào shì wǔ bā èr jiǔ ma? Qù Wàitān duì ba?", th: "สวัสดีครับ เบอร์โทรลงท้าย 5829 ใช่ไหมครับ? ไปเดอะบันด์นะครับ?" },
+          { speaker: "乘客", gender: "female", text: "对，没错！师傅，现在路上堵不堵？大概多久能到？", pinyin: "Duì, méicuò! Shīfu, xiànzài lùshang dǔ bù dǔ? Dàgài duōjiǔ néng dào?", th: "ใช่ค่ะ ไม่ผิดค่ะ พี่คนขับ ตอนนี้รถติดไหมคะ? ประมาณกี่นาทีถึง?" },
+          { speaker: "司机", gender: "male", text: "前面有点儿堵车，走高架桥会快一点，大概二十五分钟就能到。", pinyin: "Qiánmiàn yǒudiǎnr dǔchē, zǒu gāojiàqiáo huì kuài yìdiǎn, dàgài èrshíwǔ fēnzhōng jiù néng dào.", th: "ข้างหน้ารถติดนิดหน่อยครับ ขึ้นทางยกระดับจะเร็วกว่าหน่อย ประมาณ 25 นาทีก็ถึงครับ" },
+          { speaker: "乘客", gender: "female", text: "好的，那您就走高架吧，谢谢师傅！", pinyin: "Hǎode, nà nín jiù zǒu gāojià ba, xièxie shīfu!", th: "ได้เลยค่ะ งั้นพี่ขึ้นทางยกระดับเลย ขอบคุณนะคะ!" }
+        ],
+        vocab: [
+          { word: "手机尾号", pinyin: "shǒujī wěihào", th: "เลขท้ายเบอร์มือถือ" },
+          { word: "高架桥", pinyin: "gāojiàqiáo", th: "ทางยกระดับ/ทางด่วน" },
+          { word: "堵车", pinyin: "dǔchē", th: "รถติด" }
+        ],
+        questions: [
+          {
+            q: "คนขับถามยืนยันเลขท้ายเบอร์มือถือของผู้โดยสารว่าเลขอะไร?",
+            options: ["5289", "5829", "8529", "2859"],
+            answer: 1,
+            explainTh: "'手机尾号是五八二九吗' = 5-8-2-9 ครับ"
+          },
+          {
+            q: "หากขึ้นทางยกระดับ (高架桥) คาดว่าจะใช้เวลาเดินทางประมาณกี่นาที?",
+            options: ["10 นาที", "15 นาที", "25 นาที", "45 นาที"],
+            answer: 2,
+            explainTh: "'大概二十五分钟就能到' = ประมาณ 25 นาทีครับ"
+          }
+        ]
+      },
+      {
+        id: "clip-zh-simcard",
+        level: "HSK 2",
+        category: "ท่องเที่ยว & สนามบิน",
+        title: "机场买手机卡 (ซื้อซิมเน็ตนักท่องเที่ยวที่สนามบิน)",
+        subtitle: "ฝึกฟังแพ็กเกจอินเทอร์เน็ต ราคา และจำนวนวันใช้งานสำหรับนักท่องเที่ยว",
+        durationLabel: "23 วินาที",
+        color: "#0F766E",
+        lines: [
+          { speaker: "游客", gender: "male", text: "你好，我想买一张可以在中国上网的旅游手机卡。", pinyin: "Nǐ hǎo, wǒ xiǎng mǎi yì zhāng kěyǐ zài Zhōngguó shàngwǎng de lǚyóu shǒujīkǎ.", th: "สวัสดีครับ ผมอยากซื้อซิมท่องเที่ยวจีนที่ใช้เล่นเน็ตได้สักใบครับ" },
+          { speaker: "店员", gender: "female", text: "没问题！我们有十五天的套餐，包含三十G高速流量，只要一百二十块。", pinyin: "Méi wèntí! Wǒmen yǒu shíwǔ tiān de tàocān, bāohán sānshí G gāosù liúliàng, zhǐyào yìbǎi èrshí kuài.", th: "ได้เลยค่ะ เรามีแพ็กเกจ 15 วัน รวมเน็ตความเร็วสูง 30GB ราคาแค่ 120 หยวนค่ะ" },
+          { speaker: "游客", gender: "male", text: "太好了，我要这个套餐！需要看我的护照吗？", pinyin: "Tài hǎo le, wǒ yào zhège tàocān! Xūyào kàn wǒ de hùzhào ma?", th: "ดีเลยครับ เอาแพ็กเกจนี้แหละ! ต้องดูพาสปอร์ตของผมด้วยไหมครับ?" },
+          { speaker: "店员", gender: "female", text: "需要的，请把护照给我登记一下，三分钟就能开通上网。", pinyin: "Xūyào de, qǐng bǎ hùzhào gěi wǒ dēngjì yíxià, sān fēnzhōng jiù néng kāitōng shàngwǎng.", th: "ต้องใช้ค่ะ ส่งพาสปอร์ตมาลงทะเบียนแป๊บเดียวนะคะ อีก 3 นาทีก็เปิดใช้เน็ตได้เลยค่ะ" }
+        ],
+        vocab: [
+          { word: "套餐", pinyin: "tàocān", th: "แพ็กเกจ / เซต" },
+          { word: "高速流量", pinyin: "gāosù liúliàng", th: "ดาต้าเน็ตความเร็วสูง" },
+          { word: "开通", pinyin: "kāitōng", th: "เปิดใช้งาน (สัญญาณ)" }
+        ],
+        questions: [
+          {
+            q: "แพ็กเกจซิมที่พนักงานแนะนำใช้งานได้กี่วันและได้เน็ตเท่าไหร่?",
+            options: ["7 วัน เน็ต 10GB", "15 วัน เน็ต 30GB", "30 วัน เน็ต 15GB", "15 วัน เน็ต 50GB"],
+            answer: 1,
+            explainTh: "'十五天的套餐，包含三十G高速流量' = 15 วัน เน็ต 30GB ครับ"
+          },
+          {
+            q: "ซิมแพ็กเกจนี้ราคาเท่าไหร่และต้องใช้เอกสารใดในการลงทะเบียน?",
+            options: ["100 หยวน ใช้ตั๋วเครื่องบิน", "120 หยวน ใช้พาสปอร์ต", "150 หยวน ไม่ต้องใช้เอกสาร", "120 หยวน ใช้บัตรประชาชนไทย"],
+            answer: 1,
+            explainTh: "'只要一百二十块' และ '请把护照给我登记一下' (120 หยวน + พาสปอร์ต) ครับ"
+          }
+        ]
+      },
+      {
+        id: "clip-zh-convenience",
+        level: "HSK 1–2",
+        category: "ชีวิตประจำวัน",
+        title: "便利店热饭与借充电宝 (เวฟอาหาร & ยืมพาวเวอร์แบงก์ร้านสะดวกซื้อ)",
+        subtitle: "ฝึกฟังคำถามยอดฮิตในร้านสะดวกซื้อจีน: อุ่นข้าวกล่องไหม ต้องการถุงไหม และวิธีเช่าพาวเวอร์แบงก์",
+        durationLabel: "22 วินาที",
+        color: "#EA580C",
+        lines: [
+          { speaker: "店员", gender: "female", text: "你好，这两个饭团和鸡肉便当需要帮你加热吗？", pinyin: "Nǐ hǎo, zhè liǎng gè fàntuán hé jīròu biàndāng xūyào bāng nǐ jiārè ma?", th: "สวัสดีค่ะ ข้าวปั้น 2 ชิ้นกับข้าวกล่องไก่นี้ให้ช่วยอุ่นให้ไหมคะ?" },
+          { speaker: "顾客", gender: "male", text: "只要加热便当就行，饭团不用。对了，你们店里可以借充电宝吗？", pinyin: "Zhǐyào jiārè biàndāng jiù xíng, fàntuán búyòng. Duìle, nǐmen diànlǐ kěyǐ jiè chōngdiànbǎo ma?", th: "อุ่นแค่ข้าวกล่องก็พอครับ ข้าวปั้นไม่ต้อง อ้อ ที่ร้านมีให้เช่าพาวเวอร์แบงก์ไหมครับ?" },
+          { speaker: "店员", gender: "female", text: "可以的，就在门口左边，用支付宝扫码就能借，一小时三块钱。", pinyin: "Kěyǐ de, jiù zài ménkǒu zuǒbian, yòng Zhīfùbǎo sǎomǎ jiù néng jiè, yì xiǎoshí sān kuài qián.", th: "มีค่ะ อยู่ตรงประตูฝั่งซ้าย สแกนด้วย Alipay ก็ยืมได้เลย ชั่วโมงละ 3 หยวนค่ะ" },
+          { speaker: "顾客", gender: "male", text: "太方便了！请给我一个小袋子，谢谢。", pinyin: "Tài fāngbiàn le! Qǐng gěi wǒ yí gè xiǎo dàizi, xièxie.", th: "สะดวกมากเลย! ขอถุงเล็ก 1 ใบด้วยนะครับ ขอบคุณครับ" }
+        ],
+        vocab: [
+          { word: "加热", pinyin: "jiārè", th: "อุ่นร้อน / เข้าไมโครเวฟ" },
+          { word: "充电宝", pinyin: "chōngdiànbǎo", th: "พาวเวอร์แบงก์" },
+          { word: "便利店", pinyin: "biànlìdiàn", th: "ร้านสะดวกซื้อ" }
+        ],
+        questions: [
+          {
+            q: "ลูกค้าต้องการให้พนักงานอุ่นอาหารชิ้นไหน?",
+            options: ["อุ่นทั้งข้าวปั้นและข้าวกล่อง", "อุ่นแค่ข้าวกล่องไก่ (便当) ไม่ต้องอุ่นข้าวปั้น", "อุ่นแค่ข้าวปั้น 2 ชิ้น", "ไม่ต้องอุ่นอะไรเลย"],
+            answer: 1,
+            explainTh: "'只要加热便当就行，饭团不用' = อุ่นแค่ข้าวกล่อง ข้าวปั้นไม่ต้องครับ"
+          },
+          {
+            q: "ตู้เช่าพาวเวอร์แบงก์อยู่ตรงไหนและค่าบริการชั่วโมงละกี่หยวน?",
+            options: ["หลังร้าน ชั่วโมงละ 2 หยวน", "หน้าประตูฝั่งซ้าย ชั่วโมงละ 3 หยวน", "หน้าเคาน์เตอร์ ฟรี 1 ชั่วโมง", "หน้าประตูฝั่งขวา ชั่วโมงละ 5 หยวน"],
+            answer: 1,
+            explainTh: "'就在门口左边... 一小时三块钱' = ประตูซ้าย ชั่วโมงละ 3 หยวนครับ"
+          }
+        ]
+      },
+      {
+        id: "clip-zh-airport-gate",
+        level: "HSK 3",
+        category: "ท่องเที่ยว & สนามบิน",
+        title: "机场登机口变更广播 (ประกาศเปลี่ยนประตูขึ้นเครื่องสนามบิน)",
+        subtitle: "ฝึกฟังประกาศด่วนในสนามบินจีน จับเลขเที่ยวบิน เลขเกตเดิม vs เกตใหม่ และเวลาบอร์ดดิ้ง",
+        durationLabel: "24 วินาที",
+        color: "#7C3AED",
+        lines: [
+          { speaker: "广播", gender: "female", text: "各位旅客请注意，飞往曼谷的CA979次航班有重要通知。", pinyin: "Gèwèi lǚkè qǐng zhùyì, fēiwǎng Màngǔ de CA979 cì hángbān yǒu zhòngyào tōngzhī.", th: "ผู้โดยสารทุกท่านโปรดทราบ เที่ยวบิน CA979 มุ่งหน้ากรุงเทพฯ มีประกาศสำคัญ" },
+          { speaker: "广播", gender: "female", text: "由于机场调度原因，本次航班的登机口由原来的A12号变更为B08号。", pinyin: "Yóuyú jīchǎng diàodù yuányīn, běncì hángbān de dēngjīkǒu yóu yuánlái de A12 hào biàngēng wéi B08 hào.", th: "เนื่องจากเหตุผลด้านการจัดตารางสนามบิน ประตูขึ้นเครื่องเปลี่ยนจาก A12 เป็น B08" },
+          { speaker: "广播", gender: "female", text: "请乘坐该航班的旅客尽快前往B08号登机口，登机将于二十分钟后开始。", pinyin: "Qǐng chéngzuò gāi hángbān de lǚkè jǐnkuài qiánwǎng B08 hào dēngjīkǒu, dēngjī jiāng yú èrshí fēnzhōng hòu kāishǐ.", th: "ขอให้ผู้โดยสารเที่ยวบินนี้รีบไปยังเกต B08 การขึ้นเครื่องจะเริ่มในอีก 20 นาทีข้างหน้า" }
+        ],
+        vocab: [
+          { word: "航班", pinyin: "hángbān", th: "เที่ยวบิน" },
+          { word: "登机口", pinyin: "dēngjīkǒu", th: "ประตูขึ้นเครื่อง (Gate)" },
+          { word: "变更为", pinyin: "biàngēng wéi", th: "เปลี่ยนแปลงเป็น..." }
+        ],
+        questions: [
+          {
+            q: "เที่ยวบิน CA979 กำลังจะบินไปที่เมืองใด?",
+            options: ["เชียงใหม่", "กรุงเทพฯ (曼谷)", "เซี่ยงไฮ้", "โตเกียว"],
+            answer: 1,
+            explainTh: "'飞往曼谷的CA979次航班' = บินไปกรุงเทพฯ (曼谷 Màngǔ) ครับ"
+          },
+          {
+            q: "ประตูขึ้นเครื่อง (Gate) ถูกเปลี่ยนเป็นหมายเลขอะไร?",
+            options: ["A12", "B08", "B12", "C08"],
+            answer: 1,
+            explainTh: "'由原来的A12号变更为B08号' = เปลี่ยนจาก A12 เป็น B08 ครับ"
+          },
+          {
+            q: "การเรียกขึ้นเครื่อง (Boarding) จะเริ่มขึ้นในอีกกี่นาที?",
+            options: ["5 นาที", "10 นาที", "20 นาที", "40 นาที"],
+            answer: 2,
+            explainTh: "'登机将于二十分钟后开始' = อีก 20 นาทีเริ่มเรียกขึ้นเครื่องครับ"
           }
         ]
       }
