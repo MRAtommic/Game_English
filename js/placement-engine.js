@@ -38,7 +38,9 @@
   function computeTestOutIds(levelId, isZh, grammarStages, categories, getUnitLessonsMeta) {
     var ids = [];
     if (levelId === "beginner") return ids;
-    var grammarMaxOrder = levelId === "advanced" ? 8 : 4;
+    var grammarMaxOrder = isZh
+      ? (levelId === "advanced" ? 6 : 3)
+      : (levelId === "advanced" ? 11 : 5);
     (grammarStages || []).forEach(function (st) {
       if (st.order <= grammarMaxOrder) ids.push(st.id);
     });

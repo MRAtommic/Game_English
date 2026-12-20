@@ -5968,6 +5968,9 @@
     stage.innerHTML =
       '<div class="exercise-prompt-label">เรียงคำเป็นประโยคสั้นๆ ที่ใช้พูดจริง</div>' +
       '<h2 class="exercise-title">"' + escapeHtml(s.th) + '" พูดเป็น' + (isZhSent ? "ภาษาจีน" : "ภาษาอังกฤษ") + 'ว่าอย่างไร?</h2>' +
+      (s.pattern
+        ? '<div class="sentence-pattern-pill">โครงสร้าง: ' + escapeHtml(s.pattern) + "</div>"
+        : "") +
       (glossItems.length
         ? '<div class="sentence-help-bar"><button type="button" class="btn btn-outline btn-xs" id="btnSentenceWordHelp">ตัวช่วย: แปลรายคำ</button></div>' +
         '<div class="sentence-gloss-row" id="sentenceGlossRow" hidden></div>'
@@ -6253,6 +6256,12 @@
       correctLabel = isCorrect
         ? targetSentence + pinyinNote + " (" + ex.sentence.th + ")"
         : 'ที่ถูกคือ: "' + targetSentence + '"' + pinyinNote + ' (' + ex.sentence.th + ') • ที่คุณเรียง: "' + userSentence + '"';
+      if (ex.sentence.explain) {
+        correctLabel += " • " + ex.sentence.explain;
+      }
+      if (!answerSpeechText && targetSentence) {
+        answerSpeechText = targetSentence;
+      }
     } else if (ex.type === "speak") {
       isCorrect = Boolean(currentLesson.speakPassed);
       correctLabel = ex.word.word + (ex.word.pinyin ? " (" + ex.word.pinyin + ")" : "") + " (อ่านว่า " + ex.word.phoneticTh + ")";
@@ -9352,7 +9361,50 @@
   }
 
   function renderGrammarTeachExercise(stage, ex) {
-    var t = ex.teach;
+    var t = ex.teach || {};
+    var formulaHtml = "";
+    if (Array.isArray(t.formulaBlocks) && t.formulaBlocks.length) {
+      formulaHtml =
+        '<div class="grammar-formula-section">' +
+          '<div class="grammar-section-mini-label">สูตรการเรียงคำในประโยค (จำลำดับจากซ้ายไปขวา)</div>' +
+          '<div class="grammar-formula-strip">' +
+            t.formulaBlocks.map(function (b, bi) {
+              var plus = bi > 0 ? '<span class="gf-plus" aria-hidden="true">+</span>' : "";
+              return plus +
+                '<div class="gf-chip is-role-' + escapeHtml(b.role || "s") + '">' +
+                  '<span class="gf-role-label">' + escapeHtml(b.label) + "</span>" +
+                  (b.example ? '<strong class="gf-role-ex">' + escapeHtml(b.example) + "</strong>" : "") +
+                "</div>";
+            }).join("") +
+          "</div>" +
+        "</div>";
+    }
+
+    var compareHtml = "";
+    if (Array.isArray(t.thVsEn) && t.thVsEn.length) {
+      compareHtml =
+        '<div class="grammar-compare-section">' +
+          '<div class="grammar-section-mini-label">เทียบการเรียงคำ: ภาษาไทย vs ภาษาอังกฤษ</div>' +
+          t.thVsEn.map(function (c) {
+            return '<div class="grammar-compare-card">' +
+              '<div class="gc-row is-th"><span class="gc-tag">คิดแบบไทย</span><span>' + escapeHtml(c.thaiLiteral) + "</span></div>" +
+              '<div class="gc-row is-bad"><span class="gc-tag">ห้ามแปลตรง</span><s>' + escapeHtml(c.wrongEn) + "</s></div>" +
+              '<div class="gc-row is-ok"><span class="gc-tag">เรียงถูก</span><strong>' + escapeHtml(c.rightEn) + "</strong></div>" +
+              (c.why ? '<div class="gc-why">' + escapeHtml(c.why) + "</div>" : "") +
+            "</div>";
+          }).join("") +
+        "</div>";
+    }
+
+    var trapsHtml = "";
+    if (Array.isArray(t.traps) && t.traps.length) {
+      trapsHtml =
+        '<div class="grammar-traps-box">' +
+          '<div class="grammar-traps-title">ข้อควรระวัง (จุดที่พลาดบ่อย)</div>' +
+          "<ul>" + t.traps.map(function (tr) { return "<li>" + escapeHtml(tr) + "</li>"; }).join("") + "</ul>" +
+        "</div>";
+    }
+
     var tableHtml = "";
     if (t.table) {
       tableHtml += '<div class="grammar-table-wrap"><table class="grammar-table"><thead><tr>';
@@ -9374,9 +9426,12 @@
       '<div class="exercise-prompt-label">บทเรียนปูพื้นฐาน • ' + ex.stageTitle + "</div>" +
       '<h2 class="exercise-title">' + t.title + "</h2>" +
       '<div class="grammar-teach-box">' +
-      vocabSectionHtml +
+      formulaHtml +
       '<p class="grammar-lesson-rule">' + t.rule + "</p>" +
+      compareHtml +
       tableHtml +
+      trapsHtml +
+      vocabSectionHtml +
       '<div class="grammar-examples-grid" id="grammarTeachExamples"></div>' +
       "</div>";
 
@@ -9559,39 +9614,88 @@
     }
   }
 
+  var GRAMMAR_TRACK_META = {
+    1: { title: "หมวด 1: ปูพื้นเสียง & โครงสร้างหลัก S + V + O", sub: "เริ่มจากศูนย์ — ขึ้นต้น/จบประโยค ประธาน กริยา กรรม และคำขยายนาม" },
+    2: { title: "หมวด 2: ขยายคำ & เรียงคำไม่เหมือนไทย", sub: "คำนำหน้านาม, ความเป็นเจ้าของ, วิเศษณ์ 3 แบบ, สูตร M-P-T และ There is/are" },
+    3: { title: "หมวด 3: กริยา เทนส์ ปฏิเสธ และคำถาม", sub: "ปัจจุบัน กำลังทำ อดีต และสลับหน้าตั้งคำถามแบบเจ้าของภาษา" },
+    4: { title: "หมวด 4: อนาคต เชื่อมประโยคยาว & ใช้งานจริง", sub: "กริยาช่วย, want to/V-ing, คำเชื่อมเหตุผล, who/which/that และเปรียบเทียบ" }
+  };
+
+  function makeGrammarStageCard(st) {
+    var isDone = state.completedLessons.indexOf(st.id) !== -1;
+    var card = document.createElement("article");
+    card.className = "unit-summary-card" + (isDone ? " is-done" : "");
+    card.style.setProperty("--unit-color", st.color);
+    var exCount = Array.isArray(st.exercises) && st.exercises.length ? st.exercises.length : 5;
+    var xpLabel = exCount >= 10 ? "+15 XP" : "+10 XP";
+    card.innerHTML =
+      '<div class="unit-summary-top">' +
+      '<span class="unit-num-pill" style="background:' + st.color + '">ด่านที่ ' + st.order + "</span>" +
+      '<span class="unit-status-badge ' + (isDone ? "is-done" : "is-active") + '">' + (isDone ? "ผ่านแล้ว" : exCount + " ข้อ • " + xpLabel) + "</span>" +
+      "</div>" +
+      '<h3 class="unit-summary-title">' + st.title.replace(/^ด่านที่ \d+(?:\.\d+)?:\s*/, "") + "</h3>" +
+      '<p class="unit-summary-sub">' + st.subtitle + "</p>";
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn " + (isDone ? "btn-secondary" : "btn-primary") + " btn-sm btn-block";
+    btn.textContent = isDone ? "เล่นทวนด่านนี้" : "เข้าเล่นด่าน";
+    btn.addEventListener("click", function () {
+      startGrammarStage(st);
+    });
+    card.appendChild(btn);
+    return { card: card, isDone: isDone };
+  }
+
   function renderGrammarView() {
     var grid = $("grammarStagesGrid");
     if (!grid) return;
     grid.innerHTML = "";
     var doneCount = 0;
+    var hasTracks = GRAMMAR_STAGES.some(function (s) { return Boolean(s && s.track); });
 
-    GRAMMAR_STAGES.forEach(function (st) {
-      var isDone = state.completedLessons.indexOf(st.id) !== -1;
-      if (isDone) doneCount += 1;
-
-      var card = document.createElement("article");
-      card.className = "unit-summary-card" + (isDone ? " is-done" : "");
-      card.style.setProperty("--unit-color", st.color);
-      var exCount = Array.isArray(st.exercises) && st.exercises.length ? st.exercises.length : 5;
-      card.innerHTML =
-        '<div class="unit-summary-top">' +
-        '<span class="unit-num-pill" style="background:' + st.color + '">ด่านที่ ' + st.order + "</span>" +
-        '<span class="unit-status-badge ' + (isDone ? "is-done" : "is-active") + '">' + (isDone ? "ผ่านแล้ว" : exCount + " ข้อ • +10 XP") + "</span>" +
-        "</div>" +
-        '<h3 class="unit-summary-title">' + st.title.replace(/^ด่านที่ \d+(?:\.\d+)?:\s*/, "") + "</h3>" +
-        '<p class="unit-summary-sub">' + st.subtitle + "</p>";
-
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn " + (isDone ? "btn-secondary" : "btn-primary") + " btn-sm btn-block";
-      btn.textContent = isDone ? "เล่นทวนด่านนี้" : "เข้าเล่นด่าน";
-      btn.addEventListener("click", function () {
-        startGrammarStage(st);
+    if (hasTracks) {
+      grid.classList.add("is-grouped");
+      [1, 2, 3, 4].forEach(function (trackNum) {
+        var list = GRAMMAR_STAGES.filter(function (s) { return s.track === trackNum; });
+        if (!list.length) return;
+        var meta = GRAMMAR_TRACK_META[trackNum] || { title: "หมวด " + trackNum, sub: "" };
+        var trackDone = 0;
+        var block = document.createElement("section");
+        block.className = "grammar-track-block";
+        var innerGrid = document.createElement("div");
+        innerGrid.className = "grammar-stages-grid";
+        list.forEach(function (st) {
+          var built = makeGrammarStageCard(st);
+          if (built.isDone) { doneCount += 1; trackDone += 1; }
+          innerGrid.appendChild(built.card);
+        });
+        block.innerHTML =
+          '<div class="grammar-track-header">' +
+            '<div class="grammar-track-copy">' +
+              '<span class="grammar-track-pill">หมวด ' + trackNum + "</span>" +
+              "<h2>" + escapeHtml(meta.title) + "</h2>" +
+              (meta.sub ? "<p>" + escapeHtml(meta.sub) + "</p>" : "") +
+            "</div>" +
+            '<span class="grammar-track-progress">ผ่านแล้ว ' + trackDone + " / " + list.length + "</span>" +
+          "</div>";
+        block.appendChild(innerGrid);
+        grid.appendChild(block);
       });
-      card.appendChild(btn);
-      grid.appendChild(card);
-    });
+    } else {
+      grid.classList.remove("is-grouped");
+      GRAMMAR_STAGES.forEach(function (st) {
+        var built = makeGrammarStageCard(st);
+        if (built.isDone) doneCount += 1;
+        grid.appendChild(built.card);
+      });
+    }
 
+    if ($("grammarPageTitle")) {
+      $("grammarPageTitle").textContent = isChineseCourse()
+        ? "ด่านปูพื้นฐานจีน & พินอิน (" + GRAMMAR_STAGES.length + " ด่าน)"
+        : "ด่านปูพื้นฐานแต่งประโยค (" + GRAMMAR_STAGES.length + " ด่าน)";
+    }
     if ($("grammarProgressPill")) {
       $("grammarProgressPill").textContent = "ผ่านแล้ว " + doneCount + " / " + GRAMMAR_STAGES.length + " ด่าน";
     }
