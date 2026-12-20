@@ -26,9 +26,9 @@
         { word: "from", th: "มาจาก" }
       ],
       questions: [
-        { q: "ผู้ชายชื่ออะไร?", choices: ["Anna", "Nok", "Mark"], answerIdx: 1, explain: "เขาพูดว่า 'I am Nok.'" },
-        { q: "Nok มาจากประเทศอะไร?", choices: ["Japan", "Thailand", "Korea"], answerIdx: 1, explain: "เขาตอบว่า 'I am from Thailand.'" },
-        { q: "ประโยคใดแปลว่า 'ยินดีที่ได้รู้จัก'?", choices: ["Where are you from?", "My name is...", "Nice to meet you."], answerIdx: 2, explain: "Nice to meet you ใช้พูดเมื่อเจอกันครั้งแรก" }
+        { q: "ผู้ชายชื่ออะไร?", options: ["Anna", "Nok", "Mark"], answer: 1, explainTh: "เขาพูดว่า 'I am Nok.'" },
+        { q: "Nok มาจากประเทศอะไร?", options: ["Japan", "Thailand", "Korea"], answer: 1, explainTh: "เขาตอบว่า 'I am from Thailand.'" },
+        { q: "ประโยคใดแปลว่า 'ยินดีที่ได้รู้จัก'?", options: ["Where are you from?", "My name is...", "Nice to meet you."], answer: 2, explainTh: "Nice to meet you ใช้พูดเมื่อเจอกันครั้งแรก" }
       ]
     },
     {
@@ -51,9 +51,9 @@
         { word: "Here you are", th: "นี่ครับ/ค่ะ (ตอนยื่นให้)" }
       ],
       questions: [
-        { q: "ลูกค้ารับถุงหรือไม่?", choices: ["รับ 1 ใบ", "ไม่รับ", "ขอถุงใหญ่"], answerIdx: 1, explain: "ลูกค้าตอบว่า 'No, thank you.'" },
-        { q: "ราคารวมทั้งหมดกี่บาท?", choices: ["20 บาท", "40 บาท", "50 บาท"], answerIdx: 1, explain: "พนักงานบอกว่า 'That is forty baht.'" },
-        { q: "ลูกค้าซื้ออะไรบ้าง?", choices: ["น้ำกับขนมปัง", "นมกับไข่", "กาแฟกับเค้ก"], answerIdx: 0, explain: "'one bottle of water and bread'" }
+        { q: "ลูกค้ารับถุงหรือไม่?", options: ["รับ 1 ใบ", "ไม่รับ", "ขอถุงใหญ่"], answer: 1, explainTh: "ลูกค้าตอบว่า 'No, thank you.'" },
+        { q: "ราคารวมทั้งหมดกี่บาท?", options: ["20 บาท", "40 บาท", "50 บาท"], answer: 1, explainTh: "พนักงานบอกว่า 'That is forty baht.'" },
+        { q: "ลูกค้าซื้ออะไรบ้าง?", options: ["น้ำกับขนมปัง", "นมกับไข่", "กาแฟกับเค้ก"], answer: 0, explainTh: "'one bottle of water and bread'" }
       ]
     },
     {
@@ -76,9 +76,9 @@
         { word: "wait", th: "รอ" }
       ],
       questions: [
-        { q: "ตอนนี้กี่โมงแล้ว?", choices: ["08:00 น.", "08:30 น.", "09:00 น."], answerIdx: 1, explain: "'It is eight thirty in the morning.'" },
-        { q: "ธนาคารเปิดกี่โมง?", choices: ["08:30 น.", "09:00 น.", "10:00 น."], answerIdx: 1, explain: "'It opens at nine o'clock.'" },
-        { q: "ต้องรออีกกี่นาที?", choices: ["15 นาที", "20 นาที", "30 นาที"], answerIdx: 2, explain: "'Only thirty minutes to wait.'" }
+        { q: "ตอนนี้กี่โมงแล้ว?", options: ["08:00 น.", "08:30 น.", "09:00 น."], answer: 1, explainTh: "'It is eight thirty in the morning.'" },
+        { q: "ธนาคารเปิดกี่โมง?", options: ["08:30 น.", "09:00 น.", "10:00 น."], answer: 1, explainTh: "'It opens at nine o'clock.'" },
+        { q: "ต้องรออีกกี่นาที?", options: ["15 นาที", "20 นาที", "30 นาที"], answer: 2, explainTh: "'Only thirty minutes to wait.'" }
       ]
     },
     {
@@ -101,9 +101,9 @@
         { word: "pay", th: "จ่ายเงิน" }
       ],
       questions: [
-        { q: "เสื้อยืดราคาเท่าไร?", choices: ["100 บาท", "200 บาท", "300 บาท"], answerIdx: 1, explain: "'two hundred baht' = 200 บาท" },
-        { q: "ลูกค้าอยากจ่ายเงินวิธีไหน?", choices: ["บัตรเครดิต", "เงินสด", "สแกน QR"], answerIdx: 2, explain: "ลูกค้าถาม 'Can I scan to pay?'" },
-        { q: "คนขายตอบตกลงว่าอย่างไร?", choices: ["No, sorry.", "Yes, of course.", "Wait please."], answerIdx: 1, explain: "Yes, of course. แปลว่าได้แน่นอนครับ" }
+        { q: "เสื้อยืดราคาเท่าไร?", options: ["100 บาท", "200 บาท", "300 บาท"], answer: 1, explainTh: "'two hundred baht' = 200 บาท" },
+        { q: "ลูกค้าอยากจ่ายเงินวิธีไหน?", options: ["บัตรเครดิต", "เงินสด", "สแกน QR"], answer: 2, explainTh: "ลูกค้าถาม 'Can I scan to pay?'" },
+        { q: "คนขายตอบตกลงว่าอย่างไร?", options: ["No, sorry.", "Yes, of course.", "Wait please."], answer: 1, explainTh: "Yes, of course. แปลว่าได้แน่นอนครับ" }
       ]
     },
     {
@@ -126,9 +126,9 @@
         { word: "charge", th: "ชาร์จไฟ" }
       ],
       questions: [
-        { q: "รหัส Wi-Fi อยู่ที่ไหน?", choices: ["บนใบเสร็จ", "หน้าประตู", "บนแก้วน้ำ"], answerIdx: 0, explain: "'on your receipt' = บนใบเสร็จ" },
-        { q: "ลูกค้าขอทำอะไรต่อ?", choices: ["ขอน้ำเพิ่ม", "ขอชาร์จมือถือ", "ขอเปิดแอร์"], answerIdx: 1, explain: "'Can I charge my phone?'" },
-        { q: "ปลั๊กไฟอยู่ตรงไหน?", choices: ["บนโต๊ะ", "ใต้โต๊ะแถวหน้าต่าง", "หลังร้าน"], answerIdx: 1, explain: "'under that table' = ใต้โต๊ะนั้น" }
+        { q: "รหัส Wi-Fi อยู่ที่ไหน?", options: ["บนใบเสร็จ", "หน้าประตู", "บนแก้วน้ำ"], answer: 0, explainTh: "'on your receipt' = บนใบเสร็จ" },
+        { q: "ลูกค้าขอทำอะไรต่อ?", options: ["ขอน้ำเพิ่ม", "ขอชาร์จมือถือ", "ขอเปิดแอร์"], answer: 1, explainTh: "'Can I charge my phone?'" },
+        { q: "ปลั๊กไฟอยู่ตรงไหน?", options: ["บนโต๊ะ", "ใต้โต๊ะแถวหน้าต่าง", "หลังร้าน"], answer: 1, explainTh: "'under that table' = ใต้โต๊ะนั้น" }
       ]
     },
     {
@@ -151,9 +151,9 @@
         { word: "next to", th: "อยู่ติดกับ" }
       ],
       questions: [
-        { q: "ต้องเดินตรงไปกี่นาที?", choices: ["2 นาที", "5 นาที", "10 นาที"], answerIdx: 0, explain: "'Go straight for two minutes.'" },
-        { q: "เดินตรงไปแล้วต้องเลี้ยวทางไหน?", choices: ["เลี้ยวขวา", "เลี้ยวซ้าย", "เดินกลับ"], answerIdx: 1, explain: "'then turn left' = แล้วเลี้ยวซ้าย" },
-        { q: "สถานี BTS อยู่ติดกับอะไร?", choices: ["โรงพยาบาล", "ห้างใหญ่", "สวนสาธารณะ"], answerIdx: 1, explain: "'right next to the mall'" }
+        { q: "ต้องเดินตรงไปกี่นาที?", options: ["2 นาที", "5 นาที", "10 นาที"], answer: 0, explainTh: "'Go straight for two minutes.'" },
+        { q: "เดินตรงไปแล้วต้องเลี้ยวทางไหน?", options: ["เลี้ยวขวา", "เลี้ยวซ้าย", "เดินกลับ"], answer: 1, explainTh: "'then turn left' = แล้วเลี้ยวซ้าย" },
+        { q: "สถานี BTS อยู่ติดกับอะไร?", options: ["โรงพยาบาล", "ห้างใหญ่", "สวนสาธารณะ"], answer: 1, explainTh: "'right next to the mall'" }
       ]
     },
     {
@@ -176,9 +176,9 @@
         { word: "umbrella", th: "ร่ม" }
       ],
       questions: [
-        { q: "อากาศวันนี้เป็นอย่างไร?", choices: ["หนาวมาก", "ร้อนมาก", "หิมะตก"], answerIdx: 1, explain: "'it is very hot today!'" },
-        { q: "ฝนอาจจะตกเมื่อไร?", choices: ["ตอนเช้า", "ตอนเที่ยง", "ตอนเย็น"], answerIdx: 2, explain: "'this evening' = ตอนเย็นนี้" },
-        { q: "May จะพกอะไรไปด้วย?", choices: ["ร่ม", "หมวก", "แจ็คเก็ต"], answerIdx: 0, explain: "'I will bring my umbrella.'" }
+        { q: "อากาศวันนี้เป็นอย่างไร?", options: ["หนาวมาก", "ร้อนมาก", "หิมะตก"], answer: 1, explainTh: "'it is very hot today!'" },
+        { q: "ฝนอาจจะตกเมื่อไร?", options: ["ตอนเช้า", "ตอนเที่ยง", "ตอนเย็น"], answer: 2, explainTh: "'this evening' = ตอนเย็นนี้" },
+        { q: "May จะพกอะไรไปด้วย?", options: ["ร่ม", "หมวก", "แจ็คเก็ต"], answer: 0, explainTh: "'I will bring my umbrella.'" }
       ]
     },
     {
@@ -201,9 +201,9 @@
         { word: "See you there", th: "แล้วเจอกันที่นั่น" }
       ],
       questions: [
-        { q: "Jay ชวน Pim ไปทำอะไร?", choices: ["ดูหนัง", "กินข้าวเย็น", "ไปวิ่ง"], answerIdx: 1, explain: "'free for dinner tonight?'" },
-        { q: "นัดเจอกันกี่โมง?", choices: ["6 โมงเย็น", "1 ทุ่ม", "2 ทุ่ม"], answerIdx: 1, explain: "'at seven' = 19:00 น. (หนึ่งทุ่ม)" },
-        { q: "นัดเจอกันที่ร้านแบบไหน?", choices: ["ร้านอาหารไทย", "ร้านกาแฟ", "ร้านเบเกอรี่"], answerIdx: 0, explain: "'at the Thai restaurant'" }
+        { q: "Jay ชวน Pim ไปทำอะไร?", options: ["ดูหนัง", "กินข้าวเย็น", "ไปวิ่ง"], answer: 1, explainTh: "'free for dinner tonight?'" },
+        { q: "นัดเจอกันกี่โมง?", options: ["6 โมงเย็น", "1 ทุ่ม", "2 ทุ่ม"], answer: 1, explainTh: "'at seven' = 19:00 น. (หนึ่งทุ่ม)" },
+        { q: "นัดเจอกันที่ร้านแบบไหน?", options: ["ร้านอาหารไทย", "ร้านกาแฟ", "ร้านเบเกอรี่"], answer: 0, explainTh: "'at the Thai restaurant'" }
       ]
     },
     {
@@ -226,9 +226,9 @@
         { word: "photo", th: "รูปถ่าย" }
       ],
       questions: [
-        { q: "คนส่งของอยู่ที่ไหนตอนนี้?", choices: ["หน้าบ้าน", "ล็อบบี้", "ร้านอาหาร"], answerIdx: 1, explain: "'I am at the lobby'" },
-        { q: "ลูกค้าบอกให้วางอาหารตรงไหน?", choices: ["หน้าห้อง", "บนโต๊ะ", "ในตู้"], answerIdx: 1, explain: "'Please leave it on the table.'" },
-        { q: "คนส่งของส่งอะไรให้ลูกค้า?", choices: ["ใบเสร็จ", "รูปถ่าย", "คูปอง"], answerIdx: 1, explain: "'I sent you a photo.'" }
+        { q: "คนส่งของอยู่ที่ไหนตอนนี้?", options: ["หน้าบ้าน", "ล็อบบี้", "ร้านอาหาร"], answer: 1, explainTh: "'I am at the lobby'" },
+        { q: "ลูกค้าบอกให้วางอาหารตรงไหน?", options: ["หน้าห้อง", "บนโต๊ะ", "ในตู้"], answer: 1, explainTh: "'Please leave it on the table.'" },
+        { q: "คนส่งของส่งอะไรให้ลูกค้า?", options: ["ใบเสร็จ", "รูปถ่าย", "คูปอง"], answer: 1, explainTh: "'I sent you a photo.'" }
       ]
     },
     {
@@ -251,9 +251,9 @@
         { word: "medicine", th: "ยา" }
       ],
       questions: [
-        { q: "ผู้ป่วยมีอาการอะไร?", choices: ["ปวดท้อง", "ปวดหัวและมีไข้", "เจ็บขา"], answerIdx: 1, explain: "'a headache and a fever'" },
-        { q: "ต้องทานยาเมื่อไร?", choices: ["ก่อนอาหารเช้า", "หลังอาหารเย็น", "ก่อนนอน"], answerIdx: 1, explain: "'after dinner' = หลังอาหารเย็น" },
-        { q: "เภสัชกรแนะนำให้ทำอะไรเพิ่ม?", choices: ["ไปวิ่ง", "พักผ่อนให้ดี", "ดื่มกาแฟ"], answerIdx: 1, explain: "'rest well' = พักผ่อนเยอะๆ" }
+        { q: "ผู้ป่วยมีอาการอะไร?", options: ["ปวดท้อง", "ปวดหัวและมีไข้", "เจ็บขา"], answer: 1, explainTh: "'a headache and a fever'" },
+        { q: "ต้องทานยาเมื่อไร?", options: ["ก่อนอาหารเช้า", "หลังอาหารเย็น", "ก่อนนอน"], answer: 1, explainTh: "'after dinner' = หลังอาหารเย็น" },
+        { q: "เภสัชกรแนะนำให้ทำอะไรเพิ่ม?", options: ["ไปวิ่ง", "พักผ่อนให้ดี", "ดื่มกาแฟ"], answer: 1, explainTh: "'rest well' = พักผ่อนเยอะๆ" }
       ]
     }
   ];

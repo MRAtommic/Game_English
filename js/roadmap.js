@@ -41,15 +41,47 @@
     }
   ];
 
+  function getActiveAccountKey() {
+    try {
+      var rawG = localStorage.getItem("baklae_google_user_v1");
+      if (rawG) {
+        var g = JSON.parse(rawG);
+        var id = (g && (g.sub || g.email || g.id)) ? String(g.sub || g.email || g.id).trim().toLowerCase() : "";
+        if (id) return "google:" + id;
+      }
+      var rawA = localStorage.getItem("baklae_account_v1");
+      if (rawA) {
+        var a = JSON.parse(rawA);
+        if (a && a.id) return "local:" + String(a.id);
+      }
+    } catch (e) {}
+    return "guest";
+  }
+
   function getCompletedList() {
     try {
-      var raw = localStorage.getItem("baklae_english_state_v1") || localStorage.getItem("lingo_state_v1");
-      if (raw) {
-        var st = JSON.parse(raw);
-        if (Array.isArray(st.completedLessons)) return st.completedLessons;
+      var accKey = getActiveAccountKey();
+      var candidates = ["baklae_english_v1::" + accKey, "baklae_english_v1"];
+      for (var i = 0; i < candidates.length; i++) {
+        var raw = localStorage.getItem(candidates[i]);
+        if (raw) {
+          var st = JSON.parse(raw);
+          if (st && Array.isArray(st.completedLessons)) return st.completedLessons;
+        }
       }
     } catch (e) {}
     return [];
+  }
+
+  function countJsonKeys(key, prefix) {
+    try {
+      var obj = JSON.parse(localStorage.getItem(key) || "{}") || {};
+      var keys = Object.keys(obj);
+      if (!prefix) return keys.length;
+      return keys.filter(function (k) { return k.indexOf(prefix) === 0; }).length;
+    } catch (e) {
+      return 0;
+    }
   }
 
   function getManualDoneMap() {
@@ -81,6 +113,21 @@
     if (task.doneCheck === "tinglish-4") {
       return ["tinglish-set-1", "tinglish-set-2", "tinglish-set-3", "tinglish-set-4"].every(has);
     }
+    if (task.id === "rm-rp-intro") {
+      return countJsonKeys("baklae_roleplay_done_v1", "rp-en-") >= 1;
+    }
+    if (task.id === "rm-rp-4") {
+      return countJsonKeys("baklae_roleplay_done_v1", "rp-en-") >= 4;
+    }
+    if (task.id === "rm-sh-4") {
+      return countJsonKeys("baklae_shadowing_done_v1", "sh-en-") >= 4;
+    }
+    if (task.id === "rm-fables") {
+      return countJsonKeys("baklae_fables_done_v1", "fable-") >= 2;
+    }
+    if (task.id === "rm-clips-a1") {
+      return countJsonKeys("baklae_listening_clips_v1", "clip-en-") >= 5;
+    }
     return false;
   }
 
@@ -106,12 +153,8 @@
       return;
     }
     if (action === "clips") {
-      if (window.LINGO_LISTENING_CLIPS && typeof window.LINGO_LISTENING_CLIPS.openHub === "function") {
-        window.LINGO_LISTENING_CLIPS.openHub();
-      } else {
-        var cb = document.getElementById("btnOpenClipsHome");
-        if (cb) cb.click();
-      }
+      var cb = document.getElementById("btnOpenListeningClips");
+      if (cb) cb.click();
       return;
     }
     if (action === "fables") {
@@ -220,10 +263,22 @@
     if (m) m.hidden = true;
   }
 
+  function syncRoadmapBtnVisibility() {
+    var btn = document.getElementById("btnOpenRoadmapHome");
+    if (!btn) return;
+    var isZh = Boolean(window.LINGO_AUDIO && typeof window.LINGO_AUDIO.getTargetLang === "function" && window.LINGO_AUDIO.getTargetLang() === "zh");
+    btn.hidden = isZh;
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     var btn = document.getElementById("btnOpenRoadmapHome");
     if (btn) btn.addEventListener("click", openModal);
+    syncRoadmapBtnVisibility();
+    // Re-sync when user switches EN <-> ZH course pill
+    document.querySelectorAll("[data-course], .course-pill, #btnCourseEn, #btnCourseZh").forEach(function (el) {
+      el.addEventListener("click", function () { setTimeout(syncRoadmapBtnVisibility, 120); });
+    });
   });
 
-  window.LINGO_ROADMAP = { open: openModal, close: closeModal };
+  window.LINGO_ROADMAP = { open: openModal, close: closeModal, syncVisibility: syncRoadmapBtnVisibility };
 })();
