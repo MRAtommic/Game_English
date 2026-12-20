@@ -9638,11 +9638,36 @@
     4: { title: "หมวด 4: อนาคต เชื่อมประโยคยาว & ใช้งานจริง", sub: "กริยาช่วย, want to/V-ing, คำเชื่อมเหตุผล, who/which/that และเปรียบเทียบ" }
   };
 
+  var GRAMMAR_STAGE_THUMB_MAP = {
+    0: "assets/grammar/stage-0.jpg",
+    1: "assets/grammar/stage-1.jpg",
+    2: "assets/grammar/stage-2.jpg",
+    3: "assets/grammar/stage-3.jpg",
+    4: "assets/grammar/stage-4.jpg",
+    5: "assets/grammar/stage-5.jpg",
+    6: "assets/grammar/stage-6.jpg",
+    7: "assets/grammar/stage-7.jpg",
+    8: "assets/grammar/stage-8.jpg",
+    9: "assets/grammar/stage-9.jpg",
+    10: "assets/grammar/stage-10.svg",
+    11: "assets/grammar/stage-11.jpg",
+    12: "assets/grammar/stage-12.jpg",
+    13: "assets/grammar/stage-13.jpg",
+    14: "assets/grammar/stage-14.svg",
+    15: "assets/grammar/stage-15.svg",
+    16: "assets/grammar/stage-16.svg",
+    17: "assets/grammar/stage-17.svg",
+    18: "assets/grammar/stage-18.svg",
+    19: "assets/grammar/stage-19.svg",
+    20: "assets/grammar/stage-20.svg",
+    21: "assets/grammar/stage-21.svg"
+  };
+
   function makeGrammarStageCard(st, opts) {
     var isDone = state.completedLessons.indexOf(st.id) !== -1;
     var isNextUp = Boolean(opts && opts.nextUpId && st.id === opts.nextUpId && !isDone);
     var card = document.createElement("article");
-    card.className = "unit-summary-card" + (isDone ? " is-done" : (isNextUp ? " is-next-up" : ""));
+    card.className = "unit-summary-card has-stage-thumb" + (isDone ? " is-done" : (isNextUp ? " is-next-up" : ""));
     card.setAttribute("role", "button");
     card.setAttribute("tabindex", "0");
     var exCount = Array.isArray(st.exercises) && st.exercises.length ? st.exercises.length : 5;
@@ -9653,13 +9678,22 @@
     var footerHtml = isNextUp
       ? '<span class="unit-next-label">แนะนำถัดไป</span><span class="btn btn-primary btn-xs">เริ่มด่านนี้ →</span>'
       : '<span class="unit-card-cta' + (isDone ? " is-done" : "") + '">' + (isDone ? "เล่นทวน ›" : "เข้าเรียน ›") + '</span>';
+    var thumbSrc = GRAMMAR_STAGE_THUMB_MAP[st.order] || "";
+    var thumbHtml = thumbSrc
+      ? '<div class="grammar-card-thumb" aria-hidden="true"><img src="' + thumbSrc + '?v=142" alt="" loading="lazy" decoding="async" /></div>'
+      : "";
     card.innerHTML =
-      '<div class="unit-summary-top">' +
-      '<span class="unit-num-pill">' + pillHtml + "</span>" +
-      '<span class="unit-meta-text">' + (isDone ? "ผ่านแล้ว" : exCount + " ข้อ · " + xpLabel) + "</span>" +
+      '<div class="grammar-card-main">' +
+        thumbHtml +
+        '<div class="grammar-card-body">' +
+          '<div class="unit-summary-top">' +
+          '<span class="unit-num-pill">' + pillHtml + "</span>" +
+          '<span class="unit-meta-text">' + (isDone ? "ผ่านแล้ว" : exCount + " ข้อ · " + xpLabel) + "</span>" +
+          "</div>" +
+          '<h3 class="unit-summary-title">' + escapeHtml(st.title.replace(/^ด่านที่ \d+(?:\.\d+)?:\s*/, "")) + "</h3>" +
+          '<p class="unit-summary-sub">' + escapeHtml(st.subtitle) + "</p>" +
+        "</div>" +
       "</div>" +
-      '<h3 class="unit-summary-title">' + escapeHtml(st.title.replace(/^ด่านที่ \d+(?:\.\d+)?:\s*/, "")) + "</h3>" +
-      '<p class="unit-summary-sub">' + escapeHtml(st.subtitle) + "</p>" +
       '<div class="unit-card-footer">' + footerHtml + '</div>';
 
     card.addEventListener("click", function () { startGrammarStage(st); });

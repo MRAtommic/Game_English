@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <rect width="240" height="240" fill="#F3F1EA"/>
+  <circle cx="120" cy="120" r="78" fill="#99F6E4" opacity="0.4"/>
+  <circle cx="120" cy="120" r="58" fill="#0F766E"/>
+  <circle cx="120" cy="120" r="46" fill="#1E293B"/>
+  <polygon points="108,96 148,120 108,144" fill="#99F6E4"/>
+  <polygon points="108,96 138,114 108,126" fill="#F3F1EA" opacity="0.45"/>
+  <!-- Live amber dot & motion arcs -->
+  <circle cx="174" cy="66" r="14" fill="#F59E0B"/>
+  <circle cx="174" cy="66" r="6" fill="#F3F1EA"/>
+  <path d="M46 92 A82 82 0 0 1 78 52" fill="none" stroke="#0F766E" stroke-width="6" stroke-linecap="round"/>
+  <path d="M194 148 A82 82 0 0 1 162 188" fill="none" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
+</svg>
