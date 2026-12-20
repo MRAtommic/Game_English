@@ -353,6 +353,70 @@
           whyTh: "ใช้สั้นๆ กระชับว่า 'I'll do my best!' หรือ 'I'll try my best!' (ไม่ต้องเติม 'to do' ต่อท้าย)"
         }
       ]
+    },
+    {
+      id: "tinglish-set-5",
+      order: 5,
+      title: "กับดักคำกริยาใช้ผิดบ่อย",
+      subtitle: "เปิดแอร์ กินยา เล่นมือถือ ดูหนัง — เลิกใช้ open/eat/play ผิดที่",
+      items: [
+        { id: "tg-5-1", wrongEn: "Please open the air-con.", intentTh: "ช่วยเปิดแอร์หน่อยครับ", options: ["Please open the air-con.", "Please turn on the air-con.", "Please switch open the air-con."], answerIdx: 1, naturalEn: "Please turn on the air-con.", phoneticTh: "พลีส เทิร์น ออน ดิ แอร์-คอน", whyTh: "เครื่องใช้ไฟฟ้าทุกชนิดใช้ turn on (เปิด) / turn off (ปิด)" },
+        { id: "tg-5-2", wrongEn: "Don't forget to eat medicine.", intentTh: "อย่าลืมกินยานะ", options: ["Don't forget to eat medicine.", "Don't forget to take your medicine.", "Don't forget drink medicine."], answerIdx: 1, naturalEn: "Don't forget to take your medicine.", phoneticTh: "โดนท์ ฟอร์-เก็ท ทู เทค ยัวร์ เมด-ดิ-ซิน", whyTh: "กินยาภาษาอังกฤษใช้ 'take medicine' เสมอ ไม่ใช้ eat" },
+        { id: "tg-5-3", wrongEn: "Stop playing your phone!", intentTh: "เลิกเล่นมือถือได้แล้ว!", options: ["Stop playing your phone!", "Stop scrolling on your phone!", "Stop touching game phone!"], answerIdx: 1, naturalEn: "Stop scrolling on your phone!", phoneticTh: "สต็อป สโครล-ลิ่ง ออน ยัวร์ โฟน", whyTh: "เล่นมือถือใช้ 'use / scroll on your phone' ไม่ใช้ play phone" },
+        { id: "tg-5-4", wrongEn: "Please close the TV.", intentTh: "ช่วยปิดทีวีหน่อย", options: ["Please close the TV.", "Please turn off the TV.", "Please shut TV down."], answerIdx: 1, naturalEn: "Please turn off the TV.", phoneticTh: "พลีส เทิร์น ออฟ เดอะ ที-วี", whyTh: "close ใช้กับประตู/หน้าต่าง/หนังสือ ส่วนทีวีและไฟใช้ turn off" },
+        { id: "tg-5-5", wrongEn: "I will send you to the airport.", intentTh: "เดี๋ยวฉันไปส่งที่สนามบินนะ", options: ["I will send you to the airport.", "I will drop you off at the airport.", "I will post you to airport."], answerIdx: 1, naturalEn: "I will drop you off at the airport.", phoneticTh: "ไอ วิล ดรอป ยู ออฟ แอท ดิ แอร์-พอร์ท", whyTh: "ไปส่งคนใช้ 'drop off / give a ride' ไม่ใช้ send" },
+        { id: "tg-5-6", wrongEn: "I have to make my homework.", intentTh: "ฉันต้องทำการบ้าน", options: ["I have to make my homework.", "I have to do my homework.", "I must work homework."], answerIdx: 1, naturalEn: "I have to do my homework.", phoneticTh: "ไอ แฮฟ ทู ดู มาย โฮม-เวิร์ค", whyTh: "ทำการบ้านใช้ 'do homework' เสมอ ไม่ใช้ make" },
+        { id: "tg-5-7", wrongEn: "Let's see a movie tonight.", intentTh: "คืนนี้ไปดูหนังกันเถอะ", options: ["Let's see a movie tonight.", "Let's watch a movie tonight.", "Let's look a movie tonight."], answerIdx: 1, naturalEn: "Let's watch a movie tonight.", phoneticTh: "เลทส์ วอทช์ อะ มู-วี่ ทู-ไนท์", whyTh: "ดูหนัง/ทีวี/คลิป ใช้ 'watch' เพราะเป็นภาพเคลื่อนไหวต่อเนื่อง" },
+        { id: "tg-5-8", wrongEn: "I slept late last night.", intentTh: "เมื่อคืนฉันนอนดึก", options: ["I slept late last night.", "I stayed up late last night.", "I went bed lately."], answerIdx: 1, naturalEn: "I stayed up late last night.", phoneticTh: "ไอ สเทย์ด อัพ เลท ลาสท์ ไนท์", whyTh: "นอนดึก (ยังตื่นอยู่ดึกๆ) ใช้ 'stay up late' (sleep late แปลว่าตื่นสาย!)" }
+      ]
+    },
+    {
+      id: "tinglish-set-6",
+      order: 6,
+      title: "กับดักความรู้สึก (-ed/-ing) & คำขยาย",
+      subtitle: "ฉันเบื่อ vs ฉันน่าเบื่อ, ชอบมาก, รถติดมาก — พูดให้ถูกอารมณ์!",
+      items: [
+        { id: "tg-6-1", wrongEn: "I am so boring today.", intentTh: "วันนี้ฉันเบื่อมากเลย", options: ["I am so boring today.", "I am so bored today.", "I feel very bore today."], answerIdx: 1, naturalEn: "I am so bored today.", phoneticTh: "ไอ แอม โซ บอร์ด ทู-เดย์", whyTh: "คนรู้สึกเบื่อเติม -ed (bored) ส่วน boring แปลว่าน่าเบื่อ!" },
+        { id: "tg-6-2", wrongEn: "I very like Thai food.", intentTh: "ฉันชอบอาหารไทยมาก", options: ["I very like Thai food.", "I really like Thai food.", "I like so Thai food."], answerIdx: 1, naturalEn: "I really like Thai food.", phoneticTh: "ไอ เรียล-ลี่ ไลก์ ไท ฟูด", whyTh: "very ใช้ขยายคำคุณศัพท์ (very good) แต่กับกริยา like ต้องใช้ really หรือ very much" },
+        { id: "tg-6-3", wrongEn: "There are so many traffic.", intentTh: "รถติดเยอะมากเลย", options: ["There are so many traffic.", "There is a lot of traffic.", "There have much traffics."], answerIdx: 1, naturalEn: "There is a lot of traffic.", phoneticTh: "แดร์ อิส อะ ลอท ออฟ แทรฟ-ฟิค", whyTh: "traffic นับไม่ได้ ใช้ There is + a lot of traffic" },
+        { id: "tg-6-4", wrongEn: "I am too much happy!", intentTh: "ฉันดีใจมากๆ เลย!", options: ["I am too much happy!", "I am so happy!", "I am very much happy!"], answerIdx: 1, naturalEn: "I am so happy!", phoneticTh: "ไอ แอม โซ แฮป-ปี้", whyTh: "ใช้ 'so happy' หรือ 'really happy' ไม่ใช้ too much หน้าคำคุณศัพท์" },
+        { id: "tg-6-5", wrongEn: "These two bags are same same.", intentTh: "กระเป๋า 2 ใบนี้คล้ายๆ กัน", options: ["These two bags are same same.", "These two bags are pretty similar.", "They are look same."], answerIdx: 1, naturalEn: "These two bags are pretty similar.", phoneticTh: "ธีส ทู แบ็กส์ อาร์ พริท-ตี้ ซิม-มิ-เลอร์", whyTh: "แทนที่จะพูดซ้ำ same same ให้ใช้ 'pretty similar' หรือ 'almost the same'" },
+        { id: "tg-6-6", wrongEn: "This plan is more better.", intentTh: "แผนนี้ดีกว่ามากเลย", options: ["This plan is more better.", "This plan is much better.", "This plan is very better."], answerIdx: 1, naturalEn: "This plan is much better.", phoneticTh: "ดิส แพลน อิส มัช เบท-เทอร์", whyTh: "better เป็นขั้นกว่าอยู่แล้ว ห้ามใช้ more ซ้อน — ใช้ much better" },
+        { id: "tg-6-7", wrongEn: "This dish is very delicious!", intentTh: "จานนี้อร่อยมากจริงๆ!", options: ["This dish is very delicious!", "This dish is really delicious!", "This dish is delicious much!"], answerIdx: 1, naturalEn: "This dish is really delicious!", phoneticTh: "ดิส ดิช อิส เรียล-ลี่ ดิ-ลิ-เชียส", whyTh: "delicious เป็นคำที่แรงอยู่แล้ว เจ้าของภาษามักใช้ really / so delicious" },
+        { id: "tg-6-8", wrongEn: "I am little bit tired.", intentTh: "ฉันเหนื่อยนิดหน่อย", options: ["I am little bit tired.", "I am a bit tired.", "I tired a little bit."], answerIdx: 1, naturalEn: "I am a bit tired.", phoneticTh: "ไอ แอม อะ บิท ไท-เอิร์ด", whyTh: "เติม 'a' หน้า bit เป็น 'a bit tired' หรือ 'a little tired'" }
+      ]
+    },
+    {
+      id: "tinglish-set-7",
+      order: 7,
+      title: "กับดักร้านอาหาร ช้อปปิ้ง & เดินทาง",
+      subtitle: "เช็กบิล ของหมด กลับบ้าน จ่ายเงินสด — พูดเป๊ะไม่งง!",
+      items: [
+        { id: "tg-7-1", wrongEn: "Check bill, please.", intentTh: "เก็บเงินด้วยครับ", options: ["Check bill, please.", "Check, please.", "Pay bill money, please."], answerIdx: 1, naturalEn: "Check, please.", phoneticTh: "เช็ค พลีส", whyTh: "พูดแค่ 'Check, please.' (อเมริกัน) หรือ 'The bill, please.' (อังกฤษ) ไม่พูดซ้อนสองคำ" },
+        { id: "tg-7-2", wrongEn: "Sorry, mango no have.", intentTh: "ขอโทษครับ มะม่วงหมดแล้ว", options: ["Sorry, mango no have.", "Sorry, we are out of mango.", "Sorry, not have mango."], answerIdx: 1, naturalEn: "Sorry, we are out of mango.", phoneticTh: "ซอ-รี่ วี อาร์ เอาท์ ออฟ แมง-โก", whyTh: "ของหมดใช้ 'We're out of...' หรือ 'We don't have any... left'" },
+        { id: "tg-7-3", wrongEn: "I want to go to home.", intentTh: "ฉันอยากกลับบ้านแล้ว", options: ["I want to go to home.", "I want to go home.", "I want going home."], answerIdx: 1, naturalEn: "I want to go home.", phoneticTh: "ไอ วอนท์ ทู โก โฮม", whyTh: "หน้าคำว่า home หลัง go ไม่ต้องใส่ 'to' เด็ดขาด!" },
+        { id: "tg-7-4", wrongEn: "I will buy by cash.", intentTh: "ฉันขอจ่ายด้วยเงินสด", options: ["I will buy by cash.", "I will pay in cash.", "I will buy with cash money."], answerIdx: 1, naturalEn: "I will pay in cash.", phoneticTh: "ไอ วิล เพย์ อิน แคช", whyTh: "จ่ายเงินสดใช้ 'pay in cash' (ส่วนบัตรใช้ 'pay by card')" },
+        { id: "tg-7-5", wrongEn: "How much price for two?", intentTh: "สองอันราคารวมเท่าไร?", options: ["How much price for two?", "How much for two?", "What money price for two?"], answerIdx: 1, naturalEn: "How much for two?", phoneticTh: "ฮาว มัช ฟอร์ ทู", whyTh: "How much ถามราคาอยู่แล้ว ไม่ต้องใส่คำว่า price ซ้ำ" },
+        { id: "tg-7-6", wrongEn: "Can reduce the price?", intentTh: "พอมีส่วนลดไหมครับ?", options: ["Can reduce the price?", "Is there any discount?", "Can down price?"], answerIdx: 1, naturalEn: "Is there any discount?", phoneticTh: "อิส แดร์ เอ-นี่ ดิส-เคานท์", whyTh: "ถามส่วนลดแบบสุภาพใช้ 'Is there any discount?' หรือ 'Could you give me a discount?'" },
+        { id: "tg-7-7", wrongEn: "I take Grab go hotel.", intentTh: "ฉันเรียก Grab ไปโรงแรม", options: ["I take Grab go hotel.", "I am taking a Grab to the hotel.", "I ride Grab go to hotel."], answerIdx: 1, naturalEn: "I am taking a Grab to the hotel.", phoneticTh: "ไอ แอม เทค-กิ้ง อะ แกร็บ ทู เดอะ โฮ-เทล", whyTh: "คั่นสถานที่ด้วย 'to the' ไม่เอา go มาต่อท้าย" },
+        { id: "tg-7-8", wrongEn: "My condo is near with BTS.", intentTh: "คอนโดฉันอยู่ใกล้ BTS", options: ["My condo is near with BTS.", "My condo is close to the BTS.", "My condo near by with BTS."], answerIdx: 1, naturalEn: "My condo is close to the BTS.", phoneticTh: "มาย คอน-โด อิส โคลส ทู เดอะ บี-ที-เอส", whyTh: "ใช้ 'near the BTS' หรือ 'close to the BTS' ไม่ใส่ with" }
+      ]
+    },
+    {
+      id: "tinglish-set-8",
+      order: 8,
+      title: "กับดักแชต โทรศัพท์ & ออฟฟิศ",
+      subtitle: "คุยงาน ส่งอีเมล นัดประชุม ให้ดูโปรแบบเจ้าของภาษา",
+      items: [
+        { id: "tg-8-1", wrongEn: "Wait a moment, I will back.", intentTh: "รอแป๊บนะ เดี๋ยวกลับมา", options: ["Wait a moment, I will back.", "Hold on, I will be right back.", "I will return back soon."], answerIdx: 1, naturalEn: "Hold on, I will be right back.", phoneticTh: "โฮลด์ ออน ไอ วิล บี ไรท์ แบ็ค", whyTh: "back ไม่ใช่กริยา ต้องมี be → 'I'll be right back.'" },
+        { id: "tg-8-2", wrongEn: "Please advise me about this.", intentTh: "ช่วยดูแล้วแนะนำหน่อยครับ", options: ["Please advise me about this.", "Let me know what you think.", "Please give advise to me."], answerIdx: 1, naturalEn: "Let me know what you think.", phoneticTh: "เลท มี โนว วอท ยู ธิงค์", whyTh: "ฝรั่งนิยมใช้ 'Let me know what you think' ดูเป็นกันเองและมืออาชีพกว่า" },
+        { id: "tg-8-3", wrongEn: "Come to join with us!", intentTh: "มาร่วมกับพวกเราสิ!", options: ["Come to join with us!", "Come join us!", "Join together with us!"], answerIdx: 1, naturalEn: "Come join us!", phoneticTh: "คัม จอยน์ อัส", whyTh: "หลัง join ไม่ต้องใส่ with — ใช้ 'join us / join the meeting' เลย" },
+        { id: "tg-8-4", wrongEn: "Let's discuss about the plan.", intentTh: "เรามาคุยเรื่องแผนกันเถอะ", options: ["Let's discuss about the plan.", "Let's discuss the plan.", "Let's talk the plan about."], answerIdx: 1, naturalEn: "Let's discuss the plan.", phoneticTh: "เลทส์ ดิส-คัส เดอะ แพลน", whyTh: "discuss แปลว่า 'ถกเกี่ยวกับ' อยู่แล้ว ห้ามใส่ about ซ้ำ!" },
+        { id: "tg-8-5", wrongEn: "Please reply back soon.", intentTh: "ช่วยตอบกลับด้วยนะครับ", options: ["Please reply back soon.", "Please reply soon.", "Please answer reply back."], answerIdx: 1, naturalEn: "Please reply soon.", phoneticTh: "พลีส รี-พลาย ซูน", whyTh: "reply แปลว่าตอบกลับอยู่แล้ว ไม่ต้องใส่ back ซ้ำ" },
+        { id: "tg-8-6", wrongEn: "Let me confirm again tomorrow.", intentTh: "พรุ่งนี้ขอเช็กยืนยันอีกทีนะ", options: ["Let me confirm again tomorrow.", "Let me double-check tomorrow.", "Let me re-confirm again."], answerIdx: 1, naturalEn: "Let me double-check tomorrow.", phoneticTh: "เลท มี ดับ-เบิล เช็ค ทู-มอ-โรว์", whyTh: "เจ้าของภาษามักใช้ 'double-check' แทน confirm again" },
+        { id: "tg-8-7", wrongEn: "Do you have a free time?", intentTh: "คุณมีเวลาว่างไหม?", options: ["Do you have a free time?", "Do you have any free time?", "Are you have free time?"], answerIdx: 1, naturalEn: "Do you have any free time?", phoneticTh: "ดู ยู แฮฟ เอ-นี่ ฟรี ไทม์", whyTh: "time (เวลาว่าง) นับไม่ได้ ห้ามใส่ 'a' — ใช้ 'any free time' หรือ 'Are you free?'" },
+        { id: "tg-8-8", wrongEn: "Today I am very busy work.", intentTh: "วันนี้ฉันยุ่งงานมากเลย", options: ["Today I am very busy work.", "I am really swamped at work today.", "Today I busy with working."], answerIdx: 1, naturalEn: "I am really swamped at work today.", phoneticTh: "ไอ แอม เรียล-ลี่ สวอมพ์ท แอท เวิร์ค ทู-เดย์", whyTh: "ใช้ 'busy at work' หรือสำนวนฝรั่งฮิต 'swamped at work' (งานล้นมือ)" }
+      ]
     }
   ];
 })();

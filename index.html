@@ -45,7 +45,8 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=143" />
+  <link rel="stylesheet" href="styles.css?v=142" />
+  <link rel="stylesheet" href="styles.css?v=144" />
 </head>
 
 <body>
@@ -315,6 +316,8 @@
                 <button class="btn btn-primary" id="btnGuidedNext" type="button">เริ่มเรียนเลย</button>
                 <button class="btn btn-ghost btn-xs" id="btnCycleGuidedNext" type="button"
                   title="สลับดูคำแนะนำอื่น">เปลี่ยนด่าน</button>
+                <button class="btn btn-soft btn-xs" id="btnOpenRoadmapHome" type="button"
+                  title="ดูแผนเรียนจาก 0 ถึงใช้ได้จริงใน 4 ขั้น">แผน 4 ขั้น</button>
               </div>
             </div>
 
@@ -1282,8 +1285,8 @@
             <button class="btn btn-outline btn-sm" id="btnBackFromPron" type="button">กลับหน้าหลัก</button>
           </div>
           <div class="pron-tabs-bar">
-            <button type="button" class="pron-tab-btn is-active" id="btnPronTabPairs">คู่เสียงจุดตาย (R/L, V/W,
-              TH)</button>
+            <button type="button" class="pron-tab-btn" id="btnPronTabPhonics">ปูพื้นอ่านออก A–Z</button>
+            <button type="button" class="pron-tab-btn is-active" id="btnPronTabPairs">คู่เสียงจุดตาย (R/L, V/W, TH)</button>
             <button type="button" class="pron-tab-btn" id="btnPronTabMatrix">ตารางสระ &amp; เทียบเสียง (แตะฟัง)</button>
             <button type="button" class="pron-tab-btn" id="btnPronTabShadow">พูดตามทีละคำ</button>
           </div>
@@ -1769,10 +1772,13 @@
   <script defer src="data/grammar-stages-p2.js?v=140"></script>
   <script defer src="data/grammar-stages-p3.js?v=140"></script>
   <script defer src="data/grammar-stages-p4.js?v=140"></script>
-  <script defer src="data/tinglish.js"></script>
+  <script defer src="data/grammar-stages-p5.js?v=144"></script>
+  <script defer src="data/tinglish.js?v=144"></script>
   <script defer src="data/pronunciation.js?v=121"></script>
+  <script defer src="data/phonics-basics.js?v=144"></script>
   <script defer src="data/stories.js?v=91"></script>
-  <script defer src="data/survival.js?v=121"></script>
+  <script defer src="data/stories-extra.js?v=144"></script>
+  <script defer src="data/survival.js?v=144"></script>
   <script defer src="data/chinese-vocab.js?v=123"></script>
   <script defer src="data/chinese-modules.js?v=123"></script>
   <script defer src="data/hsk-exams.js?v=91"></script>
@@ -1780,10 +1786,13 @@
   <script defer src="data/toeic-exams.js?v=121"></script>
   <script defer src="data/toeic-bootcamp.js?v=103"></script>
   <script defer src="data/listening-clips.js?v=122"></script>
+  <script defer src="data/listening-clips-beginner.js?v=144"></script>
   <script defer src="data/fables.js?v=111"></script>
   <script defer src="data/fables-timings.js?v=111"></script>
   <script defer src="data/roleplay.js?v=122"></script>
+  <script defer src="data/roleplay-beginner.js?v=144"></script>
   <script defer src="data/shadowing.js?v=122"></script>
+  <script defer src="data/shadowing-beginner.js?v=144"></script>
   <script defer src="data/shadowing-timings.js?v=122"></script>
   <script defer src="data/native-swipe.js?v=117"></script>
   <script defer src="data/hanzi-strokes.js?v=122"></script>
@@ -1801,7 +1810,7 @@
   <script defer src="js/account.js?v=92"></script>
   <script defer src="js/piccards.js?v=105"></script>
   <script defer src="js/minigames.js?v=92"></script>
-  <script defer src="js/pronunciation.js?v=123"></script>
+  <script defer src="js/pronunciation.js?v=144"></script>
   <script defer src="js/course-ui.js?v=140"></script>
   <script defer src="js/placement-engine.js?v=140"></script>
   <script defer src="js/engagement.js?v=121"></script>
@@ -1816,7 +1825,8 @@
   <script defer src="js/native-swipe.js?v=121"></script>
   <script defer src="js/hanzi-lab.js?v=124"></script>
   <script defer src="js/my-scripts.js?v=141"></script>
-  <script defer src="js/app.js?v=143"></script>
+  <script defer src="js/roadmap.js?v=144"></script>
+  <script defer src="js/app.js?v=144"></script>
 </body>
 
 </html>

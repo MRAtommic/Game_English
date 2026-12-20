@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <rect width="240" height="240" fill="#F3F1EA"/>
+  <ellipse cx="120" cy="188" rx="68" ry="10" fill="#E6E2D6"/>
+  <!-- Polite speech bubble with heart/sparkle -->
+  <rect x="46" y="64" width="148" height="92" rx="28" fill="#0F766E"/>
+  <polygon points="82,154 68,180 112,154" fill="#0F766E"/>
+  <path d="M120 132 C120 132 90 114 90 96 C90 86 98 80 107 80 C113 80 118 84 120 89 C122 84 127 80 133 80 C142 80 150 86 150 96 C150 114 120 132 120 132 Z" fill="#F59E0B"/>
+  <path d="M178 48 L182 58 L192 62 L182 66 L178 76 L174 66 L164 62 L174 58 Z" fill="#99F6E4"/>
+</svg>

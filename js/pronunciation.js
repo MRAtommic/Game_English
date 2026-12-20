@@ -1,5 +1,8 @@
 (function () {
-  var activeTab = "pairs"; // "pairs" | "shadow"
+  var activeTab = "pairs"; // "phonics" | "pairs" | "matrix" | "shadow"
+  var activePhonicsIdx = 0;
+  var activePhonicsQuizIdx = 0;
+  var phonicsQuizLocked = false;
   var activeGroupIdx = 0;
   var activeShadowIdx = 0;
   var quizTargetSide = null; // "left" | "right"
@@ -105,19 +108,158 @@
     var stage = $("pronLabStage");
     if (!stage) return;
 
+    var audio = getAudio();
+    var isZh = (audio && typeof audio.getTargetLang === "function") && audio.getTargetLang() === "zh";
+    var tabPhonicsBtn = $("btnPronTabPhonics");
     var tabPairsBtn = $("btnPronTabPairs");
     var tabMatrixBtn = $("btnPronTabMatrix");
     var tabShadowBtn = $("btnPronTabShadow");
+    if (tabPhonicsBtn) {
+      tabPhonicsBtn.hidden = isZh;
+      tabPhonicsBtn.classList.toggle("is-active", activeTab === "phonics" && !isZh);
+    }
+    if (isZh && activeTab === "phonics") activeTab = "pairs";
     if (tabPairsBtn) tabPairsBtn.classList.toggle("is-active", activeTab === "pairs");
     if (tabMatrixBtn) tabMatrixBtn.classList.toggle("is-active", activeTab === "matrix");
     if (tabShadowBtn) tabShadowBtn.classList.toggle("is-active", activeTab === "shadow");
 
-    if (activeTab === "pairs") {
+    if (activeTab === "phonics") {
+      renderPhonicsTab(stage, data, opts || {});
+    } else if (activeTab === "pairs") {
       renderPairsTab(stage, data, opts || {});
     } else if (activeTab === "matrix") {
       renderMatrixTab(stage, data, opts || {});
     } else {
       renderShadowTab(stage, data, opts || {});
+    }
+  }
+
+  function renderPhonicsTab(stage, data, opts) {
+    var mods = data.phonicsModules || [];
+    if (!mods.length) {
+      stage.innerHTML = '<div class="pron-tip-box"><p class="muted">ยังไม่มีข้อมูล Phonics ในระบบ</p></div>';
+      return;
+    }
+    if (activePhonicsIdx >= mods.length) activePhonicsIdx = 0;
+    var mod = mods[activePhonicsIdx];
+    var audio = getAudio();
+
+    var pillsHtml = mods.map(function (m, idx) {
+      return '<button type="button" class="pron-group-pill' + (idx === activePhonicsIdx ? " is-active" : "") + '" data-ph-mod="' + idx + '">' + escapeHtml(m.badge) + ": " + escapeHtml(m.title.split("(")[0].trim()) + '</button>';
+    }).join("");
+
+    var cardsHtml = (mod.cards || []).map(function (c, idx) {
+      var blendRow = Array.isArray(c.blend) && c.blend.length
+        ? '<div class="ph-blend-row">' + c.blend.map(function (ch) { return '<span class="ph-letter-chip">' + escapeHtml(ch) + '</span>'; }).join('<span class="ph-plus">+</span>') + '<span class="ph-plus">=</span><strong>' + escapeHtml(c.example) + '</strong></div>'
+        : '<div class="ph-card-ex"><strong>' + escapeHtml(c.example) + '</strong> <span>' + escapeHtml(c.exampleTh || "") + '</span></div>';
+      return (
+        '<button type="button" class="ph-sound-card" data-ph-speak="' + idx + '">' +
+          '<div class="ph-card-top">' +
+            '<span class="ph-symbol">' + escapeHtml(c.symbol) + '</span>' +
+            '<span class="ph-sound-th">' + escapeHtml(c.soundTh || "") + '</span>' +
+          '</div>' +
+          blendRow +
+          '<div class="ph-card-tip">' + escapeHtml(c.tip || "") + '</div>' +
+        '</button>'
+      );
+    }).join("");
+
+    var quizzes = mod.quizzes || [];
+    var quizHtml = "";
+    if (quizzes.length) {
+      if (activePhonicsQuizIdx >= quizzes.length) activePhonicsQuizIdx = 0;
+      var q = quizzes[activePhonicsQuizIdx];
+      var choicesHtml = (q.choices || []).map(function (ch, ci) {
+        return '<button type="button" class="pron-quiz-opt" data-ph-qopt="' + ci + '">' + escapeHtml(ch) + '</button>';
+      }).join("");
+      quizHtml =
+        '<div class="pron-quiz-card ph-quiz-card">' +
+          '<div class="pron-quiz-head">' +
+            '<strong>ทดสอบฟังแล้วเลือกคำที่อ่านถูก (' + (activePhonicsQuizIdx + 1) + '/' + quizzes.length + ')</strong>' +
+            '<span class="muted">ฟังเสียงแล้วกดคำที่ตรง</span>' +
+          '</div>' +
+          '<div class="pron-quiz-btns">' +
+            '<button type="button" class="btn btn-primary btn-sm" id="btnPhQuizPlay">ฟังเสียงโจทย์</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" id="btnPhQuizSlow">ฟังช้า 0.7x</button>' +
+          '</div>' +
+          '<div class="pron-quiz-choices">' + choicesHtml + '</div>' +
+          '<div class="pron-quiz-fb" id="phQuizFb" hidden></div>' +
+        '</div>';
+    }
+
+    stage.innerHTML =
+      '<div class="pron-group-pills">' + pillsHtml + '</div>' +
+      '<div class="pron-tip-box">' +
+        '<strong>' + escapeHtml(mod.title) + '</strong>' +
+        '<p>' + escapeHtml(mod.tip || mod.subtitle || "") + '</p>' +
+      '</div>' +
+      '<div class="ph-cards-grid">' + cardsHtml + '</div>' +
+      quizHtml;
+
+    stage.querySelectorAll("[data-ph-mod]").forEach(function (btn) {
+      btn.onclick = function () {
+        activePhonicsIdx = Number(btn.getAttribute("data-ph-mod")) || 0;
+        activePhonicsQuizIdx = 0;
+        phonicsQuizLocked = false;
+        render(opts);
+      };
+    });
+
+    stage.querySelectorAll("[data-ph-speak]").forEach(function (btn) {
+      btn.onclick = function () {
+        var ci = Number(btn.getAttribute("data-ph-speak")) || 0;
+        var card = mod.cards[ci];
+        if (!card) return;
+        btn.classList.add("is-playing");
+        setTimeout(function () { btn.classList.remove("is-playing"); }, 650);
+        if (Array.isArray(card.blend) && card.blend.length && typeof audio.speakSequence === "function") {
+          var seq = card.blend.map(function (ch) { return { text: ch, lang: "en", slow: true }; });
+          seq.push({ text: card.example, lang: "en", slow: false });
+          audio.speakSequence(seq, { pauseMs: 260 });
+        } else if (typeof audio.speakEnglish === "function") {
+          audio.speakEnglish(card.example, false);
+        }
+      };
+    });
+
+    if (quizzes.length) {
+      var curQ = quizzes[activePhonicsQuizIdx];
+      if ($("btnPhQuizPlay")) $("btnPhQuizPlay").onclick = function () { audio.speakEnglish(curQ.target, false); };
+      if ($("btnPhQuizSlow")) $("btnPhQuizSlow").onclick = function () { audio.speakEnglish(curQ.target, true); };
+
+      stage.querySelectorAll("[data-ph-qopt]").forEach(function (btn) {
+        btn.onclick = function () {
+          if (phonicsQuizLocked) return;
+          var pick = Number(btn.getAttribute("data-ph-qopt"));
+          var ok = pick === curQ.answer;
+          phonicsQuizLocked = true;
+          btn.classList.add(ok ? "is-correct" : "is-wrong");
+          if (!ok) {
+            var rightBtn = stage.querySelector('[data-ph-qopt="' + curQ.answer + '"]');
+            if (rightBtn) rightBtn.classList.add("is-correct");
+            audio.playWrong();
+          } else {
+            audio.playCorrect();
+            if (opts && typeof opts.onReward === "function") opts.onReward(2);
+          }
+          var fb = $("phQuizFb");
+          if (fb) {
+            fb.hidden = false;
+            fb.className = "pron-quiz-fb " + (ok ? "is-ok" : "is-bad");
+            fb.innerHTML = '<span>' + (ok ? "ถูกต้อง! " : "ยังไม่ถูก — คำที่ถูกคือ <strong>" + escapeHtml(curQ.target) + "</strong> · ") + escapeHtml(curQ.hint || "") + '</span> <button type="button" class="btn btn-soft btn-xs" id="btnPhQuizNext">ข้อถัดไป ›</button>';
+            if ($("btnPhQuizNext")) {
+              $("btnPhQuizNext").onclick = function () {
+                activePhonicsQuizIdx = (activePhonicsQuizIdx + 1) % quizzes.length;
+                phonicsQuizLocked = false;
+                render(opts);
+                if (typeof audio.speakEnglish === "function") {
+                  audio.speakEnglish(quizzes[activePhonicsQuizIdx].target, false);
+                }
+              };
+            }
+          }
+        };
+      });
     }
   }
 
@@ -434,6 +576,13 @@
   }
 
   function bindTabs(opts) {
+    if ($("btnPronTabPhonics")) {
+      $("btnPronTabPhonics").onclick = function () {
+        activeTab = "phonics";
+        phonicsQuizLocked = false;
+        render(opts);
+      };
+    }
     if ($("btnPronTabPairs")) {
       $("btnPronTabPairs").onclick = function () {
         activeTab = "pairs";

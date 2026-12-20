@@ -9635,7 +9635,8 @@
     1: { title: "หมวด 1: ปูพื้นเสียง & โครงสร้างหลัก S + V + O", sub: "เริ่มจากศูนย์ — ขึ้นต้น/จบประโยค ประธาน กริยา กรรม และคำขยายนาม" },
     2: { title: "หมวด 2: ขยายคำ & เรียงคำไม่เหมือนไทย", sub: "คำนำหน้านาม, ความเป็นเจ้าของ, วิเศษณ์ 3 แบบ, สูตร M-P-T และ There is/are" },
     3: { title: "หมวด 3: กริยา เทนส์ ปฏิเสธ และคำถาม", sub: "ปัจจุบัน กำลังทำ อดีต และสลับหน้าตั้งคำถามแบบเจ้าของภาษา" },
-    4: { title: "หมวด 4: อนาคต เชื่อมประโยคยาว & ใช้งานจริง", sub: "กริยาช่วย, want to/V-ing, คำเชื่อมเหตุผล, who/which/that และเปรียบเทียบ" }
+    4: { title: "หมวด 4: อนาคต เชื่อมประโยคยาว & ใช้งานจริง", sub: "กริยาช่วย, want to/V-ing, คำเชื่อมเหตุผล, who/which/that และเปรียบเทียบ" },
+    5: { title: "หมวด 5: พูดใช้งานจริงทุกวัน (ขอร้อง, ประสบการณ์, ปริมาณ & กริยาวลี)", sub: "ขอร้องสุภาพ, เคย/ยังไม่เคย, นับได้-ไม่ได้ และกริยาวลี + ตอบสั้นธรรมชาติ" }
   };
 
   var GRAMMAR_STAGE_THUMB_MAP = {
@@ -9660,7 +9661,11 @@
     18: "assets/grammar/stage-18.svg",
     19: "assets/grammar/stage-19.svg",
     20: "assets/grammar/stage-20.svg",
-    21: "assets/grammar/stage-21.svg"
+    21: "assets/grammar/stage-21.svg",
+    22: "assets/grammar/stage-22.svg",
+    23: "assets/grammar/stage-23.svg",
+    24: "assets/grammar/stage-24.svg",
+    25: "assets/grammar/stage-25.svg"
   };
 
   function makeGrammarStageCard(st, opts) {
@@ -9720,7 +9725,7 @@
 
     if (hasTracks) {
       grid.classList.add("is-grouped");
-      [1, 2, 3, 4].forEach(function (trackNum) {
+      [1, 2, 3, 4, 5].forEach(function (trackNum) {
         var list = GRAMMAR_STAGES.filter(function (s) { return s.track === trackNum; });
         if (!list.length) return;
         var meta = GRAMMAR_TRACK_META[trackNum] || { title: "หมวด " + trackNum, sub: "" };
