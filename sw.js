@@ -1,8 +1,8 @@
-const CACHE_NAME = "baklae-english-v148";
+const CACHE_NAME = "baklae-english-v149";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=148",
+  "./styles.css?v=149",
   "./assets/toeic/part1-meeting.jpg?v=103",
   "./assets/toeic/part1-warehouse.jpg?v=103",
   "./assets/toeic/part1-conference-empty.jpg?v=103",
@@ -42,7 +42,7 @@ const PRECACHE_ASSETS = [
   "./js/shadowing.js?v=148",
   "./js/native-swipe.js?v=121",
   "./js/hanzi-lab.js?v=124",
-  "./js/my-scripts.js?v=141",
+  "./js/my-scripts.js?v=149",
   "./js/app.js?v=148",
   "./assets/grammar/zh-tones.svg",
   "./js/roadmap.js?v=148",

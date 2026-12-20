@@ -78,6 +78,7 @@
   var recTimerId = 0;
   var finalizeTimerId = 0;
   var mediaStartDelayId = 0;
+  var srRestartTimerId = 0;
   var mediaStream = null;
   var mediaRecorder = null;
   var audioCtx = null;
@@ -95,6 +96,10 @@
   var srAudioActive = false;
   var srSpeechActive = false;
   var srResultCount = 0;
+  var noSpeechCount = 0;
+  var lastResultAt = 0;
+  var lastLiveCombined = "";
+  var lastLiveMatchPct = 0;
   var firstVoiceDetectedMs = 0;
   var autoHealedToCheckOnly = false;
   var srStatusNote = "";
@@ -755,6 +760,7 @@
     if (recTimerId) { clearInterval(recTimerId); recTimerId = 0; }
     if (finalizeTimerId) { clearTimeout(finalizeTimerId); finalizeTimerId = 0; }
     if (mediaStartDelayId) { clearTimeout(mediaStartDelayId); mediaStartDelayId = 0; }
+    if (srRestartTimerId) { clearTimeout(srRestartTimerId); srRestartTimerId = 0; }
     if (recognition) {
       var rRef = recognition;
       recognition = null;
@@ -915,16 +921,21 @@
   function triggerAutoHealToCheckOnly(script) {
     if (autoHealedToCheckOnly || !isRecording || manualStopRequested) return;
     autoHealedToCheckOnly = true;
-    srStatusNote = "ตรวจพบไมค์อุปกรณ์นี้ชนกัน — ระบบปล่อยท่ออัดไฟล์เพื่อให้จับคำพูดทำงานทันทีครับ";
+    // Persist single-mic mode so this device won't hit the 2.8s-4.2s collision gap on every line
+    captureMode = "check";
+    saveDisplayPrefs();
+    srStatusNote = "ตรวจพบไมค์อุปกรณ์นี้ชนกัน — สลับเป็นโหมดตรวจบท (ไม่ชนไมค์) ให้อัตโนมัติแล้วครับ";
+    if (srRestartTimerId) { clearTimeout(srRestartTimerId); srRestartTimerId = 0; }
     // Release MediaRecorder lock while keeping any audioChunks recorded so far!
     stopMediaOnly();
-    // Restart SpeechRecognition cleanly without mic hardware contention
+    // Restart SpeechRecognition cleanly with a brand-new instance and no mic hardware contention
     if (recognition) {
       var oldRec = recognition;
       recognition = null;
-      try { oldRec.onend = null; oldRec.onerror = null; oldRec.onresult = null; oldRec.abort(); } catch (e) {}
+      try { oldRec.onend = null; oldRec.onerror = null; oldRec.onresult = null; oldRec.onstart = null; oldRec.onaudiostart = null; oldRec.onspeechstart = null; oldRec.abort(); } catch (e) {}
     }
-    setTimeout(function () {
+    srRestartTimerId = setTimeout(function () {
+      srRestartTimerId = 0;
       if (!isRecording || manualStopRequested) return;
       lastSrError = "";
       startSpeechRecognition(effectiveRecLang, script, function () {
@@ -992,9 +1003,32 @@
         liveEl.textContent = "กำลังฟัง (" + langLabel + ")... พูดตามบทได้เลยครับ";
       }
     }
-    if (activeScriptRef && captureMode !== "audio") {
+
+    // Inline diagnostic hint when no speech is detected instead of failing silently
+    var hintEl = $("msLiveHint");
+    if (hintEl) {
+      var elapsedMs = recStartMs ? (Date.now() - recStartMs) : 0;
+      var hasFatalErr = lastSrError === "not-allowed" || lastSrError === "service-not-allowed" || lastSrError === "unsupported" || lastSrError === "network" || lastSrError === "insecure";
+      var showSilenceWarn = !hasFatalErr && captureMode !== "audio" && srHasStarted && srResultCount === 0 && !srSpeechActive && (noSpeechCount > 0 || elapsedMs >= 3000);
+      if (showSilenceWarn) {
+        hintEl.hidden = false;
+        hintEl.textContent = captureMode === "both"
+          ? "ยังไม่ได้ยินเสียงพูดเลย — ลองพูดใกล้ไมค์ หรือสลับเป็นโหมด 'ตรวจอย่างเดียว' ในตัวเลือกครับ"
+          : "ยังไม่ได้ยินเสียงพูดเลย — ลองเช็กไมค์อุปกรณ์ / พูดใกล้ขึ้น / เปิดผ่าน Google Chrome ครับ";
+      } else if (!hasFatalErr && captureMode !== "audio" && srResultCount > 0 && lastResultAt > 0 && Date.now() - lastResultAt >= 5500 && noSpeechCount > 0) {
+        hintEl.hidden = false;
+        hintEl.textContent = "ช่วงนี้ยังจับเสียงต่อไม่ได้ — พูดชัดขึ้นใกล้ไมค์ได้เลยครับ";
+      } else {
+        hintEl.hidden = true;
+      }
+    }
+
+    // Run full DP alignment only when transcript actually changed (prevents 180ms CPU churn)
+    if (activeScriptRef && captureMode !== "audio" && combined !== lastLiveCombined) {
+      lastLiveCombined = combined;
       var target = getActiveTargetText(activeScriptRef);
       var liveRes = analyzeSpeech(target, combined, effectiveRecLang, 0);
+      lastLiveMatchPct = liveRes.pct || 0;
       var pctEl = $("msLiveMatchPct");
       var fillEl = $("msLiveMatchFill");
       if (pctEl) pctEl.textContent = liveRes.pct + "% (" + liveRes.matched + "/" + liveRes.total + " คำ)";
@@ -1050,6 +1084,8 @@
       rec.onresult = function (e) {
         lastSrError = "";
         srResultCount += 1;
+        lastResultAt = Date.now();
+        noSpeechCount = 0;
         var finals = [];
         var interims = [];
         for (var i = 0; i < e.results.length; i++) {
@@ -1066,7 +1102,15 @@
 
       rec.onerror = function (e) {
         var code = (e && e.error) ? String(e.error) : "error";
-        if (code === "no-speech") return;
+        if (code === "no-speech") {
+          noSpeechCount += 1;
+          updateLiveRecUI();
+          return;
+        }
+        if (code === "aborted" && captureMode !== "both") {
+          // Transient abort in check-only mode: let onend spawn a fresh SR instance
+          return;
+        }
         lastSrError = code;
         if (captureMode === "both" && !autoHealedToCheckOnly && (code === "audio-capture" || code === "aborted")) {
           triggerAutoHealToCheckOnly(scriptObj);
@@ -1090,21 +1134,28 @@
           return;
         }
 
-        // Auto-restart smoothly during long presentations (unless mic is blocked/conflicting)
+        // Auto-restart smoothly with a BRAND-NEW SpeechRecognition instance
+        // (reusing an ended/stopped instance causes flaky states in Chrome/Safari)
         if (isRecording && !manualStopRequested && recognition === rec) {
           if (lastSrError === "not-allowed" || lastSrError === "service-not-allowed" || lastSrError === "audio-capture") {
             return;
           }
           try {
-            rec.start();
-          } catch (e) {
-            // Brief retry if browser needs 180ms to release previous recognition turn
-            setTimeout(function () {
-              if (isRecording && !manualStopRequested && recognition === rec) {
-                try { rec.start(); } catch (e2) {}
-              }
-            }, 180);
-          }
+            rec.onend = null;
+            rec.onerror = null;
+            rec.onresult = null;
+            rec.onstart = null;
+            rec.onaudiostart = null;
+            rec.onspeechstart = null;
+          } catch (e) {}
+          recognition = null;
+          if (srRestartTimerId) clearTimeout(srRestartTimerId);
+          var delayMs = (lastSrError === "network") ? 450 : 60;
+          srRestartTimerId = setTimeout(function () {
+            srRestartTimerId = 0;
+            if (!isRecording || manualStopRequested) return;
+            startSpeechRecognition(lang, scriptObj, onFinalStopDone);
+          }, delayMs);
         }
       };
 
@@ -1205,11 +1256,16 @@
     srAudioActive = false;
     srSpeechActive = false;
     srResultCount = 0;
+    noSpeechCount = 0;
+    lastResultAt = 0;
+    lastLiveCombined = "";
+    lastLiveMatchPct = 0;
     firstVoiceDetectedMs = 0;
     autoHealedToCheckOnly = false;
     srStatusNote = "";
     mediaStartedForSession = false;
     sessionFinalized = false;
+    if (srRestartTimerId) { clearTimeout(srRestartTimerId); srRestartTimerId = 0; }
     audioChunks = [];
     manualStopRequested = false;
     isFinalizing = false;
@@ -1246,7 +1302,7 @@
       }
     }
 
-    recTimerId = setInterval(updateLiveRecUI, 180);
+    recTimerId = setInterval(updateLiveRecUI, 250);
   }
 
   function requestStopAndAnalyze(script) {
@@ -1255,6 +1311,7 @@
     isRecording = false;
     if (recTimerId) { clearInterval(recTimerId); recTimerId = 0; }
     if (mediaStartDelayId) { clearTimeout(mediaStartDelayId); mediaStartDelayId = 0; }
+    if (srRestartTimerId) { clearTimeout(srRestartTimerId); srRestartTimerId = 0; }
 
     var finishWithMediaFlush = function () {
       // Stop MediaRecorder AFTER SpeechRecognition finishes flushing, and wait for Blob URL before re-render!
@@ -1264,13 +1321,20 @@
     };
 
     // If SpeechRecognition is active, call rec.stop() FIRST while mic is still open,
-    // waiting up to 1800ms so trailing words flush completely before scoring!
+    // using a smart flush timeout so fast/complete utterances finalize immediately!
     if (recognition && captureMode !== "audio") {
       isFinalizing = true;
       var stopBtn = $("btnMsStopRec");
       if (stopBtn) {
         stopBtn.disabled = true;
         stopBtn.textContent = "กำลังถอดเสียงและวิเคราะห์ผล...";
+      }
+      var idleSinceResult = lastResultAt > 0 ? (Date.now() - lastResultAt) : 0;
+      var flushWaitMs = 1100;
+      if (srResultCount > 0 && lastLiveMatchPct >= 95 && idleSinceResult >= 450) {
+        flushWaitMs = 400;
+      } else if (srResultCount > 0 && idleSinceResult >= 900) {
+        flushWaitMs = 550;
       }
       var rRef = recognition;
       try {
@@ -1284,7 +1348,7 @@
           isFinalizing = false;
           finishWithMediaFlush();
         }
-      }, 1800);
+      }, flushWaitMs);
     } else {
       finishWithMediaFlush();
     }
@@ -1969,6 +2033,7 @@
               '</div>'
             : '') +
           '<p class="ms-live-transcript" id="msLiveTranscript">' + (captureMode === "audio" ? "กำลังบันทึกเสียงพูดของคุณไว้ฟังย้อนหลัง..." : "กำลังฟังเสียงของคุณ... พูดตามบทได้เลยครับ") + '</p>' +
+          '<p class="ms-live-hint" id="msLiveHint" hidden></p>' +
           '<button type="button" class="btn btn-danger btn-block ms-stop-rec-btn" id="btnMsStopRec">' + (captureMode === "audio" ? "หยุดอัด &amp; ฟังเสียงตัวเอง" : "หยุดพูด &amp; ตรวจความเป๊ะ") + '</button>' +
         '</div>';
     } else {
@@ -1976,7 +2041,7 @@
         '<div class="ms-controls-row">' +
           '<button type="button" class="btn btn-primary ms-rec-main-btn" id="btnMsStartRec">' +
             '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>' +
-            '<span>อัดเสียง &amp; ตรวจตรงตามบท</span>' +
+            '<span>' + (captureMode === "check" ? "เริ่มพูด &amp; ตรวจตรงตามบท" : "อัดเสียง &amp; ตรวจตรงตามบท") + '</span>' +
           '</button>' +
           '<div class="ms-sub-controls">' +
             '<button type="button" class="btn btn-outline ms-sub-btn" id="btnMsListenModel">ฟังต้นแบบ</button>' +
