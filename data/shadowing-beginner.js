@@ -13,6 +13,7 @@
       titleEn: "Everyday Greetings & Polite Words",
       titleTh: "ทักทาย ขอบคุณ ขอโทษ ให้ฟังธรรมชาติ",
       voice: "female",
+      useTts: true,
       subtitle: "6 ประโยคสั้นที่ใช้เปิดบทสนทนาได้ทุกวัน พูดชัด จังหวะนุ่ม",
       lines: [
         { text: "Hi there! How are you today?", th: "สวัสดี วันนี้คุณเป็นยังไงบ้าง?", focus: "เชื่อมเสียง 'How are' ให้นุ่ม ไม่ห้วน" },
@@ -31,6 +32,7 @@
       titleEn: "Talking About Your Day & Likes",
       titleTh: "เล่ากิจวัตรและความชอบสั้นๆ",
       voice: "male",
+      useTts: true,
       subtitle: "6 ประโยคเล่าเรื่องตัวเองแบบง่ายสุดๆ ใช้คุยกับเพื่อนต่างชาติได้ทันที",
       lines: [
         { text: "I wake up at seven every morning.", th: "ฉันตื่นนอนตอนเจ็ดโมงทุกเช้า", focus: "เชื่อมเสียง 'wake up' → 'เวค-คัพ'" },
@@ -49,6 +51,7 @@
       titleEn: "Prices, Time & Simple Requests",
       titleTh: "ถามราคา เวลา และสั่งของแบบชัดๆ",
       voice: "female",
+      useTts: true,
       subtitle: "6 ประโยคเอาตัวรอดตอนซื้อของ สั่งน้ำ และถามเวลานัด",
       lines: [
         { text: "Excuse me, how much is this?", th: "ขอโทษครับ อันนี้ราคาเท่าไร?", focus: "เน้นคำว่า 'much' และขึ้นเสียงท้ายเล็กน้อย" },
@@ -67,6 +70,7 @@
       titleEn: "Simple Rescue Phrases",
       titleTh: "ประโยคช่วยชีวิตเวลาฟังไม่ทัน",
       voice: "male",
+      useTts: true,
       subtitle: "ฝึกพูด 6 ประโยคนี้ให้คล่องปาก แล้วจะกล้าคุยกับฝรั่งทุกที่!",
       lines: [
         { text: "Sorry, could you say that again?", th: "ขอโทษครับ ช่วยพูดอีกครั้งได้ไหม?", focus: "เชื่อม 'could you' → 'คูด-จู'" },

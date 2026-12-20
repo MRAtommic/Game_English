@@ -67,6 +67,10 @@
 
   function playPartnerAudio(scenarioId, turnIndex, fallbackText, lang) {
     stopAll();
+    if (activeScenario && activeScenario.useTts) {
+      speakTts(fallbackText, lang);
+      return;
+    }
     var url = "assets/roleplay/audio/" + scenarioId + "-t" + (turnIndex + 1) + ".mp3";
     try {
       var a = new Audio(url);

@@ -22273,8 +22273,8 @@ button,
   box-shadow: none;
 }
 
-.option-card:hover:not(:disabled),
-.pron-quiz-opt:hover:not(:disabled) {
+.option-card:hover:not(:disabled):not(.is-correct):not(.is-wrong),
+.pron-quiz-opt:hover:not(:disabled):not(.is-correct):not(.is-wrong) {
   border-color: var(--ds-border-hover);
   background: var(--ds-accent-soft);
 }
@@ -22771,7 +22771,160 @@ button,
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
+
+  .ph-cards-grid .ph-sound-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
   .ph-sound-card {
     padding: 11px 12px;
+  }
+}
+
+/* =========================================================================
+   v148: Live Playtest Polish (P0/P1/P2 Fixes)
+   - Keep Baklae FX out of feedback bar on lesson wrong answers
+   - Compact horizontal Tinglish cards matching v143 Grammar cards
+   - Single-line Shadowing toggle & inline Pronunciation header on mobile
+   - 3-column Phonics quiz choices & clean Clip runner topbar
+   - Compact mobile lesson footer so Next button is never clipped
+   - Clean non-wrapping inline <code> chips in Grammar teach view
+   ========================================================================= */
+.tinglish-set-card.is-compact-row {
+  padding: 13px 15px;
+  gap: 0;
+  justify-content: center;
+}
+
+.tinglish-num-tile {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.96rem;
+  font-weight: 800;
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  border: 1px solid var(--ds-border);
+}
+
+.tinglish-num-tile.is-next-up,
+.tinglish-num-tile.is-done {
+  background: var(--ds-accent-soft);
+  color: var(--green-text);
+  border-color: var(--ds-accent-ring);
+}
+
+[data-theme="dark"] .tinglish-num-tile {
+  background: rgba(148, 163, 184, 0.14);
+  color: #CBD5E1;
+}
+
+[data-theme="dark"] .tinglish-num-tile.is-next-up,
+[data-theme="dark"] .tinglish-num-tile.is-done {
+  background: rgba(45, 212, 191, 0.16);
+  color: #5EEAD4;
+}
+
+/* Never let sticky :hover override checked wrong/correct state */
+.option-card.is-wrong,
+.option-card.is-wrong:hover,
+.pron-quiz-opt.is-wrong,
+.pron-quiz-opt.is-wrong:hover {
+  background: var(--bg-red-soft) !important;
+  border-color: var(--terracotta) !important;
+}
+
+.option-card.is-correct,
+.option-card.is-correct:hover,
+.pron-quiz-opt.is-correct,
+.pron-quiz-opt.is-correct:hover {
+  background: var(--bg-green-soft) !important;
+  border-color: var(--green) !important;
+}
+
+/* Keep Baklae FX actor higher on small screens so it never covers lesson feedback text */
+.bfx-char-rig:not(.is-runway-model) {
+  pointer-events: none;
+}
+
+/* Single-line topbar toggle buttons in Shadowing / Roleplay */
+#btnShToggleTh,
+#btnRpToggleTh,
+#btnClipBackHub {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Minimal borderless Clip runner header matching Roleplay/Shadowing/My Scripts */
+.hsk-runner-head {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 2px 0 8px;
+}
+
+/* Inline Pronunciation header on mobile */
+.pron-page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pron-page-head > .btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Phonics 3-choice quiz sits neatly on 1 row */
+.ph-quiz-card .pron-quiz-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ph-quiz-card .pron-quiz-opt {
+  justify-content: center;
+  text-align: center;
+  padding: 10px 6px;
+}
+
+/* Prevent awkward mid-phrase wrap on inline Thai code tags in Grammar teach */
+.grammar-teach-rule code {
+  white-space: nowrap;
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+/* Compact mobile lesson footer so action button is always 100% visible */
+@media (max-width: 640px) {
+  .lesson-footer {
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+  }
+
+  .lesson-footer .feedback-banner p {
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+
+  .lesson-footer .btn-lg {
+    padding: 11px 16px;
+    font-size: 0.94rem;
+  }
+
+  .bfx-char-rig:not(.is-runway-model) {
+    bottom: 175px !important;
+    transform: scale(0.76);
+    transform-origin: bottom right;
+  }
+
+  .tinglish-num-tile {
+    width: 44px;
+    height: 44px;
+    font-size: 0.88rem;
   }
 }

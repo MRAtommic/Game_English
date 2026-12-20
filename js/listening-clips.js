@@ -180,8 +180,23 @@
   function openClip(clipId) {
     stopAudio();
     var clips = getClips(activeLang);
-    activeClip = clips.find(function (c) { return c.id === clipId; }) || null;
-    if (!activeClip) return;
+    var found = clips.find(function (c) { return c.id === clipId; }) || null;
+    if (!found) { activeClip = null; return; }
+    // v148: Shuffle question options with tracked answer index so answer B isn't predictable!
+    activeClip = Object.assign({}, found, {
+      questions: (found.questions || []).map(function (q) {
+        if (!Array.isArray(q.options) || typeof q.answer !== "number") return q;
+        var tagged = q.options.map(function (o, i) { return { o: o, ok: i === q.answer }; });
+        for (var i = tagged.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = tagged[i]; tagged[i] = tagged[j]; tagged[j] = tmp;
+        }
+        return Object.assign({}, q, {
+          options: tagged.map(function (t) { return t.o; }),
+          answer: tagged.findIndex(function (t) { return t.ok; })
+        });
+      })
+    });
     answers = {};
     rewarded = false;
     showTranscript = false;

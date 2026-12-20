@@ -45,8 +45,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=142" />
-  <link rel="stylesheet" href="styles.css?v=145" />
+  <link rel="stylesheet" href="styles.css?v=148" />
 </head>
 
 <body>
@@ -524,7 +523,7 @@
                   </span>
                   <span class="qhi-text">
                     <strong>คุยโต้ตอบจริง</strong>
-                    <small>12 ฉาก • กดไมค์</small>
+                    <small id="roleplaySidebarSub">16 ฉาก • กดไมค์</small>
                   </span>
                   <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
                 </button>
@@ -541,7 +540,7 @@
                   </span>
                   <span class="qhi-text">
                     <strong>ฝึกพูดตาม</strong>
-                    <small>12 ชุด • วนซ้ำ A-B</small>
+                    <small id="shadowingSidebarSub">16 ชุด • วนซ้ำ A-B</small>
                   </span>
                   <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
                 </button>
@@ -648,7 +647,7 @@
                   </span>
                   <span class="qhi-text">
                     <strong>ฝึกออกเสียง</strong>
-                    <small id="pronSidebarSub">R/L, V/W + พูดตาม</small>
+                    <small id="pronSidebarSub">Phonics A–Z • R/L, V/W, TH</small>
                   </span>
                   <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
                 </button>
@@ -801,21 +800,21 @@
       <section class="view" id="viewGrammar">
         <div class="grammar-page-head">
           <div>
-            <h1 id="grammarPageTitle">ด่านปูพื้นฐานแต่งประโยค (22 ด่าน)</h1>
+            <h1 id="grammarPageTitle">ด่านปูพื้นฐานแต่งประโยค (26 ด่าน)</h1>
             <p class="muted" id="grammarPageSub">เรียนทีละเรื่องสั้นๆ แล้วเล่นเกมเรียงประโยค + เติมคำทันที เล่นจบรับ XP
               เหมือนด่านปกติเลย!</p>
           </div>
-          <span class="units-section-pill" id="grammarProgressPill">ผ่านแล้ว 0 / 22 ด่าน</span>
+          <span class="units-section-pill" id="grammarProgressPill">ผ่านแล้ว 0 / 26 ด่าน</span>
         </div>
         <div class="grammar-stages-grid" id="grammarStagesGrid"></div>
 
         <div class="tinglish-section-head">
           <div>
             <h2 id="tinglishSectionTitle">แก้ประโยคแปลตรงตัว</h2>
-            <p class="muted" id="tinglishSectionSub">32 ประโยคที่คนไทยชอบแปลตรงตัวจนฝรั่งงง —
+            <p class="muted" id="tinglishSectionSub">64 ประโยคที่คนไทยชอบแปลตรงตัวจนฝรั่งงง —
               มาฝึกแก้ให้พูดเป็นธรรมชาติเหมือนเจ้าของภาษา!</p>
           </div>
-          <span class="units-section-pill" id="tinglishProgressPill">ผ่านแล้ว 0 / 4 ชุด</span>
+          <span class="units-section-pill" id="tinglishProgressPill">ผ่านแล้ว 0 / 8 ชุด</span>
         </div>
         <div class="tinglish-sets-grid" id="tinglishSetsGrid"></div>
       </section>
@@ -1279,7 +1278,7 @@
           <div class="pron-page-head">
             <div>
               <h1 id="pronPageTitle">ห้องฝึกออกเสียง &amp; พูดตาม</h1>
-              <p class="muted" id="pronPageSub">ฝึกแยกคู่เสียง R/L, V/W, TH, SH/CH
+              <p class="muted" id="pronPageSub">ฝึกปูพื้นอ่านออก A–Z, แยกคู่เสียง R/L, V/W, TH, SH/CH
                 และพูดตามประโยคพร้อมไฮไลต์สีเขียว/ส้มทีละคำ</p>
             </div>
             <button class="btn btn-outline btn-sm" id="btnBackFromPron" type="button">กลับหน้าหลัก</button>
@@ -1773,7 +1772,7 @@
   <script defer src="data/grammar-stages-p3.js?v=140"></script>
   <script defer src="data/grammar-stages-p4.js?v=140"></script>
   <script defer src="data/grammar-stages-p5.js?v=144"></script>
-  <script defer src="data/tinglish.js?v=144"></script>
+  <script defer src="data/tinglish.js?v=148"></script>
   <script defer src="data/pronunciation.js?v=121"></script>
   <script defer src="data/phonics-basics.js?v=144"></script>
   <script defer src="data/stories.js?v=91"></script>
@@ -1790,9 +1789,9 @@
   <script defer src="data/fables.js?v=111"></script>
   <script defer src="data/fables-timings.js?v=111"></script>
   <script defer src="data/roleplay.js?v=122"></script>
-  <script defer src="data/roleplay-beginner.js?v=144"></script>
+  <script defer src="data/roleplay-beginner.js?v=148"></script>
   <script defer src="data/shadowing.js?v=122"></script>
-  <script defer src="data/shadowing-beginner.js?v=144"></script>
+  <script defer src="data/shadowing-beginner.js?v=148"></script>
   <script defer src="data/shadowing-timings.js?v=122"></script>
   <script defer src="data/native-swipe.js?v=117"></script>
   <script defer src="data/hanzi-strokes.js?v=122"></script>
@@ -1810,23 +1809,23 @@
   <script defer src="js/account.js?v=92"></script>
   <script defer src="js/piccards.js?v=105"></script>
   <script defer src="js/minigames.js?v=92"></script>
-  <script defer src="js/pronunciation.js?v=144"></script>
-  <script defer src="js/course-ui.js?v=140"></script>
+  <script defer src="js/pronunciation.js?v=148"></script>
+  <script defer src="js/course-ui.js?v=148"></script>
   <script defer src="js/placement-engine.js?v=140"></script>
   <script defer src="js/engagement.js?v=121"></script>
   <script defer src="js/hsk-exam.js?v=141"></script>
   <script defer src="js/hsk-bootcamp.js?v=92"></script>
   <script defer src="js/toeic-exam.js?v=141"></script>
   <script defer src="js/toeic-bootcamp.js?v=92"></script>
-  <script defer src="js/listening-clips.js?v=141"></script>
+  <script defer src="js/listening-clips.js?v=148"></script>
   <script defer src="js/fables.js?v=141"></script>
-  <script defer src="js/roleplay.js?v=141"></script>
-  <script defer src="js/shadowing.js?v=141"></script>
+  <script defer src="js/roleplay.js?v=148"></script>
+  <script defer src="js/shadowing.js?v=148"></script>
   <script defer src="js/native-swipe.js?v=121"></script>
   <script defer src="js/hanzi-lab.js?v=124"></script>
   <script defer src="js/my-scripts.js?v=141"></script>
-  <script defer src="js/roadmap.js?v=145"></script>
-  <script defer src="js/app.js?v=147"></script>
+  <script defer src="js/roadmap.js?v=148"></script>
+  <script defer src="js/app.js?v=148"></script>
 </body>
 
 </html>

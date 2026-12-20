@@ -15,6 +15,7 @@
       partnerName: "Emma",
       partnerRole: "เพื่อนใหม่ (New Friend)",
       partnerVoice: "female",
+      useTts: true,
       settingTh: "คุณเพิ่งเจอเพื่อนใหม่ชาวต่างชาติในคลาสเรียนหรือคาเฟ่ ฝึกทักทาย แนะนำชื่อ และประเทศที่มาแบบง่ายที่สุด",
       turns: [
         { partnerText: "Hi! I am Emma. What is your name?", partnerTh: "สวัสดีค่ะ ฉันชื่อเอ็มม่า คุณชื่ออะไรคะ?", goalTh: "ทักทายและบอกชื่อของคุณ", options: [
@@ -59,6 +60,7 @@
       partnerName: "Sam",
       partnerRole: "พนักงานแคชเชียร์ (Cashier)",
       partnerVoice: "male",
+      useTts: true,
       settingTh: "คุณถือขวดน้ำกับขนมปังมาจ่ายเงินที่เคาน์เตอร์ร้านสะดวกซื้อ",
       turns: [
         { partnerText: "Hello! Is that everything for you today?", partnerTh: "สวัสดีครับ ทั้งหมดมีเท่านี้ใช่ไหมครับ?", goalTh: "ตอบว่าใช่ทั้งหมดแค่นี้ครับ", options: [
@@ -103,6 +105,7 @@
       partnerName: "Leo",
       partnerRole: "คนท้องถิ่น (Local)",
       partnerVoice: "male",
+      useTts: true,
       settingTh: "คุณกำลังเดินหาสถานีรถไฟฟ้า BTS และร้านกาแฟแถวนี้",
       turns: [
         { partnerText: "Oh hi! Do you need any help?", partnerTh: "อ้าว สวัสดีครับ มีอะไรให้ช่วยไหมครับ?", goalTh: "ถามทางไปสถานีรถไฟฟ้า", options: [
@@ -147,6 +150,7 @@
       partnerName: "Chloe",
       partnerRole: "เพื่อนสนิท (Friend)",
       partnerVoice: "female",
+      useTts: true,
       settingTh: "คุณทักเพื่อนชวนออกไปกินข้าวหรือดูหนังวันเสาร์นี้",
       turns: [
         { partnerText: "Hey! Are you free this Saturday?", partnerTh: "เฮ้! วันเสาร์นี้คุณว่างไหม?", goalTh: "ตอบว่าว่างและถามว่ามีแผนอะไร", options: [

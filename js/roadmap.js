@@ -26,7 +26,7 @@
       title: "ขั้นที่ 3: เล่าอดีต อนาคต & ถามตอบคล่อง",
       tasks: [
         { id: "rm-g14-25", label: "แต่งประโยคด่าน 14–25 (อดีต อนาคต ประสบการณ์ กริยาวลี)", action: "grammar", doneCheck: "grammar-14-25" },
-        { id: "rm-tinglish", label: "แก้กับดักแปลไทยตรงตัว (Tinglish) 4 ชุดแรก", action: "grammar", doneCheck: "tinglish-4" },
+        { id: "rm-tinglish", label: "แก้กับดักแปลไทยตรงตัว (Tinglish 4–8 ชุด)", action: "grammar", doneCheck: "tinglish-4" },
         { id: "rm-fables", label: "อ่านและฟังนิทานภาพ A1–A2 (2 เรื่อง)", action: "fables" }
       ]
     },
@@ -274,9 +274,12 @@
     var btn = document.getElementById("btnOpenRoadmapHome");
     if (btn) btn.addEventListener("click", openModal);
     syncRoadmapBtnVisibility();
-    // Re-sync when user switches EN <-> ZH course pill
-    document.querySelectorAll("[data-course], .course-pill, #btnCourseEn, #btnCourseZh").forEach(function (el) {
-      el.addEventListener("click", function () { setTimeout(syncRoadmapBtnVisibility, 120); });
+    // Re-sync when user switches EN <-> ZH course pill (real selector: #targetLangControl [data-target-lang])
+    document.querySelectorAll("#targetLangControl [data-target-lang], [data-target-lang]").forEach(function (el) {
+      el.addEventListener("click", function () {
+        setTimeout(syncRoadmapBtnVisibility, 60);
+        setTimeout(syncRoadmapBtnVisibility, 240);
+      });
     });
   });
 

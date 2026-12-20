@@ -176,9 +176,35 @@
     stopPlayback();
     var ln = activePack.lines[curIdx];
     if (!ln) return;
-    var url = "assets/shadowing/audio/" + activePack.id + "-s" + (curIdx + 1) + ".mp3";
     isPlayingNative = true;
     syncStudioUi();
+
+    function handleNativeEnded() {
+      stopSyncLoop();
+      isPlayingNative = false;
+      var bar = $("shAudioProgressBar");
+      if (bar) bar.style.width = "100%";
+      syncStudioUi();
+      if (typeof onDoneCb === "function") {
+        onDoneCb();
+      } else if (abLoopOn) {
+        var badge = $("shLoopCountdown");
+        if (badge) badge.textContent = "ถึงตาคุณพูดตาม... (วนซ้ำใน 1.8 วิ)";
+        loopTimer = setTimeout(function () {
+          if (abLoopOn && activePack) {
+            if (badge) badge.textContent = "กำลังวนซ้ำ A-B อัตโนมัติ";
+            playCurrentNative();
+          }
+        }, 1800);
+      }
+    }
+
+    if (activePack.useTts) {
+      speakTtsFallback(ln.text, activePack.lang, handleNativeEnded);
+      return;
+    }
+
+    var url = "assets/shadowing/audio/" + activePack.id + "-s" + (curIdx + 1) + ".mp3";
 
     try {
       var a = new Audio(url);
@@ -189,53 +215,44 @@
       };
       a.onended = function () {
         if (currentAudio !== a) return;
-        stopSyncLoop();
-        isPlayingNative = false;
-        var bar = $("shAudioProgressBar");
-        if (bar) bar.style.width = "100%";
-        syncStudioUi();
-        if (typeof onDoneCb === "function") {
-          onDoneCb();
-        } else if (abLoopOn) {
-          var badge = $("shLoopCountdown");
-          if (badge) badge.textContent = "ถึงตาคุณพูดตาม... (วนซ้ำใน 1.8 วิ)";
-          loopTimer = setTimeout(function () {
-            if (abLoopOn && activePack) {
-              if (badge) badge.textContent = "กำลังวนซ้ำ A-B อัตโนมัติ";
-              playCurrentNative();
-            }
-          }, 1800);
-        }
+        handleNativeEnded();
       };
       a.onerror = function () {
         if (currentAudio !== a) return;
-        isPlayingNative = false;
-        syncStudioUi();
-        speakTtsFallback(ln.text, activePack.lang);
+        currentAudio = null;
+        speakTtsFallback(ln.text, activePack.lang, handleNativeEnded);
       };
       var p = a.play();
       if (p && typeof p.catch === "function") {
         p.catch(function () {
           if (currentAudio === a) {
-            isPlayingNative = false;
-            syncStudioUi();
-            speakTtsFallback(ln.text, activePack.lang);
+            currentAudio = null;
+            speakTtsFallback(ln.text, activePack.lang, handleNativeEnded);
           }
         });
       }
     } catch (e) {
-      isPlayingNative = false;
-      syncStudioUi();
-      speakTtsFallback(ln.text, activePack.lang);
+      speakTtsFallback(ln.text, activePack.lang, handleNativeEnded);
     }
   }
 
-  function speakTtsFallback(text, lang) {
-    if (!window.LINGO_AUDIO) return;
+  function speakTtsFallback(text, lang, onEnd) {
+    if (!window.LINGO_AUDIO) {
+      isPlayingNative = false;
+      syncStudioUi();
+      return;
+    }
+    var gender = activePack && activePack.voice ? activePack.voice : undefined;
+    var done = function () {
+      if (typeof onEnd === "function") onEnd();
+      else { isPlayingNative = false; syncStudioUi(); }
+    };
     if (lang === "zh" && window.LINGO_AUDIO.speakChinese) {
-      window.LINGO_AUDIO.speakChinese(text, Boolean(isSlow));
+      window.LINGO_AUDIO.speakChinese(text, Boolean(isSlow), done, gender);
     } else if (window.LINGO_AUDIO.speakEnglish) {
-      window.LINGO_AUDIO.speakEnglish(text, Boolean(isSlow));
+      window.LINGO_AUDIO.speakEnglish(text, Boolean(isSlow), done, gender);
+    } else {
+      done();
     }
   }
 

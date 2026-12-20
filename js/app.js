@@ -1901,7 +1901,15 @@
   function startTinglishSet(setObj) {
     if (!setObj || !Array.isArray(setObj.items)) return;
     var exercises = setObj.items.map(function (it) {
-      return Object.assign({ type: "tinglish-fix", _grammarMistakeId: "tinglish::" + it.id }, it);
+      var cloned = Object.assign({ type: "tinglish-fix", _grammarMistakeId: "tinglish::" + it.id }, it);
+      if (Array.isArray(it.options) && typeof it.answerIdx === "number") {
+        var tagged = shuffle(it.options.map(function (opt, oi) {
+          return { opt: opt, isAns: oi === it.answerIdx };
+        }));
+        cloned.options = tagged.map(function (t) { return t.opt; });
+        cloned.answerIdx = tagged.findIndex(function (t) { return t.isAns; });
+      }
+      return cloned;
     });
     startLesson({ id: "tinglish", title: "แก้กับดักภาษาอังกฤษคนไทย" }, {
       id: setObj.id,
@@ -2645,6 +2653,8 @@
       // V123: Always silence TTS & active microphone recognition on view changes so audio never bleeds across tabs
       if (AUDIO && typeof AUDIO.stopSpeaking === "function") AUDIO.stopSpeaking();
       if (AUDIO && typeof AUDIO.stopListening === "function") AUDIO.stopListening();
+      // v148: Clear lingering Baklae reaction sprites/fireworks so they never follow across views!
+      if (window.BAKLAE_FX && typeof window.BAKLAE_FX.clear === "function") window.BAKLAE_FX.clear();
     }
     if (prevView === "pronunciation" && viewName !== "pronunciation" && PRON && typeof PRON.stop === "function") {
       PRON.stop();
@@ -9368,9 +9378,18 @@
         isGrammarStage: true,
         customExercises: [{ type: "grammar-teach", teach: st.teach, stageTitle: st.title }].concat(
           (st.exercises || []).map(function (ex, idx) {
-            return ex && ex.type === "grammar-mc"
-              ? Object.assign({ _grammarMistakeId: st.id + "::" + idx }, ex)
-              : ex;
+            if (ex && ex.type === "grammar-mc") {
+              var cloned = Object.assign({ _grammarMistakeId: st.id + "::" + idx }, ex);
+              if (Array.isArray(ex.options) && typeof ex.answer === "number") {
+                var tagged = shuffle(ex.options.map(function (opt, oi) {
+                  return { opt: opt, isAns: oi === ex.answer };
+                }));
+                cloned.options = tagged.map(function (t) { return t.opt; });
+                cloned.answer = tagged.findIndex(function (t) { return t.isAns; });
+              }
+              return cloned;
+            }
+            return ex;
           })
         )
       }
@@ -9617,23 +9636,29 @@
       if (isDone) doneCount += 1;
 
       var card = document.createElement("article");
-      card.className = "unit-summary-card tinglish-set-card" + (isDone ? " is-done" : (isNextUp ? " is-next-up" : ""));
+      card.className = "unit-summary-card tinglish-set-card is-compact-row" + (isDone ? " is-done" : (isNextUp ? " is-next-up" : ""));
       card.setAttribute("role", "button");
       card.setAttribute("tabindex", "0");
-      var pillHtml = isDone
-        ? '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> ชุด ' + setObj.order
-        : "ชุด " + setObj.order;
-      var footerHtml = isNextUp
-        ? '<span class="unit-next-label">แนะนำถัดไป</span><span class="btn btn-primary btn-xs">เริ่มฝึก →</span>'
-        : '<span class="unit-card-cta' + (isDone ? " is-done" : "") + '">' + (isDone ? "เล่นซ้ำ ›" : "เข้าฝึก ›") + '</span>';
+      var badgeHtml = isDone
+        ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
+        : ("0" + setObj.order);
+      var rightHtml = isNextUp
+        ? '<div class="grammar-card-action is-next"><span class="btn btn-primary btn-xs">เริ่มเลย →</span></div>'
+        : '<div class="grammar-card-action" aria-hidden="true"><span class="grammar-card-chev' + (isDone ? " is-done" : "") + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></div>';
       card.innerHTML =
-        '<div class="unit-summary-top">' +
-        '<span class="unit-num-pill">' + pillHtml + "</span>" +
-        '<span class="unit-meta-text">' + (isDone ? "ผ่านแล้ว" : setObj.items.length + " ข้อ · +8 XP") + "</span>" +
-        "</div>" +
-        '<h3 class="unit-summary-title">' + escapeHtml(setObj.title) + "</h3>" +
-        '<p class="unit-summary-sub">' + escapeHtml(setObj.subtitle) + "</p>" +
-        '<div class="unit-card-footer">' + footerHtml + '</div>';
+        '<div class="grammar-card-main">' +
+          '<div class="tinglish-num-tile' + (isDone ? " is-done" : (isNextUp ? " is-next-up" : "")) + '" aria-hidden="true">' + badgeHtml + '</div>' +
+          '<div class="grammar-card-body">' +
+            '<div class="grammar-card-meta-row">' +
+              '<span class="unit-num-pill">ชุด ' + setObj.order + '</span>' +
+              (isNextUp ? '<span class="unit-next-label">แนะนำถัดไป</span>' : "") +
+              '<span class="unit-meta-text">' + (isDone ? "ผ่านแล้ว" : setObj.items.length + " ข้อ · +8 XP") + '</span>' +
+            '</div>' +
+            '<h3 class="unit-summary-title">' + escapeHtml(setObj.title) + '</h3>' +
+            '<p class="unit-summary-sub">' + escapeHtml(setObj.subtitle) + '</p>' +
+          '</div>' +
+          rightHtml +
+        '</div>';
 
       card.addEventListener("click", function () { startTinglishSet(setObj); });
       card.addEventListener("keydown", function (ev) {
@@ -9941,7 +9966,7 @@
       : (state.placementLevel ? state.placementLevel.toUpperCase() : "ยังไม่วัด");
     var cards = [
       { label: isChineseCourse() ? "ระดับความสามารถ (HSK)" : "ระดับความสามารถ (CEFR)", val: levelBadgeVal, sub: state.cefrEstimate || "กด 'วัดระดับ 1 นาที' เพื่อประเมินระดับ" },
-      { label: "XP สะสมทั้งหมด", val: state.totalXp + " XP", sub: "วันนี้ +" + state.dailyXp + " XP • แต้มแลกชุด " + state.xp },
+      { label: "XP สะสมทั้งหมด", val: state.totalXp + " XP", sub: "วันนี้ +" + state.dailyXp + " XP · แต้มชุด " + state.xp },
       { label: "เรียนต่อเนื่อง", val: state.streak + " วัน", sub: "ยันต์กันไฟ: " + Number(state.streakShields || 0) + " ชิ้น" },
       { label: "คำศัพท์ที่จำได้", val: masteredCount + " / " + uniqueTotal, sub: "คำไม่ซ้ำ • คิดเป็น " + masteredPct + "% ของคลัง" },
       { label: "ด่านที่ผ่านแล้ว", val: lessonDone + " ด่าน", sub: (testedOutCnt ? "สอบข้ามบทง่าย " + testedOutCnt + " ด่าน • " : "") + "สถานการณ์ " + storyDone + " ตอน" },
