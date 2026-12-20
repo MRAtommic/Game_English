@@ -6361,7 +6361,23 @@
         (ex.type === "mc-en-to-th" || ex.type === "mc-th-to-en" || ex.type === "listen" || ex.type === "cloze" || ex.type === "sentence" || ex.type === "spell" || ex.type === "grammar-mc" || ex.type === "tinglish-fix");
       if (willRequeue) {
         var retryClone = Object.assign({}, ex, { _isRetry: true });
-        if (Array.isArray(ex.options)) retryClone.options = shuffle(ex.options.slice());
+        if (Array.isArray(ex.options)) {
+          if (ex.type === "grammar-mc" && typeof ex.answer === "number") {
+            var taggedG = shuffle(ex.options.map(function (opt, idx) {
+              return { opt: opt, isAns: idx === ex.answer };
+            }));
+            retryClone.options = taggedG.map(function (t) { return t.opt; });
+            retryClone.answer = taggedG.findIndex(function (t) { return t.isAns; });
+          } else if (ex.type === "tinglish-fix" && typeof ex.answerIdx === "number") {
+            var taggedT = shuffle(ex.options.map(function (opt, idx) {
+              return { opt: opt, isAns: idx === ex.answerIdx };
+            }));
+            retryClone.options = taggedT.map(function (t) { return t.opt; });
+            retryClone.answerIdx = taggedT.findIndex(function (t) { return t.isAns; });
+          } else {
+            retryClone.options = shuffle(ex.options.slice());
+          }
+        }
         currentLesson.exercises.push(retryClone);
       }
       saveState();
