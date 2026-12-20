@@ -20198,7 +20198,7 @@ button,
 .ms-sub-controls {
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  grid-template-columns: 1fr auto;
   gap: 8px;
 }
 

@@ -69,7 +69,7 @@
 
   // Live recording & recognition state
   var isMobileDevice = /Android|iPhone|iPad|iPod/i.test((typeof navigator !== "undefined" && navigator.userAgent) || "");
-  var captureMode = isMobileDevice ? "check" : "both"; // both | check | audio
+  var captureMode = "both"; // both = record own voice (playable) + compare with script
   var isRecording = false;
   var isFinalizing = false;
   var recStartMs = 0;
@@ -1703,10 +1703,9 @@
         '<div class="ms-controls-row">' +
           '<button type="button" class="btn btn-primary ms-rec-main-btn" id="btnMsStartRec">' +
             '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>' +
-            '<span>' + (isMobileDevice ? "พูดตรวจตรงตามบท" : "อัดเสียง &amp; ตรวจตรงตามบท") + '</span>' +
+            '<span>อัดเสียง &amp; ตรวจตรงตามบท</span>' +
           '</button>' +
           '<div class="ms-sub-controls">' +
-            '<button type="button" class="btn btn-outline ms-sub-btn" id="btnMsRecordMemoOnly" title="อัดเสียงตัวเองเพื่อเปิดฟังย้อนหลัง">อัดเสียง</button>' +
             '<button type="button" class="btn btn-outline ms-sub-btn" id="btnMsListenModel">ฟังต้นแบบ</button>' +
             '<button type="button" class="btn btn-outline ms-sub-btn ms-rate-btn" id="btnMsToggleRate">' + (playbackRate < 0.9 ? "0.75x" : "1.0x") + '</button>' +
           '</div>' +
@@ -1720,7 +1719,7 @@
       var audioPlayerHtml =
         '<div class="ms-self-audio-box" id="msAudioWrap"' + (lastRecordingUrl ? "" : " hidden") + '>' +
           '<div class="ms-self-audio-head">' +
-            '<strong>ฟังเสียงที่อัดไว้ (เช็กน้ำเสียงและจังหวะพูด)</strong>' +
+            '<strong>ฟังเสียงของคุณ (ตรงกับผลเทียบบทด้านล่าง)</strong>' +
             '<a class="btn btn-outline btn-xs" id="msDownloadAudio" href="' + escapeHtml(lastRecordingUrl) + '" download="baklae-speech.' + lastRecordingExt + '">โหลดเสียง</a>' +
           '</div>' +
           '<audio id="msSelfAudio" controls src="' + escapeHtml(lastRecordingUrl) + '" class="ms-audio-el"></audio>' +
@@ -1779,7 +1778,7 @@
             '<strong>ระบบถอดเสียงไม่ได้ยินคำพูดชัดเจน' + (errCode ? ' (' + escapeHtml(errCode) + ')' : '') + '</strong>' +
             '<p class="muted">' + reasonTxt + '</p>' +
             (lastAnalysis.captureMode === "both"
-              ? '<button type="button" class="btn btn-primary btn-sm" id="btnMsRetryCheckOnly">สลับเป็นโหมด "ตรวจบท" แล้วลองพูดใหม่</button>'
+              ? '<button type="button" class="btn btn-primary btn-sm" id="btnMsRetryCheckOnly">ลองใหม่แบบตรวจคำพูดอย่างเดียว (ไม่ชนไมค์)</button>'
               : '') +
           '</div>';
       }
@@ -1950,11 +1949,7 @@
     };
 
     if ($("btnMsStartRec")) $("btnMsStartRec").onclick = function () {
-      captureMode = isMobileDevice ? "check" : "both";
-      startRecordingSession(script);
-    };
-    if ($("btnMsRecordMemoOnly")) $("btnMsRecordMemoOnly").onclick = function () {
-      captureMode = "audio";
+      captureMode = "both";
       startRecordingSession(script);
     };
     if ($("btnMsStopRec")) $("btnMsStopRec").onclick = function () { finishRecordingAndAnalyze(script, null); };
