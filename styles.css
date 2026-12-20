@@ -21429,18 +21429,25 @@ button,
 }
 
 /* =========================================================================
-   v142: Grammar Stage Card Custom Editorial Illustrations (22 stages)
+   v142-v143: Compact Balanced Horizontal Grammar Cards (Zero Dead Space)
    ========================================================================= */
+#viewGrammar .unit-summary-card.has-stage-thumb {
+  padding: 13px 15px;
+  gap: 0;
+  justify-content: center;
+}
+
 .grammar-card-main {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 14px;
   min-width: 0;
+  width: 100%;
 }
 
 .grammar-card-thumb {
-  width: 68px;
-  height: 68px;
+  width: 74px;
+  height: 74px;
   border-radius: 14px;
   overflow: hidden;
   flex-shrink: 0;
@@ -21457,7 +21464,7 @@ button,
 }
 
 .unit-summary-card.has-stage-thumb:hover .grammar-card-thumb img {
-  transform: scale(1.05);
+  transform: scale(1.06);
 }
 
 .grammar-card-body {
@@ -21465,7 +21472,58 @@ button,
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
+}
+
+.grammar-card-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+#viewGrammar .unit-summary-card.has-stage-thumb .unit-summary-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.32;
+}
+
+#viewGrammar .unit-summary-card.has-stage-thumb .unit-summary-sub {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.42;
+  -webkit-line-clamp: 2;
+}
+
+.grammar-card-action {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.grammar-card-chev {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.unit-summary-card.has-stage-thumb:hover .grammar-card-chev {
+  background: var(--ds-accent-soft);
+  color: var(--green-text);
+  transform: translateX(2px);
+}
+
+.grammar-card-chev.is-done {
+  background: var(--ds-accent-soft);
+  color: var(--green-text);
 }
 
 [data-theme="dark"] .grammar-card-thumb {
@@ -21477,14 +21535,52 @@ button,
   filter: brightness(0.95) contrast(1.02);
 }
 
+[data-theme="dark"] .grammar-card-chev {
+  background: rgba(148, 163, 184, 0.14);
+  color: #CBD5E1;
+}
+
+[data-theme="dark"] .unit-summary-card.has-stage-thumb:hover .grammar-card-chev,
+[data-theme="dark"] .grammar-card-chev.is-done {
+  background: rgba(45, 212, 191, 0.16);
+  color: #5EEAD4;
+}
+
 @media (max-width: 640px) {
+  #viewGrammar .unit-summary-card.has-stage-thumb {
+    padding: 12px 13px;
+  }
+
   .grammar-card-main {
-    gap: 12px;
+    gap: 11px;
   }
 
   .grammar-card-thumb {
-    width: 58px;
-    height: 58px;
+    width: 62px;
+    height: 62px;
     border-radius: 12px;
+  }
+
+  .grammar-card-action.is-next .btn {
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    font-size: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .grammar-card-action.is-next .btn::after {
+    content: "→";
+    font-size: 0.9rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .grammar-card-chev {
+    width: 28px;
+    height: 28px;
   }
 }

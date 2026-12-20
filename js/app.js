@@ -9682,19 +9682,23 @@
     var thumbHtml = thumbSrc
       ? '<div class="grammar-card-thumb" aria-hidden="true"><img src="' + thumbSrc + '?v=142" alt="" loading="lazy" decoding="async" /></div>'
       : "";
+    var rightActionHtml = isNextUp
+      ? '<div class="grammar-card-action is-next"><span class="btn btn-primary btn-xs">เริ่มเลย →</span></div>'
+      : '<div class="grammar-card-action" aria-hidden="true"><span class="grammar-card-chev' + (isDone ? " is-done" : "") + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></div>';
     card.innerHTML =
       '<div class="grammar-card-main">' +
         thumbHtml +
         '<div class="grammar-card-body">' +
-          '<div class="unit-summary-top">' +
-          '<span class="unit-num-pill">' + pillHtml + "</span>" +
-          '<span class="unit-meta-text">' + (isDone ? "ผ่านแล้ว" : exCount + " ข้อ · " + xpLabel) + "</span>" +
+          '<div class="grammar-card-meta-row">' +
+            '<span class="unit-num-pill">' + pillHtml + "</span>" +
+            (isNextUp ? '<span class="unit-next-label">แนะนำถัดไป</span>' : "") +
+            '<span class="unit-meta-text">' + (isDone ? "ผ่านแล้ว" : exCount + " ข้อ · " + xpLabel) + "</span>" +
           "</div>" +
           '<h3 class="unit-summary-title">' + escapeHtml(st.title.replace(/^ด่านที่ \d+(?:\.\d+)?:\s*/, "")) + "</h3>" +
           '<p class="unit-summary-sub">' + escapeHtml(st.subtitle) + "</p>" +
         "</div>" +
-      "</div>" +
-      '<div class="unit-card-footer">' + footerHtml + '</div>';
+        rightActionHtml +
+      "</div>";
 
     card.addEventListener("click", function () { startGrammarStage(st); });
     card.addEventListener("keydown", function (ev) {
