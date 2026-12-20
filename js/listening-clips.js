@@ -142,9 +142,9 @@
     clips.forEach(function (c) {
       var best = bests[c.id];
       html +=
-        '<article class="hsk-level-card" style="--hsk-color:' + c.color + '">' +
+        '<article class="hsk-level-card">' +
           '<div class="hsk-level-top">' +
-            '<span class="hsk-level-badge" style="background:' + c.color + '">' + escapeHtml(c.level) + ' • ' + escapeHtml(c.category) + '</span>' +
+            '<span class="hsk-level-badge">' + escapeHtml(c.level) + ' • ' + escapeHtml(c.category) + '</span>' +
             (best
               ? '<span class="hsk-best-pill is-pass">ผ่านแล้ว ' + best.correct + '/' + best.total + ' ข้อ</span>'
               : '<span class="hsk-best-pill">' + escapeHtml(c.durationLabel) + '</span>') +

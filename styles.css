@@ -20758,3 +20758,672 @@ button,
   .gf-role-ex { font-size: 0.85rem; }
   .grammar-compare-card { padding: 10px 11px; }
 }
+
+/* =========================================================================
+   v141: Baklae Minimal Studio — Unified Design System Layer
+   Single Source of Truth across all 27 views (Warm Cream + Emerald Teal)
+   - Removes legacy rainbow border-top stripes (3px/4px/5px)
+   - Replaces loud 3D button shadows with flat modern tactile controls
+   - Standardizes hub/arena max-widths, topbars, page headers & cards
+   - Unifies Grammar (22 stages), Tinglish, Story, Fables, Studios & Exams
+   ========================================================================= */
+:root {
+  --ds-max-hub: 980px;
+  --ds-max-arena: 760px;
+  --ds-radius-card: 18px;
+  --ds-radius-inner: 12px;
+  --ds-radius-pill: 999px;
+  --ds-border: rgba(15, 23, 42, 0.08);
+  --ds-border-hover: rgba(15, 118, 110, 0.34);
+  --ds-shadow-rest: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.025);
+  --ds-shadow-hover: 0 6px 20px rgba(15, 23, 42, 0.07);
+  --ds-accent-soft: rgba(15, 118, 110, 0.09);
+  --ds-accent-ring: rgba(15, 118, 110, 0.22);
+  --ds-mobile-bottom-pad: calc(92px + env(safe-area-inset-bottom, 0px));
+}
+
+[data-theme="dark"] {
+  --ds-border: rgba(148, 163, 184, 0.14);
+  --ds-border-hover: rgba(45, 212, 191, 0.42);
+  --ds-shadow-rest: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --ds-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.38);
+  --ds-accent-soft: rgba(45, 212, 191, 0.12);
+  --ds-accent-ring: rgba(45, 212, 191, 0.28);
+}
+
+/* --- 1. Modern Flat Tactile Buttons (Replaces 3D Game Shadows & Indigo Secondary) --- */
+.btn {
+  border-radius: var(--ds-radius-inner);
+  transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-primary,
+.btn-sm.btn-primary,
+.btn-xs.btn-primary {
+  background: var(--green);
+  color: #FFFFFF;
+  border: 1px solid transparent;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-sm.btn-primary:hover:not(:disabled),
+.btn-xs.btn-primary:hover:not(:disabled) {
+  background: var(--green-dark);
+  filter: none;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
+}
+
+.btn-primary:active:not(:disabled),
+.btn-sm.btn-primary:active:not(:disabled),
+.btn-xs.btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+}
+
+.btn-secondary,
+.btn-sm.btn-secondary,
+.btn-xs.btn-secondary {
+  background: var(--bg-soft);
+  color: var(--text-main);
+  border: 1px solid var(--ds-border);
+  box-shadow: none;
+}
+
+.btn-secondary:hover:not(:disabled),
+.btn-sm.btn-secondary:hover:not(:disabled),
+.btn-xs.btn-secondary:hover:not(:disabled) {
+  background: var(--bg-surface);
+  border-color: var(--ds-border-hover);
+  color: var(--green-text);
+  filter: none;
+  transform: translateY(-1px);
+  box-shadow: var(--ds-shadow-rest);
+}
+
+.btn-secondary:active:not(:disabled),
+.btn-sm.btn-secondary:active:not(:disabled),
+.btn-xs.btn-secondary:active:not(:disabled) {
+  transform: scale(0.985);
+  box-shadow: none;
+}
+
+.btn-outline,
+.btn-sm.btn-outline,
+.btn-xs.btn-outline {
+  background: var(--bg-surface);
+  color: var(--text-main);
+  border: 1px solid var(--ds-border);
+  box-shadow: none;
+}
+
+.btn-outline:hover:not(:disabled),
+.btn-sm.btn-outline:hover:not(:disabled),
+.btn-xs.btn-outline:hover:not(:disabled) {
+  background: var(--bg-soft);
+  border-color: var(--ds-border-hover);
+  transform: translateY(-1px);
+}
+
+.btn-outline:active:not(:disabled),
+.btn-sm.btn-outline:active:not(:disabled),
+.btn-xs.btn-outline:active:not(:disabled) {
+  transform: scale(0.985);
+  box-shadow: none;
+}
+
+.btn-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--ds-accent-soft);
+  color: var(--green-text);
+  border: 1px solid transparent;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.btn-soft:hover:not(:disabled) {
+  border-color: var(--ds-accent-ring);
+  filter: brightness(0.98);
+  transform: translateY(-1px);
+}
+
+.btn-soft:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .btn-sm.btn-primary,
+[data-theme="dark"] .btn-xs.btn-primary {
+  background: #0F766E;
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .btn-outline,
+[data-theme="dark"] .btn-sm.btn-outline,
+[data-theme="dark"] .btn-xs.btn-outline {
+  background: rgba(30, 41, 59, 0.55);
+  border-color: var(--ds-border);
+  color: var(--text-main);
+  box-shadow: none;
+}
+
+[data-theme="dark"] .btn-secondary,
+[data-theme="dark"] .btn-sm.btn-secondary,
+[data-theme="dark"] .btn-xs.btn-secondary {
+  background: rgba(30, 41, 59, 0.8);
+  border-color: var(--ds-border);
+  color: var(--text-main);
+}
+
+[data-theme="dark"] .btn-soft {
+  background: rgba(45, 212, 191, 0.14);
+  color: #5EEAD4;
+}
+
+/* --- 2. Unified Container Widths (Hub 980px / Arena 760px) --- */
+#viewGrammar,
+#viewVocab,
+#viewStory,
+#viewShop,
+#viewStats,
+#viewSurvival,
+#viewPronunciation {
+  max-width: var(--ds-max-hub);
+  margin: 0 auto;
+  width: 100%;
+}
+
+.hsk-page-wrap,
+.fables-stage,
+.pron-page-wrap {
+  max-width: var(--ds-max-hub);
+  margin: 0 auto;
+  width: 100%;
+}
+
+.arena-wrap,
+.mg-arena-wrap,
+.unit-detail-wrap,
+.story-scene-wrap,
+.story-quiz-wrap,
+.story-complete-wrap {
+  max-width: var(--ds-max-arena);
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* --- 3. Unified Minimal Topbars Across All Modes --- */
+.studio-topbar,
+.fable-hub-topbar,
+.fable-reader-topbar,
+.hsk-exam-topbar,
+.lesson-topbar,
+.mg-topbar,
+.story-topbar,
+.unit-detail-topbar {
+  min-height: 42px;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 2px 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.studio-topbar-title,
+.mg-topbar-title {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.studio-back-btn,
+.unit-detail-topbar .btn-outline,
+.story-topbar .btn-outline,
+.lesson-topbar .btn-outline,
+.mg-topbar .btn-outline {
+  border-radius: 11px;
+  border: 1px solid var(--ds-border);
+  background: var(--bg-surface);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.studio-counter,
+.fable-hub-counter,
+.fable-page-counter,
+.hsk-progress-pill {
+  padding: 4px 10px;
+  border-radius: var(--ds-radius-pill);
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+/* --- 4. Unified Editorial Page Headers (No Clashing Multi-Color Gradients) --- */
+.studio-hero,
+.studio-hero.is-sh,
+.fable-hub-hero {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 6px 2px 10px;
+}
+
+.ms-hero-banner {
+  background: var(--bg-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-card);
+  box-shadow: var(--ds-shadow-rest);
+}
+
+.studio-hero h1,
+.fable-hub-hero h1,
+.grammar-page-head h1,
+.story-hub-header h1,
+.vocab-header h1,
+.survival-header h1,
+.pron-page-head h1,
+.stats-page-header h1,
+.hsk-hub-head h1 {
+  font-size: clamp(1.28rem, 2.5vw, 1.52rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  color: var(--text-main);
+}
+
+.studio-kicker,
+.fable-hero-kicker {
+  background: var(--ds-accent-soft);
+  color: var(--green-text);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: var(--ds-radius-pill);
+}
+
+/* --- 5. Remove Rainbow Top Stripes & Unify Every Card Surface --- */
+.unit-summary-card,
+.studio-card,
+.fable-card,
+.story-card,
+.hsk-level-card,
+.ms-script-card,
+.stats-mode-tile,
+.pron-word-card {
+  border-radius: var(--ds-radius-card);
+  border: 1px solid var(--ds-border);
+  border-top: 1px solid var(--ds-border);
+  background: var(--bg-surface);
+  box-shadow: var(--ds-shadow-rest);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.unit-summary-card:hover,
+.studio-card:hover,
+.fable-card:hover,
+.story-card:hover,
+.hsk-level-card:hover,
+.ms-script-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--ds-border-hover);
+  box-shadow: var(--ds-shadow-hover);
+}
+
+/* --- 6. Editorial Grammar Track Headers (No Nested White Box, No Double Label) --- */
+.grammar-stages-grid.is-grouped {
+  gap: 28px;
+}
+
+.grammar-track-block {
+  gap: 12px;
+}
+
+.grammar-track-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 2px 10px;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--ds-border);
+  box-shadow: none;
+}
+
+.grammar-track-head-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.grammar-track-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: var(--ds-accent-soft);
+  color: var(--green-text);
+}
+
+.grammar-track-header h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.grammar-track-header p {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin: 2px 0 0;
+}
+
+.grammar-track-progress {
+  align-self: flex-end;
+  background: transparent;
+  border: none;
+  padding: 0 0 2px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* --- 7. Clean 3-Zone Grammar & Tinglish Cards (Whole Card Clickable) --- */
+#viewGrammar .grammar-stages-grid:not(.is-grouped) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#viewGrammar .unit-summary-card,
+.tinglish-set-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  cursor: pointer;
+  border: 1px solid var(--ds-border);
+  border-top: 1px solid var(--ds-border);
+  background: var(--bg-surface);
+  box-shadow: var(--ds-shadow-rest);
+}
+
+#viewGrammar .unit-summary-card.is-next-up,
+.tinglish-set-card.is-next-up {
+  border-color: var(--ds-border-hover);
+  box-shadow: 0 0 0 1px var(--ds-accent-ring), var(--ds-shadow-rest);
+}
+
+#viewGrammar .unit-summary-card.is-done,
+.tinglish-set-card.is-done {
+  opacity: 0.92;
+}
+
+#viewGrammar .unit-summary-top,
+.tinglish-set-card .unit-summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+}
+
+#viewGrammar .unit-num-pill,
+.tinglish-set-card .unit-num-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--ds-radius-pill);
+  font-size: 0.73rem;
+  font-weight: 700;
+  background: var(--bg-soft);
+  color: var(--text-muted);
+}
+
+#viewGrammar .unit-summary-card.is-next-up .unit-num-pill,
+.tinglish-set-card.is-next-up .unit-num-pill {
+  background: var(--ds-accent-soft);
+  color: var(--green-text);
+}
+
+#viewGrammar .unit-summary-card.is-done .unit-num-pill,
+.tinglish-set-card.is-done .unit-num-pill {
+  background: var(--ds-accent-soft);
+  color: var(--green-text);
+}
+
+.unit-meta-text {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+#viewGrammar .unit-summary-title,
+.tinglish-set-card .unit-summary-title {
+  margin: 2px 0 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--text-main);
+}
+
+#viewGrammar .unit-summary-sub,
+.tinglish-set-card .unit-summary-sub {
+  margin: 0;
+  font-size: 0.81rem;
+  line-height: 1.48;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.unit-card-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--ds-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.unit-next-label {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--green-text);
+}
+
+.unit-card-cta {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.81rem;
+  font-weight: 700;
+  color: var(--green-text);
+  transition: transform 0.14s ease;
+}
+
+.unit-card-cta.is-done {
+  color: var(--text-muted);
+}
+
+.unit-summary-card:hover .unit-card-cta {
+  transform: translateX(3px);
+}
+
+/* --- 8. Soft-Tint Badges for HSK / TOEIC / Studio / Fables --- */
+.hsk-level-badge {
+  background: var(--ds-accent-soft);
+  color: var(--green-text);
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: var(--ds-radius-pill);
+}
+
+.hsk-hard-note {
+  border-top-style: solid;
+  border-top-color: var(--ds-border);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.hsk-card-actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hsk-card-actions > .btn {
+  flex: 1 1 120px;
+}
+
+.studio-done-pill,
+.fable-card-done {
+  background: var(--ds-accent-soft);
+  color: var(--green-text);
+}
+
+.fable-card-lang,
+.fable-card-dur {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* --- 9. Unified Progress Bars & Option Cards --- */
+.lesson-progress-bar,
+.fable-progress-track,
+.stats-mode-bar {
+  height: 6px;
+  border-radius: var(--ds-radius-pill);
+  background: var(--border-light);
+}
+
+.option-card,
+.pron-quiz-opt {
+  border-radius: 14px;
+  border: 1px solid var(--ds-border);
+  box-shadow: none;
+}
+
+.option-card:hover:not(:disabled),
+.pron-quiz-opt:hover:not(:disabled) {
+  border-color: var(--ds-border-hover);
+  background: var(--ds-accent-soft);
+}
+
+/* --- 10. Dark Mode Polish for Unified System --- */
+[data-theme="dark"] .grammar-track-num {
+  background: rgba(45, 212, 191, 0.14);
+  color: #5EEAD4;
+}
+
+[data-theme="dark"] .unit-card-cta,
+[data-theme="dark"] .unit-next-label,
+[data-theme="dark"] .hsk-level-badge,
+[data-theme="dark"] .studio-kicker,
+[data-theme="dark"] .fable-hero-kicker {
+  color: #5EEAD4;
+}
+
+[data-theme="dark"] #viewGrammar .unit-num-pill,
+[data-theme="dark"] .tinglish-set-card .unit-num-pill {
+  background: rgba(148, 163, 184, 0.14);
+  color: #CBD5E1;
+}
+
+[data-theme="dark"] #viewGrammar .unit-summary-card.is-next-up .unit-num-pill,
+[data-theme="dark"] #viewGrammar .unit-summary-card.is-done .unit-num-pill {
+  background: rgba(45, 212, 191, 0.14);
+  color: #5EEAD4;
+}
+
+[data-theme="dark"] .hsk-hard-note {
+  color: #94A3B8;
+}
+
+[data-theme="dark"] .studio-hero,
+[data-theme="dark"] .studio-hero.is-sh,
+[data-theme="dark"] .fable-hub-hero,
+[data-theme="dark"] .grammar-track-header {
+  background: transparent;
+}
+
+[data-theme="dark"] .ms-hero-banner {
+  background: var(--bg-surface);
+  border-color: var(--ds-border);
+}
+
+/* --- 11. Mobile Responsive & Bottom-Bar Safe Clearance --- */
+@media (max-width: 840px) {
+  .view.is-active {
+    padding-bottom: var(--ds-mobile-bottom-pad);
+  }
+}
+
+@media (max-width: 640px) {
+  #viewGrammar .grammar-stages-grid:not(.is-grouped) {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  #viewGrammar .unit-summary-card,
+  .tinglish-set-card {
+    padding: 15px 16px;
+  }
+
+  .grammar-track-header {
+    padding: 2px 2px 8px;
+    align-items: flex-start;
+  }
+
+  .hsk-card-actions {
+    flex-direction: column;
+  }
+
+  .hsk-card-actions > .btn {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+}
+
+/* Ensure #viewLearn clean cards stay synced with unified tokens */
+#viewLearn .unit-summary-card.is-clean-card {
+  border-radius: 16px;
+  border: 1px solid var(--ds-border);
+  border-top: 1px solid var(--ds-border);
+  box-shadow: none;
+}
+
+#viewLearn .unit-summary-card.is-clean-card:hover {
+  border-color: var(--ds-border-hover);
+  box-shadow: var(--ds-shadow-hover);
+}
+
+.ms-self-audio-head .btn,
+#msDownloadAudio {
+  white-space: nowrap;
+  flex-shrink: 0;
+}

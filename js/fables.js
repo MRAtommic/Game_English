@@ -741,7 +741,7 @@
                   '<h2 class="fable-card-title">' + escapeHtml(f.titleEn) + "</h2>" +
                   '<p class="fable-card-th">' + escapeHtml(f.titleTh) + "</p>" +
                   '<p class="fable-card-sub muted">' + escapeHtml(f.subtitle) + "</p>" +
-                  '<button type="button" class="btn btn-primary btn-sm fable-open-btn" data-open-fable="' + escapeHtml(f.id) + '">' +
+                  '<button type="button" class="btn btn-soft btn-sm fable-open-btn" data-open-fable="' + escapeHtml(f.id) + '">' +
                     (isDone ? "เปิดดูและฟังอีกรอบ" : "เปิดดูคลิปนิทาน") +
                   "</button>" +
                 "</div>" +

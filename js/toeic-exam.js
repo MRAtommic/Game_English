@@ -194,9 +194,9 @@
       var best = bests[st.id];
       var secNames = st.sections.map(function (s) { return s.name; }).join(" • ");
       html +=
-        '<article class="hsk-level-card" style="--hsk-color:' + st.color + '">' +
+        '<article class="hsk-level-card">' +
         '<div class="hsk-level-top">' +
-        '<span class="hsk-level-badge" style="background:' + st.color + '">' + escapeHtml(st.badge) + '</span>' +
+        '<span class="hsk-level-badge">' + escapeHtml(st.badge) + '</span>' +
         (best
           ? '<span class="hsk-best-pill is-pass">สูงสุด ' + best.scaledTotal + '/' + best.maxTotal + '</span>'
           : '<span class="hsk-best-pill">' + escapeHtml(st.targetBand) + '</span>') +

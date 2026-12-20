@@ -7274,13 +7274,19 @@
       var storyCp = getStoryCheckpoint(story.id);
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "btn btn-primary btn-sm story-card-btn";
+      btn.className = "btn " + (storyCp ? "btn-primary" : "btn-soft") + " btn-sm story-card-btn";
       btn.textContent = storyCp
         ? (storyCp.phase === "quiz"
           ? ("เล่นต่อ (ทดสอบ " + ((storyCp.quizIdx || 0) + 1) + "/" + (storyCp.totalQuiz || 1) + ")")
           : ("เล่นต่อ (ฉาก " + ((storyCp.sceneIdx || 0) + 1) + "/" + (storyCp.totalScenes || 1) + ")"))
         : (isDone ? "เล่นอีกครั้ง" : "เริ่มเลย");
-      btn.addEventListener("click", function () { openStory(story.id); });
+      btn.addEventListener("click", function (ev) { ev.stopPropagation(); openStory(story.id); });
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+      card.addEventListener("click", function () { openStory(story.id); });
+      card.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openStory(story.id); }
+      });
       card.appendChild(btn);
       grid.appendChild(card);
     });
@@ -9584,28 +9590,39 @@
     grid.innerHTML = "";
     var doneCount = 0;
 
+    var firstPendingId = "";
+    sets.forEach(function (s) {
+      if (!firstPendingId && state.completedLessons.indexOf(s.id) === -1) firstPendingId = s.id;
+    });
+
     sets.forEach(function (setObj) {
       var isDone = state.completedLessons.indexOf(setObj.id) !== -1;
+      var isNextUp = !isDone && setObj.id === firstPendingId;
       if (isDone) doneCount += 1;
 
       var card = document.createElement("article");
-      card.className = "unit-summary-card tinglish-set-card" + (isDone ? " is-done" : "");
+      card.className = "unit-summary-card tinglish-set-card" + (isDone ? " is-done" : (isNextUp ? " is-next-up" : ""));
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+      var pillHtml = isDone
+        ? '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> ชุด ' + setObj.order
+        : "ชุด " + setObj.order;
+      var footerHtml = isNextUp
+        ? '<span class="unit-next-label">แนะนำถัดไป</span><span class="btn btn-primary btn-xs">เริ่มฝึก →</span>'
+        : '<span class="unit-card-cta' + (isDone ? " is-done" : "") + '">' + (isDone ? "เล่นซ้ำ ›" : "เข้าฝึก ›") + '</span>';
       card.innerHTML =
         '<div class="unit-summary-top">' +
-        '<span class="unit-num-pill" style="background:#DC2626">ชุดที่ ' + setObj.order + "</span>" +
-        '<span class="unit-status-badge ' + (isDone ? "is-done" : "is-active") + '">' + (isDone ? "ผ่านแล้ว ✓" : setObj.items.length + " ข้อ • +8 XP") + "</span>" +
+        '<span class="unit-num-pill">' + pillHtml + "</span>" +
+        '<span class="unit-meta-text">' + (isDone ? "ผ่านแล้ว" : setObj.items.length + " ข้อ · +8 XP") + "</span>" +
         "</div>" +
         '<h3 class="unit-summary-title">' + escapeHtml(setObj.title) + "</h3>" +
-        '<p class="unit-summary-sub">' + escapeHtml(setObj.subtitle) + "</p>";
+        '<p class="unit-summary-sub">' + escapeHtml(setObj.subtitle) + "</p>" +
+        '<div class="unit-card-footer">' + footerHtml + '</div>';
 
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn " + (isDone ? "btn-secondary" : "btn-primary") + " btn-sm btn-block";
-      btn.textContent = isDone ? "เล่นซ้ำ (+2 XP)" : "ฝึกแก้ 8 กับดัก";
-      btn.addEventListener("click", function () {
-        startTinglishSet(setObj);
+      card.addEventListener("click", function () { startTinglishSet(setObj); });
+      card.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); startTinglishSet(setObj); }
       });
-      card.appendChild(btn);
       grid.appendChild(card);
     });
 
@@ -9621,29 +9638,34 @@
     4: { title: "หมวด 4: อนาคต เชื่อมประโยคยาว & ใช้งานจริง", sub: "กริยาช่วย, want to/V-ing, คำเชื่อมเหตุผล, who/which/that และเปรียบเทียบ" }
   };
 
-  function makeGrammarStageCard(st) {
+  function makeGrammarStageCard(st, opts) {
     var isDone = state.completedLessons.indexOf(st.id) !== -1;
+    var isNextUp = Boolean(opts && opts.nextUpId && st.id === opts.nextUpId && !isDone);
     var card = document.createElement("article");
-    card.className = "unit-summary-card" + (isDone ? " is-done" : "");
-    card.style.setProperty("--unit-color", st.color);
+    card.className = "unit-summary-card" + (isDone ? " is-done" : (isNextUp ? " is-next-up" : ""));
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
     var exCount = Array.isArray(st.exercises) && st.exercises.length ? st.exercises.length : 5;
     var xpLabel = exCount >= 10 ? "+15 XP" : "+10 XP";
+    var pillHtml = isDone
+      ? '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> ด่าน ' + st.order
+      : "ด่าน " + st.order;
+    var footerHtml = isNextUp
+      ? '<span class="unit-next-label">แนะนำถัดไป</span><span class="btn btn-primary btn-xs">เริ่มด่านนี้ →</span>'
+      : '<span class="unit-card-cta' + (isDone ? " is-done" : "") + '">' + (isDone ? "เล่นทวน ›" : "เข้าเรียน ›") + '</span>';
     card.innerHTML =
       '<div class="unit-summary-top">' +
-      '<span class="unit-num-pill" style="background:' + st.color + '">ด่านที่ ' + st.order + "</span>" +
-      '<span class="unit-status-badge ' + (isDone ? "is-done" : "is-active") + '">' + (isDone ? "ผ่านแล้ว" : exCount + " ข้อ • " + xpLabel) + "</span>" +
+      '<span class="unit-num-pill">' + pillHtml + "</span>" +
+      '<span class="unit-meta-text">' + (isDone ? "ผ่านแล้ว" : exCount + " ข้อ · " + xpLabel) + "</span>" +
       "</div>" +
-      '<h3 class="unit-summary-title">' + st.title.replace(/^ด่านที่ \d+(?:\.\d+)?:\s*/, "") + "</h3>" +
-      '<p class="unit-summary-sub">' + st.subtitle + "</p>";
+      '<h3 class="unit-summary-title">' + escapeHtml(st.title.replace(/^ด่านที่ \d+(?:\.\d+)?:\s*/, "")) + "</h3>" +
+      '<p class="unit-summary-sub">' + escapeHtml(st.subtitle) + "</p>" +
+      '<div class="unit-card-footer">' + footerHtml + '</div>';
 
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn " + (isDone ? "btn-secondary" : "btn-primary") + " btn-sm btn-block";
-    btn.textContent = isDone ? "เล่นทวนด่านนี้" : "เข้าเล่นด่าน";
-    btn.addEventListener("click", function () {
-      startGrammarStage(st);
+    card.addEventListener("click", function () { startGrammarStage(st); });
+    card.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); startGrammarStage(st); }
     });
-    card.appendChild(btn);
     return { card: card, isDone: isDone };
   }
 
@@ -9652,6 +9674,10 @@
     if (!grid) return;
     grid.innerHTML = "";
     var doneCount = 0;
+    var nextUpStage = GRAMMAR_STAGES.find(function (s) {
+      return state.completedLessons.indexOf(s.id) === -1;
+    });
+    var nextUpId = nextUpStage ? nextUpStage.id : "";
     var hasTracks = GRAMMAR_STAGES.some(function (s) { return Boolean(s && s.track); });
 
     if (hasTracks) {
@@ -9660,24 +9686,27 @@
         var list = GRAMMAR_STAGES.filter(function (s) { return s.track === trackNum; });
         if (!list.length) return;
         var meta = GRAMMAR_TRACK_META[trackNum] || { title: "หมวด " + trackNum, sub: "" };
+        var cleanTitle = String(meta.title || "").replace(/^หมวด\s*\d+\s*:\s*/, "");
         var trackDone = 0;
         var block = document.createElement("section");
         block.className = "grammar-track-block";
         var innerGrid = document.createElement("div");
         innerGrid.className = "grammar-stages-grid";
         list.forEach(function (st) {
-          var built = makeGrammarStageCard(st);
+          var built = makeGrammarStageCard(st, { nextUpId: nextUpId });
           if (built.isDone) { doneCount += 1; trackDone += 1; }
           innerGrid.appendChild(built.card);
         });
         block.innerHTML =
           '<div class="grammar-track-header">' +
-            '<div class="grammar-track-copy">' +
-              '<span class="grammar-track-pill">หมวด ' + trackNum + "</span>" +
-              "<h2>" + escapeHtml(meta.title) + "</h2>" +
-              (meta.sub ? "<p>" + escapeHtml(meta.sub) + "</p>" : "") +
+            '<div class="grammar-track-head-left">' +
+              '<span class="grammar-track-num">0' + trackNum + '</span>' +
+              '<div class="grammar-track-copy">' +
+                "<h2>" + escapeHtml(cleanTitle) + "</h2>" +
+                (meta.sub ? "<p>" + escapeHtml(meta.sub) + "</p>" : "") +
+              "</div>" +
             "</div>" +
-            '<span class="grammar-track-progress">ผ่านแล้ว ' + trackDone + " / " + list.length + "</span>" +
+            '<span class="grammar-track-progress">' + trackDone + " / " + list.length + " ด่าน</span>" +
           "</div>";
         block.appendChild(innerGrid);
         grid.appendChild(block);
@@ -9685,7 +9714,7 @@
     } else {
       grid.classList.remove("is-grouped");
       GRAMMAR_STAGES.forEach(function (st) {
-        var built = makeGrammarStageCard(st);
+        var built = makeGrammarStageCard(st, { nextUpId: nextUpId });
         if (built.isDone) doneCount += 1;
         grid.appendChild(built.card);
       });

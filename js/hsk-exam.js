@@ -228,9 +228,9 @@
       var best = bests[ex.id];
       var secNames = ex.sections.map(function (s) { return s.name.replace(/^ส่วนที่ \d+:\s*/, ""); }).join(" • ");
       html +=
-        '<article class="hsk-level-card" style="--hsk-color:' + ex.color + '">' +
+        '<article class="hsk-level-card">' +
         '<div class="hsk-level-top">' +
-        '<span class="hsk-level-badge" style="background:' + ex.color + '">' + escapeHtml(ex.badge) + '</span>' +
+        '<span class="hsk-level-badge">' + escapeHtml(ex.badge) + '</span>' +
         (best
           ? '<span class="hsk-best-pill ' + (best.passed ? 'is-pass' : 'is-try') + '">' +
             'สูงสุด ' + best.score + '/' + best.maxScore + (best.passed ? ' • ผ่านแล้ว' : '') + '</span>'

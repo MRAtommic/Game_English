@@ -30,10 +30,11 @@
       var p = raw ? JSON.parse(raw) : {};
       return {
         showReadingTh: p.showReadingTh !== false,
-        showMeaningTh: p.showMeaningTh !== false
+        showMeaningTh: p.showMeaningTh !== false,
+        micMode: p.micMode === "check" ? "check" : "both"
       };
     } catch (e) {
-      return { showReadingTh: true, showMeaningTh: true };
+      return { showReadingTh: true, showMeaningTh: true, micMode: "both" };
     }
   }
 
@@ -41,7 +42,8 @@
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify({
         showReadingTh: Boolean(showReadingTh),
-        showMeaningTh: Boolean(showMeaningTh)
+        showMeaningTh: Boolean(showMeaningTh),
+        micMode: captureMode === "check" ? "check" : "both"
       }));
     } catch (e) {}
   }
@@ -69,13 +71,13 @@
 
   // Live recording & recognition state
   var isMobileDevice = /Android|iPhone|iPad|iPod/i.test((typeof navigator !== "undefined" && navigator.userAgent) || "");
-  var captureMode = "both"; // both = record own voice (playable) + compare with script
+  var captureMode = initPrefs.micMode || "both"; // both = record own voice + compare | check = SR only (no mic conflict)
   var isRecording = false;
   var isFinalizing = false;
   var recStartMs = 0;
   var recTimerId = 0;
   var finalizeTimerId = 0;
-  var srStartDelayId = 0;
+  var mediaStartDelayId = 0;
   var mediaStream = null;
   var mediaRecorder = null;
   var audioCtx = null;
@@ -89,6 +91,16 @@
   var sessionFinalTranscript = "";
   var interimTranscript = "";
   var lastSrError = "";
+  var srHasStarted = false;
+  var srAudioActive = false;
+  var srSpeechActive = false;
+  var srResultCount = 0;
+  var firstVoiceDetectedMs = 0;
+  var autoHealedToCheckOnly = false;
+  var srStatusNote = "";
+  var mediaStartedForSession = false;
+  var sessionFinalized = false;
+  var effectiveRecLang = "en";
   var lastAnalysis = null;
   var manualStopRequested = false;
   var activeScriptRef = null;
@@ -423,6 +435,75 @@
     "let's": ["let", "us"], "gonna": ["going", "to"], "wanna": ["want", "to"]
   };
 
+  var NUMBER_WORD_MAP = {
+    "0": "zero", "1": "one", "2": "two", "3": "three", "4": "four", "5": "five",
+    "6": "six", "7": "seven", "8": "eight", "9": "nine", "10": "ten",
+    "11": "eleven", "12": "twelve", "13": "thirteen", "14": "fourteen", "15": "fifteen",
+    "16": "sixteen", "17": "seventeen", "18": "eighteen", "19": "nineteen", "20": "twenty",
+    "30": "thirty", "40": "forty", "50": "fifty", "60": "sixty", "70": "seventy",
+    "80": "eighty", "90": "ninety", "100": "hundred", "1000": "thousand",
+    "1st": "first", "2nd": "second", "3rd": "third", "4th": "fourth", "5th": "fifth",
+    "6th": "sixth", "7th": "seventh", "8th": "eighth", "9th": "ninth", "10th": "tenth"
+  };
+
+  var HOMOPHONE_GROUPS = [
+    ["to", "too", "two"],
+    ["for", "four"],
+    ["there", "their", "theyre"],
+    ["here", "hear"],
+    ["our", "hour"],
+    ["know", "no"],
+    ["right", "write"],
+    ["by", "buy", "bye"],
+    ["one", "won"],
+    ["see", "sea"],
+    ["be", "bee"],
+    ["meet", "meat"],
+    ["week", "weak"],
+    ["son", "sun"],
+    ["new", "knew"],
+    ["piece", "peace"],
+    ["break", "brake"],
+    ["weather", "whether"]
+  ];
+  var HOMOPHONE_CANON = {};
+  HOMOPHONE_GROUPS.forEach(function (grp) {
+    var canon = grp[0];
+    grp.forEach(function (w) { HOMOPHONE_CANON[w] = canon; });
+  });
+
+  var ZH_TRAD_TO_SIMP = {
+    "這": "这", "個": "个", "們": "们", "說": "说", "話": "话", "語": "语",
+    "學": "学", "習": "习", "國": "国", "時": "时", "間": "间", "會": "会",
+    "來": "来", "去": "去", "開": "开", "關": "关", "愛": "爱", "謝": "谢",
+    "請": "请", "對": "对", "錯": "错", "歡": "欢", "迎": "迎", "聽": "听",
+    "問": "问", "題": "题", "點": "点", "錢": "钱", "東": "东", "西": "西",
+    "樣": "样", "動": "动", "進": "进", "後": "后", "裡": "里", "現": "现"
+  };
+
+  function canonicalEnToken(w) {
+    var s = String(w || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (!s) return "";
+    if (NUMBER_WORD_MAP[s]) s = NUMBER_WORD_MAP[s];
+    if (HOMOPHONE_CANON[s]) s = HOMOPHONE_CANON[s];
+    return s;
+  }
+
+  function canonicalZhChar(c) {
+    var ch = String(c || "").toLowerCase();
+    return ZH_TRAD_TO_SIMP[ch] || ch;
+  }
+
+  function detectEffectiveLang(targetText, declaredLang) {
+    var str = String(targetText || "").trim();
+    if (!str) return declaredLang === "zh" ? "zh" : "en";
+    var zhCount = (str.match(/[\u4E00-\u9FFF]/g) || []).length;
+    var enWords = (str.match(/[A-Za-z]+/g) || []).length;
+    if (declaredLang === "zh" && zhCount === 0 && enWords >= 3) return "en";
+    if (declaredLang !== "zh" && zhCount >= 2 && enWords === 0) return "zh";
+    return declaredLang === "zh" ? "zh" : "en";
+  }
+
   function normalizeEnWord(w) {
     return String(w || "")
       .toLowerCase()
@@ -436,12 +517,24 @@
     if (lang === "zh") {
       var chars = str.match(/[\u4E00-\u9FFF]|[A-Za-z0-9]+/g) || [];
       return chars.map(function (c) {
-        return { display: c, norm: c.toLowerCase(), speak: c };
+        return { display: c, norm: canonicalZhChar(c), speak: c };
       });
     }
     var raw = str.split(/\s+/).filter(Boolean);
     var tokens = [];
     raw.forEach(function (r) {
+      // Split hyphenated or slashed compounds like "well-known" or "24/7" into matchable tokens
+      if (/[-\/—–]/.test(r) && !/^[-—–]+$/.test(r)) {
+        var parts = r.split(/[-\/—–]+/).filter(Boolean);
+        if (parts.length > 1) {
+          parts.forEach(function (p) {
+            var cp = normalizeEnWord(p);
+            if (!cp) return;
+            tokens.push({ display: p, norm: cp, speak: cp });
+          });
+          return;
+        }
+      }
       var clean = normalizeEnWord(r);
       if (!clean) return;
       tokens.push({ display: r, norm: clean, speak: clean });
@@ -451,15 +544,15 @@
 
   function expandNormList(tokens, lang) {
     if (lang === "zh") {
-      return tokens.map(function (t, i) { return { norm: t.norm, srcIdx: i }; });
+      return tokens.map(function (t, i) { return { norm: canonicalZhChar(t.norm), srcIdx: i }; });
     }
     var out = [];
     tokens.forEach(function (t, i) {
       var exp = CONTRACTIONS[t.norm];
       if (exp) {
-        exp.forEach(function (sub) { out.push({ norm: sub, srcIdx: i }); });
+        exp.forEach(function (sub) { out.push({ norm: canonicalEnToken(sub), srcIdx: i }); });
       } else {
-        out.push({ norm: t.norm.replace(/'/g, ""), srcIdx: i });
+        out.push({ norm: canonicalEnToken(t.norm), srcIdx: i });
       }
     });
     return out;
@@ -487,13 +580,18 @@
   function wordsCloseMatch(a, b, lang) {
     if (!a || !b) return false;
     if (a === b) return true;
-    if (lang === "zh") return false;
-    // Allow tiny ASR spelling slip on longer words (e.g. plural -s or 1 char off on 5+ char words)
-    if (a.length >= 4 && b.length >= 4 && (a + "s" === b || b + "s" === a || a + "ed" === b || b + "ed" === a)) {
-      return true;
-    }
-    if (a.length >= 5 && b.length >= 5 && Math.abs(a.length - b.length) <= 1) {
-      return levenshtein(a, b) <= 1;
+    if (lang === "zh") return canonicalZhChar(a) === canonicalZhChar(b);
+    var ca = canonicalEnToken(a);
+    var cb = canonicalEnToken(b);
+    if (ca && cb && ca === cb) return true;
+    // Allow tiny ASR spelling slip on words >= 4 chars (plural -s/-ed or Levenshtein <= 1)
+    if (ca.length >= 4 && cb.length >= 4) {
+      if (ca + "s" === cb || cb + "s" === ca || ca + "ed" === cb || cb + "ed" === ca) {
+        return true;
+      }
+      if (Math.abs(ca.length - cb.length) <= 1 && levenshtein(ca, cb) <= 1) {
+        return true;
+      }
     }
     return false;
   }
@@ -618,10 +716,29 @@
     }
   }
 
-  function stopMediaOnly() {
+  function stopMediaOnly(onStopped) {
     cleanupAudioMeter();
-    if (mediaRecorder && mediaRecorder.state !== "inactive") {
-      try { mediaRecorder.stop(); } catch (e) {}
+    var hasActiveMr = mediaRecorder && mediaRecorder.state !== "inactive";
+    if (hasActiveMr) {
+      if (typeof onStopped === "function") {
+        var prevOnStop = mediaRecorder.onstop;
+        var called = false;
+        var doneOnce = function () {
+          if (called) return;
+          called = true;
+          onStopped();
+        };
+        mediaRecorder.onstop = function (ev) {
+          if (typeof prevOnStop === "function") prevOnStop.call(this, ev);
+          doneOnce();
+        };
+        setTimeout(doneOnce, 450);
+      }
+      try { mediaRecorder.stop(); } catch (e) {
+        if (typeof onStopped === "function") onStopped();
+      }
+    } else if (typeof onStopped === "function") {
+      onStopped();
     }
     if (mediaStream) {
       try {
@@ -637,11 +754,11 @@
     isFinalizing = false;
     if (recTimerId) { clearInterval(recTimerId); recTimerId = 0; }
     if (finalizeTimerId) { clearTimeout(finalizeTimerId); finalizeTimerId = 0; }
-    if (srStartDelayId) { clearTimeout(srStartDelayId); srStartDelayId = 0; }
+    if (mediaStartDelayId) { clearTimeout(mediaStartDelayId); mediaStartDelayId = 0; }
     if (recognition) {
       var rRef = recognition;
       recognition = null;
-      try { rRef.onend = null; rRef.onerror = null; rRef.onresult = null; rRef.abort(); } catch (e) {
+      try { rRef.onend = null; rRef.onerror = null; rRef.onresult = null; rRef.onstart = null; rRef.onaudiostart = null; rRef.onspeechstart = null; rRef.abort(); } catch (e) {
         try { rRef.stop(); } catch (e2) {}
       }
     }
@@ -732,12 +849,89 @@
     }).join(" ");
   }
 
+  function mergeTranscriptParts(base, next) {
+    var a = String(base || "").replace(/\s+/g, " ").trim();
+    var b = String(next || "").replace(/\s+/g, " ").trim();
+    if (!a) return b;
+    if (!b) return a;
+    if (a === b) return a;
+    if (a.toLowerCase().endsWith(b.toLowerCase())) return a;
+    if (b.toLowerCase().startsWith(a.toLowerCase())) return b;
+    // Dedupe word overlap at the seam (up to 6 words)
+    var aw = a.split(" ");
+    var bw = b.split(" ");
+    var maxOv = Math.min(6, aw.length, bw.length);
+    for (var len = maxOv; len >= 1; len--) {
+      var tail = aw.slice(aw.length - len).join(" ").toLowerCase();
+      var head = bw.slice(0, len).join(" ").toLowerCase();
+      if (tail === head) {
+        return aw.concat(bw.slice(len)).join(" ");
+      }
+    }
+    return a + " " + b;
+  }
+
   function getCombinedTranscript() {
-    return [committedTranscript, sessionFinalTranscript, interimTranscript]
-      .filter(function (s) { return s && s.trim(); })
-      .join(" ")
-      .replace(/\s+/g, " ")
-      .trim();
+    var out = mergeTranscriptParts(committedTranscript, sessionFinalTranscript);
+    return mergeTranscriptParts(out, interimTranscript);
+  }
+
+  function pickBestAlternative(res, targetText, effLang) {
+    if (!res || !res.length) return "";
+    var bestTxt = (res[0] && res[0].transcript) ? String(res[0].transcript).trim() : "";
+    if (res.length <= 1 || !targetText) return bestTxt;
+    var bestScore = -1;
+    var targetTokens = tokenizeTarget(targetText, effLang);
+    var targetSet = {};
+    targetTokens.forEach(function (t) {
+      var k = effLang === "zh" ? canonicalZhChar(t.norm) : canonicalEnToken(t.norm);
+      if (k) targetSet[k] = true;
+    });
+    var limit = Math.min(3, res.length);
+    for (var i = 0; i < limit; i++) {
+      var cand = (res[i] && res[i].transcript) ? String(res[i].transcript).trim() : "";
+      if (!cand) continue;
+      var toks = tokenizeTarget(cand, effLang);
+      var hits = 0;
+      toks.forEach(function (t) {
+        var k = effLang === "zh" ? canonicalZhChar(t.norm) : canonicalEnToken(t.norm);
+        if (k && targetSet[k]) hits += 1;
+      });
+      if (hits > bestScore) {
+        bestScore = hits;
+        bestTxt = cand;
+      }
+    }
+    return bestTxt;
+  }
+
+  function finishSessionAfterSrEnd(script) {
+    if (sessionFinalized) return;
+    stopMediaOnly(function () {
+      finalizeAnalysisNow(script, null);
+    });
+  }
+
+  function triggerAutoHealToCheckOnly(script) {
+    if (autoHealedToCheckOnly || !isRecording || manualStopRequested) return;
+    autoHealedToCheckOnly = true;
+    srStatusNote = "ตรวจพบไมค์อุปกรณ์นี้ชนกัน — ระบบปล่อยท่ออัดไฟล์เพื่อให้จับคำพูดทำงานทันทีครับ";
+    // Release MediaRecorder lock while keeping any audioChunks recorded so far!
+    stopMediaOnly();
+    // Restart SpeechRecognition cleanly without mic hardware contention
+    if (recognition) {
+      var oldRec = recognition;
+      recognition = null;
+      try { oldRec.onend = null; oldRec.onerror = null; oldRec.onresult = null; oldRec.abort(); } catch (e) {}
+    }
+    setTimeout(function () {
+      if (!isRecording || manualStopRequested) return;
+      lastSrError = "";
+      startSpeechRecognition(effectiveRecLang, script, function () {
+        finishSessionAfterSrEnd(script);
+      });
+      updateLiveRecUI();
+    }, 160);
   }
 
   function updateLiveRecUI() {
@@ -757,27 +951,50 @@
         var rms = Math.sqrt(sum / micLevelData.length);
         var pctLvl = Math.min(100, Math.round(rms * 380));
         lvlEl.style.width = Math.max(4, pctLvl) + "%";
+        if (rms >= 0.025 && !firstVoiceDetectedMs) {
+          firstVoiceDetectedMs = Date.now();
+        }
       } catch (e) {}
+    }
+
+    // Smart Auto-Heal Mic-Conflict Watchdog (Desktop: 2.8s after voice RMS; Mobile: 4.2s of MediaRecorder chunks with 0 SR results)
+    if (isRecording && !manualStopRequested && captureMode === "both" && !autoHealedToCheckOnly && srResultCount === 0) {
+      if (lastSrError === "audio-capture" || lastSrError === "aborted") {
+        triggerAutoHealToCheckOnly(activeScriptRef);
+      } else if (firstVoiceDetectedMs > 0 && Date.now() - firstVoiceDetectedMs >= 2800) {
+        triggerAutoHealToCheckOnly(activeScriptRef);
+      } else if (isMobileDevice && audioChunks.length >= 4 && !srSpeechActive && Date.now() - recStartMs >= 4200) {
+        triggerAutoHealToCheckOnly(activeScriptRef);
+      }
     }
 
     var combined = getCombinedTranscript();
     var liveEl = $("msLiveTranscript");
     if (liveEl) {
+      var langLabel = effectiveRecLang === "zh" ? "ZH" : "EN";
       if (captureMode === "audio") {
         liveEl.textContent = "กำลังบันทึกเสียงพูดของคุณไว้ฟังย้อนหลัง...";
-      } else if (lastSrError === "audio-capture") {
-        liveEl.textContent = "ไมค์อุปกรณ์นี้ชนกันระหว่างอัดไฟล์กับถอดเสียง — กดหยุดแล้วสลับเป็นโหมด 'ตรวจบท (ไม่ชนไมค์)' ได้เลยครับ";
       } else if (lastSrError === "not-allowed" || lastSrError === "service-not-allowed") {
         liveEl.textContent = "ยังไม่ได้รับสิทธิ์ไมโครโฟน — กรุณากดอนุญาตสิทธิ์ไมค์ที่แถบที่อยู่เบราว์เซอร์ครับ";
+      } else if (lastSrError === "unsupported") {
+        liveEl.textContent = "เบราว์เซอร์นี้ไม่รองรับการถอดเสียงสด แนะนำเปิดใน Google Chrome / Safari (ยังอัดฟังเสียงตัวเองได้ปกติครับ)";
       } else if (lastSrError === "network") {
         liveEl.textContent = "บริการถอดเสียงของเบราว์เซอร์เชื่อมต่ออินเทอร์เน็ตไม่ได้ (กำลังลองใหม่อัตโนมัติ...)";
+      } else if (lastSrError === "insecure") {
+        liveEl.textContent = "เบราว์เซอร์บล็อกไมค์บน HTTP — กรุณาเปิดผ่าน HTTPS หรือ localhost ครับ";
+      } else if (combined) {
+        liveEl.textContent = (srStatusNote ? "[" + srStatusNote + "] " : "") + combined;
+      } else if (srStatusNote) {
+        liveEl.textContent = srStatusNote;
+      } else if (!srHasStarted && !srAudioActive) {
+        liveEl.textContent = "กำลังเชื่อมต่อไมค์ (" + langLabel + ")...";
       } else {
-        liveEl.textContent = combined || "กำลังฟังเสียงของคุณ... พูดตามบทได้เลยครับ";
+        liveEl.textContent = "กำลังฟัง (" + langLabel + ")... พูดตามบทได้เลยครับ";
       }
     }
     if (activeScriptRef && captureMode !== "audio") {
       var target = getActiveTargetText(activeScriptRef);
-      var liveRes = analyzeSpeech(target, combined, activeScriptRef.lang, 0);
+      var liveRes = analyzeSpeech(target, combined, effectiveRecLang, 0);
       var pctEl = $("msLiveMatchPct");
       var fillEl = $("msLiveMatchFill");
       if (pctEl) pctEl.textContent = liveRes.pct + "% (" + liveRes.matched + "/" + liveRes.total + " คำ)";
@@ -795,30 +1012,49 @@
     }
   }
 
-  function startSpeechRecognition(lang, onFinalStopDone) {
+  function startSpeechRecognition(lang, scriptObj, onFinalStopDone) {
+    if (typeof window !== "undefined" && window.isSecureContext === false) {
+      lastSrError = "insecure";
+      return false;
+    }
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
       lastSrError = "unsupported";
       return false;
     }
+    var targetText = scriptObj ? getActiveTargetText(scriptObj) : "";
     try {
       var rec = new SR();
       rec.lang = lang === "zh" ? "zh-CN" : "en-US";
       // Android Chrome handles continuous=false + clean restart MUCH more reliably than continuous=true
       rec.continuous = !isMobileDevice;
       rec.interimResults = true;
-      rec.maxAlternatives = 2;
+      rec.maxAlternatives = 3;
 
       sessionFinalTranscript = "";
       interimTranscript = "";
 
+      rec.onstart = function () {
+        srHasStarted = true;
+        // Start MediaRecorder AFTER SR acquires user activation & opens (only in simultaneous mode)
+        if (captureMode === "both" && !autoHealedToCheckOnly && !mediaStartedForSession && isRecording && !manualStopRequested) {
+          mediaStartedForSession = true;
+          if (mediaStartDelayId) { clearTimeout(mediaStartDelayId); mediaStartDelayId = 0; }
+          startMediaCapture(scriptObj, null);
+        }
+        updateLiveRecUI();
+      };
+      rec.onaudiostart = function () { srAudioActive = true; };
+      rec.onspeechstart = function () { srSpeechActive = true; };
+
       rec.onresult = function (e) {
         lastSrError = "";
+        srResultCount += 1;
         var finals = [];
         var interims = [];
         for (var i = 0; i < e.results.length; i++) {
           var res = e.results[i];
-          var txt = (res[0] && res[0].transcript) ? res[0].transcript.trim() : "";
+          var txt = pickBestAlternative(res, targetText, lang);
           if (!txt) continue;
           if (res.isFinal) finals.push(txt);
           else interims.push(txt);
@@ -832,14 +1068,18 @@
         var code = (e && e.error) ? String(e.error) : "error";
         if (code === "no-speech") return;
         lastSrError = code;
+        if (captureMode === "both" && !autoHealedToCheckOnly && (code === "audio-capture" || code === "aborted")) {
+          triggerAutoHealToCheckOnly(scriptObj);
+          return;
+        }
         updateLiveRecUI();
       };
 
       rec.onend = function () {
-        // Commit anything heard in this session before deciding whether to restart or finish
-        var piece = (sessionFinalTranscript || interimTranscript || "").trim();
-        if (piece) {
-          committedTranscript = (committedTranscript ? (committedTranscript + " ") : "") + piece;
+        // Commit BOTH final AND interim transcripts without dropping trailing words!
+        var sessionCombined = mergeTranscriptParts(sessionFinalTranscript, interimTranscript);
+        if (sessionCombined) {
+          committedTranscript = mergeTranscriptParts(committedTranscript, sessionCombined);
           sessionFinalTranscript = "";
           interimTranscript = "";
         }
@@ -858,7 +1098,7 @@
           try {
             rec.start();
           } catch (e) {
-            // Brief retry if browser needs 150ms to release previous recognition turn
+            // Brief retry if browser needs 180ms to release previous recognition turn
             setTimeout(function () {
               if (isRecording && !manualStopRequested && recognition === rec) {
                 try { rec.start(); } catch (e2) {}
@@ -882,25 +1122,32 @@
       if (typeof afterStartedCb === "function") afterStartedCb(false);
       return;
     }
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-      if (!isRecording) {
+    var audioConstraints = {
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true
+    };
+    navigator.mediaDevices.getUserMedia({ audio: audioConstraints }).then(function (stream) {
+      if (!isRecording || (autoHealedToCheckOnly && captureMode !== "audio")) {
         stream.getTracks().forEach(function (t) { t.stop(); });
         return;
       }
       mediaStream = stream;
 
-      // Attach live mic level analyser so user sees mic volume bar immediately
-      try {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) {
-          audioCtx = new AC();
-          var src = audioCtx.createMediaStreamSource(stream);
-          micAnalyser = audioCtx.createAnalyser();
-          micAnalyser.fftSize = 256;
-          micLevelData = new Uint8Array(micAnalyser.fftSize);
-          src.connect(micAnalyser);
-        }
-      } catch (e) {}
+      // Attach live mic level analyser safely (avoid extra AudioContext pressure on mobile)
+      if (!isMobileDevice) {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            audioCtx = new AC();
+            var src = audioCtx.createMediaStreamSource(stream);
+            micAnalyser = audioCtx.createAnalyser();
+            micAnalyser.fftSize = 256;
+            micLevelData = new Uint8Array(micAnalyser.fftSize);
+            src.connect(micAnalyser);
+          }
+        } catch (e) {}
+      }
 
       var mimeType = "";
       if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
@@ -938,7 +1185,7 @@
     }).catch(function () {
       if ($("msMicWarn")) {
         $("msMicWarn").hidden = false;
-        $("msMicWarn").textContent = "ไม่สามารถเข้าถึงไมโครโฟนได้ — กรุณาอนุญาตสิทธิ์ไมค์ในเบราว์เซอร์แล้วลองใหม่ครับ";
+        $("msMicWarn").textContent = "ไม่สามารถอัดไฟล์เสียงได้ — แต่ระบบตรวจคำพูดยังคงทำงานต่อได้ครับ (ตรวจสอบสิทธิ์ไมค์ในเบราว์เซอร์)";
       }
       if (typeof afterStartedCb === "function") afterStartedCb(false);
     });
@@ -954,34 +1201,49 @@
     sessionFinalTranscript = "";
     interimTranscript = "";
     lastSrError = "";
+    srHasStarted = false;
+    srAudioActive = false;
+    srSpeechActive = false;
+    srResultCount = 0;
+    firstVoiceDetectedMs = 0;
+    autoHealedToCheckOnly = false;
+    srStatusNote = "";
+    mediaStartedForSession = false;
+    sessionFinalized = false;
     audioChunks = [];
     manualStopRequested = false;
     isFinalizing = false;
+    activeScriptRef = script;
+    effectiveRecLang = detectEffectiveLang(getActiveTargetText(script), script.lang);
 
     isRecording = true;
     recStartMs = Date.now();
     renderPractice(script);
 
-    function beginSR() {
-      if (!isRecording || manualStopRequested) return;
-      var ok = startSpeechRecognition(script.lang, function () {
-        finalizeAnalysisNow(script, null);
-      });
-      if (!ok) updateLiveRecUI();
-    }
-
-    if (captureMode === "check") {
-      // Pure SpeechRecognition — ZERO mic hardware conflict on Android, iOS & Bluetooth!
-      beginSR();
-    } else if (captureMode === "audio") {
-      // Pure MediaRecorder — records playable voice clip on every browser!
+    if (captureMode === "audio") {
       startMediaCapture(script, null);
     } else {
-      // Simultaneous mode: start MediaRecorder FIRST, then SpeechRecognition 140ms later
-      // so getUserMedia never steals the mic mid-recognition!
-      startMediaCapture(script, function () {
-        srStartDelayId = setTimeout(beginSR, 140);
+      // CRITICAL: Start SpeechRecognition SYNCHRONOUSLY inside click handler BEFORE getUserMedia!
+      // Preserves user gesture on iOS Safari / Mobile Chrome and avoids locking hardware mic first.
+      var ok = startSpeechRecognition(effectiveRecLang, script, function () {
+        finishSessionAfterSrEnd(script);
       });
+      if (!ok) {
+        updateLiveRecUI();
+        // If SR failed/unsupported in "both" mode, still record playable audio clip
+        if (captureMode === "both" && !mediaStartedForSession) {
+          mediaStartedForSession = true;
+          startMediaCapture(script, null);
+        }
+      } else if (captureMode === "both") {
+        // Fallback: if rec.onstart hasn't fired within 180ms, start MediaRecorder anyway
+        mediaStartDelayId = setTimeout(function () {
+          if (isRecording && !manualStopRequested && !autoHealedToCheckOnly && !mediaStartedForSession) {
+            mediaStartedForSession = true;
+            startMediaCapture(script, null);
+          }
+        }, 180);
+      }
     }
 
     recTimerId = setInterval(updateLiveRecUI, 180);
@@ -992,13 +1254,17 @@
     manualStopRequested = true;
     isRecording = false;
     if (recTimerId) { clearInterval(recTimerId); recTimerId = 0; }
-    if (srStartDelayId) { clearTimeout(srStartDelayId); srStartDelayId = 0; }
+    if (mediaStartDelayId) { clearTimeout(mediaStartDelayId); mediaStartDelayId = 0; }
 
-    // Stop MediaRecorder cleanly so audio blob finalizes immediately
-    stopMediaOnly();
+    var finishWithMediaFlush = function () {
+      // Stop MediaRecorder AFTER SpeechRecognition finishes flushing, and wait for Blob URL before re-render!
+      stopMediaOnly(function () {
+        finalizeAnalysisNow(script, null);
+      });
+    };
 
-    // If SpeechRecognition is active, call rec.stop() gracefully and wait up to 950ms
-    // so Google Speech API flushes the final spoken words BEFORE we score!
+    // If SpeechRecognition is active, call rec.stop() FIRST while mic is still open,
+    // waiting up to 1800ms so trailing words flush completely before scoring!
     if (recognition && captureMode !== "audio") {
       isFinalizing = true;
       var stopBtn = $("btnMsStopRec");
@@ -1010,18 +1276,23 @@
       try {
         rRef.stop();
       } catch (e) {
-        finalizeAnalysisNow(script, null);
+        finishWithMediaFlush();
         return;
       }
       finalizeTimerId = setTimeout(function () {
-        if (isFinalizing) finalizeAnalysisNow(script, null);
-      }, 950);
+        if (isFinalizing) {
+          isFinalizing = false;
+          finishWithMediaFlush();
+        }
+      }, 1800);
     } else {
-      finalizeAnalysisNow(script, null);
+      finishWithMediaFlush();
     }
   }
 
   function finalizeAnalysisNow(script, manualTypedText) {
+    if (manualTypedText == null && sessionFinalized) return;
+    if (manualTypedText == null) sessionFinalized = true;
     if (finalizeTimerId) { clearTimeout(finalizeTimerId); finalizeTimerId = 0; }
     var isManual = manualTypedText != null;
     var elapsedSec = isManual ? 0 : (recStartMs ? Math.max(1, (Date.now() - recStartMs) / 1000) : 1);
@@ -1036,9 +1307,11 @@
     }
 
     var target = getActiveTargetText(script);
-    var res = analyzeSpeech(target, spoken, script.lang, elapsedSec);
+    var scoreLang = isManual ? detectEffectiveLang(target, script.lang) : (effectiveRecLang || script.lang);
+    var res = analyzeSpeech(target, spoken, scoreLang, elapsedSec);
     res.srError = lastSrError;
     res.captureMode = captureMode;
+    res.autoHealed = autoHealedToCheckOnly;
     lastAnalysis = res;
 
     // Save best score for this script/line strictly inside this user's account storage!
@@ -1686,7 +1959,7 @@
             '<strong>' + (captureMode === "audio" ? "กำลังอัดเสียงของคุณ..." : "กำลังฟัง &amp; ตรวจเทียบกับบทแบบสด...") + '</strong>' +
             '<span class="ms-rec-timer" id="msRecTimer">00:00</span>' +
           '</div>' +
-          (captureMode !== "check"
+          (captureMode !== "check" && !isMobileDevice
             ? '<div class="ms-mic-meter-row"><span>ระดับเสียงไมค์</span><div class="ms-mic-meter-track"><div class="ms-mic-meter-fill" id="msMicLevelFill" style="width:6%"></div></div></div>'
             : '') +
           (captureMode !== "audio"
@@ -1764,7 +2037,9 @@
       } else if (lastAnalysis && !lastAnalysis.spoken) {
         var errCode = lastAnalysis.srError || "";
         var reasonTxt = "ลองพูดใกล้ไมค์ให้ชัดขึ้น และเว้นสัก 1 วินาทีหลังพูดจบก่อนกดหยุดครับ";
-        if (errCode === "audio-capture" || (lastAnalysis.captureMode === "both" && lastRecordingUrl)) {
+        if (errCode === "insecure") {
+          reasonTxt = "เบราว์เซอร์บล็อกการใช้ไมค์บน HTTP — กรุณาเปิดเว็บผ่าน HTTPS หรือ localhost ครับ";
+        } else if (errCode === "audio-capture" || (lastAnalysis.captureMode === "both" && lastRecordingUrl)) {
           reasonTxt = "ไมโครโฟนอุปกรณ์นี้ไม่สามารถอัดไฟล์เสียงพร้อมถอดคำพูดในเวลาเดียวกันได้ — กดปุ่มด้านล่างเพื่อสลับเป็นโหมด 'ตรวจบท (ไม่ชนไมค์)' แล้วลองพูดใหม่ได้เลยครับ!";
         } else if (errCode === "not-allowed" || errCode === "service-not-allowed") {
           reasonTxt = "เบราว์เซอร์ยังไม่ได้รับอนุญาตให้ใช้ไมโครโฟน กรุณากดอนุญาตสิทธิ์ไมค์แล้วลองใหม่ครับ";
@@ -1808,6 +2083,13 @@
               '<button type="button" class="seg-btn ' + (memoryMode === "full" ? "is-active" : "") + '" data-ms-mmode="full">แสดง</button>' +
               '<button type="button" class="seg-btn ' + (memoryMode === "hint" ? "is-active" : "") + '" data-ms-mmode="hint">ใบ้คำ</button>' +
               '<button type="button" class="seg-btn ' + (memoryMode === "blind" ? "is-active" : "") + '" data-ms-mmode="blind">ซ่อน</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="ms-opt-row">' +
+            '<span>โหมดไมค์</span>' +
+            '<div class="segmented-control ms-seg-compact" role="group">' +
+              '<button type="button" class="seg-btn ' + (captureMode !== "check" ? "is-active" : "") + '" data-ms-cmode="both">อัด + ตรวจ</button>' +
+              '<button type="button" class="seg-btn ' + (captureMode === "check" ? "is-active" : "") + '" data-ms-cmode="check">ตรวจอย่างเดียว</button>' +
             '</div>' +
           '</div>' +
           '<div class="ms-opt-switches">' +
@@ -1937,19 +2219,20 @@
     root.querySelectorAll("[data-ms-cmode]").forEach(function (btn) {
       btn.onclick = function () {
         if (isRecording) stopRecordingOnly();
-        captureMode = btn.getAttribute("data-ms-cmode") || "both";
+        captureMode = btn.getAttribute("data-ms-cmode") === "check" ? "check" : "both";
+        saveDisplayPrefs();
         renderPractice(script);
       };
     });
 
     if ($("btnMsRetryCheckOnly")) $("btnMsRetryCheckOnly").onclick = function () {
       captureMode = "check";
+      saveDisplayPrefs();
       lastAnalysis = null;
       startRecordingSession(script);
     };
 
     if ($("btnMsStartRec")) $("btnMsStartRec").onclick = function () {
-      captureMode = "both";
       startRecordingSession(script);
     };
     if ($("btnMsStopRec")) $("btnMsStopRec").onclick = function () { finishRecordingAndAnalyze(script, null); };
@@ -2359,6 +2642,8 @@
     // Expose pure helpers for automated QA testing
     _analyzeSpeech: analyzeSpeech,
     _splitRawTextToLines: splitRawTextToLines,
-    _autoGenerateThaiReading: autoGenerateThaiReading
+    _autoGenerateThaiReading: autoGenerateThaiReading,
+    _detectEffectiveLang: detectEffectiveLang,
+    _mergeTranscriptParts: mergeTranscriptParts
   };
 })();

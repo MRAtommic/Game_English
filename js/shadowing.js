@@ -502,7 +502,7 @@
                 '<h2>' + escapeHtml(p.titleEn) + "</h2>" +
                 '<p class="studio-card-th">' + escapeHtml(p.titleTh) + "</p>" +
                 '<p class="studio-card-desc muted">' + escapeHtml(p.subtitle) + "</p>" +
-                '<button type="button" class="btn btn-primary btn-sm studio-card-btn" data-open-sh="' + escapeHtml(p.id) + '">' +
+                '<button type="button" class="btn btn-soft btn-sm studio-card-btn" data-open-sh="' + escapeHtml(p.id) + '">' +
                   (isDone ? "ฝึก Shadowing อีกรอบ" : "เข้าสตูดิโอฝึกพูด") +
                 "</button>" +
               "</article>"

@@ -503,7 +503,7 @@
                 '<p class="studio-card-th">' + escapeHtml(sc.titleTh) + "</p>" +
                 '<p class="studio-card-desc muted">' + escapeHtml(sc.settingTh) + "</p>" +
                 '<div class="studio-card-partner">คู่สนทนา: <strong>' + escapeHtml(sc.partnerName) + "</strong> (" + escapeHtml(sc.partnerRole) + ")</div>" +
-                '<button type="button" class="btn btn-primary btn-sm studio-card-btn" data-open-rp="' + escapeHtml(sc.id) + '">' +
+                '<button type="button" class="btn btn-soft btn-sm studio-card-btn" data-open-rp="' + escapeHtml(sc.id) + '">' +
                   (isDone ? "ซ้อมโต้ตอบอีกรอบ" : "เริ่มคุยสถานการณ์นี้") +
                 "</button>" +
               "</article>"
