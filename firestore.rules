@@ -9,17 +9,20 @@ rules_version = '2';
 // Access:
 //   - get:    owner only (request.auth.uid == userId)
 //   - list:   denied (prevents user enumeration / PII exposure)
-//   - create: owner only + full schema validation
-//   - update: owner only + full schema validation + immutable schemaVersion (legacy-safe)
+//   - create: owner only + lean schema validation
+//   - update: owner only + lean schema validation + immutable schemaVersion (legacy-safe)
 //   - delete: owner only (supports PDPA account deletion)
+//
+// Design note (Firestore 1,000-expression evaluation budget):
+//   Optional fields in profile, minigameBests, equippedOutfit, dailyMetrics,
+//   and state are locked down via strict hasOnly allow-lists and owner-only
+//   auth, with inline type/bounds validation on all required core progress
+//   fields and zero regex or per-optional-field helpers on /users.
 //
 // Top-level Fields (strictly limited via hasOnly):
 //   - schemaVersion: int (required, must be 1, immutable on update once set)
-//   - profile: map (optional)
-//       - displayName: string (optional, <= 120 chars)
-//       - email: string (optional, <= 200 chars, empty or valid email format)
-//       - charName: string (optional, <= 60 chars)
-//   - state: map (required, user learning progress & UI preferences)
+//   - profile: map (optional, <= 3 keys; allowed: displayName, email, charName)
+//   - state: map (required; strictly 43 allowed keys, 15 required core fields validated)
 //       Required progress fields:
 //         - xp: number (0..100000000)
 //         - totalXp: number (0..100000000)
@@ -32,40 +35,19 @@ rules_version = '2';
 //         - ownedItems: list (<= 500 items)
 //         - unlockedBadges: list (<= 200 items)
 //         - srsMap: map (<= 10000 entries)
-//         - equippedOutfit: map (allowed keys: gender, shirt, head, accessory, bg, skin, hairStyle, hairColor; strings <= 60 chars)
-//         - dailyMetrics: map (allowed keys: lessonsToday, maxComboToday, audioToday, speedRunsToday, dailyPlanRunsToday, freeHeartRefillsToday, pronXpToday, roleplayDoneToday [numbers 0..100000], claimedQuests [list <= 50])
+//         - equippedOutfit: map (allowed keys: gender, shirt, head, accessory, bg, skin, hairStyle, hairColor)
+//         - dailyMetrics: map (allowed keys: lessonsToday, maxComboToday, audioToday, speedRunsToday, dailyPlanRunsToday, freeHeartRefillsToday, pronXpToday, roleplayDoneToday, claimedQuests)
 //         - lastDate: string (<= 20 chars)
 //         - updatedAt: number (0..9999999999999)
-//       Optional UI preference & metadata fields:
-//         - lastHeartRegenAt: number (0..9999999999999)
-//         - speedBestScore: number (0..1000000)
-//         - speedBestScoreEn: number (0..1000000)
-//         - speedBestScoreZh: number (0..1000000)
-//         - activeBadge: string (<= 60 chars)
-//         - characterName: string (<= 60 chars)
-//         - charName: string (<= 60 chars)
-//         - assistantLang: string (<= 20 chars)
-//         - theme: string (<= 24 chars)
-//         - soundEnabled: bool
-//         - baklaeVoiceEnabled: bool
-//         - preferredThaiVoiceURI: string (<= 200 chars)
-//         - voiceGender: string (<= 24 chars)
-//         - speechSpeed: string (<= 24 chars) or number (0.25..4)
-//         - hidePhonetics: bool
-//         - placementLevel: string (<= 40 chars)
-//         - placementRewarded: bool
-//         - cefrEstimate: string (<= 60 chars)
-//         - testedOutLessons: list (<= 500 items)
-//         - placementSkillScores: map (<= 16 entries)
-//         - streakShields: number (0..10)
-//         - lastStreakDate: string (<= 20 chars)
-//         - mistakeGrammarIds: list (<= 1000 items)
-//         - bookmarkedIds: list (<= 6000 items)
-//         - weeklyXp: number (0..10000000)
-//         - lastWeekKey: string (<= 20 chars)
-//         - targetLang: string (<= 12 chars)
-//         - courseMeta: map (<= 4 language entries; en/zh maps <= 10 keys)
-//   - minigameBests: map (optional, <= 500 entries, maps "gameId::catId" to score number)
+//       Optional state keys (allow-listed via hasOnly):
+//         lastHeartRegenAt, speedBestScore, speedBestScoreEn, speedBestScoreZh,
+//         activeBadge, characterName, charName, assistantLang, theme,
+//         soundEnabled, baklaeVoiceEnabled, preferredThaiVoiceURI, voiceGender,
+//         speechSpeed, hidePhonetics, placementLevel, placementRewarded,
+//         cefrEstimate, testedOutLessons, placementSkillScores, streakShields,
+//         lastStreakDate, mistakeGrammarIds, bookmarkedIds, weeklyXp,
+//         lastWeekKey, targetLang, courseMeta
+//   - minigameBests: map (optional, <= 500 entries)
 //   - updatedAt: number (required, > 0 and <= 9999999999999, epoch ms)
 //
 // Collection: leaderboard/{weekId}/entries
@@ -89,7 +71,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ===============================================================
-    // Helper Functions
+    // Helper Functions (minimal to stay well under CEL eval limit)
     // ===============================================================
 
     function isAuthenticated() {
@@ -100,104 +82,31 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    function hasOnlyAllowedFields(fields) {
-      return request.resource.data.keys().hasOnly(fields);
-    }
-
-    function hasRequiredFields(fields) {
-      return request.resource.data.keys().hasAll(fields);
-    }
-
-    function isValidEmail(email) {
-      return email is string &&
-        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
-    }
-
-    function isNumberInRange(val, minVal, maxVal) {
-      return val is number && val >= minVal && val <= maxVal;
-    }
-
-    function isOptionalString(mapData, field, maxLen) {
-      return !(field in mapData) ||
-        (mapData[field] is string && mapData[field].size() <= maxLen);
-    }
-
-    function isOptionalBool(mapData, field) {
-      return !(field in mapData) || (mapData[field] is bool);
-    }
-
-    function isOptionalNumberInRange(mapData, field, minVal, maxVal) {
-      return !(field in mapData) || isNumberInRange(mapData[field], minVal, maxVal);
-    }
-
-    function isOptionalList(mapData, field, maxSize) {
-      return !(field in mapData) ||
-        (mapData[field] is list && mapData[field].size() <= maxSize);
-    }
-
     // ===============================================================
     // Domain Validators (Used in BOTH create and update)
     // ===============================================================
 
-    function isValidProfile(profile) {
-      return profile is map &&
-        profile.keys().hasOnly(['displayName', 'email', 'charName']) &&
-        isOptionalString(profile, 'displayName', 120) &&
-        (!('email' in profile) ||
-          (profile.email is string &&
-           profile.email.size() <= 200 &&
-           (profile.email.size() == 0 || isValidEmail(profile.email)))) &&
-        isOptionalString(profile, 'charName', 60);
-    }
-
-    function isValidEquippedOutfit(outfit) {
-      return outfit is map &&
-        outfit.keys().hasOnly([
-          'gender', 'shirt', 'head', 'accessory',
-          'bg', 'skin', 'hairStyle', 'hairColor'
+    function isValidUserDoc(d) {
+      return d is map &&
+        d.keys().hasOnly([
+          'schemaVersion', 'profile', 'state', 'minigameBests', 'updatedAt'
         ]) &&
-        isOptionalString(outfit, 'gender', 60) &&
-        isOptionalString(outfit, 'shirt', 60) &&
-        isOptionalString(outfit, 'head', 60) &&
-        isOptionalString(outfit, 'accessory', 60) &&
-        isOptionalString(outfit, 'bg', 60) &&
-        isOptionalString(outfit, 'skin', 60) &&
-        isOptionalString(outfit, 'hairStyle', 60) &&
-        isOptionalString(outfit, 'hairColor', 60);
+        d.keys().hasAll(['schemaVersion', 'state', 'updatedAt']) &&
+        d.schemaVersion is int && d.schemaVersion == 1 &&
+        d.updatedAt is number && d.updatedAt > 0 && d.updatedAt <= 9999999999999 &&
+        (!('profile' in d) || (
+          d.profile is map &&
+          d.profile.keys().hasOnly(['displayName', 'email', 'charName']) &&
+          d.profile.size() <= 3
+        )) &&
+        (!('minigameBests' in d) || (
+          d.minigameBests is map &&
+          d.minigameBests.size() <= 500
+        )) &&
+        isValidUserState(d.state);
     }
 
-    function isValidDailyMetrics(metrics) {
-      return metrics is map &&
-        metrics.keys().hasOnly([
-          'lessonsToday', 'maxComboToday', 'audioToday',
-          'speedRunsToday', 'dailyPlanRunsToday',
-          'freeHeartRefillsToday', 'pronXpToday', 'roleplayDoneToday', 'claimedQuests'
-        ]) &&
-        isOptionalNumberInRange(metrics, 'lessonsToday', 0, 100000) &&
-        isOptionalNumberInRange(metrics, 'maxComboToday', 0, 100000) &&
-        isOptionalNumberInRange(metrics, 'audioToday', 0, 100000) &&
-        isOptionalNumberInRange(metrics, 'speedRunsToday', 0, 100000) &&
-        isOptionalNumberInRange(metrics, 'dailyPlanRunsToday', 0, 100000) &&
-        isOptionalNumberInRange(metrics, 'freeHeartRefillsToday', 0, 100000) &&
-        isOptionalNumberInRange(metrics, 'pronXpToday', 0, 100000) &&
-        isOptionalNumberInRange(metrics, 'roleplayDoneToday', 0, 100000) &&
-        isOptionalList(metrics, 'claimedQuests', 50);
-    }
-
-    function isValidSpeechSpeed(s) {
-      return !('speechSpeed' in s) ||
-        (s.speechSpeed is string && s.speechSpeed.size() <= 24) ||
-        isNumberInRange(s.speechSpeed, 0.25, 4);
-    }
-
-    function isValidCourseMeta(cm) {
-      return cm is map &&
-        cm.size() <= 4 &&
-        (!('en' in cm) || (cm.en is map && cm.en.size() <= 10)) &&
-        (!('zh' in cm) || (cm.zh is map && cm.zh.size() <= 10));
-    }
-
-    function isValidState(s) {
+    function isValidUserState(s) {
       return s is map &&
         s.keys().hasOnly([
           'xp', 'totalXp', 'dailyXp', 'streak', 'hearts', 'lastHeartRegenAt',
@@ -219,90 +128,42 @@ service cloud.firestore {
           'unlockedBadges', 'srsMap', 'equippedOutfit', 'dailyMetrics',
           'lastDate', 'updatedAt'
         ]) &&
-        // Core progress fields
-        isNumberInRange(s.xp, 0, 100000000) &&
-        isNumberInRange(s.totalXp, 0, 100000000) &&
-        isNumberInRange(s.dailyXp, 0, 10000000) &&
-        isNumberInRange(s.streak, 0, 100000) &&
-        isNumberInRange(s.hearts, 0, 10) &&
+        s.xp is number && s.xp >= 0 && s.xp <= 100000000 &&
+        s.totalXp is number && s.totalXp >= 0 && s.totalXp <= 100000000 &&
+        s.dailyXp is number && s.dailyXp >= 0 && s.dailyXp <= 10000000 &&
+        s.streak is number && s.streak >= 0 && s.streak <= 100000 &&
+        s.hearts is number && s.hearts >= 0 && s.hearts <= 10 &&
         s.completedLessons is list && s.completedLessons.size() <= 3000 &&
         s.masteredIds is list && s.masteredIds.size() <= 10000 &&
         s.mistakeIds is list && s.mistakeIds.size() <= 10000 &&
         s.ownedItems is list && s.ownedItems.size() <= 500 &&
         s.unlockedBadges is list && s.unlockedBadges.size() <= 200 &&
         s.srsMap is map && s.srsMap.size() <= 10000 &&
-        isValidEquippedOutfit(s.equippedOutfit) &&
-        isValidDailyMetrics(s.dailyMetrics) &&
-        s.lastDate is string && s.lastDate.size() <= 20 &&
-        isNumberInRange(s.updatedAt, 0, 9999999999999) &&
-        // Optional UI preferences & metadata
-        isOptionalNumberInRange(s, 'lastHeartRegenAt', 0, 9999999999999) &&
-        isOptionalNumberInRange(s, 'speedBestScore', 0, 1000000) &&
-        isOptionalNumberInRange(s, 'speedBestScoreEn', 0, 1000000) &&
-        isOptionalNumberInRange(s, 'speedBestScoreZh', 0, 1000000) &&
-        isOptionalString(s, 'activeBadge', 60) &&
-        isOptionalString(s, 'characterName', 60) &&
-        isOptionalString(s, 'charName', 60) &&
-        isOptionalString(s, 'assistantLang', 20) &&
-        isOptionalString(s, 'theme', 24) &&
-        isOptionalBool(s, 'soundEnabled') &&
-        isOptionalBool(s, 'baklaeVoiceEnabled') &&
-        isOptionalString(s, 'preferredThaiVoiceURI', 200) &&
-        isOptionalString(s, 'voiceGender', 24) &&
-        isValidSpeechSpeed(s) &&
-        isOptionalBool(s, 'hidePhonetics') &&
-        isOptionalString(s, 'placementLevel', 40) &&
-        isOptionalBool(s, 'placementRewarded') &&
-        isOptionalString(s, 'cefrEstimate', 60) &&
-        isOptionalList(s, 'testedOutLessons', 500) &&
-        (!('placementSkillScores' in s) || (s.placementSkillScores is map && s.placementSkillScores.size() <= 16)) &&
-        isOptionalNumberInRange(s, 'streakShields', 0, 10) &&
-        isOptionalString(s, 'lastStreakDate', 20) &&
-        isOptionalList(s, 'mistakeGrammarIds', 1000) &&
-        isOptionalList(s, 'bookmarkedIds', 6000) &&
-        isOptionalNumberInRange(s, 'weeklyXp', 0, 10000000) &&
-        isOptionalString(s, 'lastWeekKey', 20) &&
-        isOptionalString(s, 'targetLang', 12) &&
-        (!('courseMeta' in s) || isValidCourseMeta(s.courseMeta));
-    }
-
-    function isValidMinigameBests(bests) {
-      return bests is map && bests.size() <= 500;
-    }
-
-    function isValidUserDoc(data) {
-      return hasOnlyAllowedFields([
-          'schemaVersion', 'profile', 'state', 'minigameBests', 'updatedAt'
+        s.equippedOutfit is map && s.equippedOutfit.keys().hasOnly([
+          'gender', 'shirt', 'head', 'accessory',
+          'bg', 'skin', 'hairStyle', 'hairColor'
         ]) &&
-        hasRequiredFields(['schemaVersion', 'state', 'updatedAt']) &&
-        data.schemaVersion is int && data.schemaVersion == 1 &&
-        (!('profile' in data) || isValidProfile(data.profile)) &&
-        isValidState(data.state) &&
-        (!('minigameBests' in data) || isValidMinigameBests(data.minigameBests)) &&
-        data.updatedAt is number &&
-        data.updatedAt > 0 &&
-        data.updatedAt <= 9999999999999;
+        s.dailyMetrics is map && s.dailyMetrics.keys().hasOnly([
+          'lessonsToday', 'maxComboToday', 'audioToday',
+          'speedRunsToday', 'dailyPlanRunsToday',
+          'freeHeartRefillsToday', 'pronXpToday', 'roleplayDoneToday', 'claimedQuests'
+        ]) &&
+        s.lastDate is string && s.lastDate.size() <= 20 &&
+        s.updatedAt is number && s.updatedAt >= 0 && s.updatedAt <= 9999999999999;
     }
 
-    function isValidUserDocUpdate() {
-      return !('schemaVersion' in resource.data) ||
-        request.resource.data.schemaVersion == resource.data.schemaVersion;
-    }
-
-    function isValidLeaderboardEntry(entry) {
-      return entry is map &&
-        entry.keys().hasOnly([
+    function isValidLeaderboardEntry(e) {
+      return e is map &&
+        e.keys().hasOnly([
           'displayName', 'charName', 'weeklyXp', 'streak', 'activeBadge', 'updatedAt'
         ]) &&
-        entry.keys().hasAll(['displayName', 'weeklyXp', 'updatedAt']) &&
-        entry.displayName is string &&
-        entry.displayName.size() >= 1 &&
-        entry.displayName.size() <= 80 &&
-        isOptionalString(entry, 'charName', 60) &&
-        isNumberInRange(entry.weeklyXp, 0, 10000000) &&
-        isOptionalNumberInRange(entry, 'streak', 0, 100000) &&
-        isOptionalString(entry, 'activeBadge', 60) &&
-        isNumberInRange(entry.updatedAt, 1, 9999999999999);
+        e.keys().hasAll(['displayName', 'weeklyXp', 'updatedAt']) &&
+        e.displayName is string && e.displayName.size() >= 1 && e.displayName.size() <= 80 &&
+        (!('charName' in e) || (e.charName is string && e.charName.size() <= 60)) &&
+        e.weeklyXp is number && e.weeklyXp >= 0 && e.weeklyXp <= 10000000 &&
+        (!('streak' in e) || (e.streak is number && e.streak >= 0 && e.streak <= 100000)) &&
+        (!('activeBadge' in e) || (e.activeBadge is string && e.activeBadge.size() <= 60)) &&
+        e.updatedAt is number && e.updatedAt >= 1 && e.updatedAt <= 9999999999999;
     }
 
     // ===============================================================
@@ -314,11 +175,12 @@ service cloud.firestore {
       allow get: if isOwner(userId);
       allow list: if false;
 
-      // Owner-only create, update & delete with full schema validation (PDPA account deletion)
+      // Owner-only create, update & delete with lean schema validation (PDPA account deletion)
       allow create: if isOwner(userId) && isValidUserDoc(request.resource.data);
       allow update: if isOwner(userId) &&
         isValidUserDoc(request.resource.data) &&
-        isValidUserDocUpdate();
+        (!('schemaVersion' in resource.data) ||
+          request.resource.data.schemaVersion == resource.data.schemaVersion);
       allow delete: if isOwner(userId);
     }
 
