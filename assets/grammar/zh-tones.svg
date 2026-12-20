@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <rect width="240" height="240" fill="#F3F1EA"/>
+  <ellipse cx="120" cy="192" rx="76" ry="10" fill="#E6E2D6"/>
+  <!-- 4 Chinese Tone Pitch Curves (1: High Flat, 2: Rising, 3: Dipping, 4: Falling) -->
+  <!-- Top-left: Tone 1 (flat high) -->
+  <rect x="34" y="42" width="78" height="66" rx="16" fill="#0F766E"/>
+  <path d="M52 68 H94" stroke="#99F6E4" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="94" cy="68" r="5" fill="#F59E0B"/>
+  <!-- Top-right: Tone 2 (rising) -->
+  <rect x="128" y="42" width="78" height="66" rx="16" fill="#99F6E4"/>
+  <path d="M146 88 L188 60" stroke="#0F766E" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="188" cy="60" r="5" fill="#1E293B"/>
+  <!-- Bottom-left: Tone 3 (dipping V) -->
+  <rect x="34" y="122" width="78" height="66" rx="16" fill="#F59E0B"/>
+  <path d="M50 148 L73 170 L96 144" fill="none" stroke="#1E293B" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Bottom-right: Tone 4 (falling) -->
+  <rect x="128" y="122" width="78" height="66" rx="16" fill="#1E293B"/>
+  <path d="M146 140 L188 170" stroke="#F59E0B" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="188" cy="170" r="5" fill="#99F6E4"/>
+</svg>

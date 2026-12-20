@@ -9639,6 +9639,18 @@
     5: { title: "หมวด 5: พูดใช้งานจริงทุกวัน (ขอร้อง, ประสบการณ์, ปริมาณ & กริยาวลี)", sub: "ขอร้องสุภาพ, เคย/ยังไม่เคย, นับได้-ไม่ได้ และกริยาวลี + ตอบสั้นธรรมชาติ" }
   };
 
+  var GRAMMAR_STAGE_THUMB_BY_ID = {
+    "zh-grammar-S0": "assets/grammar/zh-tones.svg",
+    "zh-grammar-S0b": "assets/grammar/stage-0.jpg",
+    "zh-grammar-S1": "assets/grammar/stage-4.jpg",
+    "zh-grammar-S2": "assets/grammar/stage-13.jpg",
+    "zh-grammar-S3": "assets/grammar/stage-17.svg",
+    "zh-grammar-S4": "assets/grammar/stage-6.jpg",
+    "zh-grammar-S5": "assets/grammar/stage-10.svg",
+    "zh-grammar-S6": "assets/grammar/stage-22.svg",
+    "zh-grammar-S7": "assets/grammar/stage-23.svg"
+  };
+
   var GRAMMAR_STAGE_THUMB_MAP = {
     0: "assets/grammar/stage-0.jpg",
     1: "assets/grammar/stage-1.jpg",
@@ -9683,9 +9695,9 @@
     var footerHtml = isNextUp
       ? '<span class="unit-next-label">แนะนำถัดไป</span><span class="btn btn-primary btn-xs">เริ่มด่านนี้ →</span>'
       : '<span class="unit-card-cta' + (isDone ? " is-done" : "") + '">' + (isDone ? "เล่นทวน ›" : "เข้าเรียน ›") + '</span>';
-    var thumbSrc = GRAMMAR_STAGE_THUMB_MAP[st.order] || "";
+    var thumbSrc = GRAMMAR_STAGE_THUMB_BY_ID[st.id] || GRAMMAR_STAGE_THUMB_MAP[st.order] || "";
     var thumbHtml = thumbSrc
-      ? '<div class="grammar-card-thumb" aria-hidden="true"><img src="' + thumbSrc + '?v=142" alt="" loading="lazy" decoding="async" /></div>'
+      ? '<div class="grammar-card-thumb" aria-hidden="true"><img src="' + thumbSrc + '?v=146" alt="" loading="lazy" decoding="async" /></div>'
       : "";
     var rightActionHtml = isNextUp
       ? '<div class="grammar-card-action is-next"><span class="btn btn-primary btn-xs">เริ่มเลย →</span></div>'
