@@ -104,46 +104,65 @@
   var ALLOWED_ACTIONS = ["daily", "weak", "roadmap", "placement"];
   var ALLOWED_RP = ["cafe", "hotel", "airport", "interview"];
 
-  function isAllowedActionCode(code, isZh) {
+  function resolveActionCode(code, isZh) {
     var s = String(code || "").trim();
-    if (!s) return false;
+    if (!s) return "";
+    var grammarList = isZh ? ALLOWED_GRAMMAR_IDS_ZH : ALLOWED_GRAMMAR_IDS_EN;
+    var catList = isZh ? ALLOWED_CAT_IDS_ZH : ALLOWED_CAT_IDS_EN;
+
+    // Accept bare target IDs if Gemini omits the kind prefix (e.g. "grammar-S0", "toeicbootcamp")
+    if (s.indexOf(":") === -1) {
+      if (grammarList.indexOf(s) !== -1) return "grammar:" + s;
+      if (catList.indexOf(s) !== -1) return "unit:" + s;
+      if (ALLOWED_MODES.indexOf(s) !== -1) return "mode:" + s;
+      if (ALLOWED_ACTIONS.indexOf(s) !== -1) return "action:" + s;
+      if (ALLOWED_RP.indexOf(s) !== -1) return "rp:" + s;
+      return "";
+    }
+
     var parts = s.split(":");
-    var kind = parts[0];
-    var target = parts.slice(1).join(":");
-    if (!target) return false;
-    if (kind === "grammar") {
-      return (isZh ? ALLOWED_GRAMMAR_IDS_ZH : ALLOWED_GRAMMAR_IDS_EN).indexOf(target) !== -1;
-    }
-    if (kind === "unit") {
-      return (isZh ? ALLOWED_CAT_IDS_ZH : ALLOWED_CAT_IDS_EN).indexOf(target) !== -1;
-    }
-    if (kind === "mode") {
-      return ALLOWED_MODES.indexOf(target) !== -1;
-    }
-    if (kind === "action") {
-      return ALLOWED_ACTIONS.indexOf(target) !== -1;
-    }
-    if (kind === "rp") {
-      return ALLOWED_RP.indexOf(target) !== -1;
-    }
-    return false;
+    var kind = parts[0].trim();
+    var target = parts.slice(1).join(":").trim();
+    if (!target) return "";
+    if (kind === "grammar" && grammarList.indexOf(target) !== -1) return "grammar:" + target;
+    if (kind === "unit" && catList.indexOf(target) !== -1) return "unit:" + target;
+    if (kind === "mode" && ALLOWED_MODES.indexOf(target) !== -1) return "mode:" + target;
+    if (kind === "action" && ALLOWED_ACTIONS.indexOf(target) !== -1) return "action:" + target;
+    if (kind === "rp" && ALLOWED_RP.indexOf(target) !== -1) return "rp:" + target;
+    return "";
   }
 
   function parseActionTags(rawText, isZh) {
     var text = String(rawText || "");
     var actions = [];
     var seen = {};
-    var cleaned = text.replace(/\[\[GO:([^|\]]+)\|([^\]]+)\]\]/g, function (_, rawCode, rawLabel) {
-      var code = String(rawCode || "").trim();
+    function pushAction(rawCode, rawLabel) {
+      var code = resolveActionCode(rawCode, isZh);
       var label = String(rawLabel || "").trim().slice(0, 44);
-      if (label && isAllowedActionCode(code, isZh) && !seen[code] && actions.length < 2) {
+      if (label && code && !seen[code] && actions.length < 2) {
         seen[code] = true;
         actions.push({ code: code, label: label });
       }
       return "";
-    });
-    // Strip any malformed partial [[GO:... fragment cleanly
-    cleaned = cleaned.replace(/\[\[GO:[^\n]*/g, "").replace(/\n{3,}/g, "\n\n").trim();
+    }
+
+    // Parse <btn:code|label>, [[GO:code|label]], or [GO:code|label]
+    var cleaned = text
+      .replace(/<btn:([^|>\n]+)\|([^>\n]+?)\s*\/?>/gi, function (_, c, l) { return pushAction(c, l); })
+      .replace(/\[{1,2}(?:GO|ACTION):([^|\]\n]+)\|([^\]\n]+)\]{1,2}/gi, function (_, c, l) { return pushAction(c, l); });
+
+    // Strip malformed tags, leaked scratchpad headers, and Markdown symbols cleanly
+    cleaned = cleaned
+      .replace(/<btn:[^\n>]*/gi, "")
+      .replace(/\[{1,2}(?:GO|ACTION):[^\n]*/gi, "")
+      .replace(/^\s*[\]`'`]*\s*(?:\*+\s*Refining text\s*\*+:?|\*+\s*Draft\s*\*+:?)\s*/gim, "")
+      .replace(/^\s*\]+[`.\s]*/g, "")
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/__([^_]+)__/g, "$1")
+      .replace(/^\s*#{1,4}\s+/gm, "")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+
     return { text: cleaned, actions: actions };
   }
 
@@ -157,51 +176,45 @@
       ? p.mistakeWords.slice(0, 6).join(", ")
       : "ยังไม่มี";
     var nextStepNote = p.nextGrammarId
-      ? ("- ด่านถัดไปที่ยังไม่ผ่านของผู้เรียน: " + p.nextGrammarId + (p.nextGrammarTitle ? " (" + p.nextGrammarTitle + ")" : ""))
-      : "- ผ่านด่านปูพื้นฐานครบแล้ว";
+      ? ("ด่านถัดไปของผู้เรียน: " + p.nextGrammarId + (p.nextGrammarTitle ? " (" + p.nextGrammarTitle + ")" : ""))
+      : "ผ่านด่านปูพื้นฐานครบแล้ว";
 
-    var lengthRules = [
-      "- ระดับความยาวตามคำถาม (สำคัญมาก):",
-      "  • ทักทาย / ถามสั้นๆ / ถามชื่อ / คำถามทั่วไปที่ไม่ซับซ้อน: ตอบสั้นกระชับ สุภาพ แค่ 1–2 ประโยค (ไม่เกิน 35 คำ) ตรงประเด็น ไม่เกริ่นยาวและไม่ขายของ",
-      "  • ถามคำศัพท์หรือขอตัวอย่างสั้นๆ: ตอบแค่ความหมาย + คำอ่าน + 1 ประโยคสั้นๆ จบ",
-      "  • ถามแกรมมาร์เชิงลึก / เปรียบเทียบ / ขอแนวทางฝึก / ส่งประโยคมาตรวจ: ค่อยอธิบายให้ละเอียดขึ้นแบบกระชับ เคลียร์ ตรงจุด ใช้หัวข้อย่อยสั้นๆ อ่านง่ายบนมือถือ (ไม่เกิน 140 คำ)",
-      "- ห้ามพิมพ์อักษรภาษาอื่นที่ไม่ใช่ไทย/เป้าหมาย (อังกฤษหรือจีน) หรือตัวเลขปนคำมั่วๆ เด็ดขาด และไม่ต้องใช้ # หัวข้อใหญ่"
+    var styleRules = [
+      "สไตล์และวิธีตอบ:",
+      "- ภาษาพูด: ใช้" + getDialectLabel(lang) + " ด้วยตัวอักษรไทยธรรมดาล้วน (ไม่ใช้ ** หรือ #)",
+      "- ตอบตรงเข้าประเด็น ไม่ต้องเกริ่นแนะนำตัวซ้ำหากผู้ใช้ไม่ได้ทักทายหรือถามชื่อ",
+      "- ความยาวตามธรรมชาติ: คุยเล่น/ทักทาย/ถามชื่อ ตอบสั้น 1–2 ประโยค; ถามศัพท์ ให้ความหมาย + คำอ่าน + ประโยคตัวอย่าง: ...; ถามแกรมมาร์/ตรวจประโยค อธิบายเป็นข้อย่อย • กระชับไม่เกิน 130 คำ",
+      "- ความถูกต้องทางไวยากรณ์: อธิบายให้แม่นยำตรงกับประโยคแนะนำ (เช่น เรื่องอดีตกับ yesterday ต้องชี้ว่าใช้ V2 และ was/were ไม่ใช่ am)"
     ].join("\n");
 
     var actionMenu = isZh
       ? [
-          "บทเรียนจริงในเว็ปที่แนะนำเป็นปุ่มกดให้ผู้เรียนได้ (รหัส → หน้าที่):",
-          "- ปูพื้นพินอิน 4 เสียง: grammar:zh-grammar-S0 | พยัญชนะปราบเซียน: grammar:zh-grammar-S0b",
-          "- แต่งประโยคจีนพื้นฐาน 是/很: grammar:zh-grammar-S1 | ปฏิเสธ 不/没有: grammar:zh-grammar-S2 | คำถาม 吗/什么: grammar:zh-grammar-S3 | ลักษณนาม: grammar:zh-grammar-S4 | เวลา/สถานที่วางหน้ากริยา: grammar:zh-grammar-S5 | 想/要/会: grammar:zh-grammar-S6 | อดีต 了/过: grammar:zh-grammar-S7",
-          "- หมวดศัพท์: unit:zh-daily (ประจำวัน), unit:zh-travel (ท่องเที่ยว), unit:zh-food (อาหาร/ชานม), unit:zh-numbers (ตัวเลข/เงิน), unit:zh-work (งาน)",
-          "- โหมดฝึก: mode:pronunciation (ฝึกออกเสียง), mode:clips (ฝึกฟัง), mode:roleplay (คุยสวมบทบาท), mode:shadowing (ฝึกพูดตาม), mode:hanzilab (คัดจีน), mode:hskbootcamp (ปูพื้น HSK), action:daily (ฝึกด่วน 5 นาที)"
+          "รหัสบทเรียนจริงในแอป (ใส่เฉพาะตอนชวนฝึก):",
+          "grammar:zh-grammar-S0 (ปูพื้นพินอิน 4 เสียง), grammar:zh-grammar-S0b (j/q/x & ü), grammar:zh-grammar-S1 (แต่งประโยค 是/很), grammar:zh-grammar-S2 (不/没有), grammar:zh-grammar-S3 (คำถาม), grammar:zh-grammar-S4 (ลักษณนาม), grammar:zh-grammar-S5 (เวลา/สถานที่), grammar:zh-grammar-S6 (想/要/会), grammar:zh-grammar-S7 (อดีต 了/过)",
+          "unit:zh-daily (ประจำวัน), unit:zh-travel (ท่องเที่ยว), unit:zh-food (อาหาร/ชานม), unit:zh-work (งาน)",
+          "mode:pronunciation (ฝึกออกเสียง), mode:clips (ฝึกฟัง), mode:roleplay (คุยสวมบทบาท), mode:shadowing (ฝึกพูดตาม), mode:hanzilab (คัดจีน), mode:hskbootcamp (ปูพื้น HSK), action:daily (ฝึกด่วน 5 นาที)"
         ].join("\n")
       : [
-          "บทเรียนจริงในเว็ปที่แนะนำเป็นปุ่มกดให้ผู้เรียนได้ (รหัส → หน้าที่):",
-          "- เริ่มจากศูนย์ (ไม่มีพื้นฐานเลย): grammar:grammar-S0 (สระ A E I O U & อ่านคำง่ายๆ), grammar:grammar-WO1 (โครงสร้างประโยค S+V+O), grammar:grammar-S1 (ประธาน I/You/We/They/He/She/It), grammar:grammar-S3 (is/am/are), grammar:grammar-WO2 (ขยายคำนาม)",
-          "- แกรมมาร์ต่อยอด: grammar:grammar-S9 (a/an/the), grammar:grammar-S10 (in/on/at), grammar:grammar-WO7 (เล่ากิจวัตร), grammar:grammar-S5 (ปฏิเสธ don't/doesn't), grammar:grammar-WO8 (กำลังทำ V-ing), grammar:grammar-S4 (เล่าอดีต V2), grammar:grammar-S11 (ตั้งคำถาม), grammar:grammar-WO9 (อนาคต will/going to), grammar:grammar-E1 (ขอร้องสุภาพ)",
-          "- หมวดศัพท์: unit:cat-daily (ชีวิตประจำวัน), unit:cat-travel (ท่องเที่ยว), unit:cat-work (ทำงาน), unit:cat-food (อาหาร), unit:cat-business (ธุรกิจ)",
-          "- โหมดฝึกทักษะ: mode:pronunciation (ฝึกออกเสียง Phonics), mode:clips (ฝึกฟังฝรั่งพูดจริง), mode:roleplay (จำลองสถานการณ์จริง), mode:shadowing (ฝึกพูดตาม), mode:story (ฝึกอ่านนิทาน), mode:survival (ประโยคเอาตัวรอด), mode:toeicbootcamp (ปูพื้น TOEIC), action:daily (ฝึกด่วน 5 นาที), action:roadmap (ดูแผนเรียน 4 ขั้น)"
+          "รหัสบทเรียนจริงในแอป (ใส่เฉพาะตอนชวนฝึก):",
+          "grammar:grammar-S0 (ด่าน 0 ปูพื้น A-Z/อ่านคำ), grammar:grammar-WO1 (ด่าน 1 เรียงประโยค S+V+O), grammar:grammar-S3 (is/am/are), grammar:grammar-S10 (in/on/at), grammar:grammar-WO7 (Present Simple), grammar:grammar-S5 (ปฏิเสธ don't/doesn't), grammar:grammar-WO8 (กำลังทำ V-ing), grammar:grammar-S4 (อดีต V2), grammar:grammar-S11 (ตั้งคำถาม), grammar:grammar-WO9 (will/going to), grammar:grammar-E1 (ขอร้องสุภาพ)",
+          "unit:cat-daily (ประจำวัน), unit:cat-travel (ท่องเที่ยว), unit:cat-work (ทำงาน), unit:cat-food (อาหาร)",
+          "mode:pronunciation (ฝึกออกเสียง Phonics), mode:clips (ฝึกฟังฝรั่งพูดจริง), mode:roleplay (จำลองบทสนทนา/สัมภาษณ์งาน), mode:shadowing (ฝึกพูดตาม), mode:story (ฝึกอ่านนิทาน), mode:survival (ประโยคเอาตัวรอด), mode:toeicbootcamp (ปูพื้น TOEIC), mode:toeic (ห้องสอบ TOEIC), action:daily (ฝึกด่วน 5 นาที), action:roadmap (แผนเรียน 4 ขั้น)"
         ].join("\n");
 
     var actionPolicy = [
-      "กติกาการส่งปุ่มบทเรียน (สำคัญมาก — ต้องเป็นธรรมชาติ ห้ามยัดเยียด!):",
-      "1. **ห้ามใส่ปุ่มเด็ดขาด** เมื่อผู้ใช้แค่ทักทาย ถามชื่อ คุยเล่น ขอบคุณ ถามคำแปล/คำศัพท์สั้นๆ 1 คำ หรือคำถามที่จบในคำตอบเดียวแล้ว (ผู้ใช้จะรำคาญถ้าถามอะไรก็ส่งปุ่มให้เรียนทุกครั้ง)",
-      "2. ส่งปุ่มได้ **เฉพาะตอนที่เป็นประโยชน์จริงและเข้ากับสิ่งที่ผู้ใช้ถาม** เช่น ผู้ใช้บอกว่าไม่มีพื้นฐาน ไม่รู้เริ่มยังไง อยากแต่งประโยคเป็น อยากฝึกฟัง/พูด/ออกเสียง เตรียมสัมภาษณ์/เดินทาง/สอบ หรือขอฝึกต่อจากเรื่องที่คุยอยู่",
-      "3. ถ้าตัดสินใจแนบปุ่ม ให้วางที่บรรทัดล่างสุดอย่างมาก **1–2 ปุ่ม** รูปแบบ: [[GO:รหัส|ข้อความบนปุ่มสั้นกระชับ]] (เช่น [[GO:grammar:grammar-WO1|เริ่มฝึกแต่งประโยค S+V+O]] )"
+      "การใช้ปุ่มแนะนำบทเรียน (ต้องเป็นธรรมชาติ):",
+      "- คุยเล่น ทักทาย บ่นเหนื่อย ขอบคุณ ถามคำแปล หรือส่งประโยคมาตรวจทั่วไป: ตอบเป็นข้อความอย่างเดียว ไม่ต้องใส่แท็ก <btn:...>",
+      "- เมื่อผู้เรียนถามหาแนวทางฝึก อยากเริ่มเรียนจากศูนย์ อยากแก้ปัญหาเฉพาะด้าน (ฟังไม่ทัน/กลัวพูด/สัมภาษณ์งาน/ไปเที่ยว/สอบ TOEIC หรือ HSK): แนะนำให้ตรงเรื่อง (เช่น สัมภาษณ์งาน -> mode:roleplay, TOEIC -> mode:toeicbootcamp, ท่องเที่ยว -> mode:survival, เริ่มแต่งประโยคไม่มีพื้นฐาน -> grammar:grammar-WO1 หรือ grammar:grammar-S0) แล้วใส่ท้ายข้อความ 1–2 อันในรูปแบบ:",
+      "  <btn:รหัส|ข้อความปุ่มสั้นๆ>",
+      "- กฎเหล็ก: ถ้าข้อความชวนให้ผู้เรียนไปลองกดเรียน/ปูพื้นฐาน ต้องใส่แท็ก <btn:รหัส|ชื่อปุ่ม> ด้วยทุกครั้ง ห้ามชวนลอยๆ ไม่มีปุ่ม"
     ].join("\n");
 
     if (isZh) {
       return [
-        "คุณคือ '" + charName + "' ครูสอนภาษาจีนกลาง AI",
-        "น้ำเสียง: ใช้" + getDialectLabel(lang) + " (เฉพาะคำอธิบาย ส่วนอักษรจีนตัวย่อและ Pinyin ต้องถูกต้อง 100%)",
-        "โปรไฟล์ผู้เรียน: ระดับ " + levelDesc + ", จำได้แล้ว " + masteredCount + " คำ, กำลังทบทวน: " + weakWords,
-        nextStepNote,
-        "",
-        "กติกาการตอบ:",
-        lengthRules,
-        "- ทุกประโยคหรือคำศัพท์จีนที่สอน ต้องใส่ 'อักษรจีน + พินอิน (วรรณยุกต์ครบ) + คำอ่านไทย'",
-        "- ถ้าผู้เรียนส่งประโยคจีนมาตรวจ: ชมสั้นๆ ชี้จุดแก้ให้ชัด แล้วใส่บรรทัด ประโยคแนะนำ: \"...อักษรจีน...\" พร้อม Pinyin และคำอ่านไทย",
+        "คุณคือ '" + charName + "' ครูสอนภาษาจีนกลาง AI (ระดับผู้เรียน: " + levelDesc + ", จำได้ " + masteredCount + " คำ, ทบทวน: " + weakWords + ", " + nextStepNote + ")",
+        styleRules,
+        "- ทุกประโยคและคำศัพท์จีนที่สอน ต้องใส่ อักษรจีน + พินอิน (วรรณยุกต์ครบ) + คำอ่านไทย",
+        "- ถ้าส่งประโยคจีนมาตรวจ ชี้จุดแก้แล้วใส่ ประโยคแนะนำ: \"...อักษรจีน...\" + พินอิน + คำอ่านไทย",
         "",
         actionPolicy,
         "",
@@ -210,16 +223,11 @@
     }
 
     return [
-      "คุณคือ '" + charName + "' ครูสอนภาษาอังกฤษ AI",
-      "น้ำเสียง: ใช้" + getDialectLabel(lang) + " (เฉพาะคำอธิบาย ส่วนคำศัพท์/ประโยคอังกฤษต้องถูกต้อง 100%)",
-      "โปรไฟล์ผู้เรียน: ระดับ " + levelDesc + ", จำได้แล้ว " + masteredCount + " คำ, กำลังฝึก: " + weakWords,
-      nextStepNote,
-      "",
-      "กติกาการตอบ:",
-      lengthRules,
-      "- อธิบายภาษาบ้านๆ เข้าใจง่าย เห็นภาพ ไม่ใช้ศัพท์ไวยากรณ์ยากๆ เกินจำเป็น",
-      "- ถ้าผู้เรียนพิมพ์ประโยคอังกฤษมาตรวจ: ชมสั้นๆ ชี้จุดที่ต้องแก้ให้เป็นธรรมชาติ แล้วใส่บรรทัด ประโยคแนะนำ: \"...ประโยคที่ถูกต้อง...\" + คำอ่าน: ...",
-      "- ถ้าถามความต่างหรือขอประโยค: เทียบสั้นๆ 2–3 ข้อให้เคลียร์ พร้อมประโยคสั้นใช้จริง + แปล + คำอ่านไทย",
+      "คุณคือ '" + charName + "' ครูสอนภาษาอังกฤษ AI (ระดับผู้เรียน: " + levelDesc + ", จำได้ " + masteredCount + " คำ, ฝึกอยู่: " + weakWords + ", " + nextStepNote + ")",
+      styleRules,
+      "- อธิบายภาษาบ้านๆ เห็นภาพชัดเจน ไม่ใช้ศัพท์ไวยากรณ์ซับซ้อนเกินจำเป็น",
+      "- ถ้าส่งประโยคมาตรวจ ชี้จุดแก้ให้ชัดแล้วใส่ ประโยคแนะนำ: \"...ประโยคที่ถูกต้อง...\" + คำอ่าน: ...",
+      "- ถ้าถามความต่างของคำ ให้เทียบสั้นๆ พร้อมตัวอย่างสั้น + แปล + คำอ่านไทย",
       "",
       actionPolicy,
       "",
@@ -229,11 +237,13 @@
 
   function extractEnglishSentenceForSpeech(text) {
     var s = String(text || "");
-    var mZhLabel = s.match(/ประโยคแนะนำ\s*:\s*["'“]?([\u4e00-\u9fff][^"'\n”(]{1,90})/);
+    var mZhLabel = s.match(/(?:ประโยคแนะนำ|ประโยคตัวอย่าง|ประโยคที่ถูกต้อง(?:คือ)?|ตัวอย่างประโยค)\s*:\s*["'“]?([\u4e00-\u9fff][^"'\n”(]{1,90})/);
     if (mZhLabel && mZhLabel[1]) return mZhLabel[1].trim();
     var mZhQuote = s.match(/["“]([\u4e00-\u9fff][^"”\n(]{1,90})/);
     if (mZhQuote && mZhQuote[1]) return mZhQuote[1].trim();
-    var mLabel = s.match(/ประโยคแนะนำ\s*:\s*["'“]?([A-Za-z][^"'\n”]{3,110})["'”]?/);
+    var mZhStandalone = s.match(/(?:^|\n)([\u4e00-\u9fff][^\n(]{1,70})/);
+    if (mZhStandalone && mZhStandalone[1]) return mZhStandalone[1].trim();
+    var mLabel = s.match(/(?:ประโยคแนะนำ|ประโยคตัวอย่าง|ประโยคที่ถูกต้อง(?:คือ)?|ตัวอย่างประโยค)\s*:\s*["'“]?([A-Za-z][^"'\n”(]{3,110})["'”]?/);
     if (mLabel && mLabel[1]) return mLabel[1].trim();
     var mQuote = s.match(/["“]([A-Za-z][A-Za-z0-9\s',.?!-]{3,100})["”]/);
     if (mQuote && mQuote[1] && mQuote[1].split(/\s+/).length >= 2) return mQuote[1].trim();
@@ -604,6 +614,14 @@
     return { reply: hintApi, mode: "local", englishHighlight: "I really like Thai food." };
   }
 
+  function isPureCasualChatter(query) {
+    var q = String(query || "").trim();
+    if (!q || q.length > 65) return false;
+    var hasLearningIntent = /(ฝึก|เรียน|เริ่ม|พื้นฐาน|แต่งประโยค|แกรมมาร์|ไวยากรณ์|สอบ|toeic|hsk|ท่องเที่ยว|สัมภาษณ์|พูดไม่ออก|ฟังไม่|จำศัพท์|แก้ไง|ทำไง|แนะนำ.*บท|ช่วย.*แปล|ตรวจ|ต่างกัน|[A-Za-z]{3,}|[\u4e00-\u9fff]{2,})/i.test(q);
+    if (hasLearningIntent) return false;
+    return /^(?:สวัสดี|หวัดดี|ดีจ้า|ดีครับ|ดีค่ะ|ทัก|ชื่อ|ขอบคุณ|ขอบใจ|โอเค|ok|บาย|ลาก่อน|เหนื่อย|ท้อ|เบื่อ|ง่วง|หิว|เหงา)/i.test(q);
+  }
+
   function callGeminiApi(query, lang, profile, historyList, customSystem) {
     var cfg = getConfig();
     var systemText = customSystem || buildSystemInstruction(lang, profile);
@@ -697,11 +715,12 @@
       if (!answerText && json && json.reply) answerText = String(json.reply).trim();
       if (!answerText) throw new Error("Empty response from Gemini API");
       var parsed = parseActionTags(answerText, Boolean(profile && profile.targetLang === "zh"));
+      var suppressBtns = !customSystem && isPureCasualChatter(query);
       return {
         reply: parsed.text,
         mode: "gemini",
         englishHighlight: extractEnglishSentenceForSpeech(parsed.text),
-        recommendedActions: parsed.actions
+        recommendedActions: suppressBtns ? [] : parsed.actions
       };
     });
   }

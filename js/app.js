@@ -7190,10 +7190,19 @@
     var bubble = document.createElement("div");
     bubble.className = "chat-msg " + (sender === "user" ? "from-user" : "from-bot") + (opts.isTyping ? " is-typing" : "");
 
-    var textSpan = document.createElement("div");
-    textSpan.className = "chat-msg-text";
-    textSpan.textContent = text;
-    bubble.appendChild(textSpan);
+    if (opts.isTyping) {
+      bubble.setAttribute("aria-label", text || "AI กำลังคิดคำตอบ");
+      bubble.innerHTML =
+        '<div class="chat-typing-row">' +
+        '<span class="chat-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>' +
+        '<span class="chat-typing-text">กำลังคิดคำตอบ</span>' +
+        '</div>';
+    } else {
+      var textSpan = document.createElement("div");
+      textSpan.className = "chat-msg-text";
+      textSpan.textContent = text;
+      bubble.appendChild(textSpan);
+    }
 
     if (sender === "bot" && !opts.isTyping) {
       if (Array.isArray(opts.recommendedActions) && opts.recommendedActions.length) {
