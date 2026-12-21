@@ -293,18 +293,18 @@
   function buildPosePartyPopper(svg, skin) {
     var sl = extractSleeveColor(svg);
     var leftArm =
-      '<path d="M40 82 Q56 96 74 88" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
-      '<circle cx="75" cy="88" r="4.6" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.7"/>';
+      '<path d="M40 82 Q26 78 22 64" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="21" cy="62" r="4.8" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.7"/>';
     var rightArm =
-      '<path d="M80 82 Q92 78 94 64" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      '<path d="M80 82 Q96 76 102 62" stroke="' + sl + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
       '<g class="bfx-popper-prop">' +
-        '<g transform="translate(94, 62) rotate(-28)">' +
+        '<g transform="translate(105, 55) rotate(28)">' +
           '<polygon points="0,12 -10,-16 10,-16" fill="url(#bfxConeGrad)" stroke="#4C1D95" stroke-width="1"/>' +
           '<line x1="-6" y1="-8" x2="7" y2="-4" stroke="#FDE047" stroke-width="2.5"/>' +
           '<ellipse cx="0" cy="-16" rx="10" ry="3.5" fill="#1E1B4B" stroke="#FDE047" stroke-width="1.2"/>' +
-          '<path d="M0,12 Q-8,22 -16,24" stroke="#FDE047" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+          '<path d="M0,12 Q-6,22 -14,25" stroke="#FDE047" stroke-width="2" fill="none" stroke-linecap="round"/>' +
         '</g>' +
-        '<ellipse cx="94" cy="66" rx="5.2" ry="4.6" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.8"/>' +
+        '<ellipse cx="101" cy="63" rx="5.2" ry="4.6" fill="' + skin.face + '" stroke="' + skin.shadow + '" stroke-width="0.8"/>' +
       '</g>';
     var defs = '<defs><linearGradient id="bfxConeGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EC4899"/><stop offset="50%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#3B82F6"/></linearGradient></defs>';
     return appendSvgContent(replaceArm(replaceArm(svg, "walk-arm-l", leftArm), "walk-arm-r", rightArm), defs);

@@ -13379,7 +13379,26 @@ button,
   font-weight: 800;
   white-space: nowrap;
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
-  margin-bottom: 6px;
+  margin-bottom: -10px;
+  z-index: 2;
+}
+
+.bfx-speech-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  border-right: 1.5px solid #F59E0B;
+  border-bottom: 1.5px solid #F59E0B;
+}
+
+.bfx-speech-bubble.is-sad::after {
+  border-right-color: #94A3B8;
+  border-bottom-color: #94A3B8;
 }
 
 .bfx-speech-bubble.is-win {
