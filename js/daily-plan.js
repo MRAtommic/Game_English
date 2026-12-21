@@ -56,7 +56,8 @@
       return ws && (ws.correct || 0) >= 2;
     }).length : 0;
 
-    var clipsDone = countDoneObj("baklae_listening_clips_v1");
+    var clipsObj = safeJson("baklae_clips_best_v1", {}) || {};
+    var clipsDone = Object.keys(clipsObj).filter(function (k) { return Boolean(clipsObj[k]); }).length;
     var fablesDone = countDoneObj("baklae_fables_progress_v1");
     var roleplayDone = countDoneObj("baklae_roleplay_progress_v1");
     var shadowDone = countDoneObj("baklae_shadowing_progress_v1");

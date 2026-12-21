@@ -921,6 +921,18 @@
         out["m::toeicb::" + id] = Math.max(1, Number(toeicb[id].stars || 1)) * 10000 + Math.round(Number(toeicb[id].total || 5)) * 100 + Math.round(Number(toeicb[id].bestCorrect || 0));
       }
     });
+    var wl = readJsonStorageSafe("baklae_writing_progress_v1");
+    Object.keys(wl).forEach(function (id) {
+      if (wl[id] && wl[id].passed) out["m::wl::" + id] = 1000 + Math.max(0, Number(wl[id].bestScore || 0));
+    });
+    var rl = readJsonStorageSafe("baklae_reading_progress_v1");
+    Object.keys(rl).forEach(function (id) {
+      if (rl[id] && rl[id].done) out["m::rl::" + id] = 1;
+    });
+    var gh = readJsonStorageSafe("baklae_grammar_hub_v1");
+    Object.keys(gh).forEach(function (id) {
+      if (gh[id] && gh[id].done) out["m::gh::" + id] = 1;
+    });
     return out;
   }
 
@@ -937,8 +949,12 @@
     var hskb = readJsonStorageSafe("baklae_hsk_bootcamp_v1");
     var toeic = readJsonStorageSafe("baklae_toeic_best_v1");
     var toeicb = readJsonStorageSafe("baklae_toeic_bootcamp_v1");
+    var wl = readJsonStorageSafe("baklae_writing_progress_v1");
+    var rl = readJsonStorageSafe("baklae_reading_progress_v1");
+    var gh = readJsonStorageSafe("baklae_grammar_hub_v1");
     var fbDirty = false, rpDirty = false, shDirty = false, hzDirty = false, clDirty = false;
     var hskDirty = false, hskbDirty = false, toeicDirty = false, toeicbDirty = false;
+    var wlDirty = false, rlDirty = false, ghDirty = false;
     var now = Date.now();
 
     Object.keys(bests).forEach(function (k) {
@@ -1024,6 +1040,25 @@
           toeicb[id] = { completed: true, bestCorrect: Math.max(tCor, Number((toeicb[id] && toeicb[id].bestCorrect) || 0)), total: tTot || 5, stars: Math.max(tStars, Number((toeicb[id] && toeicb[id].stars) || 0)), updatedAt: now };
           toeicbDirty = true;
         }
+      } else if (k.indexOf("m::wl::") === 0) {
+        id = k.slice(7);
+        var wScore = val >= 1000 ? val - 1000 : val;
+        if (!wl[id] || !wl[id].passed || wScore > Number(wl[id].bestScore || 0)) {
+          wl[id] = Object.assign({}, wl[id] || {}, { passed: true, bestScore: Math.max(wScore, Number((wl[id] && wl[id].bestScore) || 0)), updatedAt: now });
+          wlDirty = true;
+        }
+      } else if (k.indexOf("m::rl::") === 0) {
+        id = k.slice(7);
+        if (!rl[id] || !rl[id].done) {
+          rl[id] = { done: true, updatedAt: now };
+          rlDirty = true;
+        }
+      } else if (k.indexOf("m::gh::") === 0) {
+        id = k.slice(7);
+        if (!gh[id] || !gh[id].done) {
+          gh[id] = { done: true, updatedAt: now };
+          ghDirty = true;
+        }
       }
     });
 
@@ -1037,6 +1072,9 @@
     if (hskbDirty) writeJsonStorageSafe("baklae_hsk_bootcamp_v1", hskb);
     if (toeicDirty) writeJsonStorageSafe("baklae_toeic_best_v1", toeic);
     if (toeicbDirty) writeJsonStorageSafe("baklae_toeic_bootcamp_v1", toeicb);
+    if (wlDirty) writeJsonStorageSafe("baklae_writing_progress_v1", wl);
+    if (rlDirty) writeJsonStorageSafe("baklae_reading_progress_v1", rl);
+    if (ghDirty) writeJsonStorageSafe("baklae_grammar_hub_v1", gh);
   }
 
   function saveState(immediateCloud) {
@@ -10013,6 +10051,21 @@
 
         tiles.push({ name: "ห้องสอบ TOEIC", badge: toeicCount + "/3 ชุด", val: toeicTop ? toeicTop + " / 990" : "ยังไม่สอบ", sub: "จำลอง Part 1–7", pct: Math.min(100, Math.round((toeicTop / 990) * 100)), action: "toeic" });
         tiles.push({ name: "ปูพื้น TOEIC", badge: toeicBootDone + "/" + toeicBootTot + " ด่าน", val: Math.round((toeicBootDone / Math.max(1, toeicBootTot)) * 100) + "%", sub: "กลยุทธ์ทำข้อสอบไว", pct: Math.round((toeicBootDone / Math.max(1, toeicBootTot)) * 100), action: "toeicboot" });
+
+        var wlProg = readJsonStorageSafe("baklae_writing_progress_v1");
+        var wlTot = (window.BAKLAE_WRITING_PROMPTS || []).length || 18;
+        var wlDone = Object.keys(wlProg).filter(function (k) { return wlProg[k] && wlProg[k].passed; }).length;
+        var rlProg = readJsonStorageSafe("baklae_reading_progress_v1");
+        var rlTot = (window.BAKLAE_READING_ARTICLES || []).length || 12;
+        var rlDone = Object.keys(rlProg).filter(function (k) { return rlProg[k] && rlProg[k].done; }).length;
+        var ghProg = readJsonStorageSafe("baklae_grammar_hub_v1");
+        var ghData = window.BAKLAE_GRAMMAR_CHEATSHEET || {};
+        var ghTot = ((ghData.tenses || []).length + (ghData.traps || []).length) || 18;
+        var ghDone = Object.keys(ghProg).filter(function (k) { return ghProg[k] && ghProg[k].done; }).length;
+
+        tiles.push({ name: "ฝึกเขียน & ตรวจ AI", badge: wlDone + "/" + wlTot + " โจทย์", val: Math.round((wlDone / Math.max(1, wlTot)) * 100) + "%", sub: "แชท-อีเมล • เทียบเจ้าของภาษา", pct: Math.round((wlDone / Math.max(1, wlTot)) * 100), action: "writing" });
+        tiles.push({ name: "อ่านบทความ (A2–B2)", badge: rlDone + "/" + rlTot + " เรื่อง", val: Math.round((rlDone / Math.max(1, rlTot)) * 100) + "%", sub: "แตะแปลคำศัพท์ + ควิซ", pct: Math.round((rlDone / Math.max(1, rlTot)) * 100), action: "reading" });
+        tiles.push({ name: "แผนที่ 12 Tenses", badge: ghDone + "/" + ghTot + " เรื่อง", val: Math.round((ghDone / Math.max(1, ghTot)) * 100) + "%", sub: "สรุปย่อ + จุดตายคนไทย", pct: Math.round((ghDone / Math.max(1, ghTot)) * 100), action: "grammarHub" });
       }
 
       tiles.push({ name: "คุยโต้ตอบจริง", badge: rpDone + "/" + rpAll.length + " ฉาก", val: Math.round((rpDone / Math.max(1, rpAll.length)) * 100) + "%", sub: "จำลองคุยสถานการณ์จริง", pct: Math.round((rpDone / Math.max(1, rpAll.length)) * 100), action: "roleplay" });
@@ -10045,6 +10098,14 @@
           else if (act === "shadowing" && $("btnOpenShadowingHome")) $("btnOpenShadowingHome").click();
           else if (act === "nativeswipe" && $("btnOpenNativeSwipeHome")) $("btnOpenNativeSwipeHome").click();
           else if (act === "hanzi" && $("btnOpenHanziLabHome")) $("btnOpenHanziLabHome").click();
+          else if (act === "writing" && $("btnOpenWritingLabHome")) $("btnOpenWritingLabHome").click();
+          else if (act === "reading" && $("btnOpenReadingLabHome")) $("btnOpenReadingLabHome").click();
+          else if (act === "grammarHub") {
+            switchView("grammar");
+            if (window.BAKLAE_GRAMMAR_HUB && typeof window.BAKLAE_GRAMMAR_HUB.openTab === "function") {
+              setTimeout(function () { window.BAKLAE_GRAMMAR_HUB.openTab("cheatsheet"); }, 40);
+            }
+          }
         });
       });
     }
