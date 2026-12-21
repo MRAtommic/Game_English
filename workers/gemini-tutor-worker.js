@@ -101,8 +101,8 @@ export default {
           systemInstruction: body.systemInstruction || undefined,
           contents,
           generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 700
+            temperature: 0.45,
+            maxOutputTokens: 550
           }
         })
       });
