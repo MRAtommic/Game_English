@@ -237,11 +237,16 @@
     return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
+  function isChineseCourseActive() {
+    var zhBtn = document.querySelector('[data-target-lang="zh"]');
+    if (zhBtn) return zhBtn.classList.contains("is-active");
+    return false;
+  }
+
   function renderHomeCard(cefr) {
     var mount = document.getElementById("dailySmartPlanMount");
     if (!mount) return;
-    var course = localStorage.getItem("baklae_active_course_v1") || "en";
-    if (course === "zh") {
+    if (isChineseCourseActive()) {
       mount.hidden = true;
       return;
     }
@@ -302,6 +307,11 @@
   function renderStatsRadar(cefr) {
     var mount = document.getElementById("statsSkillRadarMount");
     if (!mount) return;
+    if (isChineseCourseActive()) {
+      mount.hidden = true;
+      return;
+    }
+    mount.hidden = false;
     var barsHtml = cefr.skills.map(function (sk) {
       return (
         '<div class="skill-radar-row">' +

@@ -270,7 +270,7 @@
         drill: [
           { q: "Please wait for ___ hour.", opts: ["a", "an", "the"], ans: 1, exp: "hour ออกเสียงสระ (อาว-เออร์) ใช้ an" },
           { q: "Could you close ___ window next to you?", opts: ["a", "an", "the"], ans: 2, exp: "เจาะจงชัดเจนว่าหน้าต่างบานข้างตัวคุณ ใช้ the" },
-          { q: "She is ___ honest person.", opts: ["a", "an", "-"], ans: 1, exp: "honest ไม่ออกเสียง h (ออกเสียง ออ-เนสต์) ใช้ an" }
+          { q: "She is ___ honest person.", opts: ["a", "an", "the"], ans: 1, exp: "honest ไม่ออกเสียง h (ออกเสียง ออ-เนสต์) ใช้ an" }
         ]
       },
       {

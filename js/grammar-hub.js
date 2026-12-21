@@ -6,6 +6,21 @@
   var searchQuery = "";
   var expandedId = "t-pres-simple";
   var drillAnswers = {};
+  var optionOrders = {};
+
+  function getOptionOrder(itemId, qIdx, len) {
+    var k = itemId + "#" + qIdx;
+    if (!optionOrders[k] || optionOrders[k].length !== len) {
+      var arr = [];
+      for (var i = 0; i < len; i++) arr.push(i);
+      for (var j = arr.length - 1; j > 0; j--) {
+        var r = Math.floor(Math.random() * (j + 1));
+        var tmp = arr[j]; arr[j] = arr[r]; arr[r] = tmp;
+      }
+      optionOrders[k] = arr;
+    }
+    return optionOrders[k];
+  }
 
   function loadReviewed() {
     try {
@@ -82,13 +97,15 @@
           answeredTotal += 1;
           if (picked === d.ans) correctTotal += 1;
         }
-        var optsHtml = d.opts.map(function (opt, oIdx) {
+        var order = getOptionOrder(item.id, idx, d.opts.length);
+        var optsHtml = order.map(function (origIdx) {
+          var opt = d.opts[origIdx];
           var cls = "gh-drill-opt";
           if (picked !== -1) {
-            if (oIdx === d.ans) cls += " is-correct";
-            else if (oIdx === picked) cls += " is-wrong";
+            if (origIdx === d.ans) cls += " is-correct";
+            else if (origIdx === picked) cls += " is-wrong";
           }
-          return '<button type="button" class="' + cls + '" data-gh-drill="' + esc(item.id) + '" data-gh-q="' + idx + '" data-gh-o="' + oIdx + '">' + esc(opt) + '</button>';
+          return '<button type="button" class="' + cls + '" data-gh-drill="' + esc(item.id) + '" data-gh-q="' + idx + '" data-gh-o="' + origIdx + '">' + esc(opt) + '</button>';
         }).join("");
 
         return (

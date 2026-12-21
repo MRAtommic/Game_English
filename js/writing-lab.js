@@ -305,8 +305,14 @@
           if (firstPass && typeof window.__baklaeAddBonusXp === "function") {
             window.__baklaeAddBonusXp(20, "ผ่านโจทย์ฝึกเขียน: " + promptObj.title);
           }
-          if (passed && window.BAKLAE_FX && typeof window.BAKLAE_FX.celebrate === "function") {
-            window.BAKLAE_FX.celebrate({ grand: false });
+          if (passed) {
+            if (window.innerWidth <= 640) {
+              if (window.LINGO_AUDIO && typeof window.LINGO_AUDIO.playCorrect === "function") {
+                window.LINGO_AUDIO.playCorrect();
+              }
+            } else if (window.BAKLAE_FX && typeof window.BAKLAE_FX.celebrate === "function") {
+              window.BAKLAE_FX.celebrate({ grand: false });
+            }
           }
           if (window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.render === "function") {
             window.BAKLAE_DAILY_PLAN.render();

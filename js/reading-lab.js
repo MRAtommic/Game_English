@@ -8,6 +8,21 @@
   var showThai = false;
   var quizAnswers = {};
   var selectedWord = null;
+  var optionOrders = {};
+
+  function getOptionOrder(articleId, qIdx, len) {
+    var k = articleId + "#" + qIdx;
+    if (!optionOrders[k] || optionOrders[k].length !== len) {
+      var arr = [];
+      for (var i = 0; i < len; i++) arr.push(i);
+      for (var j = arr.length - 1; j > 0; j--) {
+        var r = Math.floor(Math.random() * (j + 1));
+        var tmp = arr[j]; arr[j] = arr[r]; arr[r] = tmp;
+      }
+      optionOrders[k] = arr;
+    }
+    return optionOrders[k];
+  }
 
   function safeJson(key, fb) {
     try { return JSON.parse(localStorage.getItem(key) || "") || fb; } catch (e) { return fb; }
@@ -228,13 +243,15 @@
         answeredCount += 1;
         if (picked === q.ans) correctCount += 1;
       }
-      var optsHtml = q.opts.map(function (o, oIdx) {
+      var order = getOptionOrder(article.id, qIdx, q.opts.length);
+      var optsHtml = order.map(function (origIdx) {
+        var o = q.opts[origIdx];
         var cls = "gh-drill-opt";
         if (picked !== -1) {
-          if (oIdx === q.ans) cls += " is-correct";
-          else if (oIdx === picked) cls += " is-wrong";
+          if (origIdx === q.ans) cls += " is-correct";
+          else if (origIdx === picked) cls += " is-wrong";
         }
-        return '<button type="button" class="' + cls + '" data-rl-q="' + qIdx + '" data-rl-o="' + oIdx + '">' + esc(o) + '</button>';
+        return '<button type="button" class="' + cls + '" data-rl-q="' + qIdx + '" data-rl-o="' + origIdx + '">' + esc(o) + '</button>';
       }).join("");
       return (
         '<div class="gh-drill-q">' +
