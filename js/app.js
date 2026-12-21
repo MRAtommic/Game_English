@@ -2545,6 +2545,9 @@
     if (typeof renderRoleplayHints === "function") renderRoleplayHints([]);
     chatHistory = [];
     if ($("chatMessages")) $("chatMessages").innerHTML = "";
+    if ($("assistantDrawer") && !$("assistantDrawer").hidden && typeof restoreChatHistoryToDom === "function") {
+      restoreChatHistoryToDom(nextLang);
+    }
 
     applyTargetLanguageDatasets(nextLang);
     initVocabFilter();
@@ -7159,6 +7162,61 @@
     }
   }
 
+  var CHAT_STORAGE_PREFIX = "baklae_chat_history_v1_";
+  var MAX_SAVED_CHAT_MESSAGES = 80;
+
+  function getChatStorageKey(lang) {
+    return CHAT_STORAGE_PREFIX + (lang === "zh" ? "zh" : "en");
+  }
+
+  function saveChatHistory(lang) {
+    try {
+      var target = lang || state.targetLang || "en";
+      var trimmed = chatHistory.slice(-MAX_SAVED_CHAT_MESSAGES);
+      localStorage.setItem(getChatStorageKey(target), JSON.stringify(trimmed));
+    } catch (e) {}
+  }
+
+  function clearChatHistoryStorage(lang) {
+    try {
+      var target = lang || state.targetLang || "en";
+      localStorage.removeItem(getChatStorageKey(target));
+    } catch (e) {}
+  }
+
+  function loadSavedChatHistory(lang) {
+    try {
+      var raw = localStorage.getItem(getChatStorageKey(lang || state.targetLang || "en"));
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(function (m) {
+        return m && (m.sender === "user" || m.sender === "bot") && typeof m.text === "string" && m.text.trim();
+      }).slice(-MAX_SAVED_CHAT_MESSAGES);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function restoreChatHistoryToDom(lang) {
+    var box = $("chatMessages");
+    if (!box) return;
+    box.innerHTML = "";
+    chatHistory = [];
+    var saved = loadSavedChatHistory(lang);
+    saved.forEach(function (m) {
+      appendChatMessage(m.sender, m.text, {
+        englishHighlight: m.englishHighlight || "",
+        recommendedActions: Array.isArray(m.recommendedActions) ? m.recommendedActions : undefined,
+        skipSave: true
+      });
+    });
+    if (chatHistory.length === 0) {
+      var dlg = ASSISTANT.dialogue[state.assistantLang];
+      appendChatMessage("bot", ASSISTANT.pickRandom(dlg.heroGreetings));
+    }
+  }
+
   function openChatDrawer() {
     var wasHidden = $("assistantDrawer") && $("assistantDrawer").hidden;
     $("chatBackdrop").hidden = false;
@@ -7170,8 +7228,7 @@
     }
     syncAiUiState();
     if (chatHistory.length === 0) {
-      var dlg = ASSISTANT.dialogue[state.assistantLang];
-      appendChatMessage("bot", ASSISTANT.pickRandom(dlg.heroGreetings));
+      restoreChatHistoryToDom(state.targetLang);
     }
     $("chatInput").focus();
   }
@@ -7184,7 +7241,18 @@
   function appendChatMessage(sender, text, options) {
     var opts = options || {};
     if (!opts.isTyping) {
-      chatHistory.push({ sender: sender, text: text });
+      var entry = { sender: sender, text: text };
+      if (opts.englishHighlight) entry.englishHighlight = opts.englishHighlight;
+      if (Array.isArray(opts.recommendedActions) && opts.recommendedActions.length) {
+        entry.recommendedActions = opts.recommendedActions;
+      }
+      chatHistory.push(entry);
+      if (chatHistory.length > MAX_SAVED_CHAT_MESSAGES) {
+        chatHistory = chatHistory.slice(-MAX_SAVED_CHAT_MESSAGES);
+      }
+      if (!opts.skipSave) {
+        saveChatHistory(state.targetLang);
+      }
     }
     var box = $("chatMessages");
     var bubble = document.createElement("div");
@@ -9435,6 +9503,7 @@
         activeRoleplay = null;
         renderRoleplayHints([]);
         chatHistory = [];
+        clearChatHistoryStorage(state.targetLang);
         if ($("chatMessages")) $("chatMessages").innerHTML = "";
         var dlg = ASSISTANT.dialogue[state.assistantLang];
         appendChatMessage("bot", ASSISTANT.pickRandom(dlg.heroGreetings));
