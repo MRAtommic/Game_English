@@ -7226,10 +7226,9 @@
         bubble.appendChild(recWrap);
       }
 
-      var actions = document.createElement("div");
-      actions.className = "chat-msg-actions";
-
       if (opts.englishHighlight) {
+        var actions = document.createElement("div");
+        actions.className = "chat-msg-actions";
         var btnEn = document.createElement("button");
         btnEn.type = "button";
         btnEn.className = "btn btn-secondary btn-xs";
@@ -7238,17 +7237,8 @@
           AUDIO.speakEnglish(opts.englishHighlight, false);
         });
         actions.appendChild(btnEn);
+        bubble.appendChild(actions);
       }
-
-      var btnTh = document.createElement("button");
-      btnTh.type = "button";
-      btnTh.className = "btn btn-outline btn-xs";
-      btnTh.textContent = "🔊 ฟังเสียงอธิบาย";
-      btnTh.addEventListener("click", function () {
-        AUDIO.speakThai(text, 0, true);
-      });
-      actions.appendChild(btnTh);
-      bubble.appendChild(actions);
     }
 
     box.appendChild(bubble);
@@ -7353,7 +7343,6 @@
         if (res && res.mode === "gemini") {
           syncAiUiState();
         }
-        if (replyText) AUDIO.speakThai(replyText, 40);
       });
       return;
     }
@@ -7364,7 +7353,6 @@
         typingBubble.parentNode.removeChild(typingBubble);
       }
       appendChatMessage("bot", reply);
-      AUDIO.speakThai(reply, 40);
     }, 150);
   }
 
