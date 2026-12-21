@@ -23,6 +23,17 @@
   var quizIdx = 0;
   var quizScore = 0;
   var quizAnswered = false;
+  var quizOrders = {};
+
+  function shuffleIndices(len) {
+    var arr = [];
+    for (var i = 0; i < len; i++) arr.push(i);
+    for (var j = arr.length - 1; j > 0; j--) {
+      var r = Math.floor(Math.random() * (j + 1));
+      var tmp = arr[j]; arr[j] = arr[r]; arr[r] = tmp;
+    }
+    return arr;
+  }
   var playToken = 0;
   var currentAudioEl = null;
   var gapTimer = null;
@@ -964,6 +975,7 @@
     quizIdx = 0;
     quizScore = 0;
     quizAnswered = false;
+    quizOrders = {};
     renderQuiz();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -995,9 +1007,15 @@
         '<div class="fable-quiz-card">' +
           '<h3 class="fable-quiz-q">' + escapeHtml(q.prompt) + "</h3>" +
           '<div class="fable-quiz-opts">' +
-            (q.options || []).map(function (opt, idx) {
-              return '<button type="button" class="fable-quiz-opt" data-opt-idx="' + idx + '">' + escapeHtml(opt) + "</button>";
-            }).join("") +
+            (function () {
+              var opts = q.options || [];
+              if (!quizOrders[quizIdx] || quizOrders[quizIdx].length !== opts.length) {
+                quizOrders[quizIdx] = shuffleIndices(opts.length);
+              }
+              return quizOrders[quizIdx].map(function (origIdx) {
+                return '<button type="button" class="fable-quiz-opt" data-opt-idx="' + origIdx + '">' + escapeHtml(opts[origIdx]) + "</button>";
+              }).join("");
+            })() +
           "</div>" +
           '<div class="fable-quiz-fb" id="fableQuizFb" hidden></div>' +
           '<button type="button" class="btn btn-primary" id="btnFableNextQ" hidden>' +

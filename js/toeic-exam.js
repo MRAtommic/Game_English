@@ -247,6 +247,7 @@
       idx: 0,
       answers: {},
       checked: {},
+      optOrders: {},
       timeLeftSec: exam.durationMin * 60,
       confirmBlank: false
     };
@@ -311,7 +312,26 @@
       ? '<div class="toeic-passage-box">' + escapeHtml(q.passage).replace(/\n/g, "<br>") + '</div>'
       : '';
 
-    var optsHtml = q.options.map(function (optText, oi) {
+    var optOrder = (function () {
+      var len = (q.options || []).length;
+      if (!session.optOrders) session.optOrders = {};
+      if (session.optOrders[session.idx] && session.optOrders[session.idx].length === len) {
+        return session.optOrders[session.idx];
+      }
+      var arr = [];
+      for (var i = 0; i < len; i++) arr.push(i);
+      if (!q.optionTranscripts && !q.audioLines) {
+        for (var j = arr.length - 1; j > 0; j--) {
+          var r = Math.floor(Math.random() * (j + 1));
+          var tmp = arr[j]; arr[j] = arr[r]; arr[r] = tmp;
+        }
+      }
+      session.optOrders[session.idx] = arr;
+      return arr;
+    })();
+
+    var optsHtml = optOrder.map(function (oi, dispIdx) {
+      var optText = q.options[oi];
       var cls = "hsk-opt-btn";
       if (ans === oi) cls += " is-selected";
       if (isChecked) {
@@ -321,15 +341,16 @@
       var showTranscript = isChecked && q.optionTranscripts && q.optionTranscripts[oi];
       return (
         '<button type="button" class="' + cls + '" data-toeic-opt="' + oi + '"' + (isChecked ? ' disabled' : '') + '>' +
-          '<span class="hsk-opt-letter">' + String.fromCharCode(65 + oi) + '</span>' +
+          '<span class="hsk-opt-letter">' + String.fromCharCode(65 + dispIdx) + '</span>' +
           '<span class="hsk-opt-text">' + escapeHtml(showTranscript ? q.optionTranscripts[oi] : optText) + '</span>' +
         '</button>'
       );
     }).join("");
 
+    var ansDispIdx = optOrder.indexOf(q.answer);
     var feedbackHtml = isChecked
       ? '<div class="hsk-feedback-box ' + (ans === q.answer ? 'is-ok' : 'is-bad') + '">' +
-          '<strong>' + (ans === q.answer ? 'ถูกต้อง!' : 'ยังไม่ตรง — คำตอบที่ถูกคือข้อ ' + String.fromCharCode(65 + q.answer)) + '</strong>' +
+          '<strong>' + (ans === q.answer ? 'ถูกต้อง!' : 'ยังไม่ตรง — คำตอบที่ถูกคือข้อ ' + String.fromCharCode(65 + (ansDispIdx >= 0 ? ansDispIdx : q.answer))) + '</strong>' +
           '<p>' + escapeHtml(q.explainTh) + '</p>' +
         '</div>'
       : '';

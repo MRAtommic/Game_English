@@ -237,9 +237,28 @@
       idx: 0,
       answers: {},
       checked: {},
+      orders: {},
       finished: false,
       xpAwarded: 0
     };
+  }
+
+  function getDrillOptionOrder(qi, d) {
+    var len = (d.options || []).length;
+    if (!drillState.orders) drillState.orders = {};
+    if (drillState.orders[qi] && drillState.orders[qi].length === len) {
+      return drillState.orders[qi];
+    }
+    var arr = [];
+    for (var i = 0; i < len; i++) arr.push(i);
+    if (d.type !== "listen") {
+      for (var j = arr.length - 1; j > 0; j--) {
+        var r = Math.floor(Math.random() * (j + 1));
+        var tmp = arr[j]; arr[j] = arr[r]; arr[r] = tmp;
+      }
+    }
+    drillState.orders[qi] = arr;
+    return arr;
   }
 
   function renderOverviewTableHtml() {
@@ -451,26 +470,29 @@
       : '';
 
     var ans = drillState.answers[qi];
+    var optOrder = getDrillOptionOrder(qi, d);
     var optsHtml =
       '<div class="hsk-opts-grid">' +
-        (d.options || []).map(function (opt, oi) {
+        optOrder.map(function (origIdx, dispIdx) {
+          var opt = (d.options || [])[origIdx];
           var cls = "hsk-opt-btn";
           if (isChecked) {
-            if (oi === d.answer) cls += " is-correct";
-            else if (ans === oi) cls += " is-wrong";
+            if (origIdx === d.answer) cls += " is-correct";
+            else if (ans === origIdx) cls += " is-wrong";
           }
           return (
-            '<button type="button" class="' + cls + '" data-tbc-opt="' + oi + '"' + (isChecked ? ' disabled' : '') + '>' +
-              '<span class="hsk-opt-letter">' + String.fromCharCode(65 + oi) + '</span>' +
+            '<button type="button" class="' + cls + '" data-tbc-opt="' + origIdx + '"' + (isChecked ? ' disabled' : '') + '>' +
+              '<span class="hsk-opt-letter">' + String.fromCharCode(65 + dispIdx) + '</span>' +
               '<span class="hsk-opt-text">' + escapeHtml(opt) + '</span>' +
             '</button>'
           );
         }).join("") +
       '</div>';
 
+    var ansDispIdx = optOrder.indexOf(d.answer);
     var fbHtml = isChecked
       ? '<div class="hsk-feedback-box ' + (ok ? 'is-ok' : 'is-bad') + '">' +
-          '<strong>' + (ok ? 'ถูกต้องยอดเยี่ยม!' : 'ยังไม่ตรง — คำตอบคือข้อ ' + String.fromCharCode(65 + d.answer)) + '</strong>' +
+          '<strong>' + (ok ? 'ถูกต้องยอดเยี่ยม!' : 'ยังไม่ตรง — คำตอบคือข้อ ' + String.fromCharCode(65 + (ansDispIdx >= 0 ? ansDispIdx : d.answer))) + '</strong>' +
           '<p>' + escapeHtml(d.explainTh) + '</p>' +
         '</div>'
       : '';
