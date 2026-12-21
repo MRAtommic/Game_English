@@ -681,6 +681,7 @@
       weeklyXp: 0,
       lastWeekKey: (CLOUD && typeof CLOUD.getIsoWeekKey === "function") ? CLOUD.getIsoWeekKey() : "",
       streak: 1,
+      streakShields: 1,
       hearts: MAX_HEARTS,
       lastHeartRegenAt: 0,
       completedLessons: [],
@@ -1662,6 +1663,12 @@
     var pct = Math.min(100, Math.round((state.dailyXp / DAILY_GOAL_XP) * 100));
     $("dailyGoalCount").textContent = state.dailyXp + " / " + DAILY_GOAL_XP + " XP";
     $("dailyGoalFill").style.width = pct + "%";
+    var shCount = Math.max(0, Math.min(2, Number(state.streakShields || 0)));
+    if ($("streakShieldCount")) $("streakShieldCount").textContent = shCount + "/2";
+    if ($("btnBuyStreakShield")) {
+      $("btnBuyStreakShield").hidden = shCount >= 2;
+      $("btnBuyStreakShield").disabled = Number(state.xp || 0) < 50;
+    }
 
     $("btnRefillHearts").hidden = state.hearts >= MAX_HEARTS;
     if (state.hearts < MAX_HEARTS) {
@@ -2539,6 +2546,7 @@
 
     var isZh = target === "zh";
     if ($("toeicExamBanner")) $("toeicExamBanner").hidden = isZh;
+    if ($("dailyPlanCard")) $("dailyPlanCard").hidden = !isZh;
     if ($("hskExamBanner")) $("hskExamBanner").hidden = !isZh;
     if ($("hskExamQuickRow")) $("hskExamQuickRow").hidden = !isZh;
     if ($("btnOpenHanziLabHome")) $("btnOpenHanziLabHome").hidden = !isZh;
@@ -8128,13 +8136,25 @@
       });
     }
 
-    function openHskExamHub() {
-      if (!HSK_EXAM || !$("hskExamStage")) return;
-      if (AUDIO && typeof AUDIO.setTargetLang === "function") {
-        AUDIO.setTargetLang("zh");
+    function withLazy(bundleName, fn) {
+      if (window.BAKLAE_LAZY && typeof window.BAKLAE_LAZY.ensure === "function") {
+        window.BAKLAE_LAZY.ensure(bundleName).then(fn).catch(function () {
+          showToast("โหลดโหมดไม่สำเร็จ", "กรุณาเช็กอินเทอร์เน็ตแล้วลองแตะอีกครั้งครับ", "info");
+        });
+      } else {
+        fn();
       }
-      switchView("hsk");
-      HSK_EXAM.open($("hskExamStage"), {
+    }
+
+    function openHskExamHub() {
+      withLazy("hsk", function () {
+        var engine = window.LINGO_HSK_EXAM;
+        if (!engine || !$("hskExamStage")) return;
+        if (AUDIO && typeof AUDIO.setTargetLang === "function") {
+          AUDIO.setTargetLang("zh");
+        }
+        switchView("hsk");
+        engine.open($("hskExamStage"), {
         getAccountKey: getActiveAccountKey,
         speakChinese: function (txt, slow) {
           if (AUDIO && typeof AUDIO.setTargetLang === "function") AUDIO.setTargetLang("zh");
@@ -8168,14 +8188,16 @@
           switchView("learn");
         }
       });
+      });
     }
 
     function openHskBootcampHub() {
-      var engine = window.LINGO_HSK_BOOTCAMP;
-      if (!engine || !$("hskBootcampStage")) return;
-      if (AUDIO && typeof AUDIO.setTargetLang === "function") AUDIO.setTargetLang("zh");
-      switchView("hskbootcamp");
-      engine.open($("hskBootcampStage"), {
+      withLazy("hsk", function () {
+        var engine = window.LINGO_HSK_BOOTCAMP;
+        if (!engine || !$("hskBootcampStage")) return;
+        if (AUDIO && typeof AUDIO.setTargetLang === "function") AUDIO.setTargetLang("zh");
+        switchView("hskbootcamp");
+        engine.open($("hskBootcampStage"), {
         speakChinese: function (text, slow) { AUDIO.speakChinese(text, slow); },
         playCorrect: function () { AUDIO.playCorrect(); },
         playWrong: function () { AUDIO.playWrong(); },
@@ -8197,14 +8219,16 @@
           switchView("learn");
         }
       });
+      });
     }
 
     function openToeicExamHub() {
-      var engine = window.LINGO_TOEIC_EXAM;
-      if (!engine || !$("toeicExamStage")) return;
-      if (AUDIO && typeof AUDIO.setTargetLang === "function") AUDIO.setTargetLang("en");
-      switchView("toeic");
-      engine.open($("toeicExamStage"), {
+      withLazy("toeic", function () {
+        var engine = window.LINGO_TOEIC_EXAM;
+        if (!engine || !$("toeicExamStage")) return;
+        if (AUDIO && typeof AUDIO.setTargetLang === "function") AUDIO.setTargetLang("en");
+        switchView("toeic");
+        engine.open($("toeicExamStage"), {
         speakEnglish: function (text, slow) { AUDIO.speakEnglish(text, slow); },
         playCorrect: function () { AUDIO.playCorrect(); },
         playWrong: function () { AUDIO.playWrong(); },
@@ -8225,14 +8249,16 @@
           switchView("learn");
         }
       });
+      });
     }
 
     function openToeicBootcampHub() {
-      var engine = window.LINGO_TOEIC_BOOTCAMP;
-      if (!engine || !$("toeicBootcampStage")) return;
-      if (AUDIO && typeof AUDIO.setTargetLang === "function") AUDIO.setTargetLang("en");
-      switchView("toeicbootcamp");
-      engine.open($("toeicBootcampStage"), {
+      withLazy("toeic", function () {
+        var engine = window.LINGO_TOEIC_BOOTCAMP;
+        if (!engine || !$("toeicBootcampStage")) return;
+        if (AUDIO && typeof AUDIO.setTargetLang === "function") AUDIO.setTargetLang("en");
+        switchView("toeicbootcamp");
+        engine.open($("toeicBootcampStage"), {
         speakEnglish: function (text, slow) { AUDIO.speakEnglish(text, slow); },
         playCorrect: function () { AUDIO.playCorrect(); },
         playWrong: function () { AUDIO.playWrong(); },
@@ -8254,13 +8280,15 @@
           switchView("learn");
         }
       });
+      });
     }
 
     function openListeningClipsHub() {
-      var engine = window.LINGO_LISTENING_CLIPS;
-      if (!engine || !$("listeningClipsStage")) return;
-      switchView("clips");
-      engine.open($("listeningClipsStage"), {
+      withLazy("clips", function () {
+        var engine = window.LINGO_LISTENING_CLIPS;
+        if (!engine || !$("listeningClipsStage")) return;
+        switchView("clips");
+        engine.open($("listeningClipsStage"), {
         getLang: function () { return isChineseCourse() ? "zh" : "en"; },
         speakText: function (text, slow) { AUDIO.speakEnglish(text, slow); },
         playCorrect: function () { AUDIO.playCorrect(); },
@@ -8277,6 +8305,7 @@
         onExit: function () {
           switchView("learn");
         }
+      });
       });
     }
 
@@ -8311,36 +8340,78 @@
       $("btnOpenToeicBootcamp").addEventListener("click", openToeicBootcampHub);
     }
     function openFablesHub() {
-      var engine = window.LINGO_FABLES;
-      if (!engine || !$("fablesRoot")) return;
-      engine.init({
-        showView: function (v) { switchView(v); },
-        goHome: function () { switchView("learn"); },
-        getTargetLang: function () { return isChineseCourse() ? "zh" : "en"; },
-        awardXp: function (xpAmt, label) {
-          var credited = addEarnedXp(xpAmt);
-          saveState(true);
-          updateHud();
-          if (credited > 0) {
-            showToast("อ่านนิทานจบแล้ว!", (label || "นิทานภาพ") + " (+" + credited + " XP)", "trophy");
+      withLazy("fables", function () {
+        var engine = window.LINGO_FABLES;
+        if (!engine || !$("fablesRoot")) return;
+        engine.init({
+          showView: function (v) { switchView(v); },
+          goHome: function () { switchView("learn"); },
+          getTargetLang: function () { return isChineseCourse() ? "zh" : "en"; },
+          awardXp: function (xpAmt, label) {
+            var credited = addEarnedXp(xpAmt);
+            saveState(true);
+            updateHud();
+            if (credited > 0) {
+              showToast("อ่านนิทานจบแล้ว!", (label || "นิทานภาพ") + " (+" + credited + " XP)", "trophy");
+            }
           }
-        }
+        });
+        engine.openHub();
       });
-      engine.openHub();
     }
 
     if ($("btnOpenWritingLabHome")) {
       $("btnOpenWritingLabHome").addEventListener("click", function () {
-        if (!window.BAKLAE_WRITING_LAB) return;
-        switchView("writingLab");
-        window.BAKLAE_WRITING_LAB.open();
+        withLazy("writing", function () {
+          if (!window.BAKLAE_WRITING_LAB) return;
+          switchView("writingLab");
+          window.BAKLAE_WRITING_LAB.open();
+        });
       });
     }
     if ($("btnOpenReadingLabHome")) {
       $("btnOpenReadingLabHome").addEventListener("click", function () {
-        if (!window.BAKLAE_READING_LAB) return;
-        switchView("readingLab");
-        window.BAKLAE_READING_LAB.open();
+        withLazy("reading", function () {
+          if (!window.BAKLAE_READING_LAB) return;
+          switchView("readingLab");
+          window.BAKLAE_READING_LAB.open();
+        });
+      });
+    }
+    if ($("grammarHubTabs")) {
+      $("grammarHubTabs").addEventListener("click", function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest("[data-gh-tab]") : null;
+        if (!btn) return;
+        var tab = btn.getAttribute("data-gh-tab");
+        if (window.BAKLAE_GRAMMAR_HUB && typeof window.BAKLAE_GRAMMAR_HUB.openTab === "function") return;
+        withLazy("grammarHub", function () {
+          if (window.BAKLAE_GRAMMAR_HUB && typeof window.BAKLAE_GRAMMAR_HUB.openTab === "function") {
+            window.BAKLAE_GRAMMAR_HUB.openTab(tab);
+          }
+        });
+      });
+    }
+    if ($("btnBuyStreakShield")) {
+      $("btnBuyStreakShield").addEventListener("click", function () {
+        var cur = Number(state.streakShields || 0);
+        if (cur >= 2) return;
+        if (Number(state.xp || 0) < 50) {
+          showToast("XP ยังไม่พอ", "ต้องใช้ 50 XP เพื่อแลกโล่กันไฟดับ 1 ชิ้นครับ", "info");
+          return;
+        }
+        state.xp -= 50;
+        state.streakShields = cur + 1;
+        saveState(true);
+        updateHud();
+        AUDIO.playComplete({ silentFx: true });
+        showToast("แลกโล่กันไฟดับแล้ว!", "ตอนนี้มีโล่กันไฟดับ " + state.streakShields + "/2 ชิ้น", "trophy");
+      });
+    }
+    if ($("btnOpenStudyReminder")) {
+      $("btnOpenStudyReminder").addEventListener("click", function () {
+        if (window.BAKLAE_REMINDER && typeof window.BAKLAE_REMINDER.open === "function") {
+          window.BAKLAE_REMINDER.open();
+        }
       });
     }
     if ($("btnOpenFablesHome")) {
@@ -8368,30 +8439,38 @@
 
     if ($("btnOpenRoleplayHome")) {
       $("btnOpenRoleplayHome").addEventListener("click", function () {
-        if (!window.LINGO_ROLEPLAY || !$("roleplayRoot")) return;
-        window.LINGO_ROLEPLAY.init(makeStudioHooks("ซ้อมสนทนาสำเร็จ!"));
-        window.LINGO_ROLEPLAY.openHub();
+        withLazy("roleplay", function () {
+          if (!window.LINGO_ROLEPLAY || !$("roleplayRoot")) return;
+          window.LINGO_ROLEPLAY.init(makeStudioHooks("ซ้อมสนทนาสำเร็จ!"));
+          window.LINGO_ROLEPLAY.openHub();
+        });
       });
     }
     if ($("btnOpenShadowingHome")) {
       $("btnOpenShadowingHome").addEventListener("click", function () {
-        if (!window.LINGO_SHADOWING || !$("shadowingRoot")) return;
-        window.LINGO_SHADOWING.init(makeStudioHooks("ฝึกพูดตามสำเร็จ!"));
-        window.LINGO_SHADOWING.openHub();
+        withLazy("shadowing", function () {
+          if (!window.LINGO_SHADOWING || !$("shadowingRoot")) return;
+          window.LINGO_SHADOWING.init(makeStudioHooks("ฝึกพูดตามสำเร็จ!"));
+          window.LINGO_SHADOWING.openHub();
+        });
       });
     }
     if ($("btnOpenNativeSwipeHome")) {
       $("btnOpenNativeSwipeHome").addEventListener("click", function () {
-        if (!window.LINGO_NATIVE_SWIPE || !$("nativeSwipeRoot")) return;
-        window.LINGO_NATIVE_SWIPE.init(makeStudioHooks("จบรอบปัดการ์ด!"));
-        window.LINGO_NATIVE_SWIPE.openHub();
+        withLazy("nativeswipe", function () {
+          if (!window.LINGO_NATIVE_SWIPE || !$("nativeSwipeRoot")) return;
+          window.LINGO_NATIVE_SWIPE.init(makeStudioHooks("จบรอบปัดการ์ด!"));
+          window.LINGO_NATIVE_SWIPE.openHub();
+        });
       });
     }
     if ($("btnOpenHanziLabHome")) {
       $("btnOpenHanziLabHome").addEventListener("click", function () {
-        if (!window.LINGO_HANZI_LAB || !$("hanziLabRoot")) return;
-        window.LINGO_HANZI_LAB.init(makeStudioHooks("คัดอักษรจีนสำเร็จ!"));
-        window.LINGO_HANZI_LAB.openHub();
+        withLazy("hsk", function () {
+          if (!window.LINGO_HANZI_LAB || !$("hanziLabRoot")) return;
+          window.LINGO_HANZI_LAB.init(makeStudioHooks("คัดอักษรจีนสำเร็จ!"));
+          window.LINGO_HANZI_LAB.openHub();
+        });
       });
     }
     if ($("btnOpenMyScriptsHome")) {
@@ -8594,6 +8673,9 @@
       };
       document.documentElement.setAttribute("data-font", prefs.font);
       document.documentElement.setAttribute("data-font-size", prefs.size);
+      if (window.BAKLAE_LAZY && typeof window.BAKLAE_LAZY.loadFont === "function") {
+        window.BAKLAE_LAZY.loadFont(prefs.font);
+      }
       if (shouldSave) {
         try { localStorage.setItem(DISPLAY_PREFS_KEY, JSON.stringify(prefs)); } catch (e) { }
       }

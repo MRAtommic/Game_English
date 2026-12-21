@@ -24948,3 +24948,116 @@ button,
 .rl-btn-del {
   color: #E11D48;
 }
+
+/* v192: Streak Shield row & Daily Study Reminder Modal */
+.hud-retention-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-light, rgba(15, 23, 42, 0.08));
+  flex-wrap: wrap;
+}
+
+.hud-shield-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-muted, #64748B);
+}
+
+.hud-shield-label strong {
+  color: var(--text-main, #0F172A);
+}
+
+.sr-modal-card {
+  max-width: 400px;
+  width: min(400px, 92vw);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sr-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sr-modal-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.sr-modal-sub {
+  margin: 0;
+  font-size: 0.84rem;
+}
+
+.sr-preset-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sr-preset-btn {
+  padding: 7px 6px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--border-light, rgba(15, 23, 42, 0.14));
+  background: var(--bg-soft, #F8FAFC);
+  color: var(--text-main, #0F172A);
+  cursor: pointer;
+}
+
+.sr-preset-btn.is-active {
+  background: #0F766E;
+  border-color: #0F766E;
+  color: #FFFFFF;
+}
+
+.sr-time-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.sr-time-label input {
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-light, rgba(15, 23, 42, 0.16));
+  background: var(--bg-soft, #FFFFFF);
+  color: var(--text-main, #0F172A);
+  font-size: 0.9rem;
+}
+
+.sr-notify-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.sr-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sr-actions .btn {
+  flex: 1;
+}
+
+.sr-status-note {
+  margin: 0;
+  font-size: 0.78rem;
+  min-height: 16px;
+}

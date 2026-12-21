@@ -181,8 +181,16 @@
     }
     if (action === "grammar" || action === "grammarHub") {
       if (typeof window.__baklaeSwitchView === "function") window.__baklaeSwitchView("grammar");
-      if (action === "grammarHub" && window.BAKLAE_GRAMMAR_HUB && typeof window.BAKLAE_GRAMMAR_HUB.openTab === "function") {
-        setTimeout(function () { window.BAKLAE_GRAMMAR_HUB.openTab("cheatsheet"); }, 50);
+      if (action === "grammarHub") {
+        var openSheet = function () {
+          if (window.BAKLAE_GRAMMAR_HUB && typeof window.BAKLAE_GRAMMAR_HUB.openTab === "function") {
+            window.BAKLAE_GRAMMAR_HUB.openTab("cheatsheet");
+          }
+        };
+        if (window.BAKLAE_GRAMMAR_HUB) setTimeout(openSheet, 50);
+        else if (window.BAKLAE_LAZY && typeof window.BAKLAE_LAZY.ensure === "function") {
+          window.BAKLAE_LAZY.ensure("grammarHub").then(openSheet);
+        }
       }
       return;
     }
