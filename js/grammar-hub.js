@@ -176,7 +176,7 @@
     mount.innerHTML =
       '<div class="gh-wrap">' +
         '<div class="gh-toolbar">' +
-          '<input type="search" id="ghSearchInput" class="gh-search" placeholder="ค้นหาไว เช่น since, past, make, if, at..." value="' + esc(searchQuery) + '" />' +
+          '<input type="search" id="ghSearchInput" class="gh-search" placeholder="ค้นหา เช่น past, since, make, if..." value="' + esc(searchQuery) + '" />' +
           '<span class="units-section-pill">ทวนแล้ว ' + reviewedCount + ' / ' + totalItems + ' เรื่อง</span>' +
         '</div>' +
         (tenses.length ? '<h2 class="gh-sec-title">12 Tenses ฉบับเข้าใจใน 1 นาที</h2><div class="gh-list">' + tensesHtml + '</div>' : '') +

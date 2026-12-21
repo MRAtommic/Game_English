@@ -139,7 +139,7 @@
 
     var step1 = wrongCount > 0
       ? { id: "review", mins: "2 นาที", title: "ทวนคำที่เคยพลาด (" + Math.min(wrongCount, 8) + " คำ)", sub: "เก็บคำผิดให้แม่นขึ้น", action: "mistakes" }
-      : { id: "review", mins: "2 นาที", title: "วอร์มอัปคำศัพท์เร็ว 5 นาที", sub: "ทวนศัพท์เดิม + ศัพท์ใหม่", action: "quick5" };
+      : { id: "review", mins: "2 นาที", title: "วอร์มอัปคำศัพท์ไว", sub: "ทวนศัพท์เดิม + ศัพท์ใหม่", action: "quick5" };
 
     var step2;
     if (cefr.weakest.id === "grammar") {

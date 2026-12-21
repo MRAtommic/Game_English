@@ -1464,13 +1464,28 @@
       var kws = promptObj.keywords || [];
       var hits = kws.filter(function (k) { return lower.indexOf(k) !== -1; }).length;
       var fixes = [];
+      var correctedText = userText;
       SENTENCE_TRAPS.forEach(function (tr) {
         if (tr.re && tr.re.test(userText)) {
-          fixes.push({
-            from: tr.bad || "จุดที่พบบ่อย",
-            to: tr.good || "ปรับให้เป็นธรรมชาติขึ้น",
-            reasonTh: tr.why || ""
-          });
+          var match = userText.match(tr.re);
+          var rawChunk = match ? match[0] : "";
+          var fixedChunk = (typeof tr.fix === "function" && rawChunk) ? tr.fix(rawChunk) : rawChunk;
+          if (typeof tr.fix === "function") {
+            correctedText = tr.fix(correctedText);
+          }
+          if (rawChunk && fixedChunk && rawChunk.toLowerCase() !== fixedChunk.toLowerCase()) {
+            fixes.push({
+              from: rawChunk,
+              to: fixedChunk,
+              reasonTh: tr.note || ""
+            });
+          } else if (tr.note) {
+            fixes.push({
+              from: rawChunk || "จุดที่ควรระวัง",
+              to: fixedChunk || "ปรับสำนวนให้เป็นธรรมชาติขึ้น",
+              reasonTh: tr.note
+            });
+          }
         }
       });
       var taskScore = Math.min(10, Math.max(4, Math.round(5 + (hits / Math.max(1, kws.length)) * 5)));
@@ -1481,12 +1496,14 @@
         viaAi: false,
         scores: { grammar: gramScore, naturalness: natScore, tone: 8, task: taskScore },
         overall: overall,
-        corrected: userText,
-        nativeRewrite: promptObj.sampleNatural || userText,
+        corrected: correctedText,
+        nativeRewrite: promptObj.sampleNatural || correctedText,
         fixes: fixes.slice(0, 4),
         praiseTh: words < (promptObj.minWords || 15)
           ? "เริ่มต้นดีแล้ว ลองเขียนขยายเพิ่มให้ครบอย่างน้อย " + (promptObj.minWords || 15) + " คำนะครับ"
-          : "สื่อสารได้ชัดเจนดีครับ ลองเทียบสำนวนกับฉบับเจ้าของภาษาด้านล่างได้เลย"
+          : (fixes.length
+            ? "จับจุดสำคัญได้เกือบหมดแล้ว ลองดูจุดที่แก้ด้านล่างเพื่อใช้ได้เป๊ะขึ้นนะครับ"
+            : "สื่อสารได้ชัดเจนดีครับ ลองเทียบสำนวนกับฉบับเจ้าของภาษาด้านล่างได้เลย")
       };
     }
 

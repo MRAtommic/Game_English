@@ -61,25 +61,51 @@
     var doneCount = Object.keys(prog).filter(function (k) { return prog[k] && prog[k].done; }).length;
     var savedCount = Object.keys(savedMap).length;
 
-    var filtered = list.filter(function (a) {
-      return activeFilter === "ALL" || a.level === activeFilter;
+    var savedList = Object.keys(savedMap).map(function (k) { return savedMap[k]; }).sort(function (a, b) {
+      return (b.savedAt || 0) - (a.savedAt || 0);
     });
 
-    var cardsHtml = filtered.map(function (a) {
-      var isDone = Boolean(prog[a.id] && prog[a.id].done);
-      return (
-        '<button type="button" class="rl-card' + (isDone ? ' is-done' : '') + '" data-rl-id="' + esc(a.id) + '">' +
-          '<div class="rl-card-top">' +
-            '<span class="wl-level-pill is-' + esc(a.level.toLowerCase()) + '">' + esc(a.level) + '</span>' +
-            '<span class="wl-cat-label">' + esc(a.category) + '</span>' +
-            (isDone ? '<span class="wl-done-tag">อ่านจบแล้ว</span>' : '') +
-          '</div>' +
-          '<h3>' + esc(a.title) + '</h3>' +
-          '<p>' + esc(a.titleTh) + '</p>' +
-          '<div class="wl-card-foot">' + a.paragraphs.length + ' ย่อหน้า • แตะแปลคำศัพท์ + ควิซ ' + a.questions.length + ' ข้อ</div>' +
-        '</button>'
-      );
-    }).join("");
+    var contentHtml = "";
+    if (activeFilter === "SAVED") {
+      if (!savedList.length) {
+        contentHtml = '<div class="wl-result-card"><p class="muted">ยังไม่มีคำศัพท์ที่เซฟไว้ ลองเปิดบทความแล้วแตะคำศัพท์เพื่อกด "+ เซฟคำศัพท์" ได้เลยครับ</p></div>';
+      } else {
+        contentHtml = '<div class="rl-saved-list">' + savedList.map(function (item) {
+          return (
+            '<div class="rl-saved-row">' +
+              '<div class="rl-saved-info">' +
+                '<strong>' + esc(item.word) + '</strong>' +
+                (item.ph ? '<span class="muted"> /' + esc(item.ph) + '/</span>' : '') +
+                '<p>' + esc(item.th || "") + '</p>' +
+              '</div>' +
+              '<div class="rl-saved-actions">' +
+                '<button type="button" class="btn btn-outline btn-xs" data-rl-saved-speak="' + esc(item.word) + '">ฟัง</button>' +
+                '<button type="button" class="btn btn-outline btn-xs rl-btn-del" data-rl-saved-del="' + esc(item.word) + '">ลบ</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("") + '</div>';
+      }
+    } else {
+      var filtered = list.filter(function (a) {
+        return activeFilter === "ALL" || a.level === activeFilter;
+      });
+      contentHtml = '<div class="wl-grid">' + filtered.map(function (a) {
+        var isDone = Boolean(prog[a.id] && prog[a.id].done);
+        return (
+          '<button type="button" class="rl-card' + (isDone ? ' is-done' : '') + '" data-rl-id="' + esc(a.id) + '">' +
+            '<div class="rl-card-top">' +
+              '<span class="wl-level-pill is-' + esc(a.level.toLowerCase()) + '">' + esc(a.level) + '</span>' +
+              '<span class="wl-cat-label">' + esc(a.category) + '</span>' +
+              (isDone ? '<span class="wl-done-tag">อ่านจบแล้ว</span>' : '') +
+            '</div>' +
+            '<h3>' + esc(a.title) + '</h3>' +
+            '<p>' + esc(a.titleTh) + '</p>' +
+            '<div class="wl-card-foot">' + a.paragraphs.length + ' ย่อหน้า • แตะแปลคำศัพท์ + ควิซ ' + a.questions.length + ' ข้อ</div>' +
+          '</button>'
+        );
+      }).join("") + '</div>';
+    }
 
     root.innerHTML =
       '<div class="wl-wrap">' +
@@ -96,9 +122,31 @@
           '<button type="button" class="wl-filter-btn' + (activeFilter === "A2" ? " is-active" : "") + '" data-rl-filter="A2">A2 ชีวิตประจำวัน</button>' +
           '<button type="button" class="wl-filter-btn' + (activeFilter === "B1" ? " is-active" : "") + '" data-rl-filter="B1">B1 การทำงาน</button>' +
           '<button type="button" class="wl-filter-btn' + (activeFilter === "B2" ? " is-active" : "") + '" data-rl-filter="B2">B2 บทความเชิงลึก</button>' +
+          '<button type="button" class="wl-filter-btn' + (activeFilter === "SAVED" ? " is-active" : "") + '" data-rl-filter="SAVED">คำที่เซฟไว้ (' + savedCount + ')</button>' +
         '</div>' +
-        '<div class="wl-grid">' + cardsHtml + '</div>' +
+        contentHtml +
       '</div>';
+
+    root.querySelectorAll("[data-rl-saved-speak]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var w = btn.getAttribute("data-rl-saved-speak");
+        if (w && window.LINGO_AUDIO && typeof window.LINGO_AUDIO.speakEnglish === "function") {
+          window.LINGO_AUDIO.speakEnglish(w, { slow: true });
+        }
+      });
+    });
+
+    root.querySelectorAll("[data-rl-saved-del]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var w = btn.getAttribute("data-rl-saved-del");
+        var map = safeJson(SAVED_WORDS_KEY, {});
+        if (w && map[w]) {
+          delete map[w];
+          saveJson(SAVED_WORDS_KEY, map);
+          renderHub();
+        }
+      });
+    });
 
     document.getElementById("btnRlBackHome").addEventListener("click", function () {
       if (typeof window.__baklaeSwitchView === "function") window.__baklaeSwitchView("learn");
@@ -258,13 +306,17 @@
     if (saveBtn && selectedWord) {
       saveBtn.addEventListener("click", function () {
         var map = safeJson(SAVED_WORDS_KEY, {});
-        map[selectedWord.word] = {
-          word: selectedWord.word,
-          ph: selectedWord.ph || "",
-          th: selectedWord.th || "",
-          articleId: article.id,
-          savedAt: Date.now()
-        };
+        if (map[selectedWord.word]) {
+          delete map[selectedWord.word];
+        } else {
+          map[selectedWord.word] = {
+            word: selectedWord.word,
+            ph: selectedWord.ph || "",
+            th: selectedWord.th || "",
+            articleId: article.id,
+            savedAt: Date.now()
+          };
+        }
         saveJson(SAVED_WORDS_KEY, map);
         renderReader(article);
       });

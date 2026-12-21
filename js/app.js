@@ -2504,6 +2504,10 @@
     if ($("hskExamBanner")) $("hskExamBanner").hidden = !isZh;
     if ($("hskExamQuickRow")) $("hskExamQuickRow").hidden = !isZh;
     if ($("btnOpenHanziLabHome")) $("btnOpenHanziLabHome").hidden = !isZh;
+    document.querySelectorAll(".is-en-only").forEach(function (el) { el.hidden = isZh; });
+    if (window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.render === "function") {
+      window.BAKLAE_DAILY_PLAN.render();
+    }
     if (COURSE_UI && typeof COURSE_UI.syncCourseDomLabels === "function") {
       COURSE_UI.syncCourseDomLabels(isZh);
     }
