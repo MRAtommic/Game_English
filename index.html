@@ -45,7 +45,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=168" />
+  <link rel="stylesheet" href="styles.css?v=169" />
 </head>
 
 <body>
@@ -307,16 +307,18 @@
 
             <div class="guided-next-card home-focus-hero" id="guidedNextCard" hidden>
               <div class="guided-next-copy">
-                <span class="guided-next-kicker" id="guidedNextKicker">เริ่มตรงนี้เลย</span>
+                <div class="guided-next-meta-row">
+                  <span class="guided-next-kicker" id="guidedNextKicker">เริ่มตรงนี้เลย</span>
+                  <button class="guided-inline-link" id="btnCycleGuidedNext" type="button"
+                    title="สลับดูคำแนะนำอื่น">เปลี่ยนด่าน</button>
+                  <button class="guided-inline-link" id="btnOpenRoadmapHome" type="button"
+                    title="ดูแผนเรียนจาก 0 ถึงใช้ได้จริงใน 4 ขั้น">แผน 4 ขั้น</button>
+                </div>
                 <strong id="guidedNextTitle"></strong>
                 <p class="muted" id="guidedNextSub"></p>
               </div>
               <div class="guided-next-actions">
                 <button class="btn btn-primary" id="btnGuidedNext" type="button">เริ่มเรียนเลย</button>
-                <button class="btn btn-ghost btn-xs" id="btnCycleGuidedNext" type="button"
-                  title="สลับดูคำแนะนำอื่น">เปลี่ยนด่าน</button>
-                <button class="btn btn-soft btn-xs" id="btnOpenRoadmapHome" type="button"
-                  title="ดูแผนเรียนจาก 0 ถึงใช้ได้จริงใน 4 ขั้น">แผน 4 ขั้น</button>
               </div>
             </div>
 
@@ -1876,7 +1878,7 @@
   <script defer src="js/hanzi-lab.js?v=124"></script>
   <script defer src="js/my-scripts.js?v=149"></script>
   <script defer src="js/roadmap.js?v=148"></script>
-  <script defer src="js/app.js?v=168"></script>
+  <script defer src="js/app.js?v=169"></script>
 </body>
 
 </html>
