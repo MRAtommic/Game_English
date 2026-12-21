@@ -717,13 +717,22 @@
           ":generateContent?key=" +
           encodeURIComponent(cfg.apiKey);
 
+      var controller = typeof AbortController === "function" ? new AbortController() : null;
+      var timeoutId = controller ? setTimeout(function () { controller.abort(); }, 6000) : null;
+
       var fetchOpts = {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(cfg.proxyUrl ? Object.assign({ model: targetModel }, bodyPayload) : bodyPayload)
       };
+      if (controller) fetchOpts.signal = controller.signal;
+
+      function clearTimer() {
+        if (timeoutId) { clearTimeout(timeoutId); timeoutId = null; }
+      }
 
       return fetch(endpoint, fetchOpts).then(function (res) {
+        clearTimer();
         if (!res.ok) {
           return res.text().then(function (errBody) {
             var err = new Error("HTTP " + res.status + ": " + errBody.slice(0, 260));
@@ -740,19 +749,23 @@
           }
           return json;
         });
+      }).catch(function (err) {
+        clearTimer();
+        if (err && err.name === "AbortError") {
+          var tErr = new Error("Request timeout (6s)");
+          tErr.status = 504;
+          throw tErr;
+        }
+        throw err;
       });
     }
 
     var primaryModel = normalizeModelName(cfg.model || DEFAULT_MODEL);
+    var fastAlt = primaryModel === "gemini-3.5-flash-lite" ? "gemini-3.5-flash" : "gemini-3.5-flash-lite";
     var attemptQueue = [
       { model: primaryModel, delayMs: 0 },
-      { model: primaryModel, delayMs: 750 }
+      { model: fastAlt, delayMs: 180 }
     ];
-    ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-4-hydrogen"].forEach(function (alt) {
-      if (alt !== primaryModel) {
-        attemptQueue.push({ model: alt, delayMs: 250 });
-      }
-    });
 
     var triedModels = {};
     var discoveryAttempted = false;
@@ -776,7 +789,7 @@
         var hinted = err && err.suggestedModel;
         if (hinted && !triedModels[hinted]) {
           triedModels[hinted] = true;
-          attemptQueue.splice(idx + 1, 0, { model: hinted, delayMs: 100 });
+          attemptQueue.splice(idx + 1, 0, { model: hinted, delayMs: 80 });
           return runAttempt(idx + 1);
         }
 
@@ -784,15 +797,15 @@
           return runAttempt(idx + 1);
         }
 
-        // Last resort: auto-discover live models from /models or ListModels once per call
-        if (!discoveryAttempted) {
+        // Only call ListModels discovery when Google reports 404 (renamed/retired model)
+        if (hadNotFound && !discoveryAttempted) {
           discoveryAttempted = true;
           return discoverLiveModels().then(function (liveList) {
             var injected = 0;
             (liveList || []).forEach(function (m) {
-              if (!triedModels[m] && injected < 3) {
+              if (!triedModels[m] && injected < 2) {
                 injected += 1;
-                attemptQueue.push({ model: m, delayMs: 150 });
+                attemptQueue.push({ model: m, delayMs: 100 });
               }
             });
             if (idx + 1 < attemptQueue.length) {

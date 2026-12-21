@@ -7427,12 +7427,32 @@
     appendChatMessage("bot", "ออกจากโหมดซ้อมบทบาทแล้วครับ อยากคุยต่อหรือเลือกสถานการณ์ใหม่กดปุ่มข้างช่องพิมพ์ได้เลย");
   }
 
+  var isChatRequestPending = false;
+
+  function setChatSendingState(busy) {
+    isChatRequestPending = Boolean(busy);
+    var form = $("chatForm");
+    if (form) {
+      var sendBtn = form.querySelector(".chat-send-btn");
+      if (sendBtn) sendBtn.disabled = isChatRequestPending;
+    }
+  }
+
   function sendChatQuery(text) {
     if (!isGoogleSignedIn()) { syncChatAuthGate(); return; }
+    if (isChatRequestPending) return;
     var trimmed = (text || "").trim();
     if (!trimmed) return;
+    setChatSendingState(true);
     appendChatMessage("user", trimmed);
     var typingBubble = appendChatMessage("bot", getCharName() + "กำลังคิดคำตอบให้...", { isTyping: true });
+
+    function finishRequest() {
+      if (typingBubble && typingBubble.parentNode) {
+        typingBubble.parentNode.removeChild(typingBubble);
+      }
+      setChatSendingState(false);
+    }
 
     if (activeRoleplay && activeRoleplay.active && AI_TUTOR && typeof AI_TUTOR.advanceRoleplay === "function") {
       AI_TUTOR.advanceRoleplay({
@@ -7442,9 +7462,7 @@
         profile: buildLearnerAiProfile(),
         history: chatHistory
       }).then(function (res) {
-        if (typingBubble && typingBubble.parentNode) {
-          typingBubble.parentNode.removeChild(typingBubble);
-        }
+        finishRequest();
         activeRoleplay = res.roleplayState;
         appendChatMessage("bot", res.reply, { englishHighlight: res.englishHighlight });
         renderRoleplayHints(res.hints);
@@ -7460,6 +7478,9 @@
             spawnConfetti();
           }
         }
+      }).catch(function () {
+        finishRequest();
+        appendChatMessage("bot", "ขออภัยครับ การเชื่อมต่อสะดุดชั่วคราว ลองส่งอีกครั้งได้เลยนะครับ");
       });
       return;
     }
@@ -7471,9 +7492,7 @@
         profile: buildLearnerAiProfile(),
         history: chatHistory
       }).then(function (res) {
-        if (typingBubble && typingBubble.parentNode) {
-          typingBubble.parentNode.removeChild(typingBubble);
-        }
+        finishRequest();
         var replyText = (res && res.reply) || "";
         appendChatMessage("bot", replyText, {
           englishHighlight: res && res.englishHighlight,
@@ -7482,15 +7501,16 @@
         if (res && res.mode === "gemini") {
           syncAiUiState();
         }
+      }).catch(function () {
+        finishRequest();
+        appendChatMessage("bot", "ขออภัยครับ การเชื่อมต่อสะดุดชั่วคราว ลองส่งอีกครั้งได้เลยนะครับ");
       });
       return;
     }
 
     var reply = ASSISTANT.replyToUser(trimmed, state.assistantLang);
     setTimeout(function () {
-      if (typingBubble && typingBubble.parentNode) {
-        typingBubble.parentNode.removeChild(typingBubble);
-      }
+      finishRequest();
       appendChatMessage("bot", reply);
     }, 150);
   }
