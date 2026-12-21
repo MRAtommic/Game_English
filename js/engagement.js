@@ -1241,15 +1241,178 @@
     ctx.closePath();
   }
 
+  function shareOrDownloadCanvas(canvas, filename, shareTitle, shareText) {
+    return new Promise(function (resolve) {
+      function fallbackDownload() {
+        var dataUrl = canvas.toDataURL("image/png");
+        var a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = filename;
+        a.click();
+        resolve({ method: "download", dataUrl: dataUrl });
+      }
+      if (typeof canvas.toBlob === "function" && typeof navigator !== "undefined" && typeof navigator.share === "function" && typeof File === "function") {
+        canvas.toBlob(function (blob) {
+          if (!blob) { fallbackDownload(); return; }
+          var file = new File([blob], filename, { type: "image/png" });
+          if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+            navigator.share({
+              files: [file],
+              title: shareTitle || "Baklae English",
+              text: shareText || ""
+            }).then(function () {
+              resolve({ method: "share" });
+            }).catch(function (err) {
+              if (err && err.name === "AbortError") resolve({ method: "cancel" });
+              else fallbackDownload();
+            });
+          } else {
+            fallbackDownload();
+          }
+        }, "image/png");
+      } else {
+        fallbackDownload();
+      }
+    });
+  }
+
   function exportScoreCardPng(opts) {
+    var isStory = Boolean(opts && opts.format === "story");
     return new Promise(function (resolve, reject) {
       try {
         var canvas = document.createElement("canvas");
-        canvas.width = 840;
-        canvas.height = 460;
+        if (isStory) {
+          canvas.width = 1080;
+          canvas.height = 1920;
+        } else {
+          canvas.width = 840;
+          canvas.height = 460;
+        }
         var ctx = canvas.getContext("2d");
 
-        // Studio gradient background
+        if (isStory) {
+          // Vertical IG Story 9:16 design (1080x1920)
+          var sGrad = ctx.createLinearGradient(0, 0, 1080, 1920);
+          sGrad.addColorStop(0, "#0D1117");
+          sGrad.addColorStop(0.42, "#0F4C4A");
+          sGrad.addColorStop(1, "#0D1117");
+          ctx.fillStyle = sGrad;
+          ctx.fillRect(0, 0, 1080, 1920);
+
+          ctx.fillStyle = "rgba(45, 212, 191, 0.12)";
+          ctx.beginPath();
+          ctx.arc(920, 260, 280, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(140, 1660, 320, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Top brand
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#5EEAD4";
+          ctx.font = '800 34px "Noto Sans Thai", sans-serif';
+          ctx.fillText(opts.isZh ? "ครูสอนภาษาบักแหล่ • จีนกลาง" : "ครูสอนภาษาบักแหล่ • อังกฤษ", 540, 210);
+
+          ctx.fillStyle = "#F1F5F9";
+          ctx.font = '900 54px "Noto Sans Thai", sans-serif';
+          ctx.fillText(String(opts.lessonTitle || "สรุปความก้าวหน้า"), 540, 290);
+
+          // Center glass card
+          roundRect(ctx, 84, 380, 912, 1180, 48);
+          ctx.fillStyle = "rgba(22, 27, 34, 0.88)";
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "rgba(45, 212, 191, 0.32)";
+          ctx.stroke();
+
+          // Avatar circle
+          roundRect(ctx, 370, 460, 340, 340, 170);
+          ctx.fillStyle = "#122926";
+          ctx.fill();
+          ctx.lineWidth = 8;
+          ctx.strokeStyle = "#2DD4BF";
+          ctx.stroke();
+
+          // Player name & CEFR
+          ctx.fillStyle = "#F1F5F9";
+          ctx.font = '800 48px "Noto Sans Thai", sans-serif';
+          ctx.fillText(String(opts.playerName || "ผู้เรียนบักแหล่").slice(0, 22), 540, 886);
+
+          roundRect(ctx, 320, 922, 440, 68, 34);
+          ctx.fillStyle = "rgba(45, 212, 191, 0.16)";
+          ctx.fill();
+          ctx.fillStyle = "#5EEAD4";
+          ctx.font = '800 30px "Noto Sans Thai", sans-serif';
+          ctx.fillText(opts.scoreInfo.cefr + " • " + opts.scoreInfo.label, 540, 967);
+
+          // Big score
+          ctx.fillStyle = "#2DD4BF";
+          ctx.font = '900 148px "Nunito", "Noto Sans Thai", sans-serif';
+          ctx.fillText(String(opts.scoreInfo.score), 540, 1152);
+          ctx.fillStyle = "#94A3B8";
+          ctx.font = '700 32px "Noto Sans Thai", sans-serif';
+          ctx.fillText("คะแนนความเก่ง / 100", 540, 1206);
+
+          // 3 stat tiles
+          var sTiles = [
+            { label: "เรียนต่อเนื่อง", val: String(opts.streak || 1) + " วัน", fg: "#FBBF24", bg: "rgba(245, 158, 11, 0.14)" },
+            { label: "คำที่จำได้", val: String(opts.scoreInfo.mastered || 0) + " คำ", fg: "#5EEAD4", bg: "rgba(45, 212, 191, 0.14)" },
+            { label: "คะแนนสะสม", val: String(opts.xp || 0) + " XP", fg: "#A5B4FC", bg: "rgba(129, 140, 248, 0.16)" }
+          ];
+          sTiles.forEach(function (st, idx) {
+            var tx = 132 + idx * 282;
+            roundRect(ctx, tx, 1272, 252, 178, 28);
+            ctx.fillStyle = st.bg;
+            ctx.fill();
+            ctx.fillStyle = st.fg;
+            ctx.font = '900 44px "Noto Sans Thai", sans-serif';
+            ctx.fillText(st.val, tx + 126, 1356);
+            ctx.fillStyle = "#CBD5E1";
+            ctx.font = '600 24px "Noto Sans Thai", sans-serif';
+            ctx.fillText(st.label, tx + 126, 1408);
+          });
+
+          // Footer link watermark
+          ctx.fillStyle = "#94A3B8";
+          ctx.font = '700 28px "Noto Sans Thai", sans-serif';
+          ctx.fillText("ฝึกฟรีทุกวันได้ที่", 540, 1690);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = '800 34px "Nunito", "Noto Sans Thai", sans-serif';
+          ctx.fillText("mratommic.github.io/Game_English", 540, 1744);
+          ctx.textAlign = "left";
+
+          var finalizeStory = function () {
+            shareOrDownloadCanvas(
+              canvas,
+              "baklae-story-" + opts.scoreInfo.score + ".png",
+              "ความก้าวหน้าฝึกภาษา • บักแหล่",
+              "คะแนนความเก่ง " + opts.scoreInfo.score + "/100 (" + opts.scoreInfo.cefr + ") ฝึกฟรีที่ mratommic.github.io/Game_English"
+            ).then(resolve).catch(reject);
+          };
+
+          if (opts.avatarSvg) {
+            var sBlob = new Blob([opts.avatarSvg], { type: "image/svg+xml;charset=utf-8" });
+            var sUrl = URL.createObjectURL(sBlob);
+            var sImg = new Image();
+            sImg.onload = function () {
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(540, 630, 158, 0, Math.PI * 2);
+              ctx.clip();
+              ctx.drawImage(sImg, 382, 472, 316, 316);
+              ctx.restore();
+              URL.revokeObjectURL(sUrl);
+              finalizeStory();
+            };
+            sImg.onerror = function () { URL.revokeObjectURL(sUrl); finalizeStory(); };
+            sImg.src = sUrl;
+          } else {
+            finalizeStory();
+          }
+          return;
+        }
+
+        // Studio gradient background (landscape 840x460)
         var grad = ctx.createLinearGradient(0, 0, 840, 460);
         grad.addColorStop(0, "#0F766E");
         grad.addColorStop(0.55, "#115E59");

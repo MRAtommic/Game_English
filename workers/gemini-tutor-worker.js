@@ -7,13 +7,125 @@
 const RATE_WINDOW_MS = 60_000;
 const MAX_REQ_PER_WINDOW = 20;
 const MODEL_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
+const JWKS_CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
+const DEFAULT_FIREBASE_PROJECT_ID = "englishthai-49e35";
+const DEFAULT_DAILY_LIMIT_PER_USER = 50;
+const FIREBASE_JWKS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 const DEFAULT_FALLBACK_MODEL = "gemini-3.5-flash-lite";
 const EXCLUDED_MODEL_RE = /(embedding|tts|image|omni|transcribe|genie|decision|lyria|robotics|computer-use|customtools|aqa)/i;
 
 const ipBuckets = new Map();
+const userDailyBuckets = new Map();
 let cachedWorkingModel = "";
 let cachedDiscoveredModels = [];
 let cachedModelsFetchedAt = 0;
+let cachedJwks = null;
+let cachedJwksFetchedAt = 0;
+
+function base64UrlToUint8Array(str) {
+  const normalized = String(str || "").replace(/-/g, "+").replace(/_/g, "/");
+  const pad = normalized.length % 4 === 0 ? "" : "=".repeat(4 - (normalized.length % 4));
+  const binary = atob(normalized + pad);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function decodeJwtPart(str) {
+  const bytes = base64UrlToUint8Array(str);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+async function fetchFirebaseJwks(forceRefresh) {
+  const now = Date.now();
+  if (!forceRefresh && cachedJwks && now - cachedJwksFetchedAt < JWKS_CACHE_TTL_MS) {
+    return cachedJwks;
+  }
+  const res = await fetch(FIREBASE_JWKS_URL);
+  if (!res.ok) throw new Error("Failed to fetch Firebase JWKS");
+  const json = await res.json();
+  if (json && Array.isArray(json.keys)) {
+    cachedJwks = json.keys;
+    cachedJwksFetchedAt = now;
+    return cachedJwks;
+  }
+  throw new Error("Invalid Firebase JWKS payload");
+}
+
+async function verifyFirebaseIdToken(token, projectId) {
+  if (!token || typeof token !== "string") return { ok: false, error: "Missing bearer token" };
+  const parts = token.split(".");
+  if (parts.length !== 3) return { ok: false, error: "Malformed token" };
+  let header, payload;
+  try {
+    header = decodeJwtPart(parts[0]);
+    payload = decodeJwtPart(parts[1]);
+  } catch (e) {
+    return { ok: false, error: "Invalid token encoding" };
+  }
+  if (!header || header.alg !== "RS256" || !header.kid) {
+    return { ok: false, error: "Unsupported token algorithm" };
+  }
+  const nowSec = Math.floor(Date.now() / 1000);
+  const expectedIss = `https://securetoken.google.com/${projectId}`;
+  if (!payload || payload.iss !== expectedIss || payload.aud !== projectId) {
+    return { ok: false, error: "Invalid token issuer or audience" };
+  }
+  if (typeof payload.sub !== "string" || !payload.sub.trim()) {
+    return { ok: false, error: "Missing token subject" };
+  }
+  if (typeof payload.exp !== "number" || payload.exp <= nowSec) {
+    return { ok: false, error: "Token expired" };
+  }
+  if (typeof payload.iat !== "number" || payload.iat > nowSec + 300) {
+    return { ok: false, error: "Invalid token issue time" };
+  }
+
+  let keys = await fetchFirebaseJwks(false);
+  let jwk = keys.find((k) => k && k.kid === header.kid);
+  if (!jwk) {
+    keys = await fetchFirebaseJwks(true);
+    jwk = keys.find((k) => k && k.kid === header.kid);
+  }
+  if (!jwk) return { ok: false, error: "Unknown signing key" };
+
+  const cryptoKey = await crypto.subtle.importKey(
+    "jwk",
+    jwk,
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["verify"]
+  );
+  const signedData = new TextEncoder().encode(`${parts[0]}.${parts[1]}`);
+  const signature = base64UrlToUint8Array(parts[2]);
+  const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", cryptoKey, signature, signedData);
+  if (!valid) return { ok: false, error: "Invalid token signature" };
+  return { ok: true, uid: payload.sub.trim() };
+}
+
+function getDayKey(nowMs) {
+  return new Date(nowMs).toISOString().slice(0, 10);
+}
+
+function checkAndIncrementUserQuota(uid, limit, nowMs) {
+  const dayKey = getDayKey(nowMs);
+  const key = uid || "unknown";
+  let rec = userDailyBuckets.get(key);
+  if (!rec || rec.dayKey !== dayKey) {
+    rec = { dayKey, count: 0 };
+  }
+  if (rec.count >= limit) {
+    userDailyBuckets.set(key, rec);
+    return { allowed: false, remaining: 0 };
+  }
+  rec.count += 1;
+  userDailyBuckets.set(key, rec);
+  if (userDailyBuckets.size > 5000) {
+    const oldestKey = userDailyBuckets.keys().next().value;
+    userDailyBuckets.delete(oldestKey);
+  }
+  return { allowed: true, remaining: Math.max(0, limit - rec.count) };
+}
 
 function isRateLimited(ip, now) {
   const key = ip || "unknown";
@@ -106,8 +218,8 @@ export default {
     const corsHeaders = {
       "Access-Control-Allow-Origin": corsOrigin,
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
-      "Access-Control-Expose-Headers": "X-Baklae-Model",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+      "Access-Control-Expose-Headers": "X-Baklae-Model, X-Baklae-Quota-Remaining",
       "Vary": "Origin"
     };
 
@@ -123,6 +235,8 @@ export default {
         ok: true,
         service: "baklae-gemini-proxy",
         configured: Boolean(env.GEMINI_API_KEY),
+        requireAuth: String(env.REQUIRE_AUTH || "true").toLowerCase() !== "false",
+        dailyLimitPerUser: Number(env.DAILY_LIMIT_PER_USER || DEFAULT_DAILY_LIMIT_PER_USER),
         activeModel: cachedWorkingModel || DEFAULT_FALLBACK_MODEL,
         rateLimitPerMin: MAX_REQ_PER_WINDOW
       }, { status: 200, headers: corsHeaders });
@@ -152,6 +266,48 @@ export default {
         { status: 429, headers: Object.assign({ "Retry-After": "60" }, corsHeaders) }
       );
     }
+
+    const requireAuth = String(env.REQUIRE_AUTH || "true").toLowerCase() !== "false";
+    const projectId = String(env.FIREBASE_PROJECT_ID || DEFAULT_FIREBASE_PROJECT_ID).trim();
+    const dailyLimit = Math.max(1, Number(env.DAILY_LIMIT_PER_USER || DEFAULT_DAILY_LIMIT_PER_USER));
+    let authedUid = "";
+    let quotaRemaining = dailyLimit;
+
+    if (requireAuth) {
+      const authHeader = request.headers.get("Authorization") || "";
+      const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+      try {
+        const verified = await verifyFirebaseIdToken(token, projectId);
+        if (!verified.ok) {
+          return Response.json(
+            { error: verified.error || "Unauthorized", code: "AUTH_REQUIRED" },
+            { status: 401, headers: corsHeaders }
+          );
+        }
+        authedUid = verified.uid;
+      } catch (e) {
+        return Response.json(
+          { error: "Authentication service unavailable", code: "AUTH_ERROR" },
+          { status: 401, headers: corsHeaders }
+        );
+      }
+
+      const quota = checkAndIncrementUserQuota(authedUid, dailyLimit, Date.now());
+      quotaRemaining = quota.remaining;
+      if (!quota.allowed) {
+        return Response.json(
+          { error: "Daily AI quota exceeded", code: "DAILY_QUOTA_EXCEEDED" },
+          {
+            status: 429,
+            headers: Object.assign({ "X-Baklae-Quota-Remaining": "0" }, corsHeaders)
+          }
+        );
+      }
+    }
+
+    const extraRespHeaders = Object.assign({}, corsHeaders, {
+      "X-Baklae-Quota-Remaining": String(quotaRemaining)
+    });
 
     try {
       const body = await request.json();
@@ -210,7 +366,7 @@ export default {
           cachedWorkingModel = m;
           return Response.json(lastResult.data, {
             status: lastResult.status,
-            headers: Object.assign({ "X-Baklae-Model": m }, corsHeaders)
+            headers: Object.assign({ "X-Baklae-Model": m }, extraRespHeaders)
           });
         }
         // Check if Google error explicitly suggests replacement model name (e.g. "use models/gemini-X")
@@ -222,7 +378,7 @@ export default {
             cachedWorkingModel = hinted;
             return Response.json(lastResult.data, {
               status: lastResult.status,
-              headers: Object.assign({ "X-Baklae-Model": hinted }, corsHeaders)
+              headers: Object.assign({ "X-Baklae-Model": hinted }, extraRespHeaders)
             });
           }
         }
@@ -243,7 +399,7 @@ export default {
           cachedWorkingModel = candidate;
           return Response.json(attempt.data, {
             status: attempt.status,
-            headers: Object.assign({ "X-Baklae-Model": candidate }, corsHeaders)
+            headers: Object.assign({ "X-Baklae-Model": candidate }, extraRespHeaders)
           });
         }
         lastResult = attempt;

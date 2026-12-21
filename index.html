@@ -45,7 +45,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=170" />
+  <link rel="stylesheet" href="styles.css?v=174" />
 </head>
 
 <body>
@@ -1072,7 +1072,10 @@
               <p class="muted" id="baklaeScoreCanDo"></p>
             </div>
           </div>
-          <button class="btn btn-primary btn-sm" id="btnShareScoreCard" type="button">เซฟการ์ดอวดเพื่อน (PNG)</button>
+          <div class="score-card-share-actions">
+            <button class="btn btn-primary btn-sm" id="btnShareStoryCard" type="button">แชร์ IG Story (9:16)</button>
+            <button class="btn btn-outline btn-xs" id="btnShareScoreCard" type="button">เซฟแนวนอน (PNG)</button>
+          </div>
         </div>
         <div class="stats-summary-grid" id="statsSummaryGrid"></div>
         <div class="stats-section-card" id="statsModesCard">
@@ -1483,6 +1486,16 @@
         </svg>
       </button>
       <input type="text" id="chatInput" placeholder="ถามหรือส่งประโยคให้ช่วยตรวจได้เลย..." autocomplete="off" />
+      <button class="chat-mic-btn" id="btnChatMic" type="button" title="กดเพื่อพูดข้อความ"
+        aria-label="พูดด้วยไมโครโฟน" aria-pressed="false">
+        <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+          <line x1="12" y1="19" x2="12" y2="23" />
+          <line x1="8" y1="23" x2="16" y2="23" />
+        </svg>
+      </button>
       <button class="btn btn-primary chat-send-btn" type="submit" aria-label="ส่งข้อความ">
         <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1531,6 +1544,9 @@
         </button>
         <button class="btn btn-outline btn-block" id="btnCompleteDone" type="button">
           กลับหน้าด่านฝึกคำศัพท์
+        </button>
+        <button class="btn btn-ghost btn-sm btn-block" id="btnCompleteShareCard" type="button">
+          แชร์ผลลัพธ์ลง Story
         </button>
       </div>
     </div>
@@ -1855,17 +1871,17 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script defer src="js/firebase-config.js?v=152"></script>
-  <script defer src="js/cloud-sync.js?v=118"></script>
+  <script defer src="js/cloud-sync.js?v=173"></script>
   <script defer src="js/baklae-fx.js?v=134"></script>
-  <script defer src="js/audio.js?v=156"></script>
-  <script defer src="js/ai-tutor.js?v=168"></script>
+  <script defer src="js/audio.js?v=172"></script>
+  <script defer src="js/ai-tutor.js?v=175"></script>
   <script defer src="js/account.js?v=92"></script>
   <script defer src="js/piccards.js?v=105"></script>
   <script defer src="js/minigames.js?v=92"></script>
   <script defer src="js/pronunciation.js?v=148"></script>
   <script defer src="js/course-ui.js?v=148"></script>
   <script defer src="js/placement-engine.js?v=140"></script>
-  <script defer src="js/engagement.js?v=121"></script>
+  <script defer src="js/engagement.js?v=174"></script>
   <script defer src="js/hsk-exam.js?v=141"></script>
   <script defer src="js/hsk-bootcamp.js?v=92"></script>
   <script defer src="js/toeic-exam.js?v=141"></script>
@@ -1878,7 +1894,8 @@
   <script defer src="js/hanzi-lab.js?v=124"></script>
   <script defer src="js/my-scripts.js?v=149"></script>
   <script defer src="js/roadmap.js?v=148"></script>
-  <script defer src="js/app.js?v=169"></script>
+  <script defer src="js/chat-ui.js?v=173"></script>
+  <script defer src="js/app.js?v=174"></script>
 </body>
 
 </html>

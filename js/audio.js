@@ -1319,6 +1319,69 @@
     }
   }
 
+  function listenSpeech(langCode, onFinal, onError, onInterim) {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      if (onError) onError("unsupported");
+      return null;
+    }
+    try {
+      stopListening();
+      stopSpeaking();
+      var rec = new SR();
+      activeRecognition = rec;
+      rec.lang = langCode || (targetLang === "zh" ? "zh-CN" : "en-US");
+      rec.interimResults = Boolean(typeof onInterim === "function");
+      rec.maxAlternatives = 1;
+      var finished = false;
+      var latestText = "";
+
+      rec.onresult = function (e) {
+        var finalText = "";
+        var interimText = "";
+        if (e.results) {
+          for (var i = 0; i < e.results.length; i++) {
+            var res = e.results[i];
+            if (!res || !res[0]) continue;
+            var chunk = String(res[0].transcript || "").trim();
+            if (res.isFinal) finalText += (finalText ? " " : "") + chunk;
+            else interimText += (interimText ? " " : "") + chunk;
+          }
+        }
+        latestText = (finalText || interimText).trim();
+        if (interimText && typeof onInterim === "function") {
+          onInterim(latestText);
+        }
+        if (finalText) {
+          if (activeRecognition === rec) activeRecognition = null;
+          finished = true;
+          if (typeof onFinal === "function") onFinal(finalText);
+        }
+      };
+      rec.onerror = function (e) {
+        if (activeRecognition === rec) activeRecognition = null;
+        if (!finished) {
+          finished = true;
+          if (typeof onError === "function") onError(e && e.error ? e.error : "error");
+        }
+      };
+      rec.onend = function () {
+        if (activeRecognition === rec) activeRecognition = null;
+        if (!finished) {
+          finished = true;
+          if (latestText && typeof onFinal === "function") onFinal(latestText);
+          else if (typeof onError === "function") onError("no-speech");
+        }
+      };
+      rec.start();
+      return rec;
+    } catch (e) {
+      activeRecognition = null;
+      if (typeof onError === "function") onError("error");
+      return null;
+    }
+  }
+
   window.LINGO_AUDIO = {
     playCorrect: playCorrect,
     playWrong: playWrong,
@@ -1351,6 +1414,7 @@
     getActiveThaiVoiceInfo: getActiveThaiVoiceInfo,
     isSpeechRecognitionSupported: isSpeechRecognitionSupported,
     listenEnglishSpeech: listenEnglishSpeech,
+    listenSpeech: listenSpeech,
     stopListening: stopListening
   };
 })();

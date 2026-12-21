@@ -926,11 +926,102 @@
     updateStatusBadges();
   }
 
+  var chatSyncTimers = {};
+
+  function sanitizeChatMessagesForCloud(messages) {
+    if (!Array.isArray(messages)) return [];
+    return messages.slice(-30).filter(function (m) {
+      return m && (m.sender === "user" || m.sender === "bot") && typeof m.text === "string" && m.text.trim();
+    }).map(function (m) {
+      var clean = {
+        sender: m.sender,
+        text: String(m.text).slice(0, 600),
+        ts: typeof m.ts === "number" ? m.ts : Date.now()
+      };
+      if (m.englishHighlight) clean.englishHighlight = String(m.englishHighlight).slice(0, 220);
+      if (Array.isArray(m.recommendedActions) && m.recommendedActions.length) {
+        clean.recommendedActions = m.recommendedActions.slice(0, 2).map(function (a) {
+          return {
+            code: String((a && a.code) || "").slice(0, 60),
+            label: String((a && a.label) || "").slice(0, 60)
+          };
+        }).filter(function (a) { return a.code && a.label; });
+      }
+      return clean;
+    });
+  }
+
+  function saveChatHistoryCloud(lang, messages, updatedAt, immediate) {
+    if (!hasValidConfig() || !currentUser || !currentUser.uid || !initFirebase() || !fbDb) {
+      return Promise.resolve(false);
+    }
+    var courseKey = lang === "zh" ? "zh" : "en";
+    var uid = currentUser.uid;
+    var ts = typeof updatedAt === "number" ? updatedAt : Date.now();
+    var cleanMsgs = sanitizeChatMessagesForCloud(messages);
+
+    function performWrite() {
+      if (!currentUser || currentUser.uid !== uid || !fbDb) return Promise.resolve(false);
+      var patch = { chatHistory: {} };
+      patch.chatHistory[courseKey] = cleanMsgs;
+      patch.chatHistory[courseKey + "UpdatedAt"] = ts;
+      return fbDb.collection(COLLECTION).doc(uid).set(patch, { merge: true }).then(function () {
+        return true;
+      }).catch(function () {
+        return false;
+      });
+    }
+
+    if (chatSyncTimers[courseKey]) {
+      clearTimeout(chatSyncTimers[courseKey]);
+      chatSyncTimers[courseKey] = null;
+    }
+    if (immediate) return performWrite();
+    return new Promise(function (resolve) {
+      chatSyncTimers[courseKey] = setTimeout(function () {
+        chatSyncTimers[courseKey] = null;
+        performWrite().then(resolve);
+      }, 1800);
+    });
+  }
+
+  function loadChatHistoryCloud(lang) {
+    if (!hasValidConfig() || !currentUser || !currentUser.uid || !initFirebase() || !fbDb) {
+      return Promise.resolve(null);
+    }
+    var courseKey = lang === "zh" ? "zh" : "en";
+    var uid = currentUser.uid;
+    return fbDb.collection(COLLECTION).doc(uid).get().then(function (doc) {
+      if (!doc || !doc.exists) return null;
+      var data = doc.data() || {};
+      var ch = data.chatHistory;
+      if (!ch || !Array.isArray(ch[courseKey])) return null;
+      return {
+        messages: sanitizeChatMessagesForCloud(ch[courseKey]),
+        updatedAt: Number(ch[courseKey + "UpdatedAt"] || 0)
+      };
+    }).catch(function () {
+      return null;
+    });
+  }
+
+  function getIdToken(forceRefresh) {
+    if (!fbAuth || !fbAuth.currentUser || typeof fbAuth.currentUser.getIdToken !== "function") {
+      return Promise.resolve("");
+    }
+    return fbAuth.currentUser.getIdToken(Boolean(forceRefresh)).catch(function () {
+      return "";
+    });
+  }
+
   window.LINGO_CLOUD = {
     isConfigured: hasValidConfig,
     isReady: function () { return Boolean(fbAuth && fbDb); },
     isAuthResolved: function () { return authResolved; },
     getCurrentUser: function () { return currentUser; },
+    getIdToken: getIdToken,
+    saveChatHistoryCloud: saveChatHistoryCloud,
+    loadChatHistoryCloud: loadChatHistoryCloud,
     getStatus: function () { return { status: syncStatus, lastSyncedAt: lastSyncedAt, label: getStatusLabel() }; },
     onStatusChange: function (fn) {
       if (typeof fn === "function") {

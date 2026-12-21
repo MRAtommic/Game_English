@@ -29,7 +29,7 @@
   var unitGameWordScope = "learned";
   var unitSearchTimer = null;
   var speedState = { active: false, timerId: null, timeLeft: 60, score: 0, question: null, queue: [], lastWordId: "" };
-  var chatHistory = [];
+  var chatUi = null;
   var guidedRecIndex = 0;
   var cachedSmartRecs = [];
 
@@ -2541,12 +2541,8 @@
     currentChapterNum = 1;
     currentLevelId = state.placementLevel || "beginner";
     activeSurvivalCatId = "all";
-    activeRoleplay = null;
-    if (typeof renderRoleplayHints === "function") renderRoleplayHints([]);
-    chatHistory = [];
-    if ($("chatMessages")) $("chatMessages").innerHTML = "";
-    if ($("assistantDrawer") && !$("assistantDrawer").hidden && typeof restoreChatHistoryToDom === "function") {
-      restoreChatHistoryToDom(nextLang);
+    if (chatUi && typeof chatUi.onCourseChanged === "function") {
+      chatUi.onCourseChanged(nextLang);
     }
 
     applyTargetLanguageDatasets(nextLang);
@@ -7068,451 +7064,44 @@
     $("speedEndActions").appendChild(backBtn);
   }
 
-  // Chat Drawer + Gemini AI Tutor
-  function syncAiUiState() {
-    var badge = $("aiModeBadge");
-    var sub = $("drawerSubtitle");
-    var isLive = Boolean(AI_TUTOR && AI_TUTOR.isLiveAiReady());
-    if (badge) {
-      badge.classList.toggle("is-live", isLive);
-      badge.textContent = isLive ? "AI ออนไลน์" : "โหมดออฟไลน์";
-    }
-    if (sub) {
-      sub.textContent = isLive
-        ? "ถาม-ตรวจประโยคได้อิสระ 4 ภาค"
-        : (isChineseCourse()
-          ? "ถามคำศัพท์ พินอิน หรือตรวจประโยคจีน"
-          : "ถามคำศัพท์ หรือส่งประโยคอังกฤษให้ตรวจ");
-    }
-  }
-
-  function buildLearnerAiProfile() {
-    var all = getAllWords();
-    var mistakeWords = getCourseMistakeIds().slice(0, 6).map(function (id) {
-      var found = all.find(function (w) { return w.id === id; });
-      return found ? found.word + " (" + found.meaningTh + ")" : id;
+  // Chat Drawer + Gemini AI Tutor (delegated to js/chat-ui.js)
+  function initChatUi() {
+    if (chatUi || !window.BAKLAE_CHAT_UI || typeof window.BAKLAE_CHAT_UI.init !== "function") return;
+    chatUi = window.BAKLAE_CHAT_UI.init({
+      getState: function () { return state; },
+      saveState: saveState,
+      updateHud: updateHud,
+      addEarnedXp: addEarnedXp,
+      spawnConfetti: spawnConfetti,
+      getCharName: getCharName,
+      isChineseCourse: isChineseCourse,
+      getAllWords: getAllWords,
+      getCourseMistakeIds: getCourseMistakeIds,
+      getUniqueMasteredCount: getUniqueMasteredCount,
+      getGrammarStages: function () { return GRAMMAR_STAGES || []; },
+      getCategories: function () { return DATA.categories || []; },
+      startGrammarStage: startGrammarStage,
+      openUnitDetail: openUnitDetail,
+      switchView: switchView,
+      startDailyPlan: startDailyPlan,
+      startWeakSpotDrill: startWeakSpotDrill,
+      openPlacementModal: openPlacementModal,
+      getCurrentView: function () { return currentView; },
+      hasChineseChars: hasChineseChars,
+      AUDIO: AUDIO,
+      ASSISTANT: ASSISTANT,
+      AI_TUTOR: AI_TUTOR,
+      CLOUD: CLOUD
     });
-    var nextGrammar = (GRAMMAR_STAGES || []).find(function (s) {
-      return state.completedLessons.indexOf(s.id) === -1;
-    });
-    return {
-      charName: getCharName(),
-      targetLang: isChineseCourse() ? "zh" : "en",
-      cefrEstimate: state.cefrEstimate || "",
-      placementLevel: state.placementLevel || "beginner",
-      masteredCount: getUniqueMasteredCount(),
-      mistakeWords: mistakeWords,
-      nextGrammarId: nextGrammar ? nextGrammar.id : "",
-      nextGrammarTitle: nextGrammar ? (nextGrammar.titleTh || nextGrammar.title || "") : ""
-    };
-  }
-
-  function executeAiRecommendedAction(actionObj) {
-    var code = actionObj && actionObj.code ? String(actionObj.code).trim() : "";
-    if (!code) return;
-    var parts = code.split(":");
-    var kind = parts[0];
-    var target = parts.slice(1).join(":");
-    if (!target) return;
-
-    if (kind === "rp") {
-      startInteractiveRoleplay(target);
-      return;
-    }
-
-    if (AUDIO && typeof AUDIO.stopSpeaking === "function") AUDIO.stopSpeaking();
-    closeChatDrawer();
-
-    if (kind === "grammar") {
-      var st = (GRAMMAR_STAGES || []).find(function (g) { return g.id === target; });
-      if (st) {
-        startGrammarStage(st);
-      } else {
-        switchView("grammar");
-      }
-      return;
-    }
-
-    if (kind === "unit") {
-      var cats = DATA.categories || [];
-      var catIdx = cats.findIndex(function (c) { return c.id === target; });
-      if (catIdx >= 0) {
-        openUnitDetail(catIdx, "beginner");
-      } else {
-        switchView("learn");
-      }
-      return;
-    }
-
-    if (kind === "mode") {
-      switchView(target);
-      return;
-    }
-
-    if (kind === "action") {
-      if (target === "daily") { startDailyPlan(); return; }
-      if (target === "weak") { startWeakSpotDrill(); return; }
-      if (target === "placement") { openPlacementModal(); return; }
-      if (target === "roadmap") {
-        switchView("learn");
-        if ($("btnOpenRoadmapHome")) $("btnOpenRoadmapHome").click();
-      }
-    }
-  }
-
-  var CHAT_STORAGE_PREFIX = "baklae_chat_history_v1_";
-  var MAX_SAVED_CHAT_MESSAGES = 80;
-
-  function getChatStorageKey(lang) {
-    return CHAT_STORAGE_PREFIX + (lang === "zh" ? "zh" : "en");
-  }
-
-  function saveChatHistory(lang) {
-    try {
-      var target = lang || state.targetLang || "en";
-      var trimmed = chatHistory.slice(-MAX_SAVED_CHAT_MESSAGES);
-      localStorage.setItem(getChatStorageKey(target), JSON.stringify(trimmed));
-    } catch (e) {}
-  }
-
-  function clearChatHistoryStorage(lang) {
-    try {
-      var target = lang || state.targetLang || "en";
-      localStorage.removeItem(getChatStorageKey(target));
-    } catch (e) {}
-  }
-
-  function loadSavedChatHistory(lang) {
-    try {
-      var raw = localStorage.getItem(getChatStorageKey(lang || state.targetLang || "en"));
-      if (!raw) return [];
-      var parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed)) return [];
-      return parsed.filter(function (m) {
-        return m && (m.sender === "user" || m.sender === "bot") && typeof m.text === "string" && m.text.trim();
-      }).slice(-MAX_SAVED_CHAT_MESSAGES);
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function restoreChatHistoryToDom(lang) {
-    var box = $("chatMessages");
-    if (!box) return;
-    box.innerHTML = "";
-    chatHistory = [];
-    var saved = loadSavedChatHistory(lang);
-    saved.forEach(function (m) {
-      appendChatMessage(m.sender, m.text, {
-        englishHighlight: m.englishHighlight || "",
-        recommendedActions: Array.isArray(m.recommendedActions) ? m.recommendedActions : undefined,
-        skipSave: true
-      });
-    });
-    if (chatHistory.length === 0) {
-      var dlg = ASSISTANT.dialogue[state.assistantLang];
-      appendChatMessage("bot", ASSISTANT.pickRandom(dlg.heroGreetings));
-    }
-  }
-
-  function isGoogleSignedIn() {
-    try {
-      return Boolean(CLOUD && typeof CLOUD.getCurrentUser === "function" && CLOUD.getCurrentUser());
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function syncChatAuthGate() {
-    var signedIn = isGoogleSignedIn();
-    if ($("chatAuthGate")) $("chatAuthGate").hidden = signedIn;
-    if ($("chatMessages")) $("chatMessages").hidden = !signedIn;
-    if ($("chatForm")) $("chatForm").hidden = !signedIn;
-    if ($("btnClearChat")) $("btnClearChat").hidden = !signedIn;
-    if ($("quickPrompts")) {
-      $("quickPrompts").hidden = !signedIn || Boolean(activeRoleplay && activeRoleplay.active);
-    }
-    if (!signedIn) {
-      if ($("roleplayBar")) $("roleplayBar").hidden = true;
-      if ($("roleplayHintsRow")) $("roleplayHintsRow").hidden = true;
-    }
-    var badge = $("aiModeBadge");
-    if (badge && !signedIn) {
-      badge.classList.remove("is-live");
-      badge.textContent = "ต้องล็อกอิน";
-    }
-    return signedIn;
-  }
-
-  function openChatDrawer() {
-    var wasHidden = $("assistantDrawer") && $("assistantDrawer").hidden;
-    $("chatBackdrop").hidden = false;
-    $("assistantDrawer").hidden = false;
-    if (wasHidden && window.history && typeof window.history.pushState === "function") {
-      try {
-        window.history.pushState({ view: currentView || "learn", drawer: true }, "");
-      } catch (e) { }
-    }
-    syncAiUiState();
-    var signedIn = syncChatAuthGate();
-    if (signedIn) {
-      if (chatHistory.length === 0) {
-        restoreChatHistoryToDom(state.targetLang);
-      }
-      if ($("chatInput")) $("chatInput").focus();
-    }
   }
 
   function closeChatDrawer() {
-    $("chatBackdrop").hidden = true;
-    $("assistantDrawer").hidden = true;
-  }
-
-  function appendChatMessage(sender, text, options) {
-    var opts = options || {};
-    if (!opts.isTyping) {
-      var entry = { sender: sender, text: text };
-      if (opts.englishHighlight) entry.englishHighlight = opts.englishHighlight;
-      if (Array.isArray(opts.recommendedActions) && opts.recommendedActions.length) {
-        entry.recommendedActions = opts.recommendedActions;
-      }
-      chatHistory.push(entry);
-      if (chatHistory.length > MAX_SAVED_CHAT_MESSAGES) {
-        chatHistory = chatHistory.slice(-MAX_SAVED_CHAT_MESSAGES);
-      }
-      if (!opts.skipSave) {
-        saveChatHistory(state.targetLang);
-      }
-    }
-    var box = $("chatMessages");
-    var bubble = document.createElement("div");
-    bubble.className = "chat-msg " + (sender === "user" ? "from-user" : "from-bot") + (opts.isTyping ? " is-typing" : "");
-
-    if (opts.isTyping) {
-      bubble.setAttribute("aria-label", text || "AI กำลังคิดคำตอบ");
-      bubble.innerHTML =
-        '<div class="chat-typing-row">' +
-        '<span class="chat-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>' +
-        '<span class="chat-typing-text">กำลังคิดคำตอบ</span>' +
-        '</div>';
-    } else {
-      var textSpan = document.createElement("div");
-      textSpan.className = "chat-msg-text";
-      textSpan.textContent = text;
-      bubble.appendChild(textSpan);
-    }
-
-    if (sender === "bot" && !opts.isTyping) {
-      if (Array.isArray(opts.recommendedActions) && opts.recommendedActions.length) {
-        var recWrap = document.createElement("div");
-        recWrap.className = "chat-rec-actions";
-        opts.recommendedActions.forEach(function (act) {
-          if (!act || !act.code || !act.label) return;
-          var recBtn = document.createElement("button");
-          recBtn.type = "button";
-          recBtn.className = "chat-rec-btn";
-          recBtn.setAttribute("data-ai-action", act.code);
-          recBtn.innerHTML =
-            '<span class="chat-rec-label"></span>' +
-            '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
-          recBtn.querySelector(".chat-rec-label").textContent = act.label;
-          recBtn.addEventListener("click", function () {
-            executeAiRecommendedAction(act);
-          });
-          recWrap.appendChild(recBtn);
-        });
-        bubble.appendChild(recWrap);
-      }
-
-      if (opts.englishHighlight) {
-        var actions = document.createElement("div");
-        actions.className = "chat-msg-actions";
-        var btnEn = document.createElement("button");
-        btnEn.type = "button";
-        btnEn.className = "chat-audio-btn";
-        btnEn.innerHTML =
-          '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>' +
-          '<span>' + (hasChineseChars(opts.englishHighlight) ? "ฟังประโยคจีน" : "ฟังประโยค") + '</span>';
-        btnEn.addEventListener("click", function () {
-          AUDIO.speakEnglish(opts.englishHighlight, false);
-        });
-        actions.appendChild(btnEn);
-        bubble.appendChild(actions);
-      }
-    }
-
-    box.appendChild(bubble);
-    box.scrollTop = box.scrollHeight;
-    return bubble;
-  }
-
-  var activeRoleplay = null;
-
-  function renderRoleplayHints(hints) {
-    var row = $("roleplayHintsRow");
-    var exitBtn = $("btnExitRoleplay");
-    var rpBar = $("roleplayBar");
-    var rpToggle = $("btnToggleRoleplayMenu");
-    var chatInput = $("chatInput");
-    var quickPrompts = $("quickPrompts");
-    var isActiveRp = Boolean(activeRoleplay && activeRoleplay.active);
-    if (exitBtn) exitBtn.hidden = !isActiveRp;
-    if (rpToggle) rpToggle.classList.toggle("is-active", isActiveRp || Boolean(rpBar && !rpBar.hidden));
-    if (quickPrompts) quickPrompts.hidden = isActiveRp;
-    if (chatInput) {
-      chatInput.placeholder = isActiveRp
-        ? (isChineseCourse() ? "พิมพ์โต้ตอบเป็นภาษาจีนหรือพินอิน..." : "พิมพ์โต้ตอบเป็นภาษาอังกฤษ...")
-        : "ถามหรือส่งประโยคให้ช่วยตรวจได้เลย...";
-    }
-    if (!row) return;
-    row.innerHTML = "";
-    if (!isActiveRp || !Array.isArray(hints) || !hints.length) {
-      row.hidden = true;
+    if (chatUi && typeof chatUi.close === "function") {
+      chatUi.close();
       return;
     }
-    row.hidden = false;
-    hints.forEach(function (hText) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "roleplay-hint-btn";
-      b.textContent = hText;
-      b.addEventListener("click", function () {
-        if ($("chatInput")) {
-          $("chatInput").value = hText;
-          $("chatInput").focus();
-        }
-      });
-      row.appendChild(b);
-    });
-  }
-
-  function startInteractiveRoleplay(scenarioId) {
-    if (!isGoogleSignedIn()) { syncChatAuthGate(); return; }
-    if (!AI_TUTOR || typeof AI_TUTOR.startRoleplay !== "function") return;
-    var res = AI_TUTOR.startRoleplay(scenarioId, state.assistantLang, buildLearnerAiProfile());
-    activeRoleplay = res.roleplayState;
-    if ($("roleplayBar")) $("roleplayBar").hidden = true;
-    if ($("btnToggleRoleplayMenu")) {
-      $("btnToggleRoleplayMenu").setAttribute("aria-expanded", "false");
-      $("btnToggleRoleplayMenu").classList.add("is-active");
-    }
-    renderRoleplayHints(res.hints);
-    appendChatMessage("bot", res.reply, { englishHighlight: res.englishHighlight });
-    if (res.englishHighlight) AUDIO.speakEnglish(res.englishHighlight, false);
-  }
-
-  function exitInteractiveRoleplay() {
-    var prevRp = activeRoleplay;
-    activeRoleplay = null;
-    if ($("roleplayBar")) $("roleplayBar").hidden = true;
-    if ($("btnToggleRoleplayMenu")) {
-      $("btnToggleRoleplayMenu").setAttribute("aria-expanded", "false");
-      $("btnToggleRoleplayMenu").classList.remove("is-active");
-    }
-    renderRoleplayHints([]);
-    var turnsDone = prevRp && typeof prevRp.turnIndex === "number" ? prevRp.turnIndex : 0;
-    if (turnsDone >= 3) {
-      var rpCount = Number(state.dailyMetrics.roleplayDoneToday || 0);
-      if (rpCount < 3) {
-        state.dailyMetrics.roleplayDoneToday = rpCount + 1;
-        addEarnedXp(5);
-        saveState(true);
-        updateHud();
-        AUDIO.playComplete();
-        spawnConfetti();
-        appendChatMessage("bot", "ซ้อมบทบาท \"" + (prevRp.title || "") + "\" ไป " + turnsDone + " รอบ! (+5 XP) อยากซ้อมหัวข้ออื่นหรือคุยต่อได้เลยครับ");
-        return;
-      }
-    }
-    appendChatMessage("bot", "ออกจากโหมดซ้อมบทบาทแล้วครับ อยากคุยต่อหรือเลือกสถานการณ์ใหม่กดปุ่มข้างช่องพิมพ์ได้เลย");
-  }
-
-  var isChatRequestPending = false;
-
-  function setChatSendingState(busy) {
-    isChatRequestPending = Boolean(busy);
-    var form = $("chatForm");
-    if (form) {
-      var sendBtn = form.querySelector(".chat-send-btn");
-      if (sendBtn) sendBtn.disabled = isChatRequestPending;
-    }
-  }
-
-  function sendChatQuery(text) {
-    if (!isGoogleSignedIn()) { syncChatAuthGate(); return; }
-    if (isChatRequestPending) return;
-    var trimmed = (text || "").trim();
-    if (!trimmed) return;
-    setChatSendingState(true);
-    appendChatMessage("user", trimmed);
-    var typingBubble = appendChatMessage("bot", getCharName() + "กำลังคิดคำตอบให้...", { isTyping: true });
-
-    function finishRequest() {
-      if (typingBubble && typingBubble.parentNode) {
-        typingBubble.parentNode.removeChild(typingBubble);
-      }
-      setChatSendingState(false);
-    }
-
-    if (activeRoleplay && activeRoleplay.active && AI_TUTOR && typeof AI_TUTOR.advanceRoleplay === "function") {
-      AI_TUTOR.advanceRoleplay({
-        roleplayState: activeRoleplay,
-        userText: trimmed,
-        lang: state.assistantLang,
-        profile: buildLearnerAiProfile(),
-        history: chatHistory
-      }).then(function (res) {
-        finishRequest();
-        activeRoleplay = res.roleplayState;
-        appendChatMessage("bot", res.reply, { englishHighlight: res.englishHighlight });
-        renderRoleplayHints(res.hints);
-        if (res.englishHighlight) AUDIO.speakEnglish(res.englishHighlight, false);
-        if (res.finished) {
-          var rpCount = Number(state.dailyMetrics.roleplayDoneToday || 0);
-          if (rpCount < 3) {
-            state.dailyMetrics.roleplayDoneToday = rpCount + 1;
-            addEarnedXp(5);
-            saveState(true);
-            updateHud();
-            AUDIO.playComplete();
-            spawnConfetti();
-          }
-        }
-      }).catch(function () {
-        finishRequest();
-        appendChatMessage("bot", "ขออภัยครับ การเชื่อมต่อสะดุดชั่วคราว ลองส่งอีกครั้งได้เลยนะครับ");
-      });
-      return;
-    }
-
-    if (AI_TUTOR && typeof AI_TUTOR.askTutor === "function") {
-      AI_TUTOR.askTutor({
-        query: trimmed,
-        lang: state.assistantLang,
-        profile: buildLearnerAiProfile(),
-        history: chatHistory
-      }).then(function (res) {
-        finishRequest();
-        var replyText = (res && res.reply) || "";
-        appendChatMessage("bot", replyText, {
-          englishHighlight: res && res.englishHighlight,
-          recommendedActions: res && res.recommendedActions
-        });
-        if (res && res.mode === "gemini") {
-          syncAiUiState();
-        }
-      }).catch(function () {
-        finishRequest();
-        appendChatMessage("bot", "ขออภัยครับ การเชื่อมต่อสะดุดชั่วคราว ลองส่งอีกครั้งได้เลยนะครับ");
-      });
-      return;
-    }
-
-    var reply = ASSISTANT.replyToUser(trimmed, state.assistantLang);
-    setTimeout(function () {
-      finishRequest();
-      appendChatMessage("bot", reply);
-    }, 150);
+    if ($("chatBackdrop")) $("chatBackdrop").hidden = true;
+    if ($("assistantDrawer")) $("assistantDrawer").hidden = true;
   }
 
   // Bind all events
@@ -8419,35 +8008,57 @@
     if ($("btnStartStreakRepair")) {
       $("btnStartStreakRepair").addEventListener("click", startStreakRepairLesson);
     }
+    function handleShareScoreCard(format, customTitle) {
+      if (!ENGAGEMENT || typeof ENGAGEMENT.exportScoreCardPng !== "function") return;
+      var scoreInfo = ENGAGEMENT.computeBaklaeScore({
+        masteredCount: getUniqueMasteredCount(),
+        totalWords: getUniqueWordCount(),
+        completedCourseLessons: getCourseCompletedLessonCount(),
+        totalCourseLessons: Math.max(1, (DATA.categories || []).length * 3),
+        storiesDone: (DATA.stories || []).filter(function (s) {
+          return state.completedLessons.indexOf("story-" + s.id) !== -1;
+        }).length,
+        totalStories: (DATA.stories || []).length || 1,
+        placementLevel: state.placementLevel,
+        isZh: isChineseCourse()
+      });
+      var profileName = ($("guestProfileLabel") && $("guestProfileLabel").textContent) || "ผู้เรียนบักแหล่";
+      ENGAGEMENT.exportScoreCardPng({
+        format: format || "landscape",
+        lessonTitle: customTitle || "",
+        isZh: isChineseCourse(),
+        playerName: profileName,
+        charName: getCharName(),
+        scoreInfo: scoreInfo,
+        streak: state.streak,
+        xp: state.totalXp || state.xp || 0,
+        avatarSvg: ASSISTANT.getAvatarSvg("cheer", state.equippedOutfit)
+      }).then(function (result) {
+        if (result && result.method === "cancel") return;
+        showToast(
+          format === "story" ? "การ์ด IG Story พร้อมแล้ว!" : "บันทึกการ์ดคะแนนแล้ว!",
+          "ส่งรูปอวดเพื่อนใน LINE หรือ IG Story ได้เลยครับ",
+          "trophy"
+        );
+      }).catch(function () {
+        showToast("ไม่สามารถบันทึกภาพได้", "ลองแคปหน้าจอการ์ดนี้แทนได้ครับ", "info");
+      });
+    }
+
     if ($("btnShareScoreCard")) {
       $("btnShareScoreCard").addEventListener("click", function () {
-        if (!ENGAGEMENT || typeof ENGAGEMENT.exportScoreCardPng !== "function") return;
-        var scoreInfo = ENGAGEMENT.computeBaklaeScore({
-          masteredCount: getUniqueMasteredCount(),
-          totalWords: getUniqueWordCount(),
-          completedCourseLessons: getCourseCompletedLessonCount(),
-          totalCourseLessons: Math.max(1, (DATA.categories || []).length * 3),
-          storiesDone: (DATA.stories || []).filter(function (s) {
-            return state.completedLessons.indexOf("story-" + s.id) !== -1;
-          }).length,
-          totalStories: (DATA.stories || []).length || 1,
-          placementLevel: state.placementLevel,
-          isZh: isChineseCourse()
-        });
-        var profileName = ($("guestProfileLabel") && $("guestProfileLabel").textContent) || "ผู้เรียนบักแหล่";
-        ENGAGEMENT.exportScoreCardPng({
-          isZh: isChineseCourse(),
-          playerName: profileName,
-          charName: getCharName(),
-          scoreInfo: scoreInfo,
-          streak: state.streak,
-          xp: state.totalXp || state.xp || 0,
-          avatarSvg: ASSISTANT.getAvatarSvg("cheer", state.equippedOutfit)
-        }).then(function () {
-          showToast("บันทึกการ์ดคะแนนแล้ว!", "ส่งรูปอวดเพื่อนใน LINE หรือ IG Story ได้เลยครับ", "trophy");
-        }).catch(function () {
-          showToast("ไม่สามารถบันทึกภาพได้", "ลองแคปหน้าจอการ์ดนี้แทนได้ครับ", "info");
-        });
+        handleShareScoreCard("landscape");
+      });
+    }
+    if ($("btnShareStoryCard")) {
+      $("btnShareStoryCard").addEventListener("click", function () {
+        handleShareScoreCard("story");
+      });
+    }
+    if ($("btnCompleteShareCard")) {
+      $("btnCompleteShareCard").addEventListener("click", function () {
+        var title = ($("completeTitle") && $("completeTitle").textContent) || "ผ่านด่านสำเร็จ!";
+        handleShareScoreCard("story", title);
       });
     }
 
@@ -9557,90 +9168,8 @@
       });
     });
 
-    // Chat drawer
-    $("btnOpenChatFab").addEventListener("click", openChatDrawer);
-    $("btnOpenChatFromHero").addEventListener("click", openChatDrawer);
-    $("btnCloseChat").addEventListener("click", closeChatDrawer);
-    $("chatBackdrop").addEventListener("click", closeChatDrawer);
-
-    if ($("assistantDrawer")) {
-      $("assistantDrawer").addEventListener("click", function (e) {
-        var chip = e.target && e.target.closest ? e.target.closest(".prompt-chip") : null;
-        if (!chip) return;
-        var rpId = chip.getAttribute("data-roleplay");
-        if (rpId) {
-          startInteractiveRoleplay(rpId);
-          return;
-        }
-        var pText = chip.getAttribute("data-prompt");
-        if (pText) sendChatQuery(pText);
-      });
-    }
-
-    if ($("btnToggleRoleplayMenu")) {
-      $("btnToggleRoleplayMenu").addEventListener("click", function () {
-        var bar = $("roleplayBar");
-        if (!bar) return;
-        var nextHidden = !bar.hidden;
-        bar.hidden = nextHidden;
-        $("btnToggleRoleplayMenu").setAttribute("aria-expanded", nextHidden ? "false" : "true");
-        $("btnToggleRoleplayMenu").classList.toggle("is-active", !nextHidden || Boolean(activeRoleplay && activeRoleplay.active));
-      });
-    }
-
-    if ($("btnExitRoleplay")) {
-      $("btnExitRoleplay").addEventListener("click", exitInteractiveRoleplay);
-    }
-
-    $("chatForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var input = $("chatInput");
-      var val = input.value;
-      input.value = "";
-      sendChatQuery(val);
-    });
-
-    if ($("btnChatGoogleSignIn")) {
-      $("btnChatGoogleSignIn").addEventListener("click", function () {
-        var st = $("chatAuthStatus");
-        if (!CLOUD || typeof CLOUD.signInWithGooglePopup !== "function") {
-          if (st) { st.hidden = false; st.textContent = "ระบบล็อกอินยังไม่พร้อม กรุณารีเฟรชหน้าเว็ป"; }
-          return;
-        }
-        if (st) { st.hidden = false; st.textContent = "กำลังเปิดหน้าต่างเข้าสู่ระบบ Google..."; }
-        CLOUD.signInWithGooglePopup().then(function () {
-          if (st) st.hidden = true;
-          syncAiUiState();
-          if (syncChatAuthGate() && chatHistory.length === 0) {
-            restoreChatHistoryToDom(state.targetLang);
-          }
-          if ($("chatInput")) $("chatInput").focus();
-        }).catch(function () {
-          if (st) { st.hidden = false; st.textContent = "เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"; }
-        });
-      });
-    }
-
-    window.addEventListener("baklae:cloud-auth", function () {
-      if ($("assistantDrawer") && !$("assistantDrawer").hidden) {
-        syncAiUiState();
-        if (syncChatAuthGate() && chatHistory.length === 0) {
-          restoreChatHistoryToDom(state.targetLang);
-        }
-      }
-    });
-
-    if ($("btnClearChat")) {
-      $("btnClearChat").addEventListener("click", function () {
-        activeRoleplay = null;
-        renderRoleplayHints([]);
-        chatHistory = [];
-        clearChatHistoryStorage(state.targetLang);
-        if ($("chatMessages")) $("chatMessages").innerHTML = "";
-        var dlg = ASSISTANT.dialogue[state.assistantLang];
-        appendChatMessage("bot", ASSISTANT.pickRandom(dlg.heroGreetings));
-      });
-    }
+    // Chat drawer (delegated to js/chat-ui.js)
+    initChatUi();
 
     // Global keyboard shortcuts (1-4, Enter, ArrowLeft/ArrowRight)
     document.addEventListener("keydown", function (e) {

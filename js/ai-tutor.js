@@ -709,7 +709,13 @@
         .catch(function () { return []; });
     }
 
-    function requestWithModel(targetModel) {
+    function getAuthToken(forceRefresh) {
+      var cloud = window.LINGO_CLOUD;
+      if (!cloud || typeof cloud.getIdToken !== "function") return Promise.resolve("");
+      return cloud.getIdToken(Boolean(forceRefresh)).catch(function () { return ""; });
+    }
+
+    function requestWithModel(targetModel, forceTokenRefresh) {
       var endpoint = cfg.proxyUrl
         ? cfg.proxyUrl
         : "https://generativelanguage.googleapis.com/v1beta/models/" +
@@ -717,46 +723,64 @@
           ":generateContent?key=" +
           encodeURIComponent(cfg.apiKey);
 
-      var controller = typeof AbortController === "function" ? new AbortController() : null;
-      var timeoutId = controller ? setTimeout(function () { controller.abort(); }, 6000) : null;
+      var tokenPromise = cfg.proxyUrl ? getAuthToken(forceTokenRefresh) : Promise.resolve("");
 
-      var fetchOpts = {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(cfg.proxyUrl ? Object.assign({ model: targetModel }, bodyPayload) : bodyPayload)
-      };
-      if (controller) fetchOpts.signal = controller.signal;
+      return tokenPromise.then(function (idToken) {
+        var controller = typeof AbortController === "function" ? new AbortController() : null;
+        var timeoutId = controller ? setTimeout(function () { controller.abort(); }, 6000) : null;
 
-      function clearTimer() {
-        if (timeoutId) { clearTimeout(timeoutId); timeoutId = null; }
-      }
-
-      return fetch(endpoint, fetchOpts).then(function (res) {
-        clearTimer();
-        if (!res.ok) {
-          return res.text().then(function (errBody) {
-            var err = new Error("HTTP " + res.status + ": " + errBody.slice(0, 260));
-            err.status = res.status;
-            err.suggestedModel = extractSuggestedModel(errBody);
-            throw err;
-          });
+        var reqHeaders = { "Content-Type": "application/json" };
+        if (cfg.proxyUrl && idToken) {
+          reqHeaders.Authorization = "Bearer " + idToken;
         }
-        var headerModel = res.headers && typeof res.headers.get === "function" ? res.headers.get("X-Baklae-Model") : "";
-        return res.json().then(function (json) {
-          var usedModel = (headerModel && /^gemini-[a-z0-9.-]+$/i.test(headerModel)) ? headerModel : targetModel;
-          if (hadNotFound && usedModel && usedModel !== cfg.model) {
-            saveDiscoveredModel(usedModel);
+
+        var fetchOpts = {
+          method: "POST",
+          headers: reqHeaders,
+          body: JSON.stringify(cfg.proxyUrl ? Object.assign({ model: targetModel }, bodyPayload) : bodyPayload)
+        };
+        if (controller) fetchOpts.signal = controller.signal;
+
+        function clearTimer() {
+          if (timeoutId) { clearTimeout(timeoutId); timeoutId = null; }
+        }
+
+        return fetch(endpoint, fetchOpts).then(function (res) {
+          clearTimer();
+          if (!res.ok) {
+            return res.text().then(function (errBody) {
+              // Refresh Firebase token once on 401 when using proxy
+              if (res.status === 401 && cfg.proxyUrl && !forceTokenRefresh) {
+                return requestWithModel(targetModel, true);
+              }
+              var err = new Error("HTTP " + res.status + ": " + errBody.slice(0, 260));
+              err.status = res.status;
+              if (errBody.indexOf("DAILY_QUOTA_EXCEEDED") !== -1) {
+                err.code = "DAILY_QUOTA_EXCEEDED";
+              } else if (res.status === 401) {
+                err.code = "AUTH_REQUIRED";
+              }
+              err.suggestedModel = extractSuggestedModel(errBody);
+              throw err;
+            });
           }
-          return json;
+          var headerModel = res.headers && typeof res.headers.get === "function" ? res.headers.get("X-Baklae-Model") : "";
+          return res.json().then(function (json) {
+            var usedModel = (headerModel && /^gemini-[a-z0-9.-]+$/i.test(headerModel)) ? headerModel : targetModel;
+            if (hadNotFound && usedModel && usedModel !== cfg.model) {
+              saveDiscoveredModel(usedModel);
+            }
+            return json;
+          });
+        }).catch(function (err) {
+          clearTimer();
+          if (err && err.name === "AbortError") {
+            var tErr = new Error("Request timeout (6s)");
+            tErr.status = 504;
+            throw tErr;
+          }
+          throw err;
         });
-      }).catch(function (err) {
-        clearTimer();
-        if (err && err.name === "AbortError") {
-          var tErr = new Error("Request timeout (6s)");
-          tErr.status = 504;
-          throw tErr;
-        }
-        throw err;
       });
     }
 
@@ -780,6 +804,9 @@
       return waitP.then(function () {
         return requestWithModel(step.model);
       }).catch(function (err) {
+        if (err && (err.code === "DAILY_QUOTA_EXCEEDED" || err.code === "AUTH_REQUIRED")) {
+          throw err;
+        }
         var st = err && err.status;
         if (st === 404) hadNotFound = true;
         var canRetry = !st || st === 400 || st === 404 || st === 429 || st >= 500;
@@ -846,6 +873,22 @@
     }
 
     return callGeminiApi(query, lang, profile, history).catch(function (err) {
+      if (err && err.code === "DAILY_QUOTA_EXCEEDED") {
+        return {
+          reply: "วันนี้ใช้โควตาคุยกับครู AI ครบตามกำหนดแล้วครับ พรุ่งนี้กลับมาคุยต่อได้ใหม่นะ (ระหว่างนี้ใช้โหมดบทเรียน คำศัพท์ และฝึกฟังได้ไม่จำกัดเลยครับ)",
+          mode: "quota",
+          englishHighlight: "",
+          recommendedActions: []
+        };
+      }
+      if (err && err.code === "AUTH_REQUIRED") {
+        return {
+          reply: "เซสชัน Google หมดอายุ กรุณาล็อกอินใหม่อีกครั้งเพื่อคุยกับครู AI ครับ",
+          mode: "auth-error",
+          englishHighlight: "",
+          recommendedActions: []
+        };
+      }
       if (typeof console !== "undefined" && console.warn) {
         console.warn("[Baklae AI Tutor] Fallback to offline coach:", err && err.message ? err.message : err);
       }
