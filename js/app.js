@@ -9379,7 +9379,7 @@
       $("btnSaveGeminiConfig").addEventListener("click", function () {
         var apiKey = $("geminiApiKeyInput") ? $("geminiApiKeyInput").value : "";
         var proxyUrl = $("geminiProxyUrlInput") ? $("geminiProxyUrlInput").value : "";
-        var model = $("geminiModelSelect") ? $("geminiModelSelect").value : "gemini-2.5-flash";
+        var model = $("geminiModelSelect") ? $("geminiModelSelect").value : "gemini-3.5-flash-lite";
         AI_TUTOR.setConfig({ apiKey: apiKey, proxyUrl: proxyUrl, model: model });
         syncAiUiState();
         var st = $("aiConfigStatus");
@@ -9403,7 +9403,11 @@
         AI_TUTOR.clearConfigKeys();
         if ($("geminiApiKeyInput")) $("geminiApiKeyInput").value = "";
         if ($("geminiProxyUrlInput")) $("geminiProxyUrlInput").value = "";
-        if ($("aiConfigStatus")) $("aiConfigStatus").textContent = "ล้าง API Key แล้ว (กลับสู่โหมดโค้ชออฟไลน์)";
+        if ($("aiConfigStatus")) {
+          $("aiConfigStatus").textContent = AI_TUTOR.isLiveAiReady()
+            ? "ล้างคีย์ส่วนตัวแล้ว (ยังใช้โหมด Gemini AI ส่วนกลางของเว็ปต่อได้อัตโนมัติ)"
+            : "ล้าง API Key แล้ว (กลับสู่โหมดโค้ชออฟไลน์)";
+        }
         syncAiUiState();
       });
     }

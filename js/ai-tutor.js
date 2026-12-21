@@ -4,7 +4,21 @@
   var KEY_STORAGE = "baklae_gemini_key_v1";
   var PROXY_STORAGE = "baklae_gemini_proxy_v1";
   var MODEL_STORAGE = "baklae_gemini_model_v1";
-  var DEFAULT_MODEL = "gemini-2.5-flash";
+  var DEFAULT_MODEL = "gemini-3.5-flash-lite";
+  var LEGACY_MODEL_MAP = {
+    "gemini-2.5-flash": "gemini-3.5-flash-lite",
+    "gemini-2.5-pro": "gemini-4-hydrogen",
+    "gemini-2.0-flash": "gemini-3.5-flash-lite",
+    "gemini-3.5-pro": "gemini-4-hydrogen"
+  };
+
+  function normalizeModelName(raw) {
+    var m = String(raw || "").trim();
+    if (!m) return DEFAULT_MODEL;
+    if (LEGACY_MODEL_MAP[m]) return LEGACY_MODEL_MAP[m];
+    if (/^gemini-[12]\./i.test(m)) return DEFAULT_MODEL;
+    return m;
+  }
 
   function getConfig() {
     var apiKey = "";
@@ -13,12 +27,12 @@
     try {
       apiKey = localStorage.getItem(KEY_STORAGE) || "";
       proxyUrl = localStorage.getItem(PROXY_STORAGE) || proxyUrl || "";
-      model = localStorage.getItem(MODEL_STORAGE) || DEFAULT_MODEL;
+      model = normalizeModelName(localStorage.getItem(MODEL_STORAGE) || DEFAULT_MODEL);
     } catch (e) {}
     return {
       apiKey: apiKey.trim(),
       proxyUrl: proxyUrl.trim(),
-      model: model.trim() || DEFAULT_MODEL
+      model: normalizeModelName(model)
     };
   }
 
@@ -488,26 +502,38 @@
       }
     };
 
-    var endpoint = cfg.proxyUrl
-      ? cfg.proxyUrl
-      : "https://generativelanguage.googleapis.com/v1beta/models/" +
-        encodeURIComponent(cfg.model || DEFAULT_MODEL) +
-        ":generateContent?key=" +
-        encodeURIComponent(cfg.apiKey);
+    function requestWithModel(targetModel) {
+      var endpoint = cfg.proxyUrl
+        ? cfg.proxyUrl
+        : "https://generativelanguage.googleapis.com/v1beta/models/" +
+          encodeURIComponent(targetModel) +
+          ":generateContent?key=" +
+          encodeURIComponent(cfg.apiKey);
 
-    var fetchOpts = {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(cfg.proxyUrl ? Object.assign({ model: cfg.model }, bodyPayload) : bodyPayload)
-    };
+      var fetchOpts = {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(cfg.proxyUrl ? Object.assign({ model: targetModel }, bodyPayload) : bodyPayload)
+      };
 
-    return fetch(endpoint, fetchOpts).then(function (res) {
-      if (!res.ok) {
-        return res.text().then(function (errBody) {
-          throw new Error("HTTP " + res.status + ": " + errBody.slice(0, 180));
-        });
+      return fetch(endpoint, fetchOpts).then(function (res) {
+        if (!res.ok) {
+          return res.text().then(function (errBody) {
+            var err = new Error("HTTP " + res.status + ": " + errBody.slice(0, 180));
+            err.status = res.status;
+            throw err;
+          });
+        }
+        return res.json();
+      });
+    }
+
+    var primaryModel = normalizeModelName(cfg.model || DEFAULT_MODEL);
+    return requestWithModel(primaryModel).catch(function (err) {
+      if (primaryModel !== DEFAULT_MODEL && (err.status === 404 || err.status === 503)) {
+        return requestWithModel(DEFAULT_MODEL);
       }
-      return res.json();
+      throw err;
     }).then(function (json) {
       var cand = json && json.candidates && json.candidates[0];
       var parts = cand && cand.content && cand.content.parts;

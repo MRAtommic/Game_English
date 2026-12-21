@@ -10,3 +10,6 @@ window.BAKLAE_FIREBASE_CONFIG = {
   appId: "1:425961861896:web:c92b0a9232a02cc60cf2bd",
   measurementId: "G-TDYBV7P7ND"
 };
+
+// Public Cloudflare Worker Proxy for Baklae Gemini AI Tutor (keeps GEMINI_API_KEY server-side)
+window.BAKLAE_GEMINI_PROXY_URL = "https://baklae-gemini-tutor-proxy.mxmm2547.workers.dev";

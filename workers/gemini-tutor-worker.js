@@ -88,8 +88,8 @@ export default {
           : [{ text: "" }]
       }));
 
-      const rawModel = typeof body.model === "string" ? body.model : "gemini-2.5-flash";
-      const safeModel = /^gemini-[a-z0-9.-]+$/i.test(rawModel) ? rawModel : "gemini-2.5-flash";
+      const rawModel = typeof body.model === "string" ? body.model : "gemini-3.5-flash-lite";
+      const safeModel = /^gemini-[a-z0-9.-]+$/i.test(rawModel) ? rawModel : "gemini-3.5-flash-lite";
 
       const upstreamUrl =
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(safeModel)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
