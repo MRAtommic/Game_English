@@ -15,6 +15,12 @@
   function getSpeechRate() {
     return SPEECH_SPEED_MAP[speechSpeedMode] || 0.98;
   }
+
+  function getThaiSpeechRate() {
+    if (speechSpeedMode === "slow") return 0.90;
+    if (speechSpeedMode === "fast") return 1.24;
+    return 1.08;
+  }
   var cachedVoices = [];
   var speakTimer = null;
   var activeUtterance = null;
@@ -574,23 +580,47 @@
 
   function cleanThaiSpeechText(raw) {
     return (raw || "")
-      .replace(/["'“”‘’()]/g, " ")
-      .replace(/\n+/g, " , ")
-      .replace(/[•·]/g, " , ")
-      .replace(/—/g, " , ")
+      .replace(/[*_`~#✓✗✔✘•·]+/g, " ")
+      .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, " ")
+      .replace(/["'“”‘’()\[\]{}]/g, " ")
+      .replace(/\s*(?:->|=>|→)\s*/g, " ")
+      .replace(/\s*\/\s*/g, " ")
+      .replace(/\n+/g, ". ")
+      .replace(/[—–]/g, ", ")
       .replace(/\s+/g, " ")
       .trim();
   }
 
-  function splitThaiChunks(text) {
+  function splitThaiChunks(text, maxLen) {
+    var limit = typeof maxLen === "number" ? maxLen : 110;
     var cleaned = cleanThaiSpeechText(text);
     if (!cleaned) return [];
-    var parts = cleaned.replace(/([!?,.])\s+/g, "$1|").split("|");
-    return parts
-      .map(function (p) {
-        return p.replace(/^[,.\s]+|[,.\s]+$/g, "").trim();
-      })
+    var rawSegments = cleaned
+      .replace(/([!?\n]+|[.,]\s+)/g, "$1|")
+      .split("|")
+      .map(function (p) { return p.replace(/^[,.\s]+|[,.\s]+$/g, "").trim(); })
       .filter(Boolean);
+
+    var chunks = [];
+    rawSegments.forEach(function (seg) {
+      if (seg.length <= limit) {
+        chunks.push(seg);
+        return;
+      }
+      var words = seg.split(/\s+/);
+      var current = "";
+      words.forEach(function (w) {
+        if (!w) return;
+        if (current && current.length + 1 + w.length > limit) {
+          chunks.push(current);
+          current = w;
+        } else {
+          current = current ? current + " " + w : w;
+        }
+      });
+      if (current) chunks.push(current);
+    });
+    return chunks;
   }
 
   function speakEnglishWithSynth(text, slow, skipCancel, onEnd, gen, genderOverride, rateScale) {
@@ -991,45 +1021,87 @@
     };
   }
 
-  function speakThaiWithSynth(cleaned) {
+  function speakThaiWithSynth(cleaned, gen) {
+    var myGen = typeof gen === "number" ? gen : speechGen;
     if (!("speechSynthesis" in window) || !cleaned) {
       notifySpeaking(false);
       return;
     }
+    var chunks = splitThaiChunks(cleaned, 110);
+    if (!chunks.length) {
+      notifySpeaking(false);
+      return;
+    }
+
     try {
       window.speechSynthesis.cancel();
       if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-      var voice = pickBestThaiVoice();
-      var natural = isVoiceNatural(voice);
-      var utter = new SpeechSynthesisUtterance(cleaned);
-      utter.lang = "th-TH";
-      utter.volume = 1;
-      if (voice) utter.voice = voice;
-      var baseSpd = getSpeechRate();
-      utter.rate = (!natural && voiceGender === "male")
-        ? Math.max(0.75, baseSpd * 0.95)
-        : baseSpd;
-      utter.pitch = voiceGender === "male" && (!voice || !isMaleVoiceName(voice.name))
-        ? 0.85
-        : (voiceGender === "female" && voice && isMaleVoiceName(voice.name) ? 1.12 : 1.0);
-      utter.onstart = function () {
-        notifySpeaking(true);
-      };
-      utter.onend = function () {
-        notifySpeaking(false);
-      };
-      utter.onerror = function () {
-        notifySpeaking(false);
-      };
-      activeUtterance = utter;
-      notifySpeaking(true);
-      speakingResetTimer = setTimeout(function () {
-        notifySpeaking(false);
-      }, Math.min(9000, Math.max(2200, cleaned.length * 85)));
-      window.speechSynthesis.speak(utter);
-    } catch (e) {
-      notifySpeaking(false);
+    } catch (e) {}
+
+    var voice = pickBestThaiVoice();
+    var rate = getThaiSpeechRate();
+    var idx = 0;
+
+    function clearSafety() {
+      if (speakingResetTimer) {
+        clearTimeout(speakingResetTimer);
+        speakingResetTimer = null;
+      }
     }
+
+    function speakNextChunk() {
+      if (myGen !== speechGen) {
+        clearSafety();
+        return;
+      }
+      if (idx >= chunks.length) {
+        clearSafety();
+        notifySpeaking(false);
+        return;
+      }
+
+      var chunk = chunks[idx];
+      idx += 1;
+      try {
+        var utter = new SpeechSynthesisUtterance(chunk);
+        utter.lang = "th-TH";
+        utter.volume = 1;
+        if (voice) utter.voice = voice;
+        utter.rate = rate;
+        // Never warp pitch down to 0.85 on Thai voices (causes unnatural slow/slurred speech)
+        utter.pitch = 1.0;
+
+        var settled = false;
+        function finishChunk() {
+          if (settled) return;
+          settled = true;
+          clearSafety();
+          if (myGen !== speechGen) return;
+          if (idx < chunks.length) {
+            speakTimer = setTimeout(speakNextChunk, 45);
+          } else {
+            notifySpeaking(false);
+          }
+        }
+
+        utter.onstart = function () {
+          if (myGen === speechGen) notifySpeaking(true);
+        };
+        utter.onend = finishChunk;
+        utter.onerror = finishChunk;
+
+        activeUtterance = utter;
+        notifySpeaking(true);
+        clearSafety();
+        speakingResetTimer = setTimeout(finishChunk, Math.min(18000, Math.max(4000, chunk.length * 140)));
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        clearSafety();
+        notifySpeaking(false);
+      }
+    }
+
+    speakNextChunk();
   }
 
   var characterName = "บักแหล่";
@@ -1089,17 +1161,17 @@
           packHit.src,
           getSpeechRate(),
           function () { if (myGen === speechGen) notifySpeaking(false); },
-          function () { if (myGen === speechGen) speakThaiWithSynth(cleaned); },
+          function () { if (myGen === speechGen) speakThaiWithSynth(text, myGen); },
           myGen
         );
         return;
       }
       if (wasSynthActive) {
         speakTimer = setTimeout(function () {
-          if (myGen === speechGen) speakThaiWithSynth(cleaned);
+          if (myGen === speechGen) speakThaiWithSynth(text, myGen);
         }, 60);
       } else {
-        speakThaiWithSynth(cleaned);
+        speakThaiWithSynth(text, myGen);
       }
     }
 

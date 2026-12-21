@@ -862,7 +862,7 @@
   }
 
   function writeJsonStorageSafe(key, obj) {
-    try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) {}
+    try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) { }
   }
 
   function exportAllBestsForCloud() {
@@ -885,7 +885,7 @@
     try {
       var nsBest = Number(localStorage.getItem("baklae_native_swipe_best_v1") || 0) || 0;
       if (nsBest > 0) out["m::ns::best"] = Math.round(nsBest);
-    } catch (e) {}
+    } catch (e) { }
     var hz = readJsonStorageSafe("baklae_hanzi_mastery_v1");
     Object.keys(hz).forEach(function (ch) {
       var val = Number(hz[ch] || 0);
@@ -973,7 +973,7 @@
         try {
           var prevNs = Number(localStorage.getItem("baklae_native_swipe_best_v1") || 0) || 0;
           if (val > prevNs) localStorage.setItem("baklae_native_swipe_best_v1", String(Math.round(val)));
-        } catch (e) {}
+        } catch (e) { }
       } else if (k.indexOf("m::hz::") === 0) {
         id = k.slice(7);
         var prevHz = Number(hz[id] || 0);
@@ -1145,7 +1145,7 @@
       });
     } else if (isManualTrigger && CLOUD && CLOUD.isConfigured()) {
       showToast("เซสชัน Google หมดอายุ", "กำลังเปิดหน้าต่างยืนยันบัญชี Google เพื่อซิงก์คลาวด์ให้ใหม่ครับ", "info");
-      CLOUD.signInWithGooglePopup().catch(function () {});
+      CLOUD.signInWithGooglePopup().catch(function () { });
     }
   }
 
@@ -3797,28 +3797,28 @@
 
       card.innerHTML =
         '<div class="vocab-card-top">' +
-          '<div class="vocab-meta-line">' +
-            (isMastered
-              ? '<span class="vocab-chip is-mastered">จำได้แล้ว</span>'
-              : '<span class="vocab-chip">' + escapeHtml(shortLevel) + '</span>') +
-            '<span class="vocab-meta-text" title="' + escapeHtml(shortUnit + " · " + w.pos) + '">' + escapeHtml(shortUnit) + ' · ' + escapeHtml(w.pos) + '</span>' +
-          '</div>' +
-          '<button type="button" class="vocab-bm-icon' + (isSaved ? " is-saved" : "") + '" aria-label="' + (isSaved ? "นำออกจากคำที่ปักหมุด" : "ปักหมุดคำนี้") + '" title="' + (isSaved ? "นำออกจากคำที่ปักหมุด" : "ปักหมุดคำนี้") + '">' +
-            (isSaved ? STAR_SVG_FILLED : STAR_SVG_OUTLINE) +
-          '</button>' +
+        '<div class="vocab-meta-line">' +
+        (isMastered
+          ? '<span class="vocab-chip is-mastered">จำได้แล้ว</span>'
+          : '<span class="vocab-chip">' + escapeHtml(shortLevel) + '</span>') +
+        '<span class="vocab-meta-text" title="' + escapeHtml(shortUnit + " · " + w.pos) + '">' + escapeHtml(shortUnit) + ' · ' + escapeHtml(w.pos) + '</span>' +
+        '</div>' +
+        '<button type="button" class="vocab-bm-icon' + (isSaved ? " is-saved" : "") + '" aria-label="' + (isSaved ? "นำออกจากคำที่ปักหมุด" : "ปักหมุดคำนี้") + '" title="' + (isSaved ? "นำออกจากคำที่ปักหมุด" : "ปักหมุดคำนี้") + '">' +
+        (isSaved ? STAR_SVG_FILLED : STAR_SVG_OUTLINE) +
+        '</button>' +
         '</div>' +
         '<div class="vocab-hero-block">' +
-          '<div class="vocab-word-en">' + formatPhonicsWordHtml(w.word) + '</div>' +
-          '<div class="vocab-reading-row">' +
-            (w.pinyin ? '<span class="vocab-pinyin-inline">' + formatPinyinHtml(w.pinyin) + '</span><span class="vocab-reading-dot" aria-hidden="true">·</span>' : '') +
-            '<span class="vocab-phonetic' + (state.hidePhonetics ? ' is-hidden-hint' : '') + '">' + escapeHtml(phoneticStr) + '</span>' +
-          '</div>' +
-          '<div class="vocab-meaning-th">' + escapeHtml(w.meaningTh) + '</div>' +
+        '<div class="vocab-word-en">' + formatPhonicsWordHtml(w.word) + '</div>' +
+        '<div class="vocab-reading-row">' +
+        (w.pinyin ? '<span class="vocab-pinyin-inline">' + formatPinyinHtml(w.pinyin) + '</span><span class="vocab-reading-dot" aria-hidden="true">·</span>' : '') +
+        '<span class="vocab-phonetic' + (state.hidePhonetics ? ' is-hidden-hint' : '') + '">' + escapeHtml(phoneticStr) + '</span>' +
+        '</div>' +
+        '<div class="vocab-meaning-th">' + escapeHtml(w.meaningTh) + '</div>' +
         '</div>' +
         '<div class="vocab-example">' +
-          '<div class="vocab-ex-main">' + escapeHtml(w.exampleEn) + '</div>' +
-          (w.examplePinyin ? '<div class="vocab-ex-pinyin">' + escapeHtml(w.examplePinyin) + '</div>' : '') +
-          '<div class="vocab-ex-th">' + escapeHtml(w.exampleTh) + '</div>' +
+        '<div class="vocab-ex-main">' + escapeHtml(w.exampleEn) + '</div>' +
+        (w.examplePinyin ? '<div class="vocab-ex-pinyin">' + escapeHtml(w.examplePinyin) + '</div>' : '') +
+        '<div class="vocab-ex-th">' + escapeHtml(w.exampleTh) + '</div>' +
         '</div>';
 
       var btnBm = card.querySelector(".vocab-bm-icon");
@@ -6071,12 +6071,12 @@
       '<div class="exercise-prompt-label">คิดและพิมพ์เองจากศูนย์ (ไม่พึ่งตัวเลือก!)</div>' +
       '<h2 class="exercise-title">ลองพิมพ์ประโยคนี้เป็นภาษาอังกฤษ:</h2>' +
       '<div class="free-write-card">' +
-        '<p class="free-write-th">"' + escapeHtml(s.th || "") + '"</p>' +
-        '<div class="free-write-input-wrap">' +
-          '<input type="text" class="free-write-input" id="freeWriteInput" placeholder="พิมพ์ประโยคภาษาอังกฤษที่นี่ (เช่น I am...)" autocomplete="off" autocorrect="off" spellcheck="false" />' +
-          '<button type="button" class="btn btn-outline btn-xs" id="btnFreeWriteHint">ดูคำใบ้ตัวอักษรแรก</button>' +
-        "</div>" +
-        '<p class="free-write-hint-line" id="freeWriteHintLine" hidden>ตัวช่วยเริ่มต้น: <code>' + escapeHtml(hintInitials) + "</code></p>" +
+      '<p class="free-write-th">"' + escapeHtml(s.th || "") + '"</p>' +
+      '<div class="free-write-input-wrap">' +
+      '<input type="text" class="free-write-input" id="freeWriteInput" placeholder="พิมพ์ประโยคภาษาอังกฤษที่นี่ (เช่น I am...)" autocomplete="off" autocorrect="off" spellcheck="false" />' +
+      '<button type="button" class="btn btn-outline btn-xs" id="btnFreeWriteHint">ดูคำใบ้ตัวอักษรแรก</button>' +
+      "</div>" +
+      '<p class="free-write-hint-line" id="freeWriteHintLine" hidden>ตัวช่วยเริ่มต้น: <code>' + escapeHtml(hintInitials) + "</code></p>" +
       "</div>";
 
     var inp = $("freeWriteInput");
@@ -6099,7 +6099,7 @@
           handleLessonAction();
         }
       });
-      setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
+      setTimeout(function () { try { inp.focus(); } catch (e) { } }, 60);
     }
     currentLesson._freeWriteTarget = targetText;
   }
@@ -6653,16 +6653,16 @@
       : isStreakRepair
         ? (passed ? 8 : 0)
         : isBossStage
-      ? (passed ? (isReplay ? 5 : 20) : 0)
-      : isTinglishStage
-        ? (passed ? (isReplay ? 2 : 8) : 0)
-        : isDailyPlan
-          ? (passed ? (dailyPlanFirstToday ? 15 : 5) : 0)
-          : isPicMatchGame
-            ? (passed ? 5 : 0)
-            : isPractice
-              ? (passed ? 3 : 0)
-              : calculateEarnedXp(accuracy, isReplay, isReview);
+          ? (passed ? (isReplay ? 5 : 20) : 0)
+          : isTinglishStage
+            ? (passed ? (isReplay ? 2 : 8) : 0)
+            : isDailyPlan
+              ? (passed ? (dailyPlanFirstToday ? 15 : 5) : 0)
+              : isPicMatchGame
+                ? (passed ? 5 : 0)
+                : isPractice
+                  ? (passed ? 3 : 0)
+                  : calculateEarnedXp(accuracy, isReplay, isReview);
 
     if (passed && currentLesson.maxCombo >= 3 && earnedXp > 0) {
       earnedXp += 1; // โบนัสคอมโบ
@@ -7262,8 +7262,7 @@
         if (res && res.mode === "gemini") {
           syncAiUiState();
         }
-        var speakPreview = replyText.split("\n").slice(0, 2).join(" ").slice(0, 200);
-        if (speakPreview) AUDIO.speakThai(speakPreview, 40);
+        if (replyText) AUDIO.speakThai(replyText, 40);
       });
       return;
     }
@@ -8667,7 +8666,7 @@
       document.documentElement.setAttribute("data-font", prefs.font);
       document.documentElement.setAttribute("data-font-size", prefs.size);
       if (shouldSave) {
-        try { localStorage.setItem(DISPLAY_PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
+        try { localStorage.setItem(DISPLAY_PREFS_KEY, JSON.stringify(prefs)); } catch (e) { }
       }
       syncDisplayPrefsUI(prefs);
       if (toastText) {
@@ -9538,17 +9537,17 @@
     if (Array.isArray(t.formulaBlocks) && t.formulaBlocks.length) {
       formulaHtml =
         '<div class="grammar-formula-section">' +
-          '<div class="grammar-section-mini-label">สูตรการเรียงคำในประโยค (จำลำดับจากซ้ายไปขวา)</div>' +
-          '<div class="grammar-formula-strip">' +
-            t.formulaBlocks.map(function (b, bi) {
-              var plus = bi > 0 ? '<span class="gf-plus" aria-hidden="true">+</span>' : "";
-              return plus +
-                '<div class="gf-chip is-role-' + escapeHtml(b.role || "s") + '">' +
-                  '<span class="gf-role-label">' + escapeHtml(b.label) + "</span>" +
-                  (b.example ? '<strong class="gf-role-ex">' + escapeHtml(b.example) + "</strong>" : "") +
-                "</div>";
-            }).join("") +
-          "</div>" +
+        '<div class="grammar-section-mini-label">สูตรการเรียงคำในประโยค (จำลำดับจากซ้ายไปขวา)</div>' +
+        '<div class="grammar-formula-strip">' +
+        t.formulaBlocks.map(function (b, bi) {
+          var plus = bi > 0 ? '<span class="gf-plus" aria-hidden="true">+</span>' : "";
+          return plus +
+            '<div class="gf-chip is-role-' + escapeHtml(b.role || "s") + '">' +
+            '<span class="gf-role-label">' + escapeHtml(b.label) + "</span>" +
+            (b.example ? '<strong class="gf-role-ex">' + escapeHtml(b.example) + "</strong>" : "") +
+            "</div>";
+        }).join("") +
+        "</div>" +
         "</div>";
     }
 
@@ -9556,15 +9555,15 @@
     if (Array.isArray(t.thVsEn) && t.thVsEn.length) {
       compareHtml =
         '<div class="grammar-compare-section">' +
-          '<div class="grammar-section-mini-label">เทียบการเรียงคำ: ภาษาไทย vs ภาษาอังกฤษ</div>' +
-          t.thVsEn.map(function (c) {
-            return '<div class="grammar-compare-card">' +
-              '<div class="gc-row is-th"><span class="gc-tag">คิดแบบไทย</span><span>' + escapeHtml(c.thaiLiteral) + "</span></div>" +
-              '<div class="gc-row is-bad"><span class="gc-tag">ห้ามแปลตรง</span><s>' + escapeHtml(c.wrongEn) + "</s></div>" +
-              '<div class="gc-row is-ok"><span class="gc-tag">เรียงถูก</span><strong>' + escapeHtml(c.rightEn) + "</strong></div>" +
-              (c.why ? '<div class="gc-why">' + escapeHtml(c.why) + "</div>" : "") +
+        '<div class="grammar-section-mini-label">เทียบการเรียงคำ: ภาษาไทย vs ภาษาอังกฤษ</div>' +
+        t.thVsEn.map(function (c) {
+          return '<div class="grammar-compare-card">' +
+            '<div class="gc-row is-th"><span class="gc-tag">คิดแบบไทย</span><span>' + escapeHtml(c.thaiLiteral) + "</span></div>" +
+            '<div class="gc-row is-bad"><span class="gc-tag">ห้ามแปลตรง</span><s>' + escapeHtml(c.wrongEn) + "</s></div>" +
+            '<div class="gc-row is-ok"><span class="gc-tag">เรียงถูก</span><strong>' + escapeHtml(c.rightEn) + "</strong></div>" +
+            (c.why ? '<div class="gc-why">' + escapeHtml(c.why) + "</div>" : "") +
             "</div>";
-          }).join("") +
+        }).join("") +
         "</div>";
     }
 
@@ -9572,8 +9571,8 @@
     if (Array.isArray(t.traps) && t.traps.length) {
       trapsHtml =
         '<div class="grammar-traps-box">' +
-          '<div class="grammar-traps-title">ข้อควรระวัง (จุดที่พลาดบ่อย)</div>' +
-          "<ul>" + t.traps.map(function (tr) { return "<li>" + escapeHtml(tr) + "</li>"; }).join("") + "</ul>" +
+        '<div class="grammar-traps-title">ข้อควรระวัง (จุดที่พลาดบ่อย)</div>' +
+        "<ul>" + t.traps.map(function (tr) { return "<li>" + escapeHtml(tr) + "</li>"; }).join("") + "</ul>" +
         "</div>";
     }
 
@@ -9778,17 +9777,17 @@
         : '<div class="grammar-card-action" aria-hidden="true"><span class="grammar-card-chev' + (isDone ? " is-done" : "") + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></div>';
       card.innerHTML =
         '<div class="grammar-card-main">' +
-          '<div class="tinglish-num-tile' + (isDone ? " is-done" : (isNextUp ? " is-next-up" : "")) + '" aria-hidden="true">' + badgeHtml + '</div>' +
-          '<div class="grammar-card-body">' +
-            '<div class="grammar-card-meta-row">' +
-              '<span class="unit-num-pill">ชุด ' + setObj.order + '</span>' +
-              (isNextUp ? '<span class="unit-next-label">แนะนำถัดไป</span>' : "") +
-              '<span class="unit-meta-text">' + (isDone ? "ผ่านแล้ว" : setObj.items.length + " ข้อ · +8 XP") + '</span>' +
-            '</div>' +
-            '<h3 class="unit-summary-title">' + escapeHtml(setObj.title) + '</h3>' +
-            '<p class="unit-summary-sub">' + escapeHtml(setObj.subtitle) + '</p>' +
-          '</div>' +
-          rightHtml +
+        '<div class="tinglish-num-tile' + (isDone ? " is-done" : (isNextUp ? " is-next-up" : "")) + '" aria-hidden="true">' + badgeHtml + '</div>' +
+        '<div class="grammar-card-body">' +
+        '<div class="grammar-card-meta-row">' +
+        '<span class="unit-num-pill">ชุด ' + setObj.order + '</span>' +
+        (isNextUp ? '<span class="unit-next-label">แนะนำถัดไป</span>' : "") +
+        '<span class="unit-meta-text">' + (isDone ? "ผ่านแล้ว" : setObj.items.length + " ข้อ · +8 XP") + '</span>' +
+        '</div>' +
+        '<h3 class="unit-summary-title">' + escapeHtml(setObj.title) + '</h3>' +
+        '<p class="unit-summary-sub">' + escapeHtml(setObj.subtitle) + '</p>' +
+        '</div>' +
+        rightHtml +
         '</div>';
 
       card.addEventListener("click", function () { startTinglishSet(setObj); });
@@ -9876,17 +9875,17 @@
       : '<div class="grammar-card-action" aria-hidden="true"><span class="grammar-card-chev' + (isDone ? " is-done" : "") + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></div>';
     card.innerHTML =
       '<div class="grammar-card-main">' +
-        thumbHtml +
-        '<div class="grammar-card-body">' +
-          '<div class="grammar-card-meta-row">' +
-            '<span class="unit-num-pill">' + pillHtml + "</span>" +
-            (isNextUp ? '<span class="unit-next-label">แนะนำถัดไป</span>' : "") +
-            '<span class="unit-meta-text">' + (isDone ? "ผ่านแล้ว" : exCount + " ข้อ · " + xpLabel) + "</span>" +
-          "</div>" +
-          '<h3 class="unit-summary-title">' + escapeHtml(st.title.replace(/^ด่านที่ \d+(?:\.\d+)?:\s*/, "")) + "</h3>" +
-          '<p class="unit-summary-sub">' + escapeHtml(st.subtitle) + "</p>" +
-        "</div>" +
-        rightActionHtml +
+      thumbHtml +
+      '<div class="grammar-card-body">' +
+      '<div class="grammar-card-meta-row">' +
+      '<span class="unit-num-pill">' + pillHtml + "</span>" +
+      (isNextUp ? '<span class="unit-next-label">แนะนำถัดไป</span>' : "") +
+      '<span class="unit-meta-text">' + (isDone ? "ผ่านแล้ว" : exCount + " ข้อ · " + xpLabel) + "</span>" +
+      "</div>" +
+      '<h3 class="unit-summary-title">' + escapeHtml(st.title.replace(/^ด่านที่ \d+(?:\.\d+)?:\s*/, "")) + "</h3>" +
+      '<p class="unit-summary-sub">' + escapeHtml(st.subtitle) + "</p>" +
+      "</div>" +
+      rightActionHtml +
       "</div>";
 
     card.addEventListener("click", function () { startGrammarStage(st); });
@@ -9926,14 +9925,14 @@
         });
         block.innerHTML =
           '<div class="grammar-track-header">' +
-            '<div class="grammar-track-head-left">' +
-              '<span class="grammar-track-num">0' + trackNum + '</span>' +
-              '<div class="grammar-track-copy">' +
-                "<h2>" + escapeHtml(cleanTitle) + "</h2>" +
-                (meta.sub ? "<p>" + escapeHtml(meta.sub) + "</p>" : "") +
-              "</div>" +
-            "</div>" +
-            '<span class="grammar-track-progress">' + trackDone + " / " + list.length + " ด่าน</span>" +
+          '<div class="grammar-track-head-left">' +
+          '<span class="grammar-track-num">0' + trackNum + '</span>' +
+          '<div class="grammar-track-copy">' +
+          "<h2>" + escapeHtml(cleanTitle) + "</h2>" +
+          (meta.sub ? "<p>" + escapeHtml(meta.sub) + "</p>" : "") +
+          "</div>" +
+          "</div>" +
+          '<span class="grammar-track-progress">' + trackDone + " / " + list.length + " ด่าน</span>" +
           "</div>";
         block.appendChild(innerGrid);
         grid.appendChild(block);
@@ -10057,7 +10056,7 @@
   }
 
   function renderStatsView() {
-    try { renderLeaderboardBox(); } catch (e) {}
+    try { renderLeaderboardBox(); } catch (e) { }
     var summaryGrid = $("statsSummaryGrid");
     var levelBox = $("statsLevelBreakdown");
     var catBox = $("statsCategoryList");
@@ -10136,7 +10135,7 @@
       var clipsDone = clipsAll.filter(function (c) { return Boolean(clipsProg[c.id]); }).length;
 
       var nsBest = 0;
-      try { nsBest = Number(localStorage.getItem("baklae_native_swipe_best_v1") || 0) || 0; } catch (e) {}
+      try { nsBest = Number(localStorage.getItem("baklae_native_swipe_best_v1") || 0) || 0; } catch (e) { }
 
       var tiles = [];
       if (isZhNow) {
@@ -10174,10 +10173,10 @@
       modesGrid.innerHTML = tiles.map(function (t) {
         return (
           '<button type="button" class="stats-mode-tile" data-stats-jump="' + t.action + '">' +
-            '<div class="stats-mode-top"><span class="stats-mode-name">' + t.name + '</span><span class="stats-mode-badge">' + t.badge + '</span></div>' +
-            '<strong class="stats-mode-val">' + t.val + '</strong>' +
-            '<span class="stats-mode-sub">' + t.sub + '</span>' +
-            '<div class="stats-mode-bar"><div class="stats-mode-bar-fill" style="width:' + t.pct + '%"></div></div>' +
+          '<div class="stats-mode-top"><span class="stats-mode-name">' + t.name + '</span><span class="stats-mode-badge">' + t.badge + '</span></div>' +
+          '<strong class="stats-mode-val">' + t.val + '</strong>' +
+          '<span class="stats-mode-sub">' + t.sub + '</span>' +
+          '<div class="stats-mode-bar"><div class="stats-mode-bar-fill" style="width:' + t.pct + '%"></div></div>' +
           '</button>'
         );
       }).join("");
