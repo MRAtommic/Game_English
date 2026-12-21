@@ -845,13 +845,13 @@
       speakReaction(qCry);
       stageEl.innerHTML =
         '<div class="bfx-walkoff-actor">' +
+          '<div class="bfx-speech-bubble is-sad">' + escapeHtml(qCry) + '</div>' +
           '<div class="bfx-sigh-cloud" aria-hidden="true">' +
             '<svg viewBox="0 0 54 34" width="46" height="30">' +
               '<path d="M14 23 C8 23 4 19 4 14.5 C4 10 8 7 13 7 C15 3 20 1 26 1 C33 1 39 5 40 11 C45 11 49 14.5 49 18.5 C49 22 45 23 41 23 Z" fill="#94A3B8"/>' +
               '<path d="M18 26 L16 32 M27 26 L25 32 M36 26 L34 32" stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round"/>' +
             '</svg>' +
           '</div>' +
-          '<div class="bfx-speech-bubble is-sad">' + escapeHtml(qCry) + '</div>' +
           '<div class="bfx-char-rig is-walking"><div class="bfx-fullbody-wrap is-sad-walk">' + svgCry + '</div></div>' +
         '</div>';
       var baseY = vh - (isMob ? 86 : 26);
