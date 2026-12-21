@@ -7073,8 +7073,8 @@
     if (badge) {
       badge.classList.toggle("is-live", isLive);
       badge.textContent = isLive
-        ? "เชื่อมต่อ Gemini AI จริงแล้ว ✓ (ถาม-ตรวจประโยคได้อิสระ)"
-        : "โหมดโค้ชออฟไลน์อัจฉริยะ (ใส่ Gemini Key เพิ่มความฉลาดได้)";
+        ? "ครู AI พร้อมสอนแล้ว ✓ (ถาม-ตรวจประโยคได้อิสระ)"
+        : "โหมดโค้ชอัจฉริยะ (พร้อมใช้งานทันที)";
     }
     if (sub) {
       sub.textContent = isLive
@@ -7082,18 +7082,6 @@
         : (isChineseCourse()
           ? "ถามคำศัพท์ พินอิน หรือส่งประโยคจีนมาให้ตรวจได้"
           : "ถามคำศัพท์ วิธีใช้ หรือส่งประโยคอังกฤษมาให้ตรวจได้");
-    }
-    if (AI_TUTOR) {
-      var cfg = AI_TUTOR.getConfig();
-      if ($("geminiApiKeyInput") && !$("geminiApiKeyInput").value && cfg.apiKey) {
-        $("geminiApiKeyInput").value = cfg.apiKey;
-      }
-      if ($("geminiProxyUrlInput") && !$("geminiProxyUrlInput").value && cfg.proxyUrl) {
-        $("geminiProxyUrlInput").value = cfg.proxyUrl;
-      }
-      if ($("geminiModelSelect") && cfg.model) {
-        $("geminiModelSelect").value = cfg.model;
-      }
     }
   }
 
@@ -9372,43 +9360,6 @@
         if ($("chatMessages")) $("chatMessages").innerHTML = "";
         var dlg = ASSISTANT.dialogue[state.assistantLang];
         appendChatMessage("bot", ASSISTANT.pickRandom(dlg.heroGreetings));
-      });
-    }
-
-    if ($("btnSaveGeminiConfig") && AI_TUTOR) {
-      $("btnSaveGeminiConfig").addEventListener("click", function () {
-        var apiKey = $("geminiApiKeyInput") ? $("geminiApiKeyInput").value : "";
-        var proxyUrl = $("geminiProxyUrlInput") ? $("geminiProxyUrlInput").value : "";
-        var model = $("geminiModelSelect") ? $("geminiModelSelect").value : "gemini-3.5-flash-lite";
-        AI_TUTOR.setConfig({ apiKey: apiKey, proxyUrl: proxyUrl, model: model });
-        syncAiUiState();
-        var st = $("aiConfigStatus");
-        if (!AI_TUTOR.isLiveAiReady()) {
-          if (st) st.textContent = "ยังไม่ได้ใส่ Key/Proxy (จะใช้โหมดโค้ชออฟไลน์อัจฉริยะ)";
-          return;
-        }
-        if (st) st.textContent = "กำลังทดสอบเชื่อมต่อ Gemini AI...";
-        AI_TUTOR.testConnection().then(function (res) {
-          if (st) st.textContent = "เชื่อมต่อสำเร็จ ✓ (" + res.reply.slice(0, 60) + ")";
-          if ($("aiConfigBox")) $("aiConfigBox").open = false;
-          AUDIO.playComplete();
-        }).catch(function (err) {
-          if (st) st.textContent = "เชื่อมต่อไม่สำเร็จ: " + (err && err.message ? err.message : "กรุณาตรวจสอบ API Key");
-        });
-      });
-    }
-
-    if ($("btnClearGeminiKey") && AI_TUTOR) {
-      $("btnClearGeminiKey").addEventListener("click", function () {
-        AI_TUTOR.clearConfigKeys();
-        if ($("geminiApiKeyInput")) $("geminiApiKeyInput").value = "";
-        if ($("geminiProxyUrlInput")) $("geminiProxyUrlInput").value = "";
-        if ($("aiConfigStatus")) {
-          $("aiConfigStatus").textContent = AI_TUTOR.isLiveAiReady()
-            ? "ล้างคีย์ส่วนตัวแล้ว (ยังใช้โหมด Gemini AI ส่วนกลางของเว็ปต่อได้อัตโนมัติ)"
-            : "ล้าง API Key แล้ว (กลับสู่โหมดโค้ชออฟไลน์)";
-        }
-        syncAiUiState();
       });
     }
 

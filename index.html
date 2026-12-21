@@ -1387,31 +1387,9 @@
     </div>
 
     <div class="ai-status-bar">
-      <span class="ai-mode-badge" id="aiModeBadge">โหมดโค้ชอัจฉริยะ (พร้อมใช้งานทันที)</span>
+      <span class="ai-mode-badge" id="aiModeBadge">ครู AI พร้อมสอนแล้ว</span>
       <button class="btn btn-ghost btn-xs" id="btnClearChat" type="button">ล้างแชท</button>
     </div>
-
-    <details class="ai-config-box" id="aiConfigBox">
-      <summary>เชื่อมต่อ Gemini AI จริง (ถามอิสระ &amp; ตรวจแกรมมาร์ลึก)</summary>
-      <div class="ai-config-body">
-        <p class="muted">ใส่ Gemini API Key ของคุณ (เก็บเฉพาะในเบราว์เซอร์เครื่องนี้) หรือ URL ของ Proxy Worker
-          เพื่อให้บักแหล่ตอบได้ทุกเรื่องและตรวจทุกประโยคที่พิมพ์เอง</p>
-        <input type="password" id="geminiApiKeyInput" class="admin-search-input"
-          placeholder="วาง Gemini API Key (AIza...) จาก Google AI Studio" autocomplete="off" />
-        <input type="url" id="geminiProxyUrlInput" class="admin-search-input"
-          placeholder="หรือ Proxy URL (ตัวเลือกเสริม เช่น https://...workers.dev)" autocomplete="off" />
-        <div class="ai-config-row">
-          <select id="geminiModelSelect" class="voice-select" aria-label="เลือกรุ่นโมเดล Gemini">
-            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (แนะนำ เร็ว &amp; เสถียร)</option>
-            <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (อธิบายละเอียดลึกซึ้ง)</option>
-            <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
-          </select>
-          <button class="btn btn-primary btn-xs" id="btnSaveGeminiConfig" type="button">บันทึก &amp; ทดสอบ</button>
-          <button class="btn btn-outline btn-xs" id="btnClearGeminiKey" type="button">ล้างคีย์</button>
-        </div>
-        <span class="ai-test-status muted" id="aiConfigStatus"></span>
-      </div>
-    </details>
 
     <div class="roleplay-bar" id="roleplayBar">
       <div class="roleplay-bar-head">
@@ -1805,7 +1783,7 @@
   <script defer src="js/cloud-sync.js?v=118"></script>
   <script defer src="js/baklae-fx.js?v=134"></script>
   <script defer src="js/audio.js?v=151"></script>
-  <script defer src="js/ai-tutor.js?v=152"></script>
+  <script defer src="js/ai-tutor.js?v=153"></script>
   <script defer src="js/account.js?v=92"></script>
   <script defer src="js/piccards.js?v=105"></script>
   <script defer src="js/minigames.js?v=92"></script>
@@ -1825,7 +1803,7 @@
   <script defer src="js/hanzi-lab.js?v=124"></script>
   <script defer src="js/my-scripts.js?v=149"></script>
   <script defer src="js/roadmap.js?v=148"></script>
-  <script defer src="js/app.js?v=152"></script>
+  <script defer src="js/app.js?v=153"></script>
 </body>
 
 </html>
