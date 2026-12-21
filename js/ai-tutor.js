@@ -529,12 +529,34 @@
     }
 
     var primaryModel = normalizeModelName(cfg.model || DEFAULT_MODEL);
-    return requestWithModel(primaryModel).catch(function (err) {
-      if (primaryModel !== DEFAULT_MODEL && (err.status === 404 || err.status === 503)) {
-        return requestWithModel(DEFAULT_MODEL);
+    var attemptQueue = [
+      { model: primaryModel, delayMs: 0 },
+      { model: primaryModel, delayMs: 750 }
+    ];
+    ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-4-hydrogen"].forEach(function (alt) {
+      if (alt !== primaryModel) {
+        attemptQueue.push({ model: alt, delayMs: 250 });
       }
-      throw err;
-    }).then(function (json) {
+    });
+
+    function runAttempt(idx) {
+      var step = attemptQueue[idx];
+      var waitP = step.delayMs > 0
+        ? new Promise(function (resolve) { setTimeout(resolve, step.delayMs); })
+        : Promise.resolve();
+      return waitP.then(function () {
+        return requestWithModel(step.model);
+      }).catch(function (err) {
+        var st = err && err.status;
+        var canRetry = !st || st === 400 || st === 404 || st === 429 || st >= 500;
+        if (canRetry && idx + 1 < attemptQueue.length) {
+          return runAttempt(idx + 1);
+        }
+        throw err;
+      });
+    }
+
+    return runAttempt(0).then(function (json) {
       var cand = json && json.candidates && json.candidates[0];
       var parts = cand && cand.content && cand.content.parts;
       var answerText = parts && parts.map(function (p) { return p.text || ""; }).join("").trim();
@@ -559,11 +581,17 @@
     }
 
     return callGeminiApi(query, lang, profile, history).catch(function (err) {
+      if (typeof console !== "undefined" && console.warn) {
+        console.warn("[Baklae AI Tutor] Fallback to offline coach:", err && err.message ? err.message : err);
+      }
       var fallback = localSmartReply(query, lang, profile);
-      var errNote = err && err.message ? err.message : "เชื่อมต่อ Gemini ไม่สำเร็จ";
-      fallback.reply =
-        "เชื่อมต่อ Gemini API ไม่สำเร็จชั่วคราว (" + errNote + ")\n— ใช้โค้ชออฟไลน์ตอบให้แทนก่อนนะครับ —\n\n" +
-        fallback.reply;
+      var busyNote = byLang(lang, {
+        th: "ตอนนี้ระบบ AI มีคนใช้งานพร้อมกันเยอะชั่วคราว บักแหล่ขอใช้โหมดโค้ชช่วยตอบให้ก่อนนะครับ",
+        isan: "ตอนนี้ระบบ AI มีคนใช้หลายชั่วคราว บักแหล่ขอใช้โหมดโค้ชซ่อยตอบให้ก่อนเด้อครับ",
+        north: "ตอนนี้ระบบ AI มีคนใจ้งานนักชั่วคราว บักแหล่ขอใจ้โหมดโค้ชจ้วยตอบหื้อก่อนเน้อครับ",
+        south: "ตอนนี้ระบบ AI มีคนใช้เยอะชั่วคราว บักแหล่ขอใช้โหมดโค้ชช่วยตอบให้ก่อนนะ"
+      });
+      fallback.reply = "(" + busyNote + ")\n\n" + fallback.reply;
       fallback.mode = "local-fallback";
       return fallback;
     });
