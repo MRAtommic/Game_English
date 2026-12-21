@@ -654,6 +654,61 @@
       }
     };
 
+    function saveDiscoveredModel(modelId) {
+      if (!modelId || !/^gemini-[a-z0-9.-]+$/i.test(modelId)) return;
+      try {
+        localStorage.setItem(MODEL_STORAGE, modelId);
+      } catch (e) {}
+    }
+
+    function extractSuggestedModel(errText) {
+      var m = String(errText || "").match(/(?:use|try|replace(?:\s+with)?)\s+models\/(gemini-[a-z0-9.-]+)/i);
+      return m && m[1] ? m[1] : "";
+    }
+
+    function discoverLiveModels() {
+      if (cfg.proxyUrl) {
+        var cleanProxy = cfg.proxyUrl.replace(/\/+$/, "");
+        return fetch(cleanProxy + "/models", { method: "GET" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) {
+            if (!j || !Array.isArray(j.models)) return [];
+            return j.models.filter(function (m) { return /^gemini-[a-z0-9.-]+$/i.test(m); });
+          })
+          .catch(function () { return []; });
+      }
+      if (!cfg.apiKey) return Promise.resolve([]);
+      return fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models?pageSize=60&key=" + encodeURIComponent(cfg.apiKey)
+      )
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          var list = j && Array.isArray(j.models) ? j.models : [];
+          return list
+            .filter(function (m) {
+              var id = String((m && m.name) || "").replace(/^models\//, "");
+              var methods = Array.isArray(m && m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
+              return (
+                /^gemini-[a-z0-9.-]+$/i.test(id) &&
+                !/(embedding|tts|image|omni|transcribe|genie|decision|lyria|robotics)/i.test(id) &&
+                methods.indexOf("generateContent") !== -1
+              );
+            })
+            .map(function (m) { return String(m.name).replace(/^models\//, ""); })
+            .sort(function (a, b) {
+              function rank(s) {
+                var low = s.toLowerCase();
+                var sc = low.indexOf("flash-lite") !== -1 ? 300 : (low.indexOf("flash") !== -1 ? 220 : (low.indexOf("hydrogen") !== -1 ? 210 : 120));
+                var vm = low.match(/^gemini-(\d+)(?:\.(\d+))?/);
+                if (vm) sc += parseInt(vm[1], 10) * 30 + (vm[2] ? parseInt(vm[2], 10) * 2 : 0);
+                return sc;
+              }
+              return rank(b) - rank(a);
+            });
+        })
+        .catch(function () { return []; });
+    }
+
     function requestWithModel(targetModel) {
       var endpoint = cfg.proxyUrl
         ? cfg.proxyUrl
@@ -671,12 +726,20 @@
       return fetch(endpoint, fetchOpts).then(function (res) {
         if (!res.ok) {
           return res.text().then(function (errBody) {
-            var err = new Error("HTTP " + res.status + ": " + errBody.slice(0, 180));
+            var err = new Error("HTTP " + res.status + ": " + errBody.slice(0, 260));
             err.status = res.status;
+            err.suggestedModel = extractSuggestedModel(errBody);
             throw err;
           });
         }
-        return res.json();
+        var headerModel = res.headers && typeof res.headers.get === "function" ? res.headers.get("X-Baklae-Model") : "";
+        return res.json().then(function (json) {
+          var usedModel = (headerModel && /^gemini-[a-z0-9.-]+$/i.test(headerModel)) ? headerModel : targetModel;
+          if (hadNotFound && usedModel && usedModel !== cfg.model) {
+            saveDiscoveredModel(usedModel);
+          }
+          return json;
+        });
       });
     }
 
@@ -691,8 +754,13 @@
       }
     });
 
+    var triedModels = {};
+    var discoveryAttempted = false;
+    var hadNotFound = false;
+
     function runAttempt(idx) {
       var step = attemptQueue[idx];
+      triedModels[step.model] = true;
       var waitP = step.delayMs > 0
         ? new Promise(function (resolve) { setTimeout(resolve, step.delayMs); })
         : Promise.resolve();
@@ -700,9 +768,38 @@
         return requestWithModel(step.model);
       }).catch(function (err) {
         var st = err && err.status;
+        if (st === 404) hadNotFound = true;
         var canRetry = !st || st === 400 || st === 404 || st === 429 || st >= 500;
-        if (canRetry && idx + 1 < attemptQueue.length) {
+        if (!canRetry) throw err;
+
+        // If Google explicitly named a replacement model in a 404/error hint, inject it next!
+        var hinted = err && err.suggestedModel;
+        if (hinted && !triedModels[hinted]) {
+          triedModels[hinted] = true;
+          attemptQueue.splice(idx + 1, 0, { model: hinted, delayMs: 100 });
           return runAttempt(idx + 1);
+        }
+
+        if (idx + 1 < attemptQueue.length) {
+          return runAttempt(idx + 1);
+        }
+
+        // Last resort: auto-discover live models from /models or ListModels once per call
+        if (!discoveryAttempted) {
+          discoveryAttempted = true;
+          return discoverLiveModels().then(function (liveList) {
+            var injected = 0;
+            (liveList || []).forEach(function (m) {
+              if (!triedModels[m] && injected < 3) {
+                injected += 1;
+                attemptQueue.push({ model: m, delayMs: 150 });
+              }
+            });
+            if (idx + 1 < attemptQueue.length) {
+              return runAttempt(idx + 1);
+            }
+            throw err;
+          });
         }
         throw err;
       });

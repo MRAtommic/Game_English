@@ -1,4 +1,4 @@
-const CACHE_NAME = "baklae-english-v160";
+const CACHE_NAME = "baklae-english-v161";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -24,7 +24,7 @@ const PRECACHE_ASSETS = [
   "./js/cloud-sync.js?v=118",
   "./js/baklae-fx.js?v=134",
   "./js/audio.js?v=156",
-  "./js/ai-tutor.js?v=160",
+  "./js/ai-tutor.js?v=161",
   "./js/account.js?v=92",
   "./js/piccards.js?v=105",
   "./js/minigames.js?v=92",
