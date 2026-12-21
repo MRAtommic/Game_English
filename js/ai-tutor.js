@@ -859,103 +859,257 @@
   var ROLEPLAY_SCENARIOS = [
     {
       id: "cafe",
-      title: "สั่งกาแฟที่คาเฟ่",
+      title: "สั่งกาแฟ",
       npcRole: "Barista",
+      setting: "Sunny Cafe in Bangkok",
       turns: [
         {
-          npcEn: "Hello! Welcome to Sunny Cafe. What can I get for you today?",
+          npcEn: "Hi! Welcome to Sunny Cafe. What can I get for you today?",
           npcTh: "สวัสดีครับ ยินดีต้อนรับสู่ Sunny Cafe วันนี้รับอะไรดีครับ?",
-          hints: ["Could I have an iced latte, please?", "I want iced Americano, please."]
+          hints: ["Could I have an iced latte, please?", "Do you have any non-coffee drinks?"]
         },
         {
-          npcEn: "Sure! Would you like it hot or iced, and how sweet would you like it?",
+          npcEn: "Sure! Would you like it hot or iced, and how sweet?",
           npcTh: "ได้เลยครับ รับร้อนหรือเย็นดี และอยากได้หวานระดับไหนครับ?",
           hints: ["Iced, not too sweet, please.", "Less sweet, please."]
         },
         {
-          npcEn: "Got it! That will be 85 baht. Would you like to pay by cash or QR code?",
-          npcTh: "รับทราบครับ ทั้งหมด 85 บาท จ่ายเงินสดหรือสแกน QR ดีครับ?",
-          hints: ["By QR code, please. Thank you!", "Cash, please. Here you go!"]
+          npcEn: "Got it! Would you like a pastry or cake to go with that?",
+          npcTh: "รับทราบครับ รับขนมหรือเค้กทานคู่ด้วยไหมครับ?",
+          hints: ["Yes, a croissant please.", "No, just the drink. Thanks!"]
+        },
+        {
+          npcEn: "Anything else? You can pay by cash or QR code whenever you're ready.",
+          npcTh: "รับอะไรเพิ่มไหมครับ? จ่ายเงินสดหรือสแกน QR ได้เลยนะครับ",
+          hints: ["By QR code, please.", "How much is it in total?"]
         }
       ],
-      closingEn: "Thank you so much! Here is your drink. Have a wonderful day!"
+      closingEn: "Here you go! Enjoy your drink and have a great day!"
     },
     {
       id: "hotel",
       title: "เช็กอินโรงแรม",
       npcRole: "Receptionist",
+      setting: "Hotel front desk",
       turns: [
         {
           npcEn: "Good afternoon! Welcome to Siam Hotel. Do you have a reservation?",
-          npcTh: "สวัสดีตอนบ่ายครับ ยินดีต้อนรับสู่โรงแรมสยาม จองห้องไว้หรือยังครับ?",
-          hints: ["Yes, I booked a room under Somchai.", "Hello, I have a reservation for 2 nights."]
+          npcTh: "สวัสดีครับ ยินดีต้อนรับสู่โรงแรมสยาม จองห้องไว้หรือยังครับ?",
+          hints: ["Yes, I booked a room under Somchai.", "I have a reservation for 2 nights."]
         },
         {
-          npcEn: "Found your booking! Breakfast is from 6:30 to 10 AM. Do you need the Wi-Fi password?",
-          npcTh: "เจอการจองแล้วครับ อาหารเช้า 6:30–10:00 น. อยากได้รหัส Wi-Fi ไหมครับ?",
-          hints: ["Yes, please! Where is the elevator?", "Yes, could I have the Wi-Fi password?"]
+          npcEn: "Found your booking! Could I see your passport or ID card, please?",
+          npcTh: "เจอการจองแล้วครับ ขอดูพาสปอร์ตหรือบัตรประชาชนหน่อยได้ไหมครับ?",
+          hints: ["Sure, here you go.", "Is breakfast included?"]
         },
         {
-          npcEn: "Here is your key card for Room 405, and the Wi-Fi code is on the sleeve. Enjoy your stay!",
-          npcTh: "นี่คีย์การ์ดห้อง 405 และรหัส Wi-Fi อยู่ที่ซองนะครับ ขอให้พักอย่างมีความสุข!",
-          hints: ["Thank you so much for your help!", "Great, thank you very much!"]
+          npcEn: "Thank you! Breakfast is from 6:30 to 10 AM. Do you need anything for your room?",
+          npcTh: "ขอบคุณครับ อาหารเช้า 6:30–10:00 น. อยากได้อะไรเพิ่มในห้องไหมครับ?",
+          hints: ["Could I have the Wi-Fi password?", "What time is check-out?"]
         }
       ],
-      closingEn: "You're very welcome! Call reception anytime if you need help."
+      closingEn: "Here is your key card for Room 405. Enjoy your stay!"
     },
     {
       id: "airport",
-      title: "ถามทางที่สนามบิน",
+      title: "ถามทางสนามบิน",
       npcRole: "Airport Staff",
+      setting: "International airport terminal",
       turns: [
         {
-          npcEn: "Hi there! You look like you need a hand. Where are you trying to go?",
-          npcTh: "สวัสดีครับ ดูเหมือนกำลังมองหาทางอยู่ จะไปตรงไหนดีครับ?",
-          hints: ["Excuse me, where is Gate 12?", "How do I get to the public taxi stand?"]
+          npcEn: "Hi there! You look a bit lost. Where are you trying to go?",
+          npcTh: "สวัสดีครับ ดูเหมือนกำลังหาทางอยู่ จะไปตรงไหนดีครับ?",
+          hints: ["Excuse me, where is Gate 12?", "How do I get to baggage claim?"]
         },
         {
-          npcEn: "Walk straight ahead for 5 minutes and turn left after the coffee shop. Need anything else?",
-          npcTh: "เดินตรงไป 5 นาทีแล้วเลี้ยวซ้ายหลังร้านกาแฟครับ ต้องการทราบอะไรอีกไหม?",
-          hints: ["Is there a restroom nearby?", "No, that's very clear. Thank you!"]
+          npcEn: "Walk straight for 5 minutes and turn left after the coffee shop. Is your flight soon?",
+          npcTh: "เดินตรงไป 5 นาทีแล้วเลี้ยวซ้ายหลังร้านกาแฟครับ ไฟลต์ใกล้หรือยังครับ?",
+          hints: ["Yes, it boards in 40 minutes.", "Is there a restroom nearby?"]
         },
         {
-          npcEn: "Yes, the restroom is right next to the elevator on your left. Have a safe flight!",
-          npcTh: "มีครับ ห้องน้ำอยู่ข้างลิฟต์ทางซ้ายมือเลย เดินทางปลอดภัยนะครับ!",
-          hints: ["Thank you! Have a nice day.", "Thanks a lot for helping me!"]
+          npcEn: "Don't worry, you have plenty of time! Need help with anything else?",
+          npcTh: "ไม่ต้องห่วงครับ มีเวลาเหลือเฟือเลย อยากให้ช่วยอะไรเพิ่มไหมครับ?",
+          hints: ["Where can I exchange money?", "That's super clear, thank you!"]
         }
       ],
-      closingEn: "Happy travels! Enjoy your trip!"
+      closingEn: "Have a safe and pleasant flight!"
     },
     {
       id: "interview",
-      title: "สัมภาษณ์งานเบื้องต้น",
+      title: "สัมภาษณ์งาน",
       npcRole: "HR Manager",
+      setting: "Casual job interview",
       turns: [
         {
-          npcEn: "Nice to meet you! Could you briefly tell me about yourself and your experience?",
-          npcTh: "ยินดีที่ได้รู้จักครับ ช่วยแนะนำตัวเองและประสบการณ์คร่าวๆ หน่อยได้ไหมครับ?",
-          hints: ["My name is Nida. I have 3 years of experience in sales.", "Hello! I am hardworking and love teamwork."]
+          npcEn: "Nice to meet you! Could you tell me a little bit about yourself?",
+          npcTh: "ยินดีที่ได้รู้จักครับ ช่วยแนะนำตัวเองคร่าวๆ หน่อยได้ไหมครับ?",
+          hints: ["I'm Nida. I have 3 years of experience in sales.", "I'm a fast learner and love teamwork."]
         },
         {
-          npcEn: "That sounds great! Why are you interested in working with our team?",
+          npcEn: "That sounds great! What made you interested in joining our team?",
           npcTh: "ฟังดูดีเลยครับ ทำไมถึงสนใจมาร่วมงานกับทีมของเราครับ?",
-          hints: ["I admire your company and want to grow my skills.", "I really enjoy solving problems with a great team."]
+          hints: ["I admire your company and want to grow my skills.", "I really enjoy solving problems with a team."]
         },
         {
-          npcEn: "Wonderful answer! Do you have any questions for us before we wrap up?",
-          npcTh: "ตอบได้ดีมากครับ ก่อนจบการสัมภาษณ์ มีคำถามอยากถามทีมเราไหมครับ?",
-          hints: ["Could you tell me about the daily routine here?", "What does success look like in this role?"]
+          npcEn: "Good answer! What would you say is your biggest strength?",
+          npcTh: "ตอบได้ดีมากครับ คิดว่าจุดแข็งที่สุดของคุณคืออะไรครับ?",
+          hints: ["I stay calm under pressure.", "I communicate well with customers."]
         }
       ],
-      closingEn: "Thank you for that great question! We will get back to you soon."
+      closingEn: "Thank you for chatting with us today! We'll be in touch soon."
+    },
+    {
+      id: "restaurant",
+      title: "สั่งอาหาร",
+      npcRole: "Waiter",
+      setting: "Cozy local restaurant",
+      turns: [
+        {
+          npcEn: "Welcome! Table for how many today?",
+          npcTh: "ยินดีต้อนรับครับ มากันกี่ท่านครับวันนี้?",
+          hints: ["Table for two, please.", "Just one, near the window please."]
+        },
+        {
+          npcEn: "Right this way! Here's the menu. Would you like something to drink first?",
+          npcTh: "เชิญทางนี้เลยครับ นี่เมนูครับ รับเครื่องดื่มอะไรก่อนไหมครับ?",
+          hints: ["Just water with ice, please.", "What do you recommend?"]
+        },
+        {
+          npcEn: "Our grilled chicken and pasta are super popular! Are you ready to order?",
+          npcTh: "ไก่ย่างกับพาสต้าของร้านฮิตมากครับ พร้อมสั่งหรือยังครับ?",
+          hints: ["I'll try the pasta, not spicy please.", "Could I have a few more minutes?"]
+        }
+      ],
+      closingEn: "Thanks for coming! Hope you enjoyed the meal."
+    },
+    {
+      id: "shopping",
+      title: "ช้อปปิ้ง",
+      npcRole: "Shop Staff",
+      setting: "Clothing store / weekend market",
+      turns: [
+        {
+          npcEn: "Hi! Feel free to look around. Are you looking for anything special?",
+          npcTh: "สวัสดีครับ เดินดูได้เลยนะครับ กำลังมองหาอะไรเป็นพิเศษไหมครับ?",
+          hints: ["I'm looking for a casual jacket.", "Just browsing, thank you!"]
+        },
+        {
+          npcEn: "Nice choice! What size do you usually wear?",
+          npcTh: "เลือกสวยเลยครับ ปกติใส่ไซส์อะไรครับ?",
+          hints: ["Medium, please. Can I try it on?", "Do you have this in black?"]
+        },
+        {
+          npcEn: "The fitting room is right over there! Let me know if you need another size.",
+          npcTh: "ห้องลองอยู่ทางโน้นเลยครับ ถ้าอยากเปลี่ยนไซส์บอกได้นะครับ",
+          hints: ["How much is this one?", "Do you have any discount?"]
+        }
+      ],
+      closingEn: "Thanks for shopping with us! Have a lovely day."
+    },
+    {
+      id: "doctor",
+      title: "ร้านยา / หาหมอ",
+      npcRole: "Pharmacist",
+      setting: "Local pharmacy",
+      turns: [
+        {
+          npcEn: "Hello! How can I help you today? Are you feeling unwell?",
+          npcTh: "สวัสดีครับ มีอะไรให้ช่วยไหมครับ วันนี้ไม่สบายหรือเปล่าครับ?",
+          hints: ["I have a headache and a sore throat.", "I caught a cold yesterday."]
+        },
+        {
+          npcEn: "I'm sorry to hear that. How long have you had these symptoms?",
+          npcTh: "ขอให้หายไวๆ นะครับ เป็นอาการนี้มานานแค่ไหนแล้วครับ?",
+          hints: ["Since yesterday morning.", "About two days now."]
+        },
+        {
+          npcEn: "Got it. Do you have any medicine allergies?",
+          npcTh: "รับทราบครับ มีประวัติแพ้ยาอะไรไหมครับ?",
+          hints: ["No allergies that I know of.", "Yes, I'm allergic to penicillin."]
+        }
+      ],
+      closingEn: "Take these after meals and get plenty of rest. Feel better soon!"
+    },
+    {
+      id: "friends",
+      title: "คุยเล่นเพื่อนใหม่",
+      npcRole: "New Friend (Alex)",
+      setting: "Weekend meetup / park",
+      turns: [
+        {
+          npcEn: "Hey! I'm Alex. Nice to finally meet you! How's your week going?",
+          npcTh: "เฮ้! ฉันอเล็กซ์ ยินดีที่ได้เจอกันนะ สัปดาห์นี้เป็นไงบ้าง?",
+          hints: ["Pretty good! A bit busy with work.", "Nice to meet you too! I'm doing great."]
+        },
+        {
+          npcEn: "Same here! What do you usually like to do on weekends?",
+          npcTh: "เหมือนกันเลย! ปกติเสาร์อาทิตย์ชอบทำอะไรเหรอ?",
+          hints: ["I love watching movies and eating good food.", "I usually hang out with friends or relax at home."]
+        },
+        {
+          npcEn: "Oh nice! Have you watched anything good lately?",
+          npcTh: "ดีเลย! ช่วงนี้ได้ดูหนังหรือซีรีส์เรื่องไหนสนุกๆ บ้างไหม?",
+          hints: ["Yes, I just started a comedy series.", "Not really, any recommendations?"]
+        }
+      ],
+      closingEn: "It was so fun chatting with you! Let's hang out again sometime."
+    },
+    {
+      id: "taxi",
+      title: "เรียกรถ / บอกทาง",
+      npcRole: "Driver",
+      setting: "City taxi ride",
+      turns: [
+        {
+          npcEn: "Hi there! Where are we heading today?",
+          npcTh: "สวัสดีครับ วันนี้ไปที่ไหนดีครับ?",
+          hints: ["To Siam Paragon, please.", "Could you take me to the train station?"]
+        },
+        {
+          npcEn: "Sure! Traffic is a little heavy right now. Should I take the tollway?",
+          npcTh: "ได้ครับ ช่วงนี้รถติดนิดหน่อย ขึ้นทางด่วนไหมครับ?",
+          hints: ["Yes, please. I'm in a bit of a hurry.", "No thanks, I have time."]
+        },
+        {
+          npcEn: "Alright, we're getting close. Should I drop you off at the main entrance?",
+          npcTh: "ใกล้ถึงแล้วครับ ให้จอดส่งที่ประตูทางเข้าหลักเลยไหมครับ?",
+          hints: ["Right in front is great, thank you!", "You can drop me off at the corner."]
+        }
+      ],
+      closingEn: "We're here! Have a great rest of your day."
+    },
+    {
+      id: "work",
+      title: "คุยงาน / ประชุม",
+      npcRole: "Coworker (Jamie)",
+      setting: "Office team chat",
+      turns: [
+        {
+          npcEn: "Hey! Do you have a quick minute to talk about the project?",
+          npcTh: "เฮ้! มีเวลาว่างสักแป๊บคุยเรื่องโปรเจกต์ไหม?",
+          hints: ["Sure, what's up?", "I'm free for 10 minutes."]
+        },
+        {
+          npcEn: "Great! How is your part going? Do you think we can finish by Friday?",
+          npcTh: "เยี่ยมเลย! ส่วนของคุณคืบหน้ายังไงบ้าง คิดว่าจะทันวันศุกร์ไหม?",
+          hints: ["Almost done, just waiting for feedback.", "It might be tight. Could we meet tomorrow?"]
+        },
+        {
+          npcEn: "Makes sense. Let's sync tomorrow morning so we stay on track.",
+          npcTh: "เข้าใจเลย งั้นพรุ่งนี้เช้าเรามาอัปเดตกันอีกทีนะจะได้ทันแผน",
+          hints: ["Sounds good! How about 10 AM?", "Perfect, I'll send you a calendar invite."]
+        }
+      ],
+      closingEn: "Awesome, thanks for the update! Talk to you tomorrow."
     }
   ];
 
   var ROLEPLAY_SCENARIOS_ZH = [
     {
       id: "cafe",
-      title: "สั่งชานมร้านดังเซี่ยงไฮ้",
+      title: "สั่งชานม",
       npcRole: "店员 (พนักงาน)",
+      setting: "Bubble tea shop in Shanghai",
       turns: [
         {
           npcEn: "你好！欢迎光临，请问今天想喝点什么？",
@@ -980,8 +1134,9 @@
     },
     {
       id: "hotel",
-      title: "เช็กอินโรงแรมปักกิ่ง",
+      title: "เช็กอินโรงแรม",
       npcRole: "前台 (ฟรอนต์โรงแรม)",
+      setting: "Hotel front desk in Beijing",
       turns: [
         {
           npcEn: "您好！欢迎入住北京酒店，请问有预订吗？",
@@ -1006,8 +1161,9 @@
     },
     {
       id: "airport",
-      title: "ถามทางไปรถไฟใต้ดิน/สนามบิน",
+      title: "ถามทาง",
       npcRole: "热心路人 (คนท้องถิ่น)",
+      setting: "Street / subway entrance",
       turns: [
         {
           npcEn: "你好！我看你像是在找路，要去哪里呢？",
@@ -1020,20 +1176,15 @@
           npcPinyin: "Yìzhí zhízǒu wǔ fēnzhōng, ránhòu wǎng yòubiān zhuǎn jiù kàndào le!",
           npcTh: "เดินตรงไป 5 นาที แล้วเลี้ยวขวาก็เห็นแล้วครับ!",
           hints: ["请问离这里远吗？ (Lí zhèlǐ yuǎn ma?)", "太清楚了，谢谢！ (Tài qīngchu le, xièxie!)"]
-        },
-        {
-          npcEn: "不远，走路很近！路上注意安全！",
-          npcPinyin: "Bù yuǎn, zǒulù hěn jìn! Lùshàng zhùyì ānquán!",
-          npcTh: "ไม่ไกลเลย เดินแป๊บเดียว! เดินทางปลอดภัยนะครับ!",
-          hints: ["非常感谢，再见！ (Fēicháng gǎnxiè, zàijiàn!)", "谢谢你帮忙！ (Xièxie nǐ bāngmáng!)"]
         }
       ],
       closingEn: "祝你旅途愉快！"
     },
     {
-      id: "interview",
-      title: "ต่อราคาตลาดกลางคืนจีน",
+      id: "shopping",
+      title: "ต่อราคาตลาด",
       npcRole: "老板娘 (แม่ค้าใจดี)",
+      setting: "Night market stall",
       turns: [
         {
           npcEn: "欢迎光临！看看这件礼物，很适合带回泰国！",
@@ -1045,16 +1196,61 @@
           npcEn: "给你优惠价，只要八十块钱！",
           npcPinyin: "Gěi nǐ yōuhuìjià, zhǐyào bāshí kuài qián!",
           npcTh: "คิดราคาพิเศษให้เลย แค่ 80 หยวน!",
-          hints: ["太贵了，能便宜一点吗？五十块好吗？ (Tài guì le, néng piányi yìdiǎn ma?)", "可以打折吗？ (Kěyǐ dǎzhé ma?)"]
-        },
-        {
-          npcEn: "好吧好吧，看你这么友好，六十块卖给你！",
-          npcPinyin: "Hǎoba hǎoba, kàn nǐ zhème yǒuhǎo, liùshí kuài mài gěi nǐ!",
-          npcTh: "เอาล่ะๆ เห็นว่าพูดเพราะขนาดนี้ ลดให้ 60 หยวนเลยจ้า!",
-          hints: ["太划算了！我用支付宝扫码！ (Tài huásuàn le!)", "谢谢老板娘，请给我一个袋子！ (Xièxie lǎobǎnniáng!)"]
+          hints: ["太贵了，能便宜一点吗？ (Tài guì le, néng piányi yìdiǎn ma?)", "可以打折吗？ (Kěyǐ dǎzhé ma?)"]
         }
       ],
       closingEn: "谢谢惠顾！欢迎再来！"
+    },
+    {
+      id: "restaurant",
+      title: "สั่งอาหารจีน",
+      npcRole: "服务员 (พนักงาน)",
+      setting: "Chinese restaurant",
+      turns: [
+        {
+          npcEn: "您好，请问几位？这是菜单。",
+          npcPinyin: "Nínhǎo, qǐngwèn jǐ wèi? Zhè shì càidān.",
+          npcTh: "สวัสดีครับ มากี่ท่านครับ นี่เมนูครับ",
+          hints: ["两位，谢谢。 (Liǎng wèi, xièxie.)", "有什么推荐的菜吗？ (Yǒu shénme tuījiàn de cài ma?)"]
+        },
+        {
+          npcEn: "好的，请问要辣还是不辣？",
+          npcPinyin: "Hǎo de, qǐngwèn yào là háishi bù là?",
+          npcTh: "ได้ครับ เอาเผ็ดหรือไม่เผ็ดดีครับ?",
+          hints: ["不要太辣，谢谢。 (Bú yào tài là, xièxie.)", "我要微辣。 (Wǒ yào wēi là.)"]
+        }
+      ],
+      closingEn: "好的，马上给您上菜！请慢用！"
+    },
+    {
+      id: "friends",
+      title: "คุยเล่นเพื่อนจีน",
+      npcRole: "朋友小王 (เพื่อนใหม่)",
+      setting: "Casual chat with a Chinese friend",
+      turns: [
+        {
+          npcEn: "你好！我叫小王，很高兴认识你！你喜欢中国的什么？",
+          npcPinyin: "Nǐ hǎo! Wǒ jiào Xiǎowáng, hěn gāoxìng rènshi nǐ! Nǐ xǐhuan Zhōngguó de shénme?",
+          npcTh: "สวัสดี! ฉันชื่อเสี่ยวหวัง ยินดีที่ได้รู้จักนะ ชอบอะไรในจีนบ้าง?",
+          hints: ["我很高兴认识你！我喜欢中国菜。 (Wǒ xǐhuan Zhōngguó cài.)", "我想去上海旅游。 (Wǒ xiǎng qù Shànghǎi lǚyóu.)"]
+        }
+      ],
+      closingEn: "和你聊天真开心！下次再一起玩！"
+    },
+    {
+      id: "interview",
+      title: "สัมภาษณ์งานจีน",
+      npcRole: "面试官 (ผู้สัมภาษณ์)",
+      setting: "Basic Chinese job interview",
+      turns: [
+        {
+          npcEn: "你好，请简单介绍一下你自己吧。",
+          npcPinyin: "Nǐ hǎo, qǐng jiǎndān jièshào yíxià nǐ zìjǐ ba.",
+          npcTh: "สวัสดีครับ ช่วยแนะนำตัวเองสั้นๆ หน่อยครับ",
+          hints: ["你好，我是泰国人，我会说中文和英语。", "我工作三年了，很喜欢学习新东西。"]
+        }
+      ],
+      closingEn: "谢谢你今天来参加面试，我们会尽快联系你！"
     }
   ];
 
@@ -1062,7 +1258,7 @@
     var raw = String(scenarioId || "");
     var isZh = Boolean((profile && profile.targetLang === "zh") || raw.indexOf("zh-") === 0);
     var cleanId = raw.replace(/^zh-/, "");
-    if (cleanId === "market") cleanId = "interview";
+    if (cleanId === "market") cleanId = "shopping";
     var list = isZh ? ROLEPLAY_SCENARIOS_ZH : ROLEPLAY_SCENARIOS;
     return list.find(function (s) { return s.id === cleanId || s.id === raw; }) || list[0];
   }
@@ -1077,19 +1273,19 @@
       targetLang: isZh ? "zh" : "en",
       title: sc.title,
       npcRole: sc.npcRole,
+      setting: sc.setting || sc.title,
       turnIndex: 0,
-      maxTurns: sc.turns.length,
       trapHits: 0,
       transcript: []
     };
     var introHint = byLang(lang, {
-      th: (isZh ? "พิมพ์ประโยคภาษาจีนหรือพินอินตอบกลับ" : "พิมพ์ประโยคภาษาอังกฤษตอบกลับ") + " (หรือจิ้มตัวอย่างข้างล่างได้เลยครับ)",
-      isan: (isZh ? "พิมพ์ภาษาจีนหรือพินอินตอบกลับ" : "พิมพ์ประโยคภาษาอังกฤษตอบกลับ") + " (หรือจิ้มตัวอย่างข้างล่างได้เลยเด้อ)",
-      north: (isZh ? "ปิมภาษาจีนหรือพินอินตอบกลับ" : "ปิมประโยคภาษาอังกฤษตอบกลับ") + " (หรือจิ้มตัวอย่างข้างล่างได้เลยเน้อ)",
-      south: (isZh ? "พิมพ์ภาษาจีนหรือพินอินตอบกลับ" : "พิมพ์ประโยคภาษาอังกฤษตอบกลับ") + " (หรือจิ้มตัวอย่างข้างล่างได้เลยนะต๊ะ)"
+      th: (isZh ? "พิมพ์คุยภาษาจีน/พินอินได้เรื่อยๆ ตามธรรมชาติ" : "พิมพ์คุยภาษาอังกฤษได้เรื่อยๆ ตามธรรมชาติ") + " กด \"จบการซ้อม\" เมื่อพอใจครับ",
+      isan: (isZh ? "พิมพ์คุยจีน/พินอินได้เรื่อยๆ เด้อ" : "พิมพ์คุยอังกฤษได้เรื่อยๆ เด้อ") + " กด \"จบการซ้อม\" ตอนอยากเลิกได้เลย",
+      north: (isZh ? "อู้จีน/พินอินได้เรื่อยๆ เน้อเจ้า" : "อู้อังกฤษได้เรื่อยๆ เน้อเจ้า") + " กด \"จบการซ้อม\" เมื่อพร้อมได้เลย",
+      south: (isZh ? "พิมพ์คุยจีน/พินอินได้เรื่อยๆ เลยนะ" : "พิมพ์คุยอังกฤษได้เรื่อยๆ เลยนะ") + " กด \"จบการซ้อม\" ตอนอยากจบได้เลย"
     });
     var introText =
-      "เริ่มซ้อมบทบาท: " + sc.title + " (เทิร์น 1/" + sc.turns.length + ")\n\n" +
+      "โหมดซ้อมคุย: " + sc.title + "\n\n" +
       sc.npcRole + ": \"" + t0.npcEn + "\"\n" +
       (t0.npcPinyin ? "[" + t0.npcPinyin + "]\n" : "") +
       "(" + t0.npcTh + ")\n\n" +
@@ -1118,33 +1314,33 @@
 
     var curTurnIdx = rp.turnIndex;
     var nextTurnIdx = curTurnIdx + 1;
-    var finished = nextTurnIdx >= sc.turns.length;
+    // Open-ended natural conversation while live AI is active — never cut off at 3 turns!
+    var finished = false;
 
     if (isLiveAiReady()) {
       var targetLangDesc = isZh ? "ภาษาจีนกลาง (พร้อมพินอิน)" : "ภาษาอังกฤษ";
-      var trapLabel = isZh ? "ไทยปนจีน" : "Tinglish";
       var rpSystem = [
-        buildSystemInstruction(lang, profile),
-        "",
-        "กำลังอยู่ในโหมดซ้อมบทบาท (Roleplay): " + sc.title + " (บทบาทของคุณคือ " + sc.npcRole + ", ตอนนี้จบรอบที่ " + (curTurnIdx + 1) + " จาก " + sc.turns.length + ")",
-        finished
-          ? "ผู้เรียนตอบเทิร์นสุดท้ายแล้ว! ให้:\n1) พูดปิดฉากสั้นๆ เป็น " + sc.npcRole + " (1 ประโยค" + targetLangDesc + "ธรรมชาติ)\n2) สรุปผลเป็นภาษาไทย (" + getDialectLabel(lang) + "): จุดชมเชย + จุดปรับปรุง " + trapLabel + " (ถ้ามี) + คะแนนความสุภาพ/สื่อสารรู้เรื่อง เต็ม 10"
-          : "ให้ตอบรับผู้เรียนในบทบาท " + sc.npcRole + " เป็นประโยค" + targetLangDesc + "สั้นๆ 1 ประโยคเพื่อชวนคุยต่อเทิร์นที่ " + (nextTurnIdx + 1) + " พร้อมคำแปลไทยสั้นๆ และใส่คำแนะนำ 1 บรรทัด: โค้ชแนะนำ: \"...ประโยคที่สวยขึ้น (ถ้ามี)...\""
+        "คุณคือ '" + sc.npcRole + "' ในสถานการณ์จำลอง: " + sc.title + " (" + (sc.setting || sc.title) + ")",
+        "เป้าหมาย: สวมบทบาทคุยกับผู้เรียนให้ **เป็นธรรมชาติเหมือนคนจริงคุยกัน** ต่อเนื่องได้เรื่อยๆ ไม่ตัดจบเองจนกว่าผู้เรียนจะบอกลาหรือกดจบการซ้อม",
+        "รูปแบบการตอบ (กระชับ อ่านง่าย ไม่เยิ่นเย้อ):",
+        "1. พูดตอบในบทบาท " + sc.npcRole + " เป็น" + targetLangDesc + " 1–2 ประโยคสั้นๆ ที่เข้ากับสิ่งที่ผู้เรียนพิมพ์มา และชวนคุยต่ออย่างเป็นธรรมชาติ",
+        "2. แปลประโยคที่คุณพูดเป็นภาษาไทยสั้นๆ ในวงเล็บ (...) บนบรรทัดถัดไป",
+        "3. ถ้าข้อความผู้เรียนมีข้อผิดหรือใช้คำไม่เป็นธรรมชาติ ค่อยเพิ่มท้ายข้อความแค่ 1 บรรทัด: โค้ชแนะนำ: \"...ประโยคที่ดีขึ้น...\" (ถ้าพูดดีแล้วไม่ต้องชมยาวหรือไม่ต้องใส่บรรทัดนี้)",
+        "4. ใช้ตัวอักษรธรรมดา ห้ามใส่ ** หรือ # และห้ามเขียนคำว่า '(เทิร์น ...)'"
       ].join("\n");
 
       return callGeminiApi(userText, lang, profile, opts.history || [], rpSystem).then(function (res) {
         rp.turnIndex = nextTurnIdx;
-        var hints = (!finished && sc.turns[nextTurnIdx]) ? sc.turns[nextTurnIdx].hints : [];
-        if (finished) rp.active = false;
+        var nextHints = sc.turns[nextTurnIdx] ? sc.turns[nextTurnIdx].hints : [];
         return {
           roleplayState: rp,
-          reply: (finished ? "จบการซ้อมบทบาท! (+5 XP)\n\n" : "(เทิร์น " + (nextTurnIdx + 1) + "/" + sc.turns.length + ")\n\n") + res.reply,
+          reply: res.reply,
           englishHighlight: res.englishHighlight,
-          hints: hints,
-          finished: finished
+          hints: nextHints,
+          finished: false
         };
       }).catch(function () {
-        return buildOfflineRoleplayTurn(rp, sc, userText, lang, nextTurnIdx, finished);
+        return buildOfflineRoleplayTurn(rp, sc, userText, lang, nextTurnIdx, false);
       });
     }
 
@@ -1174,51 +1370,23 @@
     }
     var coachNote = !meaningful
       ? byLang(lang, {
-          th: "คำตอบนี้สั้นหรือยังไม่ใช่ประโยค" + (isZh ? "ภาษาจีน/พินอิน" : "ภาษาอังกฤษ") + "ครับ ลองจิ้มตัวอย่างประโยคด้านล่างแล้วฝึกพิมพ์ตามดูนะ!",
+          th: "คำตอบนี้สั้นหรือยังไม่ใช่ประโยค" + (isZh ? "ภาษาจีน/พินอิน" : "ภาษาอังกฤษ") + "ครับ ลองจิ้มตัวอย่างประโยคด้านล่างแล้วพิมพ์ตามได้เลยครับ",
           isan: "คำตอบนี้สั้นโพดหรือยังบ่แม่นประโยค" + (isZh ? "จีน/พินอิน" : "อังกฤษ") + "เด้อ ลองจิ้มตัวอย่างข้างล่างแล้วฝึกตามเบิ่ง!",
           north: "คำตอบนี้สั้นไปหรือยังบ่ใจ้ประโยค" + (isZh ? "จีน/พินอิน" : "อังกฤษ") + "เน้อ ลองจิ้มตัวอย่างข้างล่างแล้วฝึกตามผ่อ!",
           south: "คำตอบนี้สั้นไปหรือยังไม่ใช่ประโยค" + (isZh ? "จีน/พินอิน" : "อังกฤษ") + "นะ ลองจิ้มตัวอย่างด้านล่างแล้วฝึกตามแล!"
         })
       : trapList.some(function (t) { return t.re.test(userText); })
         ? (isZh ? analyzeUserSentenceZh(userText, lang) : analyzeUserSentence(userText, lang).split("\n\n").slice(1, 3).join("\n"))
-        : byLang(lang, {
-            th: "สื่อสารได้ธรรมชาติและสุภาพมากครับ!",
-            isan: "เว้าได้สุภาพและฮู้เรื่องคักเลยเด้อ!",
-            north: "อู้ได้สุภาพและเข้าใจ๋ง่ายแต๊ๆ เน้อ!",
-            south: "แหลงได้สุภาพและรู้เรื่องดีเลยนะ!"
-          });
+        : "";
 
     rp.turnIndex = nextTurnIdx;
-    if (finished) {
-      rp.active = false;
-      var score = Math.max(4, 10 - (rp.trapHits || 0));
-      var closingOutro = byLang(lang, {
-        th: "• ทดสอบพิมพ์คุยรอบใหม่หรือเปลี่ยนสถานการณ์ได้เลยครับ!",
-        isan: "• ลองพิมพ์คุยรอบใหม่หรือเปลี่ยนสถานการณ์ได้เลยเด้อ!",
-        north: "• ลองปิมอู้รอบใหม่หรือเปลี่ยนสถานการณ์ได้เลยเน้อ!",
-        south: "• ลองพิมพ์แหลงรอบใหม่หรือเปลี่ยนสถานการณ์ได้เลยนะต๊ะ!"
-      });
-      var closingReply =
-        sc.npcRole + ": \"" + sc.closingEn + "\"\n\n" +
-        coachNote + "\n\n" +
-        "สรุปผลการซ้อมบทบาท " + sc.title + " (+5 XP)\n" +
-        "• คะแนนสื่อสาร: " + score + " / 10\n" +
-        closingOutro;
-      return {
-        roleplayState: rp,
-        reply: closingReply,
-        englishHighlight: sc.closingEn,
-        hints: [],
-        finished: true
-      };
-    }
-
-    var nextT = sc.turns[nextTurnIdx];
+    var safeIdx = nextTurnIdx % sc.turns.length;
+    var nextT = sc.turns[safeIdx];
     var replyText =
-      coachNote + "\n\n" +
-      "(เทิร์น " + (nextTurnIdx + 1) + "/" + sc.turns.length + ") " + sc.npcRole + ": \"" + nextT.npcEn + "\"\n" +
+      sc.npcRole + ": \"" + nextT.npcEn + "\"\n" +
       (nextT.npcPinyin ? "[" + nextT.npcPinyin + "]\n" : "") +
-      "(" + nextT.npcTh + ")";
+      "(" + nextT.npcTh + ")" +
+      (coachNote ? "\n\n" + coachNote : "");
     return {
       roleplayState: rp,
       reply: replyText,

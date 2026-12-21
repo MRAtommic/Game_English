@@ -9658,6 +9658,20 @@ body.is-immersive .left-rail {
   box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.05);
 }
 
+.assistant-drawer .roleplay-pills {
+  flex-wrap: wrap;
+  max-height: 112px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  gap: 6px;
+}
+
+.assistant-drawer .roleplay-pills .prompt-chip {
+  font-size: 0.75rem;
+  padding: 5px 11px;
+  border-width: 1px;
+}
+
 .chat-rp-input-btn {
   width: 40px;
   height: 40px;
@@ -9679,6 +9693,71 @@ body.is-immersive .left-rail {
   border-color: var(--green);
   background: var(--bg-green-soft);
   color: var(--green-text);
+}
+
+.chat-auth-gate {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  background: var(--bg-page);
+}
+
+.chat-auth-gate[hidden] {
+  display: none !important;
+}
+
+.chat-auth-card {
+  width: 100%;
+  max-width: 310px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  padding: 26px 20px;
+  text-align: center;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.chat-auth-icon {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: var(--bg-green-soft);
+  color: var(--green-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-auth-card h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.chat-auth-card p {
+  margin: 0 0 18px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.chat-google-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.chat-auth-status {
+  margin: 12px 0 0 !important;
+  font-size: 0.76rem !important;
 }
 
 .assistant-drawer .roleplay-bar-head {

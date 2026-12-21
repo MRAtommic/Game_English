@@ -7215,6 +7215,35 @@
     }
   }
 
+  function isGoogleSignedIn() {
+    try {
+      return Boolean(CLOUD && typeof CLOUD.getCurrentUser === "function" && CLOUD.getCurrentUser());
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function syncChatAuthGate() {
+    var signedIn = isGoogleSignedIn();
+    if ($("chatAuthGate")) $("chatAuthGate").hidden = signedIn;
+    if ($("chatMessages")) $("chatMessages").hidden = !signedIn;
+    if ($("chatForm")) $("chatForm").hidden = !signedIn;
+    if ($("btnClearChat")) $("btnClearChat").hidden = !signedIn;
+    if ($("quickPrompts")) {
+      $("quickPrompts").hidden = !signedIn || Boolean(activeRoleplay && activeRoleplay.active);
+    }
+    if (!signedIn) {
+      if ($("roleplayBar")) $("roleplayBar").hidden = true;
+      if ($("roleplayHintsRow")) $("roleplayHintsRow").hidden = true;
+    }
+    var badge = $("aiModeBadge");
+    if (badge && !signedIn) {
+      badge.classList.remove("is-live");
+      badge.textContent = "ต้องล็อกอิน";
+    }
+    return signedIn;
+  }
+
   function openChatDrawer() {
     var wasHidden = $("assistantDrawer") && $("assistantDrawer").hidden;
     $("chatBackdrop").hidden = false;
@@ -7225,10 +7254,13 @@
       } catch (e) { }
     }
     syncAiUiState();
-    if (chatHistory.length === 0) {
-      restoreChatHistoryToDom(state.targetLang);
+    var signedIn = syncChatAuthGate();
+    if (signedIn) {
+      if (chatHistory.length === 0) {
+        restoreChatHistoryToDom(state.targetLang);
+      }
+      if ($("chatInput")) $("chatInput").focus();
     }
-    $("chatInput").focus();
   }
 
   function closeChatDrawer() {
@@ -7355,6 +7387,7 @@
   }
 
   function startInteractiveRoleplay(scenarioId) {
+    if (!isGoogleSignedIn()) { syncChatAuthGate(); return; }
     if (!AI_TUTOR || typeof AI_TUTOR.startRoleplay !== "function") return;
     var res = AI_TUTOR.startRoleplay(scenarioId, state.assistantLang, buildLearnerAiProfile());
     activeRoleplay = res.roleplayState;
@@ -7369,6 +7402,7 @@
   }
 
   function exitInteractiveRoleplay() {
+    var prevRp = activeRoleplay;
     activeRoleplay = null;
     if ($("roleplayBar")) $("roleplayBar").hidden = true;
     if ($("btnToggleRoleplayMenu")) {
@@ -7376,10 +7410,25 @@
       $("btnToggleRoleplayMenu").classList.remove("is-active");
     }
     renderRoleplayHints([]);
-    appendChatMessage("bot", "ออกจากโหมดซ้อมบทบาทแล้วครับ อยากถามคำศัพท์หรือซ้อมบทบาทใหม่กดเลือกได้เลย!");
+    var turnsDone = prevRp && typeof prevRp.turnIndex === "number" ? prevRp.turnIndex : 0;
+    if (turnsDone >= 3) {
+      var rpCount = Number(state.dailyMetrics.roleplayDoneToday || 0);
+      if (rpCount < 3) {
+        state.dailyMetrics.roleplayDoneToday = rpCount + 1;
+        addEarnedXp(5);
+        saveState(true);
+        updateHud();
+        AUDIO.playComplete();
+        spawnConfetti();
+        appendChatMessage("bot", "ซ้อมบทบาท \"" + (prevRp.title || "") + "\" ไป " + turnsDone + " รอบ! (+5 XP) อยากซ้อมหัวข้ออื่นหรือคุยต่อได้เลยครับ");
+        return;
+      }
+    }
+    appendChatMessage("bot", "ออกจากโหมดซ้อมบทบาทแล้วครับ อยากคุยต่อหรือเลือกสถานการณ์ใหม่กดปุ่มข้างช่องพิมพ์ได้เลย");
   }
 
   function sendChatQuery(text) {
+    if (!isGoogleSignedIn()) { syncChatAuthGate(); return; }
     var trimmed = (text || "").trim();
     if (!trimmed) return;
     appendChatMessage("user", trimmed);
@@ -9529,6 +9578,36 @@
       var val = input.value;
       input.value = "";
       sendChatQuery(val);
+    });
+
+    if ($("btnChatGoogleSignIn")) {
+      $("btnChatGoogleSignIn").addEventListener("click", function () {
+        var st = $("chatAuthStatus");
+        if (!CLOUD || typeof CLOUD.signInWithGooglePopup !== "function") {
+          if (st) { st.hidden = false; st.textContent = "ระบบล็อกอินยังไม่พร้อม กรุณารีเฟรชหน้าเว็ป"; }
+          return;
+        }
+        if (st) { st.hidden = false; st.textContent = "กำลังเปิดหน้าต่างเข้าสู่ระบบ Google..."; }
+        CLOUD.signInWithGooglePopup().then(function () {
+          if (st) st.hidden = true;
+          syncAiUiState();
+          if (syncChatAuthGate() && chatHistory.length === 0) {
+            restoreChatHistoryToDom(state.targetLang);
+          }
+          if ($("chatInput")) $("chatInput").focus();
+        }).catch(function () {
+          if (st) { st.hidden = false; st.textContent = "เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"; }
+        });
+      });
+    }
+
+    window.addEventListener("baklae:cloud-auth", function () {
+      if ($("assistantDrawer") && !$("assistantDrawer").hidden) {
+        syncAiUiState();
+        if (syncChatAuthGate() && chatHistory.length === 0) {
+          restoreChatHistoryToDom(state.targetLang);
+        }
+      }
     });
 
     if ($("btnClearChat")) {
