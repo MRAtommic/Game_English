@@ -55,6 +55,18 @@ class MiniEl {
     this.scrollTop = 0;
     this.scrollHeight = 100;
   }
+  getBoundingClientRect() {
+    return { left: 0, top: 0, right: 100, bottom: 100, width: 100, height: 100 };
+  }
+  getContext() {
+    return {
+      clearRect: () => {}, save: () => {}, restore: () => {}, translate: () => {}, rotate: () => {}, scale: () => {},
+      beginPath: () => {}, closePath: () => {}, moveTo: () => {}, lineTo: () => {}, arc: () => {}, ellipse: () => {},
+      quadraticCurveTo: () => {}, bezierCurveTo: () => {}, rect: () => {}, fillRect: () => {}, strokeRect: () => {},
+      fill: () => {}, stroke: () => {}, fillText: () => {}, setTransform: () => {},
+      createLinearGradient: () => ({ addColorStop: () => {} }), createRadialGradient: () => ({ addColorStop: () => {} })
+    };
+  }
   get classList() {
     const self = this;
     const list = () => self.className.split(/\s+/).filter(Boolean);
@@ -206,18 +218,18 @@ documentStub.dispatchEvent({ type: "DOMContentLoaded" });
 
 async function run() {
   assert.strictEqual(windowStub.LINGO_DATA.categories.length, 32, "EN categories count");
-  assert.strictEqual(windowStub.LINGO_DATA.zh.categories.length, 10, "ZH categories count");
+  assert.strictEqual(windowStub.LINGO_DATA.zh.categories.length, 15, "ZH categories count");
   const zhWordsTotal = windowStub.LINGO_DATA.zh.categories.reduce(
     (s, c) => s + (c.levels.beginner.length + c.levels.intermediate.length + c.levels.advanced.length), 0
   );
-  assert.strictEqual(zhWordsTotal, 240, "ZH total words === 240");
+  assert.strictEqual(zhWordsTotal, 360, "ZH total words === 360");
   assert.strictEqual(windowStub.LINGO_DATA.zh.GRAMMAR_STAGES.length, 9, "ZH grammar stages === 9");
-  assert.strictEqual(windowStub.LINGO_DATA.zh.TINGLISH_SETS.length, 3, "ZH trap sets === 3");
-  assert.strictEqual(windowStub.LINGO_DATA.zh.stories.length, 6, "ZH stories === 6");
+  assert.strictEqual(windowStub.LINGO_DATA.zh.TINGLISH_SETS.length, 5, "ZH trap sets === 5");
+  assert.strictEqual(windowStub.LINGO_DATA.zh.stories.length, 10, "ZH stories === 10");
 
   // Switch to ZH
   documentStub.querySelector('[data-target-lang="zh"]').click();
-  assert.strictEqual(windowStub.LINGO_DATA.categories.length, 10, "Active categories === 10");
+  assert.strictEqual(windowStub.LINGO_DATA.categories.length, 15, "Active categories === 15");
   assert.strictEqual(windowStub.LINGO_AUDIO.getTargetLang(), "zh", "Audio targetLang === zh");
 
   // Complete ZH placement flow and ensure EN placement stays independent
@@ -226,6 +238,7 @@ async function run() {
   for (let s = 0; s < 7; s++) {
     const opt = documentStub.getElementById("placementBody").querySelector(".option-card");
     if (opt) opt.click();
+    await new Promise((r) => setTimeout(r, 820));
   }
   const applyBtn = documentStub.getElementById("btnPlacementApply");
   if (applyBtn) applyBtn.click();
@@ -238,10 +251,10 @@ async function run() {
   const savedAfterEn = JSON.parse(store.get("baklae_english_v1::guest"));
   assert.strictEqual(savedAfterEn.placementLevel, "", "Active EN placementLevel stayed empty instead of leaking ZH level");
 
-  // Switch to ZH again & check all 10 unit views + arcade minigames + AI Tutor + Vocab Pinyin search
+  // Switch to ZH again & check all 15 unit views + arcade minigames + AI Tutor + Vocab Pinyin search
   documentStub.querySelector('[data-target-lang="zh"]').click();
-  const unitBtns = documentStub.getElementById("unitsContainer").querySelectorAll(".unit-summary-card .btn-primary");
-  assert.strictEqual(unitBtns.length, 10, "All 10 Chinese unit cards rendered");
+  const unitBtns = documentStub.getElementById("unitsContainer").querySelectorAll(".unit-summary-card");
+  assert.strictEqual(unitBtns.length, 15, "All 15 Chinese unit cards rendered");
   unitBtns[0].click();
   const mgBtns = documentStub.getElementById("unitGamesGrid").querySelectorAll(".unit-game-card");
   assert(mgBtns.length === 6, `All 6 unit arcade games present (got ${mgBtns.length})`);
@@ -267,7 +280,7 @@ async function run() {
 
   console.log("ALL SYSTEM VERIFICATIONS PASSED:", {
     enCats: 32,
-    zhCats: 10,
+    zhCats: 15,
     zhWords: zhWordsTotal,
     audioClips: Object.keys(packJson).length,
     cssBracesBalanced: braceDiff

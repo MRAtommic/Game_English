@@ -28,7 +28,6 @@ const PRECACHE_ASSETS = [
   "./js/account.js?v=92",
   "./js/piccards.js?v=105",
   "./js/minigames.js?v=92",
-  "./js/pronunciation.js?v=123",
   "./js/course-ui.js?v=148",
   "./js/placement-engine.js?v=140",
   "./js/engagement.js?v=121",

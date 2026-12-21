@@ -124,9 +124,9 @@ async function run() {
     // 1. Mobile 375x812 viewport check
     await cdp.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 812, deviceScaleFactor: 2, mobile: true });
     await cdp.send("Page.navigate", { url: `http://127.0.0.1:${HTTP_PORT}/?nocache=e2e` });
-    for (let w = 0; w < 25; w++) {
+    for (let w = 0; w < 60; w++) {
       await sleep(250);
-      const readyCount = await cdp.eval(`document.querySelectorAll('#unitsContainer .unit-summary-card').length`);
+      const readyCount = await cdp.eval(`document.readyState === "complete" && window.LINGO_AUDIO ? document.querySelectorAll('#unitsContainer .unit-summary-card').length : 0`);
       if (readyCount > 0) break;
     }
 
@@ -183,11 +183,11 @@ async function run() {
     })()`);
 
     assert(!mobileZhAudit.brandTargetOverlap && mobileZhAudit.targetRowBelowBrand, "Mobile ZH target switcher cleanly sits below brand with 0 overlap");
-    assert.strictEqual(mobileZhAudit.zhUnitCount, 10, "Chrome Mobile rendered 10 Chinese unit cards");
+    assert.strictEqual(mobileZhAudit.zhUnitCount, 15, "Chrome Mobile rendered 15 Chinese unit cards");
     assert(mobileZhAudit.scrollWidth <= mobileZhAudit.innerWidth, "Mobile ZH zero horizontal overflow");
 
     // Open Unit 1 + Study Card (verify Pinyin) + Pronunciation Matrix Tab
-    await cdp.eval(`document.querySelector('#unitsContainer .unit-summary-card .btn-primary').click();`);
+    await cdp.eval(`document.querySelector('#unitsContainer .unit-summary-card').click();`);
     await sleep(200);
     await cdp.eval(`document.getElementById('btnUnitDetailStudy').click();`);
     await sleep(200);
@@ -216,8 +216,8 @@ async function run() {
     })()`);
     assert(desktopAudit.scrollWidth <= desktopAudit.innerWidth, "Desktop zero horizontal overflow");
     assert.strictEqual(desktopAudit.grammarCount, 9, "Desktop Grammar renders 9 Chinese stages");
-    assert.strictEqual(desktopAudit.storyCount, 6, "Desktop Story hub renders 6 Chinese stories");
-    assert.strictEqual(desktopAudit.trapCount, 3, "Desktop Trap section renders 3 sets");
+    assert.strictEqual(desktopAudit.storyCount, 10, "Desktop Story hub renders 10 Chinese stories");
+    assert.strictEqual(desktopAudit.trapCount, 5, "Desktop Trap section renders 5 sets");
 
     // 4. Verify Story Stage renders BOTH animated Player & NPC full-body characters (ZH + EN)
     await cdp.eval(`document.querySelector('#storyCardsGrid .story-card-btn')?.click();`);
