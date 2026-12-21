@@ -244,10 +244,29 @@
       idx: 0,
       answers: {},
       checked: {},
+      orders: {},
       orderPicked: orderPicked,
       finished: false,
       xpAwarded: 0
     };
+  }
+
+  function getBcOptionOrder(qi, d) {
+    var len = (d.options || []).length;
+    if (!drillState.orders) drillState.orders = {};
+    if (drillState.orders[qi] && drillState.orders[qi].length === len) {
+      return drillState.orders[qi];
+    }
+    var arr = [];
+    for (var i = 0; i < len; i++) arr.push(i);
+    if (d.type !== "listen") {
+      for (var j = arr.length - 1; j > 0; j--) {
+        var r = Math.floor(Math.random() * (j + 1));
+        var tmp = arr[j]; arr[j] = arr[r]; arr[r] = tmp;
+      }
+    }
+    drillState.orders[qi] = arr;
+    return arr;
   }
 
   function renderOverviewTableHtml() {
@@ -500,17 +519,19 @@
         '</div>';
     } else {
       var ans = drillState.answers[qi];
+      var bcOrder = getBcOptionOrder(qi, d);
       bodyControlHtml =
         '<div class="hsk-opts-grid">' +
-          (d.options || []).map(function (opt, oi) {
+          bcOrder.map(function (origIdx, dispIdx) {
+            var opt = (d.options || [])[origIdx];
             var cls = "hsk-opt-btn";
             if (isChecked) {
-              if (oi === d.answer) cls += " is-correct";
-              else if (ans === oi) cls += " is-wrong";
+              if (origIdx === d.answer) cls += " is-correct";
+              else if (ans === origIdx) cls += " is-wrong";
             }
             return (
-              '<button type="button" class="' + cls + '" data-bc-opt="' + oi + '"' + (isChecked ? ' disabled' : '') + '>' +
-                '<span class="hsk-opt-letter">' + String.fromCharCode(65 + oi) + '</span>' +
+              '<button type="button" class="' + cls + '" data-bc-opt="' + origIdx + '"' + (isChecked ? ' disabled' : '') + '>' +
+                '<span class="hsk-opt-letter">' + String.fromCharCode(65 + dispIdx) + '</span>' +
                 '<span class="hsk-opt-text">' + escapeHtml(opt) + '</span>' +
               '</button>'
             );
@@ -518,9 +539,10 @@
         '</div>';
     }
 
+    var bcAnsDisp = d.type !== "order" ? getBcOptionOrder(qi, d).indexOf(d.answer) : -1;
     var fbHtml = isChecked
       ? '<div class="hsk-feedback-box ' + (ok ? 'is-ok' : 'is-bad') + '">' +
-          '<strong>' + (ok ? 'ถูกต้องยอดเยี่ยม!' : (d.type === "order" ? 'ยังไม่ตรง — ประโยคที่ถูกคือ: ' + escapeHtml((d.answerOrder || []).join("")) : 'ยังไม่ตรง — คำตอบคือข้อ ' + String.fromCharCode(65 + d.answer))) + '</strong>' +
+          '<strong>' + (ok ? 'ถูกต้องยอดเยี่ยม!' : (d.type === "order" ? 'ยังไม่ตรง — ประโยคที่ถูกคือ: ' + escapeHtml((d.answerOrder || []).join("")) : 'ยังไม่ตรง — คำตอบคือข้อ ' + String.fromCharCode(65 + (bcAnsDisp >= 0 ? bcAnsDisp : d.answer)))) + '</strong>' +
           (d.pinyinFull ? '<p class="bc-vocab-ex-py">' + formatPinyin(d.pinyinFull) + '</p>' : '') +
           '<p>' + escapeHtml(d.explainTh) + '</p>' +
           (d.type === "order" ? '<button type="button" class="btn btn-outline btn-xs" id="btnBcListenOrderAns" style="margin-top:6px;">ฟังเสียงประโยคที่ถูก</button>' : '') +

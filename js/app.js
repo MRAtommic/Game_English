@@ -7660,12 +7660,15 @@
 
     var opts = $("storyQuizOptions");
     opts.innerHTML = "";
-    q.options.forEach(function (opt, i) {
+    var order = shuffle((q.options || []).map(function (_, i) { return i; }));
+    order.forEach(function (origIdx) {
+      var opt = q.options[origIdx];
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "story-quiz-opt";
+      btn.setAttribute("data-orig-idx", String(origIdx));
       btn.textContent = opt;
-      btn.addEventListener("click", function () { handleStoryQuizAnswer(i); });
+      btn.addEventListener("click", function () { handleStoryQuizAnswer(origIdx); });
       opts.appendChild(btn);
     });
   }
@@ -7678,7 +7681,9 @@
     var correct = idx === q.answer;
     if (correct) storyQuizScore += 1;
     var btns = $("storyQuizOptions").querySelectorAll(".story-quiz-opt");
-    btns.forEach(function (b, i) {
+    btns.forEach(function (b, fallbackIdx) {
+      var iAttr = b.getAttribute("data-orig-idx");
+      var i = iAttr !== null ? parseInt(iAttr, 10) : fallbackIdx;
       b.disabled = true;
       if (i === q.answer) b.classList.add("is-correct");
       else if (i === idx && !correct) b.classList.add("is-wrong");

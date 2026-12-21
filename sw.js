@@ -1,4 +1,4 @@
-const CACHE_NAME = "baklae-english-v188";
+const CACHE_NAME = "baklae-english-v189";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -32,7 +32,7 @@ const PRECACHE_ASSETS = [
   "./js/placement-engine.js?v=140",
   "./js/engagement.js?v=174",
   "./js/hsk-exam.js?v=141",
-  "./js/hsk-bootcamp.js?v=92",
+  "./js/hsk-bootcamp.js?v=189",
   "./js/toeic-exam.js?v=188",
   "./js/toeic-bootcamp.js?v=188",
   "./js/listening-clips.js?v=151",
@@ -50,7 +50,7 @@ const PRECACHE_ASSETS = [
   "./js/grammar-hub.js?v=187",
   "./js/reading-lab.js?v=187",
   "./js/chat-ui.js?v=173",
-  "./js/app.js?v=186",
+  "./js/app.js?v=189",
   "./assets/grammar/zh-tones.svg",
   "./js/roadmap.js?v=148",
   "./js/pronunciation.js?v=148",
