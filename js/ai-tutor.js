@@ -77,6 +77,76 @@
     return "ภาษาไทยกลาง สุภาพ กระชับ เป็นกันเอง";
   }
 
+  var ALLOWED_GRAMMAR_IDS_EN = [
+    "grammar-S0", "grammar-WO1", "grammar-S1", "grammar-S2", "grammar-S3", "grammar-WO2",
+    "grammar-S9", "grammar-WO3", "grammar-WO4", "grammar-S10", "grammar-WO5", "grammar-WO6",
+    "grammar-WO7", "grammar-S5", "grammar-WO8", "grammar-S4", "grammar-S6", "grammar-S11",
+    "grammar-WO9", "grammar-S7", "grammar-S8", "grammar-S12", "grammar-E1", "grammar-E2",
+    "grammar-E3", "grammar-E4"
+  ];
+  var ALLOWED_GRAMMAR_IDS_ZH = [
+    "zh-grammar-S0", "zh-grammar-S0b", "zh-grammar-S1", "zh-grammar-S2", "zh-grammar-S3",
+    "zh-grammar-S4", "zh-grammar-S5", "zh-grammar-S6", "zh-grammar-S7"
+  ];
+  var ALLOWED_CAT_IDS_EN = [
+    "cat-daily", "cat-travel", "cat-work", "cat-study", "cat-food", "cat-health",
+    "cat-social", "cat-business", "cat-tech", "cat-invest", "cat-media", "cat-nature",
+    "cat-science", "cat-politics"
+  ];
+  var ALLOWED_CAT_IDS_ZH = [
+    "zh-daily", "zh-travel", "zh-food", "zh-numbers", "zh-shopping", "zh-work", "zh-health",
+    "zh-verbs", "zh-family", "zh-weather", "zh-study", "zh-home", "zh-hobby", "zh-clothes", "zh-society"
+  ];
+  var ALLOWED_MODES = [
+    "pronunciation", "grammar", "clips", "roleplay", "shadowing", "survival",
+    "story", "vocab", "toeicbootcamp", "toeic", "hskbootcamp", "hsk", "hanzilab"
+  ];
+  var ALLOWED_ACTIONS = ["daily", "weak", "roadmap", "placement"];
+  var ALLOWED_RP = ["cafe", "hotel", "airport", "interview"];
+
+  function isAllowedActionCode(code, isZh) {
+    var s = String(code || "").trim();
+    if (!s) return false;
+    var parts = s.split(":");
+    var kind = parts[0];
+    var target = parts.slice(1).join(":");
+    if (!target) return false;
+    if (kind === "grammar") {
+      return (isZh ? ALLOWED_GRAMMAR_IDS_ZH : ALLOWED_GRAMMAR_IDS_EN).indexOf(target) !== -1;
+    }
+    if (kind === "unit") {
+      return (isZh ? ALLOWED_CAT_IDS_ZH : ALLOWED_CAT_IDS_EN).indexOf(target) !== -1;
+    }
+    if (kind === "mode") {
+      return ALLOWED_MODES.indexOf(target) !== -1;
+    }
+    if (kind === "action") {
+      return ALLOWED_ACTIONS.indexOf(target) !== -1;
+    }
+    if (kind === "rp") {
+      return ALLOWED_RP.indexOf(target) !== -1;
+    }
+    return false;
+  }
+
+  function parseActionTags(rawText, isZh) {
+    var text = String(rawText || "");
+    var actions = [];
+    var seen = {};
+    var cleaned = text.replace(/\[\[GO:([^|\]]+)\|([^\]]+)\]\]/g, function (_, rawCode, rawLabel) {
+      var code = String(rawCode || "").trim();
+      var label = String(rawLabel || "").trim().slice(0, 44);
+      if (label && isAllowedActionCode(code, isZh) && !seen[code] && actions.length < 2) {
+        seen[code] = true;
+        actions.push({ code: code, label: label });
+      }
+      return "";
+    });
+    // Strip any malformed partial [[GO:... fragment cleanly
+    cleaned = cleaned.replace(/\[\[GO:[^\n]*/g, "").replace(/\n{3,}/g, "\n\n").trim();
+    return { text: cleaned, actions: actions };
+  }
+
   function buildSystemInstruction(lang, profile) {
     var p = profile || {};
     var charName = p.charName || "บักแหล่";
@@ -86,13 +156,39 @@
     var weakWords = Array.isArray(p.mistakeWords) && p.mistakeWords.length
       ? p.mistakeWords.slice(0, 6).join(", ")
       : "ยังไม่มี";
+    var nextStepNote = p.nextGrammarId
+      ? ("- ด่านถัดไปที่ยังไม่ผ่านของผู้เรียน: " + p.nextGrammarId + (p.nextGrammarTitle ? " (" + p.nextGrammarTitle + ")" : ""))
+      : "- ผ่านด่านปูพื้นฐานครบแล้ว";
 
     var lengthRules = [
       "- ระดับความยาวตามคำถาม (สำคัญมาก):",
       "  • ทักทาย / ถามสั้นๆ / ถามชื่อ / คำถามทั่วไปที่ไม่ซับซ้อน: ตอบสั้นกระชับ สุภาพ แค่ 1–2 ประโยค (ไม่เกิน 35 คำ) ตรงประเด็น ไม่เกริ่นยาวและไม่ขายของ",
       "  • ถามคำศัพท์หรือขอตัวอย่างสั้นๆ: ตอบแค่ความหมาย + คำอ่าน + 1 ประโยคสั้นๆ จบ",
-      "  • ถามแกรมมาร์เชิงลึก / เปรียบเทียบ / ส่งประโยคมาตรวจ: ค่อยอธิบายให้ละเอียดขึ้นแบบกระชับ เคลียร์ ตรงจุด ใช้หัวข้อย่อยสั้นๆ อ่านง่ายบนมือถือ (ไม่เกิน 130 คำ)",
+      "  • ถามแกรมมาร์เชิงลึก / เปรียบเทียบ / ขอแนวทางฝึก / ส่งประโยคมาตรวจ: ค่อยอธิบายให้ละเอียดขึ้นแบบกระชับ เคลียร์ ตรงจุด ใช้หัวข้อย่อยสั้นๆ อ่านง่ายบนมือถือ (ไม่เกิน 140 คำ)",
       "- ห้ามพิมพ์อักษรภาษาอื่นที่ไม่ใช่ไทย/เป้าหมาย (อังกฤษหรือจีน) หรือตัวเลขปนคำมั่วๆ เด็ดขาด และไม่ต้องใช้ # หัวข้อใหญ่"
+    ].join("\n");
+
+    var actionMenu = isZh
+      ? [
+          "บทเรียนจริงในเว็ปที่แนะนำเป็นปุ่มกดให้ผู้เรียนได้ (รหัส → หน้าที่):",
+          "- ปูพื้นพินอิน 4 เสียง: grammar:zh-grammar-S0 | พยัญชนะปราบเซียน: grammar:zh-grammar-S0b",
+          "- แต่งประโยคจีนพื้นฐาน 是/很: grammar:zh-grammar-S1 | ปฏิเสธ 不/没有: grammar:zh-grammar-S2 | คำถาม 吗/什么: grammar:zh-grammar-S3 | ลักษณนาม: grammar:zh-grammar-S4 | เวลา/สถานที่วางหน้ากริยา: grammar:zh-grammar-S5 | 想/要/会: grammar:zh-grammar-S6 | อดีต 了/过: grammar:zh-grammar-S7",
+          "- หมวดศัพท์: unit:zh-daily (ประจำวัน), unit:zh-travel (ท่องเที่ยว), unit:zh-food (อาหาร/ชานม), unit:zh-numbers (ตัวเลข/เงิน), unit:zh-work (งาน)",
+          "- โหมดฝึก: mode:pronunciation (ฝึกออกเสียง), mode:clips (ฝึกฟัง), mode:roleplay (คุยสวมบทบาท), mode:shadowing (ฝึกพูดตาม), mode:hanzilab (คัดจีน), mode:hskbootcamp (ปูพื้น HSK), action:daily (ฝึกด่วน 5 นาที)"
+        ].join("\n")
+      : [
+          "บทเรียนจริงในเว็ปที่แนะนำเป็นปุ่มกดให้ผู้เรียนได้ (รหัส → หน้าที่):",
+          "- เริ่มจากศูนย์ (ไม่มีพื้นฐานเลย): grammar:grammar-S0 (สระ A E I O U & อ่านคำง่ายๆ), grammar:grammar-WO1 (โครงสร้างประโยค S+V+O), grammar:grammar-S1 (ประธาน I/You/We/They/He/She/It), grammar:grammar-S3 (is/am/are), grammar:grammar-WO2 (ขยายคำนาม)",
+          "- แกรมมาร์ต่อยอด: grammar:grammar-S9 (a/an/the), grammar:grammar-S10 (in/on/at), grammar:grammar-WO7 (เล่ากิจวัตร), grammar:grammar-S5 (ปฏิเสธ don't/doesn't), grammar:grammar-WO8 (กำลังทำ V-ing), grammar:grammar-S4 (เล่าอดีต V2), grammar:grammar-S11 (ตั้งคำถาม), grammar:grammar-WO9 (อนาคต will/going to), grammar:grammar-E1 (ขอร้องสุภาพ)",
+          "- หมวดศัพท์: unit:cat-daily (ชีวิตประจำวัน), unit:cat-travel (ท่องเที่ยว), unit:cat-work (ทำงาน), unit:cat-food (อาหาร), unit:cat-business (ธุรกิจ)",
+          "- โหมดฝึกทักษะ: mode:pronunciation (ฝึกออกเสียง Phonics), mode:clips (ฝึกฟังฝรั่งพูดจริง), mode:roleplay (จำลองสถานการณ์จริง), mode:shadowing (ฝึกพูดตาม), mode:story (ฝึกอ่านนิทาน), mode:survival (ประโยคเอาตัวรอด), mode:toeicbootcamp (ปูพื้น TOEIC), action:daily (ฝึกด่วน 5 นาที), action:roadmap (ดูแผนเรียน 4 ขั้น)"
+        ].join("\n");
+
+    var actionPolicy = [
+      "กติกาการส่งปุ่มบทเรียน (สำคัญมาก — ต้องเป็นธรรมชาติ ห้ามยัดเยียด!):",
+      "1. **ห้ามใส่ปุ่มเด็ดขาด** เมื่อผู้ใช้แค่ทักทาย ถามชื่อ คุยเล่น ขอบคุณ ถามคำแปล/คำศัพท์สั้นๆ 1 คำ หรือคำถามที่จบในคำตอบเดียวแล้ว (ผู้ใช้จะรำคาญถ้าถามอะไรก็ส่งปุ่มให้เรียนทุกครั้ง)",
+      "2. ส่งปุ่มได้ **เฉพาะตอนที่เป็นประโยชน์จริงและเข้ากับสิ่งที่ผู้ใช้ถาม** เช่น ผู้ใช้บอกว่าไม่มีพื้นฐาน ไม่รู้เริ่มยังไง อยากแต่งประโยคเป็น อยากฝึกฟัง/พูด/ออกเสียง เตรียมสัมภาษณ์/เดินทาง/สอบ หรือขอฝึกต่อจากเรื่องที่คุยอยู่",
+      "3. ถ้าตัดสินใจแนบปุ่ม ให้วางที่บรรทัดล่างสุดอย่างมาก **1–2 ปุ่ม** รูปแบบ: [[GO:รหัส|ข้อความบนปุ่มสั้นกระชับ]] (เช่น [[GO:grammar:grammar-WO1|เริ่มฝึกแต่งประโยค S+V+O]] )"
     ].join("\n");
 
     if (isZh) {
@@ -100,11 +196,16 @@
         "คุณคือ '" + charName + "' ครูสอนภาษาจีนกลาง AI",
         "น้ำเสียง: ใช้" + getDialectLabel(lang) + " (เฉพาะคำอธิบาย ส่วนอักษรจีนตัวย่อและ Pinyin ต้องถูกต้อง 100%)",
         "โปรไฟล์ผู้เรียน: ระดับ " + levelDesc + ", จำได้แล้ว " + masteredCount + " คำ, กำลังทบทวน: " + weakWords,
+        nextStepNote,
         "",
         "กติกาการตอบ:",
         lengthRules,
         "- ทุกประโยคหรือคำศัพท์จีนที่สอน ต้องใส่ 'อักษรจีน + พินอิน (วรรณยุกต์ครบ) + คำอ่านไทย'",
-        "- ถ้าผู้เรียนส่งประโยคจีนมาตรวจ: ชมสั้นๆ ชี้จุดแก้ให้ชัด แล้วใส่บรรทัด ประโยคแนะนำ: \"...อักษรจีน...\" พร้อม Pinyin และคำอ่านไทย"
+        "- ถ้าผู้เรียนส่งประโยคจีนมาตรวจ: ชมสั้นๆ ชี้จุดแก้ให้ชัด แล้วใส่บรรทัด ประโยคแนะนำ: \"...อักษรจีน...\" พร้อม Pinyin และคำอ่านไทย",
+        "",
+        actionPolicy,
+        "",
+        actionMenu
       ].join("\n");
     }
 
@@ -112,12 +213,17 @@
       "คุณคือ '" + charName + "' ครูสอนภาษาอังกฤษ AI",
       "น้ำเสียง: ใช้" + getDialectLabel(lang) + " (เฉพาะคำอธิบาย ส่วนคำศัพท์/ประโยคอังกฤษต้องถูกต้อง 100%)",
       "โปรไฟล์ผู้เรียน: ระดับ " + levelDesc + ", จำได้แล้ว " + masteredCount + " คำ, กำลังฝึก: " + weakWords,
+      nextStepNote,
       "",
       "กติกาการตอบ:",
       lengthRules,
       "- อธิบายภาษาบ้านๆ เข้าใจง่าย เห็นภาพ ไม่ใช้ศัพท์ไวยากรณ์ยากๆ เกินจำเป็น",
       "- ถ้าผู้เรียนพิมพ์ประโยคอังกฤษมาตรวจ: ชมสั้นๆ ชี้จุดที่ต้องแก้ให้เป็นธรรมชาติ แล้วใส่บรรทัด ประโยคแนะนำ: \"...ประโยคที่ถูกต้อง...\" + คำอ่าน: ...",
-      "- ถ้าถามความต่างหรือขอประโยค: เทียบสั้นๆ 2–3 ข้อให้เคลียร์ พร้อมประโยคสั้นใช้จริง + แปล + คำอ่านไทย"
+      "- ถ้าถามความต่างหรือขอประโยค: เทียบสั้นๆ 2–3 ข้อให้เคลียร์ พร้อมประโยคสั้นใช้จริง + แปล + คำอ่านไทย",
+      "",
+      actionPolicy,
+      "",
+      actionMenu
     ].join("\n");
   }
 
@@ -394,6 +500,37 @@
       return { reply: window.LINGO_DATA.assistant.replyToUser("", lang), mode: "local", englishHighlight: "" };
     }
 
+    if (!isZhMode && /(ไม่มีพื้นฐาน|ไม่เก่ง|ไม่เป็น|เริ่มจาก\s*0|เริ่มยังไง|อยากแต่งประโยค|เรียงประโยค)/.test(trimmed)) {
+      var starterActs = [
+        { code: "grammar:grammar-WO1", label: "ฝึกเรียงประโยคหลัก S + V + O" },
+        { code: "grammar:grammar-S0", label: "ด่าน 0 ปูพื้นสระ & อ่านคำง่ายๆ" }
+      ];
+      return {
+        reply: byLang(lang, {
+          th: "เริ่มจากโครงสร้างสั้นที่สุดก่อนเลยครับ: [คนทำ] + [ทำอะไร] + [กับใคร/อะไร] (S + V + O)\n• เช่น I eat rice. (ฉัน กิน ข้าว)\n• ถ้ารู้ศัพท์ง่ายๆ แล้วลองจับมาวางต่อกัน 3 คำได้เลย ไม่ต้องกลัวผิด ลองกดเข้าด่านฝึกทีละขั้นด้านล่างดูครับ",
+          isan: "เริ่มจากสูตร 3 คำง่ายๆ เลยเด้อ: [คนเฮ็ด] + [เฮ็ดหยัง] + [กับหยัง]\n• เช่น I eat rice. (ข่อย กิน ข้าว)\n• บ่ต้องย่านผิด กดลองเล่นด่านเรียงประโยคข้างล่างเบิ่งทีละขั้นได้เลย!"
+        }),
+        mode: "local",
+        englishHighlight: "I eat rice every day.",
+        recommendedActions: starterActs
+      };
+    }
+
+    if (isZhMode && /(ไม่มีพื้นฐาน|ไม่เก่ง|เริ่มจาก\s*0|เริ่มยังไง|พินอิน|แต่งประโยค)/.test(trimmed)) {
+      return {
+        reply: byLang(lang, {
+          th: "สำหรับคนเริ่มศูนย์ ภาษาจีนเริ่มแค่ 2 อย่างครับ: รู้จังหวะ 4 เสียงพินอิน + โครง [ใคร + ทำอะไร]\n• กดลองเล่นด่านปูพื้นพินอิน 4 เสียง หรือด่านแต่งประโยคแรกด้านล่างได้เลยครับ",
+          isan: "เริ่มจากศูนย์บ่ยากเลยเด้อ จับแค่พินอิน 4 เสียงกับ [ไผ + เฮ็ดหยัง]\n• กดลองด่านข้างล่างได้เลย!"
+        }),
+        mode: "local",
+        englishHighlight: "你好，我学习中文。",
+        recommendedActions: [
+          { code: "grammar:zh-grammar-S0", label: "ด่าน 0 ปูพื้นพินอิน & 4 เสียง" },
+          { code: "grammar:zh-grammar-S1", label: "ด่าน 1 แต่งประโยคจีนพื้นฐาน" }
+        ]
+      };
+    }
+
     if (isZhMode || /[\u4e00-\u9fff]/.test(trimmed)) {
       for (var zi = 0; zi < GRAMMAR_QA_RULES_ZH.length; zi++) {
         if (GRAMMAR_QA_RULES_ZH[zi].re.test(trimmed)) {
@@ -559,10 +696,12 @@
       var answerText = parts && parts.map(function (p) { return p.text || ""; }).join("").trim();
       if (!answerText && json && json.reply) answerText = String(json.reply).trim();
       if (!answerText) throw new Error("Empty response from Gemini API");
+      var parsed = parseActionTags(answerText, Boolean(profile && profile.targetLang === "zh"));
       return {
-        reply: answerText,
+        reply: parsed.text,
         mode: "gemini",
-        englishHighlight: extractEnglishSentenceForSpeech(answerText)
+        englishHighlight: extractEnglishSentenceForSpeech(parsed.text),
+        recommendedActions: parsed.actions
       };
     });
   }

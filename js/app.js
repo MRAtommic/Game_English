@@ -7091,14 +7091,72 @@
       var found = all.find(function (w) { return w.id === id; });
       return found ? found.word + " (" + found.meaningTh + ")" : id;
     });
+    var nextGrammar = (GRAMMAR_STAGES || []).find(function (s) {
+      return state.completedLessons.indexOf(s.id) === -1;
+    });
     return {
       charName: getCharName(),
       targetLang: isChineseCourse() ? "zh" : "en",
       cefrEstimate: state.cefrEstimate || "",
       placementLevel: state.placementLevel || "beginner",
       masteredCount: getUniqueMasteredCount(),
-      mistakeWords: mistakeWords
+      mistakeWords: mistakeWords,
+      nextGrammarId: nextGrammar ? nextGrammar.id : "",
+      nextGrammarTitle: nextGrammar ? (nextGrammar.titleTh || nextGrammar.title || "") : ""
     };
+  }
+
+  function executeAiRecommendedAction(actionObj) {
+    var code = actionObj && actionObj.code ? String(actionObj.code).trim() : "";
+    if (!code) return;
+    var parts = code.split(":");
+    var kind = parts[0];
+    var target = parts.slice(1).join(":");
+    if (!target) return;
+
+    if (kind === "rp") {
+      startInteractiveRoleplay(target);
+      return;
+    }
+
+    if (AUDIO && typeof AUDIO.stopSpeaking === "function") AUDIO.stopSpeaking();
+    closeChatDrawer();
+
+    if (kind === "grammar") {
+      var st = (GRAMMAR_STAGES || []).find(function (g) { return g.id === target; });
+      if (st) {
+        startGrammarStage(st);
+      } else {
+        switchView("grammar");
+      }
+      return;
+    }
+
+    if (kind === "unit") {
+      var cats = DATA.categories || [];
+      var catIdx = cats.findIndex(function (c) { return c.id === target; });
+      if (catIdx >= 0) {
+        openUnitDetail(catIdx, "beginner");
+      } else {
+        switchView("learn");
+      }
+      return;
+    }
+
+    if (kind === "mode") {
+      switchView(target);
+      return;
+    }
+
+    if (kind === "action") {
+      if (target === "daily") { startDailyPlan(); return; }
+      if (target === "weak") { startWeakSpotDrill(); return; }
+      if (target === "placement") { openPlacementModal(); return; }
+      if (target === "roadmap") {
+        switchView("learn");
+        if ($("btnOpenRoadmapHome")) $("btnOpenRoadmapHome").click();
+      }
+    }
   }
 
   function openChatDrawer() {
@@ -7138,6 +7196,27 @@
     bubble.appendChild(textSpan);
 
     if (sender === "bot" && !opts.isTyping) {
+      if (Array.isArray(opts.recommendedActions) && opts.recommendedActions.length) {
+        var recWrap = document.createElement("div");
+        recWrap.className = "chat-rec-actions";
+        opts.recommendedActions.forEach(function (act) {
+          if (!act || !act.code || !act.label) return;
+          var recBtn = document.createElement("button");
+          recBtn.type = "button";
+          recBtn.className = "chat-rec-btn";
+          recBtn.setAttribute("data-ai-action", act.code);
+          recBtn.innerHTML =
+            '<span class="chat-rec-label"></span>' +
+            '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
+          recBtn.querySelector(".chat-rec-label").textContent = act.label;
+          recBtn.addEventListener("click", function () {
+            executeAiRecommendedAction(act);
+          });
+          recWrap.appendChild(recBtn);
+        });
+        bubble.appendChild(recWrap);
+      }
+
       var actions = document.createElement("div");
       actions.className = "chat-msg-actions";
 
@@ -7258,7 +7337,10 @@
           typingBubble.parentNode.removeChild(typingBubble);
         }
         var replyText = (res && res.reply) || "";
-        appendChatMessage("bot", replyText, { englishHighlight: res && res.englishHighlight });
+        appendChatMessage("bot", replyText, {
+          englishHighlight: res && res.englishHighlight,
+          recommendedActions: res && res.recommendedActions
+        });
         if (res && res.mode === "gemini") {
           syncAiUiState();
         }
