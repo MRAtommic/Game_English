@@ -4827,7 +4827,7 @@ button {
   --bg-surface: #161B22;
   --bg-soft: #1F2630;
   --bg-green-soft: #122926;
-  --bg-amber-soft: #2B2111;
+  --bg-amber-soft: rgba(245, 158, 11, 0.14);
   --bg-red-soft: #2F1619;
   --bg-blue-soft: #1B2036;
 
@@ -4837,9 +4837,9 @@ button {
   --indigo-dark: #4F46E5;
 
   --text-main: #F1F5F9;
-  --text-muted: #94A3B8;
-  --border-light: #2D3643;
-  --border-strong: #475569;
+  --text-muted: #A6B2C2;
+  --border-light: rgba(148, 163, 184, 0.12);
+  --border-strong: rgba(148, 163, 184, 0.24);
 
   --green-text: #5EEAD4;
   --indigo-text: #A5B4FC;
@@ -22224,7 +22224,7 @@ button,
 }
 
 [data-theme="dark"] {
-  --ds-border: rgba(148, 163, 184, 0.14);
+  --ds-border: rgba(148, 163, 184, 0.09);
   --ds-border-hover: rgba(45, 212, 191, 0.42);
   --ds-shadow-rest: 0 1px 3px rgba(0, 0, 0, 0.28);
   --ds-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.38);
@@ -23549,4 +23549,89 @@ button,
 .rp-clarify-chip:hover {
   border-color: var(--green);
   background: var(--bg-green-soft);
+}
+
+/* ============================================
+   Dark Theme Color Hierarchy & Polish (v170)
+   ============================================ */
+
+/* 1. Soften card borders so dark surfaces layer cleanly */
+[data-theme="dark"] .assistant-hero-card,
+[data-theme="dark"] .daily-plan-card,
+[data-theme="dark"] .toeic-home-banner,
+[data-theme="dark"] .hsk-home-banner,
+[data-theme="dark"] .pwa-install-banner,
+[data-theme="dark"] .hud-panel,
+[data-theme="dark"] #viewLearn .quick-hub-card,
+[data-theme="dark"] .unit-summary-card,
+[data-theme="dark"] .path-section-card {
+  border-color: rgba(148, 163, 184, 0.10);
+}
+
+/* 2. Keep bright mint strictly for the primary Hero CTA; tone down utility pills */
+[data-theme="dark"] #targetLangControl .seg-btn.is-active {
+  background: rgba(45, 212, 191, 0.16);
+  color: #5EEAD4;
+  border: 1px solid rgba(45, 212, 191, 0.30);
+}
+
+[data-theme="dark"] #btnInstallPwa {
+  background: rgba(45, 212, 191, 0.16);
+  color: #5EEAD4;
+  border: 1px solid rgba(45, 212, 191, 0.30);
+}
+
+[data-theme="dark"] #btnInstallPwa:hover {
+  background: rgba(45, 212, 191, 0.24);
+}
+
+[data-theme="dark"] .theme-toggle-btn,
+[data-theme="dark"] #btnToggleTheme {
+  border-color: rgba(148, 163, 184, 0.16);
+  background: rgba(30, 41, 59, 0.55);
+  color: #CBD5E1;
+}
+
+/* 3. Unify secondary CTA buttons (5-min drill & TOEIC/HSK prep) so they don't look muddy */
+[data-theme="dark"] #viewLearn .daily-plan-card .daily-plan-btn,
+[data-theme="dark"] #viewLearn .toeic-home-banner .btn-primary,
+[data-theme="dark"] #viewLearn .hsk-home-banner .btn-primary {
+  background: rgba(45, 212, 191, 0.15);
+  color: #5EEAD4;
+  border: 1px solid rgba(45, 212, 191, 0.28);
+}
+
+[data-theme="dark"] #viewLearn .daily-plan-card .daily-plan-btn:hover,
+[data-theme="dark"] #viewLearn .toeic-home-banner .btn-primary:hover,
+[data-theme="dark"] #viewLearn .hsk-home-banner .btn-primary:hover {
+  background: rgba(45, 212, 191, 0.24);
+  color: #99F6E4;
+}
+
+/* 4. Improve contrast on streak badge ("0 วัน") and muted labels */
+[data-theme="dark"] .hud-streak {
+  background: rgba(245, 158, 11, 0.14);
+  color: #FBBF24;
+  border-color: rgba(251, 191, 36, 0.22);
+}
+
+/* 5. Desaturate / calm down rainbow icons on dark backgrounds */
+[data-theme="dark"] .quick-hub-item .qhi-icon,
+[data-theme="dark"] .unit-cat-icon {
+  background: rgba(148, 163, 184, 0.10) !important;
+  color: #94A3B8 !important;
+  border: 1px solid rgba(148, 163, 184, 0.10);
+}
+
+[data-theme="dark"] .quick-hub-item.is-my-scripts-feature .qhi-icon {
+  background: rgba(45, 212, 191, 0.14) !important;
+  color: #5EEAD4 !important;
+  border-color: rgba(45, 212, 191, 0.22);
+}
+
+[data-theme="dark"] .quick-hub-item:hover .qhi-icon,
+[data-theme="dark"] .unit-summary-card:hover .unit-cat-icon {
+  background: rgba(45, 212, 191, 0.16) !important;
+  color: #5EEAD4 !important;
+  border-color: rgba(45, 212, 191, 0.26);
 }
