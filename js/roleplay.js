@@ -65,10 +65,10 @@
     }
   }
 
-  function playPartnerAudio(scenarioId, turnIndex, fallbackText, lang) {
+  function playPartnerAudio(scenarioId, turnIndex, fallbackText, lang, forceSlow) {
     stopAll();
-    if (activeScenario && activeScenario.useTts) {
-      speakTts(fallbackText, lang);
+    if (forceSlow || (activeScenario && activeScenario.useTts)) {
+      speakTts(fallbackText, lang, Boolean(forceSlow));
       return;
     }
     var url = "assets/roleplay/audio/" + scenarioId + "-t" + (turnIndex + 1) + ".mp3";
@@ -94,12 +94,12 @@
     }
   }
 
-  function speakTts(text, lang) {
+  function speakTts(text, lang, slow) {
     if (!window.LINGO_AUDIO) return;
     if (lang === "zh" && typeof window.LINGO_AUDIO.speakChinese === "function") {
-      window.LINGO_AUDIO.speakChinese(text, false);
+      window.LINGO_AUDIO.speakChinese(text, Boolean(slow));
     } else if (typeof window.LINGO_AUDIO.speakEnglish === "function") {
-      window.LINGO_AUDIO.speakEnglish(text, false);
+      window.LINGO_AUDIO.speakEnglish(text, Boolean(slow));
     }
   }
 
@@ -565,20 +565,21 @@
     var coachTip = opt.tip;
     var styleLabel = opt.style;
     if (spokenText) {
+      var isTyped = Boolean(freestyleMeta && freestyleMeta.isTyped);
       if (freestyleMeta && freestyleMeta.isFreestyle) {
-        styleLabel = earned >= 85
-          ? ("คิดตอบเองยอดเยี่ยม • " + earned + "%")
-          : ("ตอบอิสระตรงประเด็น • " + earned + "%");
+        styleLabel = isTyped
+          ? (earned >= 85 ? ("พิมพ์ตอบเองยอดเยี่ยม • " + earned + "%") : ("พิมพ์ตอบตรงประเด็น • " + earned + "%"))
+          : (earned >= 85 ? ("คิดตอบเองยอดเยี่ยม • " + earned + "%") : ("ตอบอิสระตรงประเด็น • " + earned + "%"));
         var bd = freestyleMeta.breakdown;
         if (bd && bd.sentence <= 12) {
-          coachTip = 'ตรงประเด็นรอดแล้วครับ! รอบหน้าลองพูดเป็นประโยคเต็มพร้อมคำสุภาพ เช่น "' + opt.text + '" จะยิ่งดูโปรขึ้นอีกเยอะเลย!';
+          coachTip = 'ตรงประเด็นรอดแล้วครับ! รอบหน้าลองแต่งเป็นประโยคเต็มพร้อมคำสุภาพ เช่น "' + opt.text + '" จะยิ่งดูโปรขึ้นอีกเยอะเลย!';
         } else if (bd && bd.polite < 14) {
           coachTip = 'สื่อสารตรงเรื่องและเข้าใจง่ายมาก! ลองเติมคำสุภาพ (เช่น please / 麻烦 / 谢谢) หรือลองดูสำนวนเจ้าของภาษา: "' + opt.text + '"';
         } else {
           coachTip = 'เก่งมาก! คิดคำตอบเองได้ตรงสถานการณ์ เป็นประโยคชัดเจน และสุภาพเป็นธรรมชาติมากครับ! (ตัวอย่างอีกแบบ: "' + opt.text + '")';
         }
       } else {
-        styleLabel = "พูดด้วยไมค์ • แม่น " + earned + "%";
+        styleLabel = (isTyped ? "พิมพ์โต้ตอบ • แม่น " : "พูดด้วยไมค์ • แม่น ") + earned + "%";
       }
     }
 
@@ -697,10 +698,15 @@
             '<div class="rp-bubble">' +
               '<div class="rp-bubble-head">' +
                 '<strong>' + escapeHtml(activeScenario.partnerName) + "</strong>" +
-                '<button type="button" class="rp-replay-btn" data-rp-replay="' + msg.turnIdx + '" aria-label="ฟังซ้ำ">' +
-                  '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>' +
-                  '<span>ฟังซ้ำ</span>' +
-                "</button>" +
+                '<div class="rp-bubble-actions">' +
+                  '<button type="button" class="rp-replay-btn" data-rp-replay="' + msg.turnIdx + '" aria-label="ฟังซ้ำ">' +
+                    '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>' +
+                    '<span>ฟังซ้ำ</span>' +
+                  "</button>" +
+                  '<button type="button" class="rp-replay-btn is-slow" data-rp-replay-slow="' + msg.turnIdx + '" aria-label="ฟังช้าลง">' +
+                    '<span>ฟังช้า</span>' +
+                  "</button>" +
+                "</div>" +
               "</div>" +
               '<p class="rp-text">' + escapeHtml(msg.text) + "</p>" +
               (showHelp && msg.pinyin ? '<p class="rp-pinyin">' + escapeHtml(msg.pinyin) + "</p>" : "") +
@@ -744,6 +750,15 @@
           "</div>" +
         "</div>";
     } else if (curTurn) {
+      var clarifyPhrases = activeScenario.lang === "zh"
+        ? [
+            { text: "请再说一遍。", th: "ขอโทษ พูดอีกครั้งได้ไหม" },
+            { text: "请说慢一点。", th: "พูดช้าลงหน่อยครับ" }
+          ]
+        : [
+            { text: "Sorry, could you say that again?", th: "ขอโทษ ช่วยพูดซ้ำอีกทีได้ไหม" },
+            { text: "Could you speak slower, please?", th: "ช่วยพูดช้าลงหน่อยได้ไหม" }
+          ];
       replyPanelHtml =
         '<div class="rp-reply-dock">' +
           '<div class="rp-goal-bar">' +
@@ -756,6 +771,15 @@
               '<span>' + (isListening ? "กำลังฟังเสียงพูด... (แตะเพื่อหยุด)" : "กดไมค์พูดโต้ตอบจริง") + "</span>" +
             "</button>" +
           "</div>" +
+          '<form class="rp-text-form" id="rpTextForm">' +
+            '<input type="text" class="rp-text-input" id="rpTextInput" placeholder="' + (activeScenario.lang === "zh" ? "หรือพิมพ์โต้ตอบภาษาจีนเองเลย..." : "หรือพิมพ์โต้ตอบภาษาอังกฤษเองจากศูนย์...") + '" autocomplete="off" />' +
+            '<button type="button" class="btn btn-secondary btn-sm" id="btnRpTextSend">ส่งคำตอบ</button>' +
+          "</form>" +
+          (showHelp ? '<div class="rp-clarify-bar"><span>ฟังไม่ทัน? แตะใช้ประโยคขอให้พูดซ้ำ:</span>' +
+            clarifyPhrases.map(function (cp) {
+              return '<button type="button" class="rp-clarify-chip" data-rp-clarify="' + escapeHtml(cp.text) + '" title="' + escapeHtml(cp.th) + '">' + escapeHtml(cp.text) + "</button>";
+            }).join("") +
+          "</div>" : "") +
           (lastMicResult && lastMicResult.error ? '<p class="rp-mic-note">' + escapeHtml(lastMicResult.error) + "</p>" : "") +
           '<div class="rp-options-head">' +
             '<span>หรือแตะเลือกสไตล์คำตอบ</span>' +
@@ -809,7 +833,33 @@
       btn.addEventListener("click", function () {
         var tIdx = Number(btn.getAttribute("data-rp-replay"));
         var t = activeScenario.turns[tIdx];
-        if (t) playPartnerAudio(activeScenario.id, tIdx, t.partnerText, activeScenario.lang);
+        if (t) playPartnerAudio(activeScenario.id, tIdx, t.partnerText, activeScenario.lang, false);
+      });
+    });
+
+    root.querySelectorAll("[data-rp-replay-slow]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var tIdx = Number(btn.getAttribute("data-rp-replay-slow"));
+        var t = activeScenario.turns[tIdx];
+        if (t) playPartnerAudio(activeScenario.id, tIdx, t.partnerText, activeScenario.lang, true);
+      });
+    });
+
+    root.querySelectorAll("[data-rp-clarify]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var phrase = btn.getAttribute("data-rp-clarify");
+        if (phrase && curTurn) {
+          var replaySlowPartner = function () {
+            if (activeScenario && curTurnIdx < activeScenario.turns.length) {
+              playPartnerAudio(activeScenario.id, curTurnIdx, activeScenario.turns[curTurnIdx].partnerText, activeScenario.lang, true);
+            }
+          };
+          if (window.LINGO_AUDIO && typeof window.LINGO_AUDIO.speakEnglish === "function") {
+            window.LINGO_AUDIO.speakEnglish(phrase, false, replaySlowPartner);
+          } else {
+            replaySlowPartner();
+          }
+        }
       });
     });
 
@@ -834,6 +884,32 @@
             startMicListening();
           }
         });
+      }
+      var rpTextForm = $("rpTextForm");
+      var rpSendBtn = $("btnRpTextSend");
+      var submitTypedRoleplay = function () {
+        var inp = $("rpTextInput");
+        var typed = inp ? String(inp.value || "").trim() : "";
+        if (!typed || !curTurn) return;
+        var match = scoreSpokenAgainstOptions(typed, curTurn.options, activeScenario.lang, curTurn, activeScenario);
+        if (!match.passed) {
+          if (window.LINGO_AUDIO && window.LINGO_AUDIO.playWrong) window.LINGO_AUDIO.playWrong();
+          lastMicResult = {
+            error: 'คำตอบยังคลาดจากภารกิจ "' + curTurn.goalTh + '" (ได้ ' + match.pct + '%) ลองปรับประโยคอีกนิด หรือกดดูตัวอย่างด้านล่างได้ครับ'
+          };
+          renderSession();
+          return;
+        }
+        submitUserReply(match.bestOpt, typed, match.pct, Object.assign({}, match, { isTyped: true }));
+      };
+      if (rpTextForm) {
+        rpTextForm.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          submitTypedRoleplay();
+        });
+      }
+      if (rpSendBtn) {
+        rpSendBtn.addEventListener("click", submitTypedRoleplay);
       }
       root.querySelectorAll("[data-rp-pick]").forEach(function (btn) {
         btn.addEventListener("click", function () {

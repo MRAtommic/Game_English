@@ -7,7 +7,7 @@
   var activeLang = "en";
   var activeSeq = null;
   var isPlaying = false;
-  var slowMode = false;
+  var speedMode = "normal"; // "normal" | "fast" | "slow"
   var showTranscript = false;
   var answers = {};
   var rewarded = false;
@@ -92,12 +92,15 @@
     updatePlayerUi("กำลังเริ่มเล่นคลิปเสียง...", 0);
 
     if (audioApi && typeof audioApi.speakSequence === "function") {
+      var rateScale = speedMode === "fast" ? 1.24 : 1.0;
+      var isSlow = speedMode === "slow";
       activeSeq = audioApi.speakSequence(
         lines.map(function (ln) {
-          return { text: ln.text, slow: slowMode, gender: ln.gender, pauseMs: 420 };
+          return { text: ln.text, slow: isSlow, rateScale: rateScale, gender: ln.gender, pauseMs: speedMode === "fast" ? 260 : 420 };
         }),
         {
-          slow: slowMode,
+          slow: isSlow,
+          rateScale: rateScale,
           onLineStart: function (idx) {
             var ln = lines[idx];
             updatePlayerUi("กำลังเล่นท่อนที่ " + (idx + 1) + "/" + lines.length + " (" + ln.speaker + ")", idx);
@@ -111,7 +114,7 @@
       );
       return;
     }
-    hooks.speakText(lines[0].text, slowMode);
+    hooks.speakText(lines[0].text, { slow: speedMode === "slow", rateScale: speedMode === "fast" ? 1.24 : 1.0 });
   }
 
   // =========================================================================
@@ -200,7 +203,7 @@
     answers = {};
     rewarded = false;
     showTranscript = false;
-    slowMode = false;
+    speedMode = "normal";
     renderClipStage();
   }
 
@@ -293,6 +296,10 @@
         '</div>'
       : '';
 
+    var speedLabel = speedMode === "fast"
+      ? "1.2x (พูดจริงเร็ว/รวบคำ)"
+      : (speedMode === "slow" ? "0.8x (ช้าชัดเจน)" : "1.0x (ปกติ)");
+
     containerEl.innerHTML =
       '<div class="hsk-runner-head">' +
         '<button class="btn btn-outline btn-xs" id="btnClipBackHub" type="button">รวมคลิปทั้งหมด</button>' +
@@ -306,7 +313,7 @@
         '<div class="clip-player-status" id="clipPlayerStatus">กด "เล่นคลิปเสียง" เพื่อฟังบทสนทนาจริง แล้วตอบคำถามด้านล่าง</div>' +
         '<div class="clip-player-controls">' +
           '<button class="btn btn-primary btn-sm" id="btnClipPlayToggle" type="button">เล่นคลิปเสียง</button>' +
-          '<button class="btn btn-outline btn-sm" id="btnClipSpeedToggle" type="button">ความเร็ว: ' + (slowMode ? '0.8x (ช้า)' : '1.0x (ปกติ)') + '</button>' +
+          '<button class="btn btn-outline btn-sm" id="btnClipSpeedToggle" type="button">ความเร็ว: ' + speedLabel + '</button>' +
           '<button class="btn btn-outline btn-sm" id="btnClipScriptToggle" type="button">' + (showTranscript ? 'ซ่อนสคริปต์' : 'ดูสคริปต์ & คำแปล') + '</button>' +
         '</div>' +
         '<div class="clip-transcript-box"' + (showTranscript ? '' : ' hidden') + '>' +
@@ -322,7 +329,7 @@
     containerEl.querySelector("#btnClipBackHub").addEventListener("click", renderHub);
     containerEl.querySelector("#btnClipPlayToggle").addEventListener("click", playClip);
     containerEl.querySelector("#btnClipSpeedToggle").addEventListener("click", function () {
-      slowMode = !slowMode;
+      speedMode = speedMode === "normal" ? "fast" : (speedMode === "fast" ? "slow" : "normal");
       if (isPlaying) stopAudio();
       renderClipStage();
     });
@@ -337,7 +344,7 @@
         var ln = c.lines[idx];
         if (ln) {
           stopAudio();
-          hooks.speakText(ln.text, slowMode);
+          hooks.speakText(ln.text, { slow: speedMode === "slow", rateScale: speedMode === "fast" ? 1.24 : 1.0 });
         }
       });
     });

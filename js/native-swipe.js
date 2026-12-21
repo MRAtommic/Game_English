@@ -43,12 +43,13 @@
     return all.filter(function (c) { return c.lang === lang; });
   }
 
-  function speakPhrase(text, lang) {
+  function speakPhrase(text, lang, audioOpts) {
     if (!window.LINGO_AUDIO) return;
+    var arg = audioOpts || false;
     if (lang === "zh" && window.LINGO_AUDIO.speakChinese) {
-      window.LINGO_AUDIO.speakChinese(text, false);
+      window.LINGO_AUDIO.speakChinese(text, arg);
     } else if (window.LINGO_AUDIO.speakEnglish) {
-      window.LINGO_AUDIO.speakEnglish(text, false);
+      window.LINGO_AUDIO.speakEnglish(text, arg);
     }
   }
 
@@ -264,7 +265,11 @@
             '<span class="ns-upgrade-label">ประโยคแบบเจ้าของภาษาที่ควรใช้:</span>' +
             '<p class="ns-upgrade-phrase">' + escapeHtml(c.nativeUpgrade) + "</p>" +
             '<p class="ns-upgrade-th">' + escapeHtml(c.th) + "</p>" +
-            '<button type="button" class="btn btn-outline btn-xs" id="btnNsSpeakUpgrade">ฟังเสียงประโยคที่ถูกต้อง</button>' +
+            '<div class="ns-upgrade-audio-row">' +
+              '<button type="button" class="btn btn-outline btn-xs" id="btnNsSpeakUpgrade">ฟังเสียงปกติ</button>' +
+              '<button type="button" class="btn btn-outline btn-xs" id="btnNsSpeakFast">ฟังแบบพูดจริง (เร็ว)</button>' +
+              (!c.isNative ? '<button type="button" class="btn btn-outline btn-xs" id="btnNsSpeakSlowCompare">เทียบแบบตำราช้า</button>' : "") +
+            "</div>" +
           "</div>" +
           '<p class="ns-explain">' + escapeHtml(c.explain) + "</p>" +
           '<button type="button" class="btn btn-primary btn-sm ns-next-btn" id="btnNsNext">' +
@@ -329,6 +334,17 @@
         var cleanSpeech = revealed.card.nativeUpgrade.split("(")[0].trim();
         speakPhrase(cleanSpeech, revealed.card.lang);
       });
+      if ($("btnNsSpeakFast")) {
+        $("btnNsSpeakFast").addEventListener("click", function () {
+          var cleanSpeech = revealed.card.nativeUpgrade.split("(")[0].trim();
+          speakPhrase(cleanSpeech, revealed.card.lang, { rateScale: 1.24 });
+        });
+      }
+      if ($("btnNsSpeakSlowCompare")) {
+        $("btnNsSpeakSlowCompare").addEventListener("click", function () {
+          speakPhrase(revealed.card.phrase, revealed.card.lang, { slow: true });
+        });
+      }
     }
   }
 

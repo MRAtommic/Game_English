@@ -593,7 +593,7 @@
       .filter(Boolean);
   }
 
-  function speakEnglishWithSynth(text, slow, skipCancel, onEnd, gen, genderOverride) {
+  function speakEnglishWithSynth(text, slow, skipCancel, onEnd, gen, genderOverride, rateScale) {
     var myGen = typeof gen === "number" ? gen : speechGen;
     var effGender = resolveGender(genderOverride);
     if (!("speechSynthesis" in window) || !text) {
@@ -606,7 +606,8 @@
       var utter = new SpeechSynthesisUtterance(text);
       utter.lang = "en-US";
       var baseRate = getSpeechRate();
-      utter.rate = slow ? Math.max(0.5, baseRate * 0.65) : baseRate;
+      var effScale = typeof rateScale === "number" ? rateScale : 1.0;
+      utter.rate = slow ? Math.max(0.5, baseRate * 0.65) : Math.max(0.55, Math.min(1.45, baseRate * effScale));
       var voice = pickBestEnglishVoice(effGender);
       if (voice) utter.voice = voice;
       var naturalEn = isVoiceNatural(voice);
@@ -713,7 +714,7 @@
     return zhVoices[0];
   }
 
-  function speakChineseWithSynth(cleanText, slow, skipCancel, onEnd, gen, genderOverride) {
+  function speakChineseWithSynth(cleanText, slow, skipCancel, onEnd, gen, genderOverride, rateScale) {
     var myGen = typeof gen === "number" ? gen : speechGen;
     var effGender = resolveGender(genderOverride);
     if (!("speechSynthesis" in window) || !cleanText) {
@@ -726,7 +727,8 @@
       var utter = new SpeechSynthesisUtterance(cleanText);
       utter.lang = "zh-CN";
       var baseRate = getSpeechRate();
-      utter.rate = slow ? Math.max(0.55, baseRate * 0.7) : baseRate;
+      var effScale = typeof rateScale === "number" ? rateScale : 1.0;
+      utter.rate = slow ? Math.max(0.55, baseRate * 0.7) : Math.max(0.58, Math.min(1.45, baseRate * effScale));
       var voice = pickBestChineseVoice(effGender);
       if (voice) utter.voice = voice;
       var isMaleZh = voice && (/yunxi|yunyang|yunjian|yunze|kangkang/i.test(voice.name) || (/\bmale\b/i.test(voice.name) && !/female/i.test(voice.name)));
@@ -760,8 +762,16 @@
     return false;
   }
 
-  function speakChinese(text, slow, onEnd, genderOverride) {
-    slow = normalizeSlowArg(slow);
+  function normalizeRateScaleArg(slowOrOpts) {
+    if (slowOrOpts && typeof slowOrOpts === "object" && typeof slowOrOpts.rateScale === "number") {
+      return Math.max(0.65, Math.min(1.45, slowOrOpts.rateScale));
+    }
+    return 1.0;
+  }
+
+  function speakChinese(text, slowArg, onEnd, genderOverride) {
+    var slow = normalizeSlowArg(slowArg);
+    var rateScale = normalizeRateScaleArg(slowArg);
     if (typeof window.onLingoEnglishSpoken === "function") {
       window.onLingoEnglishSpoken(text);
     }
@@ -780,7 +790,7 @@
     if (!cleanText) return;
     var effGender = resolveGender(genderOverride);
     var baseRate = getSpeechRate();
-    var rate = slow ? Math.max(0.58, baseRate * 0.72) : baseRate;
+    var rate = slow ? Math.max(0.58, baseRate * 0.72) : Math.max(0.58, Math.min(1.45, baseRate * rateScale));
 
     // STRICT gender matching: NEVER play female zh: MP3 when Male is selected!
     // Also prefer consistent natural browser voice if it already matches the chosen gender (avoids tone switching!)
@@ -795,17 +805,18 @@
     if (packSrc && !preferConsistentSynth) {
       playAudioFile(packSrc, rate, onEnd || null, function () {
         if (myGen !== speechGen) return;
-        speakChineseWithSynth(cleanText, slow, false, onEnd, myGen, effGender);
+        speakChineseWithSynth(cleanText, slow, false, onEnd, myGen, effGender, rateScale);
       }, myGen);
       return;
     }
-    speakChineseWithSynth(cleanText, slow, true, onEnd, myGen, effGender);
+    speakChineseWithSynth(cleanText, slow, true, onEnd, myGen, effGender, rateScale);
   }
 
-  function speakEnglish(text, slow, onEnd, genderOverride) {
-    slow = normalizeSlowArg(slow);
+  function speakEnglish(text, slowArg, onEnd, genderOverride) {
+    var slow = normalizeSlowArg(slowArg);
+    var rateScale = normalizeRateScaleArg(slowArg);
     if (isChineseText(text)) {
-      speakChinese(text, slow, onEnd, genderOverride);
+      speakChinese(text, slowArg, onEnd, genderOverride);
       return;
     }
     if (typeof window.onLingoEnglishSpoken === "function") {
@@ -826,7 +837,7 @@
     var lowerKey = cleanText.toLowerCase();
     var effGender = resolveGender(genderOverride);
     var baseRate = getSpeechRate();
-    var rate = slow ? Math.max(0.55, baseRate * 0.68) : baseRate;
+    var rate = slow ? Math.max(0.55, baseRate * 0.68) : Math.max(0.55, Math.min(1.45, baseRate * rateScale));
 
     // STRICT gender matching: NEVER play female en: MP3 when Male is selected!
     // If browser has a natural voice matching the chosen gender, use it consistently across all words so tone never flips!
@@ -841,13 +852,13 @@
     if (packSrc && !preferConsistentSynth) {
       playAudioFile(packSrc, rate, onEnd || null, function () {
         if (myGen !== speechGen) return;
-        speakEnglishWithSynth(cleanText, slow, false, onEnd, myGen, effGender);
+        speakEnglishWithSynth(cleanText, slow, false, onEnd, myGen, effGender, rateScale);
       }, myGen);
       return;
     }
 
     // Instant Web Speech Synthesis (consistent gender & tone across every word!)
-    speakEnglishWithSynth(cleanText, slow, true, onEnd, myGen, effGender);
+    speakEnglishWithSynth(cleanText, slow, true, onEnd, myGen, effGender, rateScale);
   }
 
   function speakEnglishThenThai(enText, thText, slow) {
@@ -908,6 +919,9 @@
       var cur = list[idx];
       var text = typeof cur === "string" ? cur : String((cur && cur.text) || "");
       var slow = typeof cur === "object" && typeof cur.slow === "boolean" ? cur.slow : Boolean(o.slow);
+      var seqRateScale = (typeof cur === "object" && typeof cur.rateScale === "number")
+        ? cur.rateScale
+        : (typeof o.rateScale === "number" ? o.rateScale : 1.0);
       var pauseMs = typeof cur === "object" && typeof cur.pauseMs === "number" ? cur.pauseMs : pauseDefault;
       // Pass per-line speaker gender as a local override ONLY — NEVER mutate global voiceGender!
       var lineGender = (typeof cur === "object" && (cur.gender === "male" || cur.gender === "female"))
@@ -959,7 +973,7 @@
       }
 
       safetyTimer = setTimeout(onSafetyCheck, estMs);
-      speakEnglish(text, slow, advance, lineGender);
+      speakEnglish(text, { slow: slow, rateScale: seqRateScale }, advance, lineGender);
     }
 
     if (!isTtsAvailable() && typeof window.onLingoAudioUnavailable === "function") {

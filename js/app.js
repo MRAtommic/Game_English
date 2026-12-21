@@ -4744,6 +4744,9 @@
         }
         var revCloze2 = targetWords[3] && buildClozeExercise(targetWords[3], pool, unitId);
         if (revCloze2) exercises.push(revCloze2);
+        if (revSent && Array.isArray(revSent.words) && revSent.words.length >= 2) {
+          exercises.push({ type: "free-write", sentence: revSent });
+        }
       }
       var revSpeak = targetWords[7] || targetWords[6] || targetWords[0];
       if (revSpeak) {
@@ -5158,6 +5161,12 @@
       actionBtn.hidden = true;
     } else if (ex.type === "sentence") {
       renderSentenceExercise(stage, ex);
+      $("lessonFooter").hidden = false;
+      actionBtn.textContent = "ตรวจคำตอบ";
+      actionBtn.disabled = true;
+      actionBtn.hidden = false;
+    } else if (ex.type === "free-write") {
+      renderFreeWriteExercise(stage, ex);
       $("lessonFooter").hidden = false;
       actionBtn.textContent = "ตรวจคำตอบ";
       actionBtn.disabled = true;
@@ -6013,6 +6022,88 @@
     return "";
   }
 
+  function normalizeFreeWriteEn(str) {
+    var s = String(str || "").toLowerCase()
+      .replace(/[’‘`]/g, "'")
+      .replace(/[.,!?;:"()]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    var expansions = [
+      [/\bi'm\b/g, "i am"], [/\byou're\b/g, "you are"], [/\bwe're\b/g, "we are"], [/\bthey're\b/g, "they are"],
+      [/\bhe's\b/g, "he is"], [/\bshe's\b/g, "she is"], [/\bit's\b/g, "it is"], [/\bthat's\b/g, "that is"],
+      [/\bwhat's\b/g, "what is"], [/\bwhere's\b/g, "where is"], [/\bthere's\b/g, "there is"],
+      [/\bdon't\b/g, "do not"], [/\bdoesn't\b/g, "does not"], [/\bdidn't\b/g, "did not"],
+      [/\bcan't\b/g, "cannot"], [/\bcan not\b/g, "cannot"], [/\bwon't\b/g, "will not"],
+      [/\bisn't\b/g, "is not"], [/\baren't\b/g, "are not"], [/\bwasn't\b/g, "was not"], [/\bweren't\b/g, "were not"],
+      [/\bhaven't\b/g, "have not"], [/\bhasn't\b/g, "has not"], [/\bi'll\b/g, "i will"], [/\bi'd\b/g, "i would"], [/\blet's\b/g, "let us"]
+    ];
+    expansions.forEach(function (pair) { s = s.replace(pair[0], pair[1]); });
+    return s.replace(/\s+/g, " ").trim();
+  }
+
+  function editDistanceLevenshtein(a, b) {
+    var m = a.length, n = b.length;
+    if (Math.abs(m - n) > 4) return 99;
+    var dp = [];
+    for (var i = 0; i <= m; i++) dp[i] = [i];
+    for (var j = 0; j <= n; j++) dp[0][j] = j;
+    for (var r = 1; r <= m; r++) {
+      for (var c = 1; c <= n; c++) {
+        dp[r][c] = a[r - 1] === b[c - 1]
+          ? dp[r - 1][c - 1]
+          : 1 + Math.min(dp[r - 1][c], dp[r][c - 1], dp[r - 1][c - 1]);
+      }
+    }
+    return dp[m][n];
+  }
+
+  function renderFreeWriteExercise(stage, ex) {
+    var s = ex.sentence || {};
+    var targetWords = Array.isArray(s.words) ? s.words : [];
+    var targetText = targetWords.join(" ");
+    var hintInitials = targetWords.map(function (w) {
+      if (w.length <= 1) return w;
+      return w.charAt(0) + "_".repeat(Math.min(4, w.length - 1));
+    }).join(" ");
+    currentLesson.freeWriteText = "";
+
+    stage.innerHTML =
+      '<div class="exercise-prompt-label">คิดและพิมพ์เองจากศูนย์ (ไม่พึ่งตัวเลือก!)</div>' +
+      '<h2 class="exercise-title">ลองพิมพ์ประโยคนี้เป็นภาษาอังกฤษ:</h2>' +
+      '<div class="free-write-card">' +
+        '<p class="free-write-th">"' + escapeHtml(s.th || "") + '"</p>' +
+        '<div class="free-write-input-wrap">' +
+          '<input type="text" class="free-write-input" id="freeWriteInput" placeholder="พิมพ์ประโยคภาษาอังกฤษที่นี่ (เช่น I am...)" autocomplete="off" autocorrect="off" spellcheck="false" />' +
+          '<button type="button" class="btn btn-outline btn-xs" id="btnFreeWriteHint">ดูคำใบ้ตัวอักษรแรก</button>' +
+        "</div>" +
+        '<p class="free-write-hint-line" id="freeWriteHintLine" hidden>ตัวช่วยเริ่มต้น: <code>' + escapeHtml(hintInitials) + "</code></p>" +
+      "</div>";
+
+    var inp = $("freeWriteInput");
+    var hintBtn = $("btnFreeWriteHint");
+    var hintLine = $("freeWriteHintLine");
+    if (hintBtn && hintLine) {
+      hintBtn.addEventListener("click", function () {
+        hintLine.hidden = !hintLine.hidden;
+        hintBtn.textContent = hintLine.hidden ? "ดูคำใบ้ตัวอักษรแรก" : "ซ่อนคำใบ้";
+      });
+    }
+    if (inp) {
+      inp.addEventListener("input", function () {
+        currentLesson.freeWriteText = inp.value;
+        $("btnLessonAction").disabled = inp.value.trim().length === 0;
+      });
+      inp.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" && !currentLesson.checked && inp.value.trim().length > 0) {
+          ev.preventDefault();
+          handleLessonAction();
+        }
+      });
+      setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
+    }
+    currentLesson._freeWriteTarget = targetText;
+  }
+
   function renderSentenceExercise(stage, ex) {
     var s = ex.sentence;
     var pTokens = Array.isArray(s.pinyinTokens) ? s.pinyinTokens : [];
@@ -6334,6 +6425,24 @@
       if (!answerSpeechText && targetSentence) {
         answerSpeechText = targetSentence;
       }
+    } else if (ex.type === "free-write") {
+      var sFw = ex.sentence || {};
+      var targetFw = (sFw.words || []).join(" ");
+      var userRawFw = String(currentLesson.freeWriteText || "").trim();
+      var normTargetFw = normalizeFreeWriteEn(targetFw);
+      var normUserFw = normalizeFreeWriteEn(userRawFw);
+      var distFw = normUserFw ? editDistanceLevenshtein(normUserFw, normTargetFw) : 99;
+      isCorrect = Boolean(normUserFw && (normUserFw === normTargetFw || distFw <= 1));
+      var fwInputEl = $("freeWriteInput");
+      if (fwInputEl) {
+        fwInputEl.disabled = true;
+        fwInputEl.classList.add(isCorrect ? "is-correct" : "is-wrong");
+      }
+      correctLabel = isCorrect
+        ? (distFw === 1 ? targetFw + " (เกือบเป๊ะ! สะกดตรงจุดนิดเดียว: \"" + targetFw + "\")" : targetFw + " (" + (sFw.th || "") + ")")
+        : 'ที่ถูกต้องคือ: "' + targetFw + '" (' + (sFw.th || "") + ') • ที่คุณพิมพ์: "' + (userRawFw || "-") + '"';
+      if (sFw.explain && !isCorrect) correctLabel += " • " + sFw.explain;
+      if (!answerSpeechText && targetFw) answerSpeechText = targetFw;
     } else if (ex.type === "speak") {
       isCorrect = Boolean(currentLesson.speakPassed);
       correctLabel = ex.word.word + (ex.word.pinyin ? " (" + ex.word.pinyin + ")" : "") + " (อ่านว่า " + ex.word.phoneticTh + ")";
@@ -6430,7 +6539,7 @@
         consumeHeart();
       }
       var willRequeue = !ex._isRetry && currentLesson.exercises.length < 28 && state.hearts > 0 &&
-        (ex.type === "mc-en-to-th" || ex.type === "mc-th-to-en" || ex.type === "listen" || ex.type === "cloze" || ex.type === "sentence" || ex.type === "spell" || ex.type === "grammar-mc" || ex.type === "tinglish-fix");
+        (ex.type === "mc-en-to-th" || ex.type === "mc-th-to-en" || ex.type === "listen" || ex.type === "cloze" || ex.type === "sentence" || ex.type === "free-write" || ex.type === "spell" || ex.type === "grammar-mc" || ex.type === "tinglish-fix");
       if (willRequeue) {
         var retryClone = Object.assign({}, ex, { _isRetry: true });
         if (Array.isArray(ex.options)) {
@@ -9431,6 +9540,26 @@
   var GRAMMAR_STAGES = DATA.GRAMMAR_STAGES || [];
 
   function buildGrammarStageTarget(st) {
+    var baseExercises = (st.exercises || []).map(function (ex, idx) {
+      if (ex && ex.type === "grammar-mc") {
+        var cloned = Object.assign({ _grammarMistakeId: st.id + "::" + idx }, ex);
+        if (Array.isArray(ex.options) && typeof ex.answer === "number") {
+          var tagged = shuffle(ex.options.map(function (opt, oi) {
+            return { opt: opt, isAns: oi === ex.answer };
+          }));
+          cloned.options = tagged.map(function (t) { return t.opt; });
+          cloned.answer = tagged.findIndex(function (t) { return t.isAns; });
+        }
+        return cloned;
+      }
+      return ex;
+    });
+    if (!isChineseCourse() && st.order >= 1) {
+      var lastSentEx = baseExercises.find(function (e) { return e && e.type === "sentence" && e.sentence && Array.isArray(e.sentence.words); });
+      if (lastSentEx) {
+        baseExercises.push({ type: "free-write", sentence: lastSentEx.sentence });
+      }
+    }
     return {
       unit: { id: "grammar", title: "พื้นฐานแต่งประโยค" },
       meta: {
@@ -9438,22 +9567,7 @@
         num: String(st.order),
         label: st.title,
         isGrammarStage: true,
-        customExercises: [{ type: "grammar-teach", teach: st.teach, stageTitle: st.title }].concat(
-          (st.exercises || []).map(function (ex, idx) {
-            if (ex && ex.type === "grammar-mc") {
-              var cloned = Object.assign({ _grammarMistakeId: st.id + "::" + idx }, ex);
-              if (Array.isArray(ex.options) && typeof ex.answer === "number") {
-                var tagged = shuffle(ex.options.map(function (opt, oi) {
-                  return { opt: opt, isAns: oi === ex.answer };
-                }));
-                cloned.options = tagged.map(function (t) { return t.opt; });
-                cloned.answer = tagged.findIndex(function (t) { return t.isAns; });
-              }
-              return cloned;
-            }
-            return ex;
-          })
-        )
+        customExercises: [{ type: "grammar-teach", teach: st.teach, stageTitle: st.title }].concat(baseExercises)
       }
     };
   }

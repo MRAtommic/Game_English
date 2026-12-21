@@ -22946,3 +22946,128 @@ button,
     font-size: 0.88rem;
   }
 }
+
+/* Free-Write Sentence Recall, Native Comparison & Roleplay Free Typing */
+.free-write-card {
+  background: var(--bg-soft);
+  border: 2px solid var(--border-light);
+  border-radius: 16px;
+  padding: 18px 16px;
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.free-write-th {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.free-write-input-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.free-write-input {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-family: var(--font-en);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.free-write-input:focus {
+  outline: none;
+  border-color: var(--green);
+}
+
+.free-write-input.is-correct {
+  border-color: var(--green);
+  background: var(--bg-green-soft);
+}
+
+.free-write-input.is-wrong {
+  border-color: #EF5350;
+  background: var(--bg-red-soft);
+}
+
+.free-write-hint-line {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.rp-bubble-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ns-upgrade-audio-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.rp-text-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.rp-text-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rp-text-input:focus {
+  outline: none;
+  border-color: var(--green);
+}
+
+.rp-clarify-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.rp-clarify-chip {
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-surface);
+  color: var(--indigo-text);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rp-clarify-chip:hover {
+  border-color: var(--green);
+  background: var(--bg-green-soft);
+}
