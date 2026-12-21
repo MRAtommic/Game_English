@@ -45,7 +45,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=160" />
+  <link rel="stylesheet" href="styles.css?v=165" />
 </head>
 
 <body>
@@ -1372,38 +1372,50 @@
     <div class="drawer-header">
       <div class="drawer-title-group">
         <div class="drawer-avatar" id="drawerAvatar"></div>
-        <div>
-          <h2>บักแหล่ ผู้ช่วยฝึกคำศัพท์</h2>
-          <p class="muted" id="drawerSubtitle">พร้อมช่วยแปลและบอกคำอ่านภาษาไทย</p>
+        <div class="drawer-title-meta">
+          <div class="drawer-title-row">
+            <h2>บักแหล่</h2>
+            <span class="ai-mode-badge" id="aiModeBadge">พร้อมสอน</span>
+          </div>
+          <p class="muted" id="drawerSubtitle">ครู AI อธิบายกระชับ 4 ภาค</p>
         </div>
       </div>
-      <button class="icon-btn" id="btnCloseChat" type="button" aria-label="ปิดหน้าต่างผู้ช่วย">
-        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-          stroke-linecap="round" aria-hidden="true">
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
-      </button>
+      <div class="drawer-header-actions">
+        <button class="icon-btn drawer-clear-btn" id="btnClearChat" type="button" title="ล้างแชท"
+          aria-label="ล้างประวัติแชท">
+          <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+            <path d="M10 11v6" />
+            <path d="M14 11v6" />
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnCloseChat" type="button" aria-label="ปิดหน้าต่างผู้ช่วย">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
     </div>
 
     <div class="drawer-lang-bar">
-      <span>ภาษาที่บักแหล่พูด:</span>
       <div class="segmented-control" role="group" aria-label="สลับภาษาผู้ช่วย">
-        <button class="seg-btn is-active" data-set-lang="th" type="button">ไทยกลาง</button>
+        <button class="seg-btn is-active" data-set-lang="th" type="button">ไทย</button>
         <button class="seg-btn" data-set-lang="isan" type="button">อีสาน</button>
         <button class="seg-btn" data-set-lang="north" type="button">เหนือ</button>
         <button class="seg-btn" data-set-lang="south" type="button">ใต้</button>
       </div>
     </div>
 
-    <div class="ai-status-bar">
-      <span class="ai-mode-badge" id="aiModeBadge">ครู AI พร้อมสอนแล้ว</span>
-      <button class="btn btn-ghost btn-xs" id="btnClearChat" type="button">ล้างแชท</button>
-    </div>
+    <div class="chat-messages" id="chatMessages"></div>
 
-    <div class="roleplay-bar" id="roleplayBar">
+    <div class="roleplay-bar" id="roleplayBar" hidden>
       <div class="roleplay-bar-head">
-        <span>ซ้อมคุยสวมบทบาท (3 เทิร์น):</span>
+        <span>จำลองสถานการณ์คุยกับ AI (3 เทิร์น)</span>
         <button class="btn btn-outline btn-xs" id="btnExitRoleplay" type="button" hidden>จบการซ้อม</button>
       </div>
       <div class="roleplay-pills" id="roleplayScenarioBtns">
@@ -1412,23 +1424,38 @@
         <button class="prompt-chip" data-roleplay="airport" type="button">ถามทางสนามบิน</button>
         <button class="prompt-chip" data-roleplay="interview" type="button">สัมภาษณ์งาน</button>
       </div>
-      <div class="roleplay-hints" id="roleplayHintsRow" hidden></div>
     </div>
+
+    <div class="roleplay-hints-strip" id="roleplayHintsRow" hidden></div>
 
     <div class="quick-prompts" id="quickPrompts">
       <button class="prompt-chip" data-prompt="ตรวจประโยคนี้ให้หน่อย: I very like Thai food yesterday"
-        type="button">ช่วยตรวจประโยคอังกฤษ</button>
-      <button class="prompt-chip" data-prompt="make กับ do ต่างกันยังไง?" type="button">make กับ do ต่างยังไง?</button>
-      <button class="prompt-chip" data-prompt="ขอประโยคสั่งกาแฟแบบสุภาพ" type="button">สั่งกาแฟแบบสุภาพ</button>
-      <button class="prompt-chip" data-prompt="สุ่มคำศัพท์" type="button">สุ่มคำศัพท์ 1 คำ</button>
+        type="button">ช่วยตรวจประโยค</button>
+      <button class="prompt-chip" data-prompt="make กับ do ต่างกันยังไง?" type="button">make กับ do ต่างยังไง</button>
+      <button class="prompt-chip" data-prompt="ขอประโยคสั่งกาแฟแบบสุภาพ" type="button">สั่งกาแฟสุภาพ</button>
+      <button class="prompt-chip" data-prompt="สุ่มคำศัพท์" type="button">สุ่มศัพท์ 1 คำ</button>
     </div>
 
-    <div class="chat-messages" id="chatMessages"></div>
-
     <form class="chat-input-form" id="chatForm">
-      <input type="text" id="chatInput" placeholder="ถามอิสระ หรือพิมพ์ประโยคอังกฤษให้บักแหล่ตรวจได้เลย..."
+      <button class="chat-rp-input-btn" id="btnToggleRoleplayMenu" type="button"
+        title="จำลองสถานการณ์คุยภาษาอังกฤษ" aria-label="เปิดโหมดจำลองสถานการณ์พูดคุยกับ AI"
+        aria-expanded="false" aria-controls="roleplayBar">
+        <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          <path d="M8 9h8" />
+          <path d="M8 13h5" />
+        </svg>
+      </button>
+      <input type="text" id="chatInput" placeholder="ถามหรือส่งประโยคให้ช่วยตรวจได้เลย..."
         autocomplete="off" />
-      <button class="btn btn-primary" type="submit">ส่ง</button>
+      <button class="btn btn-primary chat-send-btn" type="submit" aria-label="ส่งข้อความ">
+        <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="22" y1="2" x2="11" y2="13" />
+          <polygon points="22 2 15 22 11 13 2 9 22 2" />
+        </svg>
+      </button>
     </form>
   </aside>
 
@@ -1817,7 +1844,7 @@
   <script defer src="js/hanzi-lab.js?v=124"></script>
   <script defer src="js/my-scripts.js?v=149"></script>
   <script defer src="js/roadmap.js?v=148"></script>
-  <script defer src="js/app.js?v=163"></script>
+  <script defer src="js/app.js?v=165"></script>
 </body>
 
 </html>

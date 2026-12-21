@@ -7075,16 +7075,14 @@
     var isLive = Boolean(AI_TUTOR && AI_TUTOR.isLiveAiReady());
     if (badge) {
       badge.classList.toggle("is-live", isLive);
-      badge.textContent = isLive
-        ? "ครู AI พร้อมสอนแล้ว ✓ (ถาม-ตรวจประโยคได้อิสระ)"
-        : "โหมดโค้ชอัจฉริยะ (พร้อมใช้งานทันที)";
+      badge.textContent = isLive ? "AI ออนไลน์" : "โหมดออฟไลน์";
     }
     if (sub) {
       sub.textContent = isLive
-        ? "ครู AI พร้อมช่วยอธิบายและตรวจประโยค 4 ภาค"
+        ? "ถาม-ตรวจประโยคได้อิสระ 4 ภาค"
         : (isChineseCourse()
-          ? "ถามคำศัพท์ พินอิน หรือส่งประโยคจีนมาให้ตรวจได้"
-          : "ถามคำศัพท์ วิธีใช้ หรือส่งประโยคอังกฤษมาให้ตรวจได้");
+          ? "ถามคำศัพท์ พินอิน หรือตรวจประโยคจีน"
+          : "ถามคำศัพท์ หรือส่งประโยคอังกฤษให้ตรวจ");
     }
   }
 
@@ -7299,8 +7297,10 @@
         actions.className = "chat-msg-actions";
         var btnEn = document.createElement("button");
         btnEn.type = "button";
-        btnEn.className = "btn btn-secondary btn-xs";
-        btnEn.textContent = hasChineseChars(opts.englishHighlight) ? "🔊 ฟังประโยคจีน" : "🔊 ฟังประโยคอังกฤษ";
+        btnEn.className = "chat-audio-btn";
+        btnEn.innerHTML =
+          '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>' +
+          '<span>' + (hasChineseChars(opts.englishHighlight) ? "ฟังประโยคจีน" : "ฟังประโยค") + '</span>';
         btnEn.addEventListener("click", function () {
           AUDIO.speakEnglish(opts.englishHighlight, false);
         });
@@ -7319,10 +7319,22 @@
   function renderRoleplayHints(hints) {
     var row = $("roleplayHintsRow");
     var exitBtn = $("btnExitRoleplay");
-    if (exitBtn) exitBtn.hidden = !(activeRoleplay && activeRoleplay.active);
+    var rpBar = $("roleplayBar");
+    var rpToggle = $("btnToggleRoleplayMenu");
+    var chatInput = $("chatInput");
+    var quickPrompts = $("quickPrompts");
+    var isActiveRp = Boolean(activeRoleplay && activeRoleplay.active);
+    if (exitBtn) exitBtn.hidden = !isActiveRp;
+    if (rpToggle) rpToggle.classList.toggle("is-active", isActiveRp || Boolean(rpBar && !rpBar.hidden));
+    if (quickPrompts) quickPrompts.hidden = isActiveRp;
+    if (chatInput) {
+      chatInput.placeholder = isActiveRp
+        ? (isChineseCourse() ? "พิมพ์โต้ตอบเป็นภาษาจีนหรือพินอิน..." : "พิมพ์โต้ตอบเป็นภาษาอังกฤษ...")
+        : "ถามหรือส่งประโยคให้ช่วยตรวจได้เลย...";
+    }
     if (!row) return;
     row.innerHTML = "";
-    if (!activeRoleplay || !activeRoleplay.active || !Array.isArray(hints) || !hints.length) {
+    if (!isActiveRp || !Array.isArray(hints) || !hints.length) {
       row.hidden = true;
       return;
     }
@@ -7331,7 +7343,7 @@
       var b = document.createElement("button");
       b.type = "button";
       b.className = "roleplay-hint-btn";
-      b.textContent = "💡 " + hText;
+      b.textContent = hText;
       b.addEventListener("click", function () {
         if ($("chatInput")) {
           $("chatInput").value = hText;
@@ -7346,6 +7358,11 @@
     if (!AI_TUTOR || typeof AI_TUTOR.startRoleplay !== "function") return;
     var res = AI_TUTOR.startRoleplay(scenarioId, state.assistantLang, buildLearnerAiProfile());
     activeRoleplay = res.roleplayState;
+    if ($("roleplayBar")) $("roleplayBar").hidden = true;
+    if ($("btnToggleRoleplayMenu")) {
+      $("btnToggleRoleplayMenu").setAttribute("aria-expanded", "false");
+      $("btnToggleRoleplayMenu").classList.add("is-active");
+    }
     renderRoleplayHints(res.hints);
     appendChatMessage("bot", res.reply, { englishHighlight: res.englishHighlight });
     if (res.englishHighlight) AUDIO.speakEnglish(res.englishHighlight, false);
@@ -7353,6 +7370,11 @@
 
   function exitInteractiveRoleplay() {
     activeRoleplay = null;
+    if ($("roleplayBar")) $("roleplayBar").hidden = true;
+    if ($("btnToggleRoleplayMenu")) {
+      $("btnToggleRoleplayMenu").setAttribute("aria-expanded", "false");
+      $("btnToggleRoleplayMenu").classList.remove("is-active");
+    }
     renderRoleplayHints([]);
     appendChatMessage("bot", "ออกจากโหมดซ้อมบทบาทแล้วครับ อยากถามคำศัพท์หรือซ้อมบทบาทใหม่กดเลือกได้เลย!");
   }
@@ -9483,6 +9505,17 @@
         }
         var pText = chip.getAttribute("data-prompt");
         if (pText) sendChatQuery(pText);
+      });
+    }
+
+    if ($("btnToggleRoleplayMenu")) {
+      $("btnToggleRoleplayMenu").addEventListener("click", function () {
+        var bar = $("roleplayBar");
+        if (!bar) return;
+        var nextHidden = !bar.hidden;
+        bar.hidden = nextHidden;
+        $("btnToggleRoleplayMenu").setAttribute("aria-expanded", nextHidden ? "false" : "true");
+        $("btnToggleRoleplayMenu").classList.toggle("is-active", !nextHidden || Boolean(activeRoleplay && activeRoleplay.active));
       });
     }
 
