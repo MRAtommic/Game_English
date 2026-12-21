@@ -4727,6 +4727,24 @@
       var clozeRev = (targetWords[6] && buildClozeExercise(targetWords[6], pool, unitId)) ||
         (targetWords[2] && buildClozeExercise(targetWords[2], pool, unitId));
       if (clozeRev) exercises.push(clozeRev);
+      if (!isChineseCourse()) {
+        if (targetWords[6]) {
+          exercises.push({
+            type: "mc-en-to-th",
+            word: targetWords[6],
+            options: shuffle([targetWords[6]].concat(pickUniqueDistractors(pool, targetWords[6], 3, unitId)))
+          });
+        }
+        if (targetWords[7]) {
+          exercises.push({
+            type: "listen",
+            word: targetWords[7],
+            options: shuffle([targetWords[7]].concat(pickUniqueDistractors(pool, targetWords[7], 3, unitId)))
+          });
+        }
+        var revCloze2 = targetWords[3] && buildClozeExercise(targetWords[3], pool, unitId);
+        if (revCloze2) exercises.push(revCloze2);
+      }
       var revSpeak = targetWords[7] || targetWords[6] || targetWords[0];
       if (revSpeak) {
         exercises.push({ type: "speak", word: revSpeak });
@@ -4735,7 +4753,7 @@
     }
 
     // Standard new-word stages (L1 / L2, 4 words): teach 2 + test 2, teach 2 + test 2, then combine all 4
-    // Chunk 1: Teach w0 & w1, then test w0 & w1 gently (both visual before pure listening)
+    // Chunk 1: Teach w0 & w1, then test w0 & w1 across reading, recall & listening
     if (targetWords[0]) exercises.push({ type: "intro", word: targetWords[0] });
     if (targetWords[1]) exercises.push({ type: "intro", word: targetWords[1] });
     if (targetWords[0]) {
@@ -4752,8 +4770,24 @@
         options: shuffle([targetWords[1]].concat(pickUniqueDistractors(pool, targetWords[1], 3, unitId)))
       });
     }
+    if (!isChineseCourse()) {
+      if (targetWords[1]) {
+        exercises.push({
+          type: "mc-en-to-th",
+          word: targetWords[1],
+          options: shuffle([targetWords[1]].concat(pickUniqueDistractors(pool, targetWords[1], 3, unitId)))
+        });
+      }
+      if (targetWords[0]) {
+        exercises.push({
+          type: "mc-th-to-en",
+          word: targetWords[0],
+          options: shuffle([targetWords[0]].concat(pickUniqueDistractors(pool, targetWords[0], 3, unitId)))
+        });
+      }
+    }
 
-    // Chunk 2: Teach w2 & w3, then test w2 & listen w0 (already seen & tested once!)
+    // Chunk 2: Teach w2 & w3, then test w2 & w3 + listen recall
     if (targetWords[2]) exercises.push({ type: "intro", word: targetWords[2] });
     if (targetWords[3]) exercises.push({ type: "intro", word: targetWords[3] });
     if (targetWords[2]) {
@@ -4763,11 +4797,18 @@
         options: shuffle([targetWords[2]].concat(pickUniqueDistractors(pool, targetWords[2], 3, unitId)))
       });
     }
-    if (targetWords[0] && meta.num !== "2") {
+    if (targetWords[0] && (meta.num !== "2" || !isChineseCourse())) {
       exercises.push({
         type: "listen",
         word: targetWords[0],
         options: shuffle([targetWords[0]].concat(pickUniqueDistractors(pool, targetWords[0], 3, unitId)))
+      });
+    }
+    if (!isChineseCourse() && targetWords[2]) {
+      exercises.push({
+        type: "listen",
+        word: targetWords[2],
+        options: shuffle([targetWords[2]].concat(pickUniqueDistractors(pool, targetWords[2], 3, unitId)))
       });
     }
 
@@ -4790,6 +4831,13 @@
       var clozeL2 = (targetWords[2] && buildClozeExercise(targetWords[2], pool, unitId)) ||
         (targetWords[1] && buildClozeExercise(targetWords[1], pool, unitId));
       if (clozeL2) exercises.push(clozeL2);
+      if (!isChineseCourse() && fourthWord) {
+        exercises.push({
+          type: "mc-en-to-th",
+          word: fourthWord,
+          options: shuffle([fourthWord].concat(pickUniqueDistractors(pool, fourthWord, 3, unitId)))
+        });
+      }
       var speakWord = fourthWord || targetWords[targetWords.length - 1] || targetWords[0];
       if (speakWord) exercises.push({ type: "speak", word: speakWord });
     } else if (meta.num !== "1" && spellCandidate) {
@@ -4807,6 +4855,20 @@
         word: fourthWord,
         options: shuffle([fourthWord].concat(pickUniqueDistractors(pool, fourthWord, 3, unitId)))
       });
+    }
+
+    if (!isChineseCourse() && meta.num !== "2") {
+      var clozeL1 = (targetWords[1] && buildClozeExercise(targetWords[1], pool, unitId)) ||
+        (targetWords[0] && buildClozeExercise(targetWords[0], pool, unitId));
+      if (clozeL1) exercises.push(clozeL1);
+      if (spellCandidate) exercises.push({ type: "spell", word: spellCandidate });
+      if (fourthWord) {
+        exercises.push({
+          type: "listen",
+          word: fourthWord,
+          options: shuffle([fourthWord].concat(pickUniqueDistractors(pool, fourthWord, 3, unitId)))
+        });
+      }
     }
 
     // Combine all 4 taught words: Picture-Word Match ONLY if all words have exact illustrations; else clean word-meaning match
@@ -6367,7 +6429,7 @@
       if (!isPracticeEx && !ex._isRetry && ex.type !== "speak") {
         consumeHeart();
       }
-      var willRequeue = !ex._isRetry && currentLesson.exercises.length < 22 && state.hearts > 0 &&
+      var willRequeue = !ex._isRetry && currentLesson.exercises.length < 28 && state.hearts > 0 &&
         (ex.type === "mc-en-to-th" || ex.type === "mc-th-to-en" || ex.type === "listen" || ex.type === "cloze" || ex.type === "sentence" || ex.type === "spell" || ex.type === "grammar-mc" || ex.type === "tinglish-fix");
       if (willRequeue) {
         var retryClone = Object.assign({}, ex, { _isRetry: true });
