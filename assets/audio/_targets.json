@@ -240,6 +240,936 @@
     "text": "เปลี่ยนมาแหลงใต้แล้วนะ มีคำไหนสงสัยถามบักแหล่มาได้เลยต๊ะ"
   },
   {
+    "key": "th-female:เยี่ยมเลย จุดพลุฉลองกัน",
+    "lang": "th-female",
+    "text": "เยี่ยมเลย จุดพลุฉลองกัน"
+  },
+  {
+    "key": "th-male:เยี่ยมเลย จุดพลุฉลองกัน",
+    "lang": "th-male",
+    "text": "เยี่ยมเลย จุดพลุฉลองกัน"
+  },
+  {
+    "key": "th-female:เก่งมาก เอาพลุไปเลย",
+    "lang": "th-female",
+    "text": "เก่งมาก เอาพลุไปเลย"
+  },
+  {
+    "key": "th-male:เก่งมาก เอาพลุไปเลย",
+    "lang": "th-male",
+    "text": "เก่งมาก เอาพลุไปเลย"
+  },
+  {
+    "key": "th-female:คักหลาย จุดบั้งไฟฉลองโลด",
+    "lang": "th-female",
+    "text": "คักหลาย จุดบั้งไฟฉลองโลด"
+  },
+  {
+    "key": "th-male:คักหลาย จุดบั้งไฟฉลองโลด",
+    "lang": "th-male",
+    "text": "คักหลาย จุดบั้งไฟฉลองโลด"
+  },
+  {
+    "key": "th-female:เก่งอีหลี จุดพลุให้เลย",
+    "lang": "th-female",
+    "text": "เก่งอีหลี จุดพลุให้เลย"
+  },
+  {
+    "key": "th-male:เก่งอีหลี จุดพลุให้เลย",
+    "lang": "th-male",
+    "text": "เก่งอีหลี จุดพลุให้เลย"
+  },
+  {
+    "key": "th-female:เก่งแต๊ๆ จุดพลุฉลองเน้อ",
+    "lang": "th-female",
+    "text": "เก่งแต๊ๆ จุดพลุฉลองเน้อ"
+  },
+  {
+    "key": "th-male:เก่งแต๊ๆ จุดพลุฉลองเน้อ",
+    "lang": "th-male",
+    "text": "เก่งแต๊ๆ จุดพลุฉลองเน้อ"
+  },
+  {
+    "key": "th-female:เยี่ยมขนาด จุดพลุให้เลย",
+    "lang": "th-female",
+    "text": "เยี่ยมขนาด จุดพลุให้เลย"
+  },
+  {
+    "key": "th-male:เยี่ยมขนาด จุดพลุให้เลย",
+    "lang": "th-male",
+    "text": "เยี่ยมขนาด จุดพลุให้เลย"
+  },
+  {
+    "key": "th-female:หรอยแรง จุดพลุฉลองเลย",
+    "lang": "th-female",
+    "text": "หรอยแรง จุดพลุฉลองเลย"
+  },
+  {
+    "key": "th-male:หรอยแรง จุดพลุฉลองเลย",
+    "lang": "th-male",
+    "text": "หรอยแรง จุดพลุฉลองเลย"
+  },
+  {
+    "key": "th-female:เก่งจังหู เอาพลุไปเลย",
+    "lang": "th-female",
+    "text": "เก่งจังหู เอาพลุไปเลย"
+  },
+  {
+    "key": "th-male:เก่งจังหู เอาพลุไปเลย",
+    "lang": "th-male",
+    "text": "เก่งจังหู เอาพลุไปเลย"
+  },
+  {
+    "key": "th-female:เย้ ตอบถูกเป๊ะเลย",
+    "lang": "th-female",
+    "text": "เย้ ตอบถูกเป๊ะเลย"
+  },
+  {
+    "key": "th-male:เย้ ตอบถูกเป๊ะเลย",
+    "lang": "th-male",
+    "text": "เย้ ตอบถูกเป๊ะเลย"
+  },
+  {
+    "key": "th-female:เข้าเป้าเต็มๆ เก่งมากครับ",
+    "lang": "th-female",
+    "text": "เข้าเป้าเต็มๆ เก่งมากครับ"
+  },
+  {
+    "key": "th-male:เข้าเป้าเต็มๆ เก่งมากครับ",
+    "lang": "th-male",
+    "text": "เข้าเป้าเต็มๆ เก่งมากครับ"
+  },
+  {
+    "key": "th-female:เย้ แม่นอีหลี ลุยต่อโลด",
+    "lang": "th-female",
+    "text": "เย้ แม่นอีหลี ลุยต่อโลด"
+  },
+  {
+    "key": "th-male:เย้ แม่นอีหลี ลุยต่อโลด",
+    "lang": "th-male",
+    "text": "เย้ แม่นอีหลี ลุยต่อโลด"
+  },
+  {
+    "key": "th-female:เก่งคัก ตอบถืกเป๊ะเลย",
+    "lang": "th-female",
+    "text": "เก่งคัก ตอบถืกเป๊ะเลย"
+  },
+  {
+    "key": "th-male:เก่งคัก ตอบถืกเป๊ะเลย",
+    "lang": "th-male",
+    "text": "เก่งคัก ตอบถืกเป๊ะเลย"
+  },
+  {
+    "key": "th-female:เย้ เป๊ะแต๊ๆ เก่งขนาด",
+    "lang": "th-female",
+    "text": "เย้ เป๊ะแต๊ๆ เก่งขนาด"
+  },
+  {
+    "key": "th-male:เย้ เป๊ะแต๊ๆ เก่งขนาด",
+    "lang": "th-male",
+    "text": "เย้ เป๊ะแต๊ๆ เก่งขนาด"
+  },
+  {
+    "key": "th-female:ถูกต้องเลย ลุยต่อเน้อ",
+    "lang": "th-female",
+    "text": "ถูกต้องเลย ลุยต่อเน้อ"
+  },
+  {
+    "key": "th-male:ถูกต้องเลย ลุยต่อเน้อ",
+    "lang": "th-male",
+    "text": "ถูกต้องเลย ลุยต่อเน้อ"
+  },
+  {
+    "key": "th-female:เย้ แม่นแรงเลยเหอ",
+    "lang": "th-female",
+    "text": "เย้ แม่นแรงเลยเหอ"
+  },
+  {
+    "key": "th-male:เย้ แม่นแรงเลยเหอ",
+    "lang": "th-male",
+    "text": "เย้ แม่นแรงเลยเหอ"
+  },
+  {
+    "key": "th-female:เก่งจัง ลุยต่อกันเลย",
+    "lang": "th-female",
+    "text": "เก่งจัง ลุยต่อกันเลย"
+  },
+  {
+    "key": "th-male:เก่งจัง ลุยต่อกันเลย",
+    "lang": "th-male",
+    "text": "เก่งจัง ลุยต่อกันเลย"
+  },
+  {
+    "key": "th-female:เยี่ยมมาก เอาไปเลยสิบเต็ม",
+    "lang": "th-female",
+    "text": "เยี่ยมมาก เอาไปเลยสิบเต็ม"
+  },
+  {
+    "key": "th-male:เยี่ยมมาก เอาไปเลยสิบเต็ม",
+    "lang": "th-male",
+    "text": "เยี่ยมมาก เอาไปเลยสิบเต็ม"
+  },
+  {
+    "key": "th-female:เป๊ะมากครับ สุดยอด",
+    "lang": "th-female",
+    "text": "เป๊ะมากครับ สุดยอด"
+  },
+  {
+    "key": "th-male:เป๊ะมากครับ สุดยอด",
+    "lang": "th-male",
+    "text": "เป๊ะมากครับ สุดยอด"
+  },
+  {
+    "key": "th-female:สุดจัด เอาไปเลยสิบเต็ม",
+    "lang": "th-female",
+    "text": "สุดจัด เอาไปเลยสิบเต็ม"
+  },
+  {
+    "key": "th-male:สุดจัด เอาไปเลยสิบเต็ม",
+    "lang": "th-male",
+    "text": "สุดจัด เอาไปเลยสิบเต็ม"
+  },
+  {
+    "key": "th-female:เยี่ยมคัก แม่นอีหลี",
+    "lang": "th-female",
+    "text": "เยี่ยมคัก แม่นอีหลี"
+  },
+  {
+    "key": "th-male:เยี่ยมคัก แม่นอีหลี",
+    "lang": "th-male",
+    "text": "เยี่ยมคัก แม่นอีหลี"
+  },
+  {
+    "key": "th-female:เยี่ยมแต๊ๆ สิบเต็มสิบเน้อ",
+    "lang": "th-female",
+    "text": "เยี่ยมแต๊ๆ สิบเต็มสิบเน้อ"
+  },
+  {
+    "key": "th-male:เยี่ยมแต๊ๆ สิบเต็มสิบเน้อ",
+    "lang": "th-male",
+    "text": "เยี่ยมแต๊ๆ สิบเต็มสิบเน้อ"
+  },
+  {
+    "key": "th-female:เก่งขนาด เป๊ะเลยเจ้า",
+    "lang": "th-female",
+    "text": "เก่งขนาด เป๊ะเลยเจ้า"
+  },
+  {
+    "key": "th-male:เก่งขนาด เป๊ะเลยเจ้า",
+    "lang": "th-male",
+    "text": "เก่งขนาด เป๊ะเลยเจ้า"
+  },
+  {
+    "key": "th-female:เยี่ยมจังหู สิบเต็มไปเลย",
+    "lang": "th-female",
+    "text": "เยี่ยมจังหู สิบเต็มไปเลย"
+  },
+  {
+    "key": "th-male:เยี่ยมจังหู สิบเต็มไปเลย",
+    "lang": "th-male",
+    "text": "เยี่ยมจังหู สิบเต็มไปเลย"
+  },
+  {
+    "key": "th-female:หรอยแรง สุดยอดเลย",
+    "lang": "th-female",
+    "text": "หรอยแรง สุดยอดเลย"
+  },
+  {
+    "key": "th-male:หรอยแรง สุดยอดเลย",
+    "lang": "th-male",
+    "text": "หรอยแรง สุดยอดเลย"
+  },
+  {
+    "key": "th-female:ระดับโปร รับถ้วยไปเลย",
+    "lang": "th-female",
+    "text": "ระดับโปร รับถ้วยไปเลย"
+  },
+  {
+    "key": "th-male:ระดับโปร รับถ้วยไปเลย",
+    "lang": "th-male",
+    "text": "ระดับโปร รับถ้วยไปเลย"
+  },
+  {
+    "key": "th-female:แม่นมาก แชมป์ตัวจริง",
+    "lang": "th-female",
+    "text": "แม่นมาก แชมป์ตัวจริง"
+  },
+  {
+    "key": "th-male:แม่นมาก แชมป์ตัวจริง",
+    "lang": "th-male",
+    "text": "แม่นมาก แชมป์ตัวจริง"
+  },
+  {
+    "key": "th-female:แชมป์อีหลี รับถ้วยไปโลด",
+    "lang": "th-female",
+    "text": "แชมป์อีหลี รับถ้วยไปโลด"
+  },
+  {
+    "key": "th-male:แชมป์อีหลี รับถ้วยไปโลด",
+    "lang": "th-male",
+    "text": "แชมป์อีหลี รับถ้วยไปโลด"
+  },
+  {
+    "key": "th-female:เก่งคัก ชูถ้วยให้เลย",
+    "lang": "th-female",
+    "text": "เก่งคัก ชูถ้วยให้เลย"
+  },
+  {
+    "key": "th-male:เก่งคัก ชูถ้วยให้เลย",
+    "lang": "th-male",
+    "text": "เก่งคัก ชูถ้วยให้เลย"
+  },
+  {
+    "key": "th-female:แชมป์แต๊ๆ รับถ้วยเลยเน้อ",
+    "lang": "th-female",
+    "text": "แชมป์แต๊ๆ รับถ้วยเลยเน้อ"
+  },
+  {
+    "key": "th-male:แชมป์แต๊ๆ รับถ้วยเลยเน้อ",
+    "lang": "th-male",
+    "text": "แชมป์แต๊ๆ รับถ้วยเลยเน้อ"
+  },
+  {
+    "key": "th-female:เก่งขนาด ชูถ้วยให้เลย",
+    "lang": "th-female",
+    "text": "เก่งขนาด ชูถ้วยให้เลย"
+  },
+  {
+    "key": "th-male:เก่งขนาด ชูถ้วยให้เลย",
+    "lang": "th-male",
+    "text": "เก่งขนาด ชูถ้วยให้เลย"
+  },
+  {
+    "key": "th-female:แชมป์ตัวจริง รับถ้วยเลยเหอ",
+    "lang": "th-female",
+    "text": "แชมป์ตัวจริง รับถ้วยเลยเหอ"
+  },
+  {
+    "key": "th-male:แชมป์ตัวจริง รับถ้วยเลยเหอ",
+    "lang": "th-male",
+    "text": "แชมป์ตัวจริง รับถ้วยเลยเหอ"
+  },
+  {
+    "key": "th-female:เก่งแรง ชูถ้วยให้เลย",
+    "lang": "th-female",
+    "text": "เก่งแรง ชูถ้วยให้เลย"
+  },
+  {
+    "key": "th-male:เก่งแรง ชูถ้วยให้เลย",
+    "lang": "th-male",
+    "text": "เก่งแรง ชูถ้วยให้เลย"
+  },
+  {
+    "key": "th-female:ปัง ถูกต้องเต็มร้อยเลย",
+    "lang": "th-female",
+    "text": "ปัง ถูกต้องเต็มร้อยเลย"
+  },
+  {
+    "key": "th-male:ปัง ถูกต้องเต็มร้อยเลย",
+    "lang": "th-male",
+    "text": "ปัง ถูกต้องเต็มร้อยเลย"
+  },
+  {
+    "key": "th-female:เยี่ยมมาก ฉลองกันหน่อย",
+    "lang": "th-female",
+    "text": "เยี่ยมมาก ฉลองกันหน่อย"
+  },
+  {
+    "key": "th-male:เยี่ยมมาก ฉลองกันหน่อย",
+    "lang": "th-male",
+    "text": "เยี่ยมมาก ฉลองกันหน่อย"
+  },
+  {
+    "key": "th-female:ปัง แม่นคัก ฉลองโลด",
+    "lang": "th-female",
+    "text": "ปัง แม่นคัก ฉลองโลด"
+  },
+  {
+    "key": "th-male:ปัง แม่นคัก ฉลองโลด",
+    "lang": "th-male",
+    "text": "ปัง แม่นคัก ฉลองโลด"
+  },
+  {
+    "key": "th-female:ถืกต้องเป๊ะ ม่วนซื่นเลย",
+    "lang": "th-female",
+    "text": "ถืกต้องเป๊ะ ม่วนซื่นเลย"
+  },
+  {
+    "key": "th-male:ถืกต้องเป๊ะ ม่วนซื่นเลย",
+    "lang": "th-male",
+    "text": "ถืกต้องเป๊ะ ม่วนซื่นเลย"
+  },
+  {
+    "key": "th-female:ปัง ถูกต้องเป๊ะเลยเน้อ",
+    "lang": "th-female",
+    "text": "ปัง ถูกต้องเป๊ะเลยเน้อ"
+  },
+  {
+    "key": "th-male:ปัง ถูกต้องเป๊ะเลยเน้อ",
+    "lang": "th-male",
+    "text": "ปัง ถูกต้องเป๊ะเลยเน้อ"
+  },
+  {
+    "key": "th-female:เก่งแต๊ ฉลองกั๋นหน่อย",
+    "lang": "th-female",
+    "text": "เก่งแต๊ ฉลองกั๋นหน่อย"
+  },
+  {
+    "key": "th-male:เก่งแต๊ ฉลองกั๋นหน่อย",
+    "lang": "th-male",
+    "text": "เก่งแต๊ ฉลองกั๋นหน่อย"
+  },
+  {
+    "key": "th-female:ปัง แม่นจัง ฉลองเลยเหอ",
+    "lang": "th-female",
+    "text": "ปัง แม่นจัง ฉลองเลยเหอ"
+  },
+  {
+    "key": "th-male:ปัง แม่นจัง ฉลองเลยเหอ",
+    "lang": "th-male",
+    "text": "ปัง แม่นจัง ฉลองเลยเหอ"
+  },
+  {
+    "key": "th-female:ถูกต้องเป๊ะ หรอยแรง",
+    "lang": "th-female",
+    "text": "ถูกต้องเป๊ะ หรอยแรง"
+  },
+  {
+    "key": "th-male:ถูกต้องเป๊ะ หรอยแรง",
+    "lang": "th-male",
+    "text": "ถูกต้องเป๊ะ หรอยแรง"
+  },
+  {
+    "key": "th-female:ผ่านด่านแล้ว เก่งมากครับ",
+    "lang": "th-female",
+    "text": "ผ่านด่านแล้ว เก่งมากครับ"
+  },
+  {
+    "key": "th-male:ผ่านด่านแล้ว เก่งมากครับ",
+    "lang": "th-male",
+    "text": "ผ่านด่านแล้ว เก่งมากครับ"
+  },
+  {
+    "key": "th-female:จบด่านแบบสวยๆ เลย",
+    "lang": "th-female",
+    "text": "จบด่านแบบสวยๆ เลย"
+  },
+  {
+    "key": "th-male:จบด่านแบบสวยๆ เลย",
+    "lang": "th-male",
+    "text": "จบด่านแบบสวยๆ เลย"
+  },
+  {
+    "key": "th-female:ผ่านด่านแล้ว คักอีหลีเด้อ",
+    "lang": "th-female",
+    "text": "ผ่านด่านแล้ว คักอีหลีเด้อ"
+  },
+  {
+    "key": "th-male:ผ่านด่านแล้ว คักอีหลีเด้อ",
+    "lang": "th-male",
+    "text": "ผ่านด่านแล้ว คักอีหลีเด้อ"
+  },
+  {
+    "key": "th-female:เก่งหลาย จบด่านแล้ว",
+    "lang": "th-female",
+    "text": "เก่งหลาย จบด่านแล้ว"
+  },
+  {
+    "key": "th-male:เก่งหลาย จบด่านแล้ว",
+    "lang": "th-male",
+    "text": "เก่งหลาย จบด่านแล้ว"
+  },
+  {
+    "key": "th-female:ผ่านด่านแล้ว เก่งแต๊ๆ เน้อ",
+    "lang": "th-female",
+    "text": "ผ่านด่านแล้ว เก่งแต๊ๆ เน้อ"
+  },
+  {
+    "key": "th-male:ผ่านด่านแล้ว เก่งแต๊ๆ เน้อ",
+    "lang": "th-male",
+    "text": "ผ่านด่านแล้ว เก่งแต๊ๆ เน้อ"
+  },
+  {
+    "key": "th-female:จบด่านสวยๆ เลยเจ้า",
+    "lang": "th-female",
+    "text": "จบด่านสวยๆ เลยเจ้า"
+  },
+  {
+    "key": "th-male:จบด่านสวยๆ เลยเจ้า",
+    "lang": "th-male",
+    "text": "จบด่านสวยๆ เลยเจ้า"
+  },
+  {
+    "key": "th-female:ผ่านด่านแล้ว หรอยแรงเหอ",
+    "lang": "th-female",
+    "text": "ผ่านด่านแล้ว หรอยแรงเหอ"
+  },
+  {
+    "key": "th-male:ผ่านด่านแล้ว หรอยแรงเหอ",
+    "lang": "th-male",
+    "text": "ผ่านด่านแล้ว หรอยแรงเหอ"
+  },
+  {
+    "key": "th-female:เก่งจัง จบด่านแล้ว",
+    "lang": "th-female",
+    "text": "เก่งจัง จบด่านแล้ว"
+  },
+  {
+    "key": "th-male:เก่งจัง จบด่านแล้ว",
+    "lang": "th-male",
+    "text": "เก่งจัง จบด่านแล้ว"
+  },
+  {
+    "key": "th-female:ใส่แล้วเข้ากันดีเลย ลุคนี้ผ่านไหม",
+    "lang": "th-female",
+    "text": "ใส่แล้วเข้ากันดีเลย ลุคนี้ผ่านไหม"
+  },
+  {
+    "key": "th-male:ใส่แล้วเข้ากันดีเลย ลุคนี้ผ่านไหม",
+    "lang": "th-male",
+    "text": "ใส่แล้วเข้ากันดีเลย ลุคนี้ผ่านไหม"
+  },
+  {
+    "key": "th-female:ชุดนี้เท่ดีนะ ชอบเลยครับ",
+    "lang": "th-female",
+    "text": "ชุดนี้เท่ดีนะ ชอบเลยครับ"
+  },
+  {
+    "key": "th-male:ชุดนี้เท่ดีนะ ชอบเลยครับ",
+    "lang": "th-male",
+    "text": "ชุดนี้เท่ดีนะ ชอบเลยครับ"
+  },
+  {
+    "key": "th-female:ใส่แล้วเข้าท่าคัก ลุคนี้ผ่านบ่",
+    "lang": "th-female",
+    "text": "ใส่แล้วเข้าท่าคัก ลุคนี้ผ่านบ่"
+  },
+  {
+    "key": "th-male:ใส่แล้วเข้าท่าคัก ลุคนี้ผ่านบ่",
+    "lang": "th-male",
+    "text": "ใส่แล้วเข้าท่าคัก ลุคนี้ผ่านบ่"
+  },
+  {
+    "key": "th-female:ชุดนี้เท่หลาย ชอบเลยเด้อ",
+    "lang": "th-female",
+    "text": "ชุดนี้เท่หลาย ชอบเลยเด้อ"
+  },
+  {
+    "key": "th-male:ชุดนี้เท่หลาย ชอบเลยเด้อ",
+    "lang": "th-male",
+    "text": "ชุดนี้เท่หลาย ชอบเลยเด้อ"
+  },
+  {
+    "key": "th-female:ใส่แล้วเข้ากั๋นดีแต๊ ลุคนี้ผ่านก่อ",
+    "lang": "th-female",
+    "text": "ใส่แล้วเข้ากั๋นดีแต๊ ลุคนี้ผ่านก่อ"
+  },
+  {
+    "key": "th-male:ใส่แล้วเข้ากั๋นดีแต๊ ลุคนี้ผ่านก่อ",
+    "lang": "th-male",
+    "text": "ใส่แล้วเข้ากั๋นดีแต๊ ลุคนี้ผ่านก่อ"
+  },
+  {
+    "key": "th-female:ชุดนี้เท่ขนาด ชอบเลยเน้อ",
+    "lang": "th-female",
+    "text": "ชุดนี้เท่ขนาด ชอบเลยเน้อ"
+  },
+  {
+    "key": "th-male:ชุดนี้เท่ขนาด ชอบเลยเน้อ",
+    "lang": "th-male",
+    "text": "ชุดนี้เท่ขนาด ชอบเลยเน้อ"
+  },
+  {
+    "key": "th-female:ใส่แล้วเข้ากันดีจัง ลุคนี้ผ่านหม้าย",
+    "lang": "th-female",
+    "text": "ใส่แล้วเข้ากันดีจัง ลุคนี้ผ่านหม้าย"
+  },
+  {
+    "key": "th-male:ใส่แล้วเข้ากันดีจัง ลุคนี้ผ่านหม้าย",
+    "lang": "th-male",
+    "text": "ใส่แล้วเข้ากันดีจัง ลุคนี้ผ่านหม้าย"
+  },
+  {
+    "key": "th-female:ชุดนี้เท่แรง ชอบเลยนะ",
+    "lang": "th-female",
+    "text": "ชุดนี้เท่แรง ชอบเลยนะ"
+  },
+  {
+    "key": "th-male:ชุดนี้เท่แรง ชอบเลยนะ",
+    "lang": "th-male",
+    "text": "ชุดนี้เท่แรง ชอบเลยนะ"
+  },
+  {
+    "key": "th-female:ฮือ ขอเดินตากฝนทำใจแป๊บ",
+    "lang": "th-female",
+    "text": "ฮือ ขอเดินตากฝนทำใจแป๊บ"
+  },
+  {
+    "key": "th-male:ฮือ ขอเดินตากฝนทำใจแป๊บ",
+    "lang": "th-male",
+    "text": "ฮือ ขอเดินตากฝนทำใจแป๊บ"
+  },
+  {
+    "key": "th-female:เสียดายจัง เดี๋ยวมาสู้ใหม่นะ",
+    "lang": "th-female",
+    "text": "เสียดายจัง เดี๋ยวมาสู้ใหม่นะ"
+  },
+  {
+    "key": "th-male:เสียดายจัง เดี๋ยวมาสู้ใหม่นะ",
+    "lang": "th-male",
+    "text": "เสียดายจัง เดี๋ยวมาสู้ใหม่นะ"
+  },
+  {
+    "key": "th-female:ฮือ ข่อยย่างตากฝนทำใจก่อนเด้อ",
+    "lang": "th-female",
+    "text": "ฮือ ข่อยย่างตากฝนทำใจก่อนเด้อ"
+  },
+  {
+    "key": "th-male:ฮือ ข่อยย่างตากฝนทำใจก่อนเด้อ",
+    "lang": "th-male",
+    "text": "ฮือ ข่อยย่างตากฝนทำใจก่อนเด้อ"
+  },
+  {
+    "key": "th-female:บ่เป็นหยัง เดี๋ยวมาเอาคืน",
+    "lang": "th-female",
+    "text": "บ่เป็นหยัง เดี๋ยวมาเอาคืน"
+  },
+  {
+    "key": "th-male:บ่เป็นหยัง เดี๋ยวมาเอาคืน",
+    "lang": "th-male",
+    "text": "บ่เป็นหยัง เดี๋ยวมาเอาคืน"
+  },
+  {
+    "key": "th-female:ฮือ ขอเดินพักใจ๋แป๊บเน้อ",
+    "lang": "th-female",
+    "text": "ฮือ ขอเดินพักใจ๋แป๊บเน้อ"
+  },
+  {
+    "key": "th-male:ฮือ ขอเดินพักใจ๋แป๊บเน้อ",
+    "lang": "th-male",
+    "text": "ฮือ ขอเดินพักใจ๋แป๊บเน้อ"
+  },
+  {
+    "key": "th-female:พลาดไปหน้อย เดี๋ยวสู้ใหม่เน้อ",
+    "lang": "th-female",
+    "text": "พลาดไปหน้อย เดี๋ยวสู้ใหม่เน้อ"
+  },
+  {
+    "key": "th-male:พลาดไปหน้อย เดี๋ยวสู้ใหม่เน้อ",
+    "lang": "th-male",
+    "text": "พลาดไปหน้อย เดี๋ยวสู้ใหม่เน้อ"
+  },
+  {
+    "key": "th-female:ฮือ ขอเดินทำใจแป๊บเหอ",
+    "lang": "th-female",
+    "text": "ฮือ ขอเดินทำใจแป๊บเหอ"
+  },
+  {
+    "key": "th-male:ฮือ ขอเดินทำใจแป๊บเหอ",
+    "lang": "th-male",
+    "text": "ฮือ ขอเดินทำใจแป๊บเหอ"
+  },
+  {
+    "key": "th-female:ไม่พรือ เดี๋ยวกลับมาลุยใหม่",
+    "lang": "th-female",
+    "text": "ไม่พรือ เดี๋ยวกลับมาลุยใหม่"
+  },
+  {
+    "key": "th-male:ไม่พรือ เดี๋ยวกลับมาลุยใหม่",
+    "lang": "th-male",
+    "text": "ไม่พรือ เดี๋ยวกลับมาลุยใหม่"
+  },
+  {
+    "key": "th-female:อุ๊ย มือลั่นไปนิดเดียวเอง",
+    "lang": "th-female",
+    "text": "อุ๊ย มือลั่นไปนิดเดียวเอง"
+  },
+  {
+    "key": "th-male:อุ๊ย มือลั่นไปนิดเดียวเอง",
+    "lang": "th-male",
+    "text": "อุ๊ย มือลั่นไปนิดเดียวเอง"
+  },
+  {
+    "key": "th-female:ลื่นไปหน่อย ลองดูใหม่นะ",
+    "lang": "th-female",
+    "text": "ลื่นไปหน่อย ลองดูใหม่นะ"
+  },
+  {
+    "key": "th-male:ลื่นไปหน่อย ลองดูใหม่นะ",
+    "lang": "th-male",
+    "text": "ลื่นไปหน่อย ลองดูใหม่นะ"
+  },
+  {
+    "key": "th-female:อุ๊ย ลื่นเปลือกกล้วยเฉยเลย",
+    "lang": "th-female",
+    "text": "อุ๊ย ลื่นเปลือกกล้วยเฉยเลย"
+  },
+  {
+    "key": "th-male:อุ๊ย ลื่นเปลือกกล้วยเฉยเลย",
+    "lang": "th-male",
+    "text": "อุ๊ย ลื่นเปลือกกล้วยเฉยเลย"
+  },
+  {
+    "key": "th-female:มือลั่นไปหน่อย ลองใหม่เด้อ",
+    "lang": "th-female",
+    "text": "มือลั่นไปหน่อย ลองใหม่เด้อ"
+  },
+  {
+    "key": "th-male:มือลั่นไปหน่อย ลองใหม่เด้อ",
+    "lang": "th-male",
+    "text": "มือลั่นไปหน่อย ลองใหม่เด้อ"
+  },
+  {
+    "key": "th-female:อุ๊ย มือลั่นไปหน้อยเดียว",
+    "lang": "th-female",
+    "text": "อุ๊ย มือลั่นไปหน้อยเดียว"
+  },
+  {
+    "key": "th-male:อุ๊ย มือลั่นไปหน้อยเดียว",
+    "lang": "th-male",
+    "text": "อุ๊ย มือลั่นไปหน้อยเดียว"
+  },
+  {
+    "key": "th-female:ลื่นไปหน้อย ลองดูใหม่เน้อ",
+    "lang": "th-female",
+    "text": "ลื่นไปหน้อย ลองดูใหม่เน้อ"
+  },
+  {
+    "key": "th-male:ลื่นไปหน้อย ลองดูใหม่เน้อ",
+    "lang": "th-male",
+    "text": "ลื่นไปหน้อย ลองดูใหม่เน้อ"
+  },
+  {
+    "key": "th-female:มือลั่นไปนิด ลองใหม่นะ",
+    "lang": "th-female",
+    "text": "มือลั่นไปนิด ลองใหม่นะ"
+  },
+  {
+    "key": "th-male:มือลั่นไปนิด ลองใหม่นะ",
+    "lang": "th-male",
+    "text": "มือลั่นไปนิด ลองใหม่นะ"
+  },
+  {
+    "key": "th-female:โอ๊ย กุมขมับเลย พลาดนิดเดียว",
+    "lang": "th-female",
+    "text": "โอ๊ย กุมขมับเลย พลาดนิดเดียว"
+  },
+  {
+    "key": "th-male:โอ๊ย กุมขมับเลย พลาดนิดเดียว",
+    "lang": "th-male",
+    "text": "โอ๊ย กุมขมับเลย พลาดนิดเดียว"
+  },
+  {
+    "key": "th-female:มือลั่นอีกแล้ว ดูเฉลยกันนะ",
+    "lang": "th-female",
+    "text": "มือลั่นอีกแล้ว ดูเฉลยกันนะ"
+  },
+  {
+    "key": "th-male:มือลั่นอีกแล้ว ดูเฉลยกันนะ",
+    "lang": "th-male",
+    "text": "มือลั่นอีกแล้ว ดูเฉลยกันนะ"
+  },
+  {
+    "key": "th-female:มือลั่นอีกแล้ว เบิ่งเฉลยโลด",
+    "lang": "th-female",
+    "text": "มือลั่นอีกแล้ว เบิ่งเฉลยโลด"
+  },
+  {
+    "key": "th-male:มือลั่นอีกแล้ว เบิ่งเฉลยโลด",
+    "lang": "th-male",
+    "text": "มือลั่นอีกแล้ว เบิ่งเฉลยโลด"
+  },
+  {
+    "key": "th-female:โอ๊ย กุมขมับเลย เกือบถูกแล้ว",
+    "lang": "th-female",
+    "text": "โอ๊ย กุมขมับเลย เกือบถูกแล้ว"
+  },
+  {
+    "key": "th-male:โอ๊ย กุมขมับเลย เกือบถูกแล้ว",
+    "lang": "th-male",
+    "text": "โอ๊ย กุมขมับเลย เกือบถูกแล้ว"
+  },
+  {
+    "key": "th-female:พลาดไปหน้อย ผ่อเฉลยก่อนเน้อ",
+    "lang": "th-female",
+    "text": "พลาดไปหน้อย ผ่อเฉลยก่อนเน้อ"
+  },
+  {
+    "key": "th-male:พลาดไปหน้อย ผ่อเฉลยก่อนเน้อ",
+    "lang": "th-male",
+    "text": "พลาดไปหน้อย ผ่อเฉลยก่อนเน้อ"
+  },
+  {
+    "key": "th-female:โอ๊ย กุมขมับเลย พลาดไปนิด",
+    "lang": "th-female",
+    "text": "โอ๊ย กุมขมับเลย พลาดไปนิด"
+  },
+  {
+    "key": "th-male:โอ๊ย กุมขมับเลย พลาดไปนิด",
+    "lang": "th-male",
+    "text": "โอ๊ย กุมขมับเลย พลาดไปนิด"
+  },
+  {
+    "key": "th-female:มือลั่นอีกแล้ว แลเฉลยก่อนนะ",
+    "lang": "th-female",
+    "text": "มือลั่นอีกแล้ว แลเฉลยก่อนนะ"
+  },
+  {
+    "key": "th-male:มือลั่นอีกแล้ว แลเฉลยก่อนนะ",
+    "lang": "th-male",
+    "text": "มือลั่นอีกแล้ว แลเฉลยก่อนนะ"
+  },
+  {
+    "key": "th-female:แบร่ เกือบถูกแล้วนะ แต่ยังจ้า",
+    "lang": "th-female",
+    "text": "แบร่ เกือบถูกแล้วนะ แต่ยังจ้า"
+  },
+  {
+    "key": "th-male:แบร่ เกือบถูกแล้วนะ แต่ยังจ้า",
+    "lang": "th-male",
+    "text": "แบร่ เกือบถูกแล้วนะ แต่ยังจ้า"
+  },
+  {
+    "key": "th-female:อ้าว มือลั่นอีกแล้วเหรอ",
+    "lang": "th-female",
+    "text": "อ้าว มือลั่นอีกแล้วเหรอ"
+  },
+  {
+    "key": "th-male:อ้าว มือลั่นอีกแล้วเหรอ",
+    "lang": "th-male",
+    "text": "อ้าว มือลั่นอีกแล้วเหรอ"
+  },
+  {
+    "key": "th-female:แบร่ เกือบถืกแล้ว แต่ยังบ่แม่น",
+    "lang": "th-female",
+    "text": "แบร่ เกือบถืกแล้ว แต่ยังบ่แม่น"
+  },
+  {
+    "key": "th-male:แบร่ เกือบถืกแล้ว แต่ยังบ่แม่น",
+    "lang": "th-male",
+    "text": "แบร่ เกือบถืกแล้ว แต่ยังบ่แม่น"
+  },
+  {
+    "key": "th-female:เอ๊า นิ้วลื่นอีกแล้วบ้อ",
+    "lang": "th-female",
+    "text": "เอ๊า นิ้วลื่นอีกแล้วบ้อ"
+  },
+  {
+    "key": "th-male:เอ๊า นิ้วลื่นอีกแล้วบ้อ",
+    "lang": "th-male",
+    "text": "เอ๊า นิ้วลื่นอีกแล้วบ้อ"
+  },
+  {
+    "key": "th-female:แบร่ เกือบถูกแล้ว แต่ยังก่อนจ้า",
+    "lang": "th-female",
+    "text": "แบร่ เกือบถูกแล้ว แต่ยังก่อนจ้า"
+  },
+  {
+    "key": "th-male:แบร่ เกือบถูกแล้ว แต่ยังก่อนจ้า",
+    "lang": "th-male",
+    "text": "แบร่ เกือบถูกแล้ว แต่ยังก่อนจ้า"
+  },
+  {
+    "key": "th-female:เอ๊า มือลั่นแหมแล้วก๋า",
+    "lang": "th-female",
+    "text": "เอ๊า มือลั่นแหมแล้วก๋า"
+  },
+  {
+    "key": "th-male:เอ๊า มือลั่นแหมแล้วก๋า",
+    "lang": "th-male",
+    "text": "เอ๊า มือลั่นแหมแล้วก๋า"
+  },
+  {
+    "key": "th-female:แบร่ เกือบถูกแล้ว แต่ยังเหอ",
+    "lang": "th-female",
+    "text": "แบร่ เกือบถูกแล้ว แต่ยังเหอ"
+  },
+  {
+    "key": "th-male:แบร่ เกือบถูกแล้ว แต่ยังเหอ",
+    "lang": "th-male",
+    "text": "แบร่ เกือบถูกแล้ว แต่ยังเหอ"
+  },
+  {
+    "key": "th-female:อ้าว มือลั่นอีกแล้วหม้าย",
+    "lang": "th-female",
+    "text": "อ้าว มือลั่นอีกแล้วหม้าย"
+  },
+  {
+    "key": "th-male:อ้าว มือลั่นอีกแล้วหม้าย",
+    "lang": "th-male",
+    "text": "อ้าว มือลั่นอีกแล้วหม้าย"
+  },
+  {
+    "key": "th-female:วิญญาณจะหลุด ขอพักแป๊บนะ",
+    "lang": "th-female",
+    "text": "วิญญาณจะหลุด ขอพักแป๊บนะ"
+  },
+  {
+    "key": "th-male:วิญญาณจะหลุด ขอพักแป๊บนะ",
+    "lang": "th-male",
+    "text": "วิญญาณจะหลุด ขอพักแป๊บนะ"
+  },
+  {
+    "key": "th-female:หมดแรงเลย ขอฮึดอีกรอบนะ",
+    "lang": "th-female",
+    "text": "หมดแรงเลย ขอฮึดอีกรอบนะ"
+  },
+  {
+    "key": "th-male:หมดแรงเลย ขอฮึดอีกรอบนะ",
+    "lang": "th-male",
+    "text": "หมดแรงเลย ขอฮึดอีกรอบนะ"
+  },
+  {
+    "key": "th-female:วิญญาณสิหลุดแล้วเด้อ",
+    "lang": "th-female",
+    "text": "วิญญาณสิหลุดแล้วเด้อ"
+  },
+  {
+    "key": "th-male:วิญญาณสิหลุดแล้วเด้อ",
+    "lang": "th-male",
+    "text": "วิญญาณสิหลุดแล้วเด้อ"
+  },
+  {
+    "key": "th-female:หมดแฮงเลย ขอตั้งหลักก่อน",
+    "lang": "th-female",
+    "text": "หมดแฮงเลย ขอตั้งหลักก่อน"
+  },
+  {
+    "key": "th-male:หมดแฮงเลย ขอตั้งหลักก่อน",
+    "lang": "th-male",
+    "text": "หมดแฮงเลย ขอตั้งหลักก่อน"
+  },
+  {
+    "key": "th-female:วิญญาณจะหลุดแล้ว ขอพักแป๊บ",
+    "lang": "th-female",
+    "text": "วิญญาณจะหลุดแล้ว ขอพักแป๊บ"
+  },
+  {
+    "key": "th-male:วิญญาณจะหลุดแล้ว ขอพักแป๊บ",
+    "lang": "th-male",
+    "text": "วิญญาณจะหลุดแล้ว ขอพักแป๊บ"
+  },
+  {
+    "key": "th-female:หมดแฮงแต๊ๆ ขอพักก่อนเน้อ",
+    "lang": "th-female",
+    "text": "หมดแฮงแต๊ๆ ขอพักก่อนเน้อ"
+  },
+  {
+    "key": "th-male:หมดแฮงแต๊ๆ ขอพักก่อนเน้อ",
+    "lang": "th-male",
+    "text": "หมดแฮงแต๊ๆ ขอพักก่อนเน้อ"
+  },
+  {
+    "key": "th-female:หมดแรงจัง ขอตั้งสติก่อนนะ",
+    "lang": "th-female",
+    "text": "หมดแรงจัง ขอตั้งสติก่อนนะ"
+  },
+  {
+    "key": "th-male:หมดแรงจัง ขอตั้งสติก่อนนะ",
+    "lang": "th-male",
+    "text": "หมดแรงจัง ขอตั้งสติก่อนนะ"
+  },
+  {
     "key": "en:i love you.",
     "lang": "en",
     "text": "i love you."
@@ -2763,6 +3693,1221 @@
     "key": "en-male:thai hospitality is famous.",
     "lang": "en-male",
     "text": "thai hospitality is famous."
+  },
+  {
+    "key": "en-male:i love you.",
+    "lang": "en-male",
+    "text": "i love you."
+  },
+  {
+    "key": "en-male:i have a friend.",
+    "lang": "en-male",
+    "text": "i have a friend."
+  },
+  {
+    "key": "en-male:she is my sister.",
+    "lang": "en-male",
+    "text": "she is my sister."
+  },
+  {
+    "key": "en-male:they live in bangkok.",
+    "lang": "en-male",
+    "text": "they live in bangkok."
+  },
+  {
+    "key": "en-male:he called me yesterday.",
+    "lang": "en-male",
+    "text": "he called me yesterday."
+  },
+  {
+    "key": "en-male:did you see him?",
+    "lang": "en-male",
+    "text": "did you see him?"
+  },
+  {
+    "key": "en-male:i am hungry.",
+    "lang": "en-male",
+    "text": "i am hungry."
+  },
+  {
+    "key": "en-male:i was busy yesterday.",
+    "lang": "en-male",
+    "text": "i was busy yesterday."
+  },
+  {
+    "key": "en-male:she was at home last night.",
+    "lang": "en-male",
+    "text": "she was at home last night."
+  },
+  {
+    "key": "en-male:you are very kind.",
+    "lang": "en-male",
+    "text": "you are very kind."
+  },
+  {
+    "key": "en-male:we were late for the bus.",
+    "lang": "en-male",
+    "text": "we were late for the bus."
+  },
+  {
+    "key": "en-male:i don't know.",
+    "lang": "en-male",
+    "text": "i don't know."
+  },
+  {
+    "key": "en-male:i am not tired.",
+    "lang": "en-male",
+    "text": "i am not tired."
+  },
+  {
+    "key": "en-male:he doesn't like spicy food.",
+    "lang": "en-male",
+    "text": "he doesn't like spicy food."
+  },
+  {
+    "key": "en-male:did she buy a ticket?",
+    "lang": "en-male",
+    "text": "did she buy a ticket?"
+  },
+  {
+    "key": "en-male:i didn't go yesterday.",
+    "lang": "en-male",
+    "text": "i didn't go yesterday."
+  },
+  {
+    "key": "en-male:i like tea and coffee.",
+    "lang": "en-male",
+    "text": "i like tea and coffee."
+  },
+  {
+    "key": "en-male:hot or iced coffee?",
+    "lang": "en-male",
+    "text": "hot or iced coffee?"
+  },
+  {
+    "key": "en-male:it is cheap, but good.",
+    "lang": "en-male",
+    "text": "it is cheap, but good."
+  },
+  {
+    "key": "en-male:i stay home because it rains.",
+    "lang": "en-male",
+    "text": "i stay home because it rains."
+  },
+  {
+    "key": "en-male:i have a pen and an egg.",
+    "lang": "en-male",
+    "text": "i have a pen and an egg."
+  },
+  {
+    "key": "en-male:call me if you are free.",
+    "lang": "en-male",
+    "text": "call me if you are free."
+  },
+  {
+    "key": "en-male:it rained, so i took a taxi.",
+    "lang": "en-male",
+    "text": "it rained, so i took a taxi."
+  },
+  {
+    "key": "en-male:close the door, please.",
+    "lang": "en-male",
+    "text": "close the door, please."
+  },
+  {
+    "key": "en-male:may i have an iced coffee?",
+    "lang": "en-male",
+    "text": "may i have an iced coffee?"
+  },
+  {
+    "key": "en-male:the key is in the bag.",
+    "lang": "en-male",
+    "text": "the key is in the bag."
+  },
+  {
+    "key": "en-male:how much is this?",
+    "lang": "en-male",
+    "text": "how much is this?"
+  },
+  {
+    "key": "en-male:meet me at the station.",
+    "lang": "en-male",
+    "text": "meet me at the station."
+  },
+  {
+    "key": "en-male:the menu is on the table.",
+    "lang": "en-male",
+    "text": "the menu is on the table."
+  },
+  {
+    "key": "en-male:how to get to asok?",
+    "lang": "en-male",
+    "text": "how to get to asok?"
+  },
+  {
+    "key": "en-male:where is the restroom?",
+    "lang": "en-male",
+    "text": "where is the restroom?"
+  },
+  {
+    "key": "en-male:them",
+    "lang": "en-male",
+    "text": "them"
+  },
+  {
+    "key": "en-male:help",
+    "lang": "en-male",
+    "text": "help"
+  },
+  {
+    "key": "en-male:call",
+    "lang": "en-male",
+    "text": "call"
+  },
+  {
+    "key": "en-male:are",
+    "lang": "en-male",
+    "text": "are"
+  },
+  {
+    "key": "en-male:am",
+    "lang": "en-male",
+    "text": "am"
+  },
+  {
+    "key": "en-male:love",
+    "lang": "en-male",
+    "text": "love"
+  },
+  {
+    "key": "en-male:is",
+    "lang": "en-male",
+    "text": "is"
+  },
+  {
+    "key": "en-male:hungry",
+    "lang": "en-male",
+    "text": "hungry"
+  },
+  {
+    "key": "en-male:tired",
+    "lang": "en-male",
+    "text": "tired"
+  },
+  {
+    "key": "en-male:today",
+    "lang": "en-male",
+    "text": "today"
+  },
+  {
+    "key": "en-male:kind",
+    "lang": "en-male",
+    "text": "kind"
+  },
+  {
+    "key": "en-male:happy",
+    "lang": "en-male",
+    "text": "happy"
+  },
+  {
+    "key": "en-male:were",
+    "lang": "en-male",
+    "text": "were"
+  },
+  {
+    "key": "en-male:was",
+    "lang": "en-male",
+    "text": "was"
+  },
+  {
+    "key": "en-male:yesterday",
+    "lang": "en-male",
+    "text": "yesterday"
+  },
+  {
+    "key": "en-male:last night",
+    "lang": "en-male",
+    "text": "last night"
+  },
+  {
+    "key": "en-male:at home",
+    "lang": "en-male",
+    "text": "at home"
+  },
+  {
+    "key": "en-male:not",
+    "lang": "en-male",
+    "text": "not"
+  },
+  {
+    "key": "en-male:busy",
+    "lang": "en-male",
+    "text": "busy"
+  },
+  {
+    "key": "en-male:don't",
+    "lang": "en-male",
+    "text": "don't"
+  },
+  {
+    "key": "en-male:late",
+    "lang": "en-male",
+    "text": "late"
+  },
+  {
+    "key": "en-male:doesn't",
+    "lang": "en-male",
+    "text": "doesn't"
+  },
+  {
+    "key": "en-male:know",
+    "lang": "en-male",
+    "text": "know"
+  },
+  {
+    "key": "en-male:want",
+    "lang": "en-male",
+    "text": "want"
+  },
+  {
+    "key": "en-male:like",
+    "lang": "en-male",
+    "text": "like"
+  },
+  {
+    "key": "en-male:did",
+    "lang": "en-male",
+    "text": "did"
+  },
+  {
+    "key": "en-male:spicy",
+    "lang": "en-male",
+    "text": "spicy"
+  },
+  {
+    "key": "en-male:didn't",
+    "lang": "en-male",
+    "text": "didn't"
+  },
+  {
+    "key": "en-male:buy",
+    "lang": "en-male",
+    "text": "buy"
+  },
+  {
+    "key": "en-male:see",
+    "lang": "en-male",
+    "text": "see"
+  },
+  {
+    "key": "en-male:go",
+    "lang": "en-male",
+    "text": "go"
+  },
+  {
+    "key": "en-male:and",
+    "lang": "en-male",
+    "text": "and"
+  },
+  {
+    "key": "en-male:this morning",
+    "lang": "en-male",
+    "text": "this morning"
+  },
+  {
+    "key": "en-male:cheap",
+    "lang": "en-male",
+    "text": "cheap"
+  },
+  {
+    "key": "en-male:or",
+    "lang": "en-male",
+    "text": "or"
+  },
+  {
+    "key": "en-male:but",
+    "lang": "en-male",
+    "text": "but"
+  },
+  {
+    "key": "en-male:hot",
+    "lang": "en-male",
+    "text": "hot"
+  },
+  {
+    "key": "en-male:good",
+    "lang": "en-male",
+    "text": "good"
+  },
+  {
+    "key": "en-male:iced",
+    "lang": "en-male",
+    "text": "iced"
+  },
+  {
+    "key": "en-male:because",
+    "lang": "en-male",
+    "text": "because"
+  },
+  {
+    "key": "en-male:so",
+    "lang": "en-male",
+    "text": "so"
+  },
+  {
+    "key": "en-male:if",
+    "lang": "en-male",
+    "text": "if"
+  },
+  {
+    "key": "en-male:free",
+    "lang": "en-male",
+    "text": "free"
+  },
+  {
+    "key": "en-male:stay",
+    "lang": "en-male",
+    "text": "stay"
+  },
+  {
+    "key": "en-male:rain",
+    "lang": "en-male",
+    "text": "rain"
+  },
+  {
+    "key": "en-male:a",
+    "lang": "en-male",
+    "text": "a"
+  },
+  {
+    "key": "en-male:an",
+    "lang": "en-male",
+    "text": "an"
+  },
+  {
+    "key": "en-male:arrive",
+    "lang": "en-male",
+    "text": "arrive"
+  },
+  {
+    "key": "en-male:egg",
+    "lang": "en-male",
+    "text": "egg"
+  },
+  {
+    "key": "en-male:apple",
+    "lang": "en-male",
+    "text": "apple"
+  },
+  {
+    "key": "en-male:the",
+    "lang": "en-male",
+    "text": "the"
+  },
+  {
+    "key": "en-male:pen",
+    "lang": "en-male",
+    "text": "pen"
+  },
+  {
+    "key": "en-male:door",
+    "lang": "en-male",
+    "text": "door"
+  },
+  {
+    "key": "en-male:in",
+    "lang": "en-male",
+    "text": "in"
+  },
+  {
+    "key": "en-male:on",
+    "lang": "en-male",
+    "text": "on"
+  },
+  {
+    "key": "en-male:to",
+    "lang": "en-male",
+    "text": "to"
+  },
+  {
+    "key": "en-male:at",
+    "lang": "en-male",
+    "text": "at"
+  },
+  {
+    "key": "en-male:with",
+    "lang": "en-male",
+    "text": "with"
+  },
+  {
+    "key": "en-male:table",
+    "lang": "en-male",
+    "text": "table"
+  },
+  {
+    "key": "en-male:market",
+    "lang": "en-male",
+    "text": "market"
+  },
+  {
+    "key": "en-male:where",
+    "lang": "en-male",
+    "text": "where"
+  },
+  {
+    "key": "en-male:how to",
+    "lang": "en-male",
+    "text": "how to"
+  },
+  {
+    "key": "en-male:how much",
+    "lang": "en-male",
+    "text": "how much"
+  },
+  {
+    "key": "en-male:no",
+    "lang": "en-male",
+    "text": "no"
+  },
+  {
+    "key": "en-male:cash",
+    "lang": "en-male",
+    "text": "cash"
+  },
+  {
+    "key": "en-male:shirt",
+    "lang": "en-male",
+    "text": "shirt"
+  },
+  {
+    "key": "en-male:hundred",
+    "lang": "en-male",
+    "text": "hundred"
+  },
+  {
+    "key": "en-male:restroom",
+    "lang": "en-male",
+    "text": "restroom"
+  },
+  {
+    "key": "en-male:ten",
+    "lang": "en-male",
+    "text": "ten"
+  },
+  {
+    "key": "en-male:thousand",
+    "lang": "en-male",
+    "text": "thousand"
+  },
+  {
+    "key": "en-male:ten thousand",
+    "lang": "en-male",
+    "text": "ten thousand"
+  },
+  {
+    "key": "en-male:hundred thousand",
+    "lang": "en-male",
+    "text": "hundred thousand"
+  },
+  {
+    "key": "en-male:baht",
+    "lang": "en-male",
+    "text": "baht"
+  },
+  {
+    "key": "en-male:cost",
+    "lang": "en-male",
+    "text": "cost"
+  },
+  {
+    "key": "en-male:million",
+    "lang": "en-male",
+    "text": "million"
+  },
+  {
+    "key": "en-male:please take the airport rail link on the top floor to get a taxi.",
+    "lang": "en-male",
+    "text": "please take the airport rail link on the top floor to get a taxi."
+  },
+  {
+    "key": "en-male:you can go to level 4, departure hall, and ask the airline counter.",
+    "lang": "en-male",
+    "text": "you can go to level 4, departure hall, and ask the airline counter."
+  },
+  {
+    "key": "en-male:it's on level 1, exit 4. follow the signs for 'public taxi'.",
+    "lang": "en-male",
+    "text": "it's on level 1, exit 4. follow the signs for 'public taxi'."
+  },
+  {
+    "key": "en-male:about 300–400 baht, plus the expressway toll.",
+    "lang": "en-male",
+    "text": "about 300–400 baht, plus the expressway toll."
+  },
+  {
+    "key": "en-male:it's usually free if you show your international boarding pass.",
+    "lang": "en-male",
+    "text": "it's usually free if you show your international boarding pass."
+  },
+  {
+    "key": "en-male:the driver will charge a flat rate of 2,000 baht for every trip.",
+    "lang": "en-male",
+    "text": "the driver will charge a flat rate of 2,000 baht for every trip."
+  },
+  {
+    "key": "en-male:excuse me, sir! you just dropped your passport on the floor!",
+    "lang": "en-male",
+    "text": "excuse me, sir! you just dropped your passport on the floor!"
+  },
+  {
+    "key": "en-male:have a wonderful trip to thailand, and enjoy your stay here!",
+    "lang": "en-male",
+    "text": "have a wonderful trip to thailand, and enjoy your stay here!"
+  },
+  {
+    "key": "en-male:excuse me, sir! i think you forgot to pay for your taxi ticket!",
+    "lang": "en-male",
+    "text": "excuse me, sir! i think you forgot to pay for your taxi ticket!"
+  },
+  {
+    "key": "en-male:everything on the menu is spicy, so you should just order rice.",
+    "lang": "en-male",
+    "text": "everything on the menu is spicy, so you should just order rice."
+  },
+  {
+    "key": "en-male:i recommend pad thai and tom yum soup. they're very popular!",
+    "lang": "en-male",
+    "text": "i recommend pad thai and tom yum soup. they're very popular!"
+  },
+  {
+    "key": "en-male:we only serve italian pasta and pizza here, not thai dishes.",
+    "lang": "en-male",
+    "text": "we only serve italian pasta and pizza here, not thai dishes."
+  },
+  {
+    "key": "en-male:no, pad thai never uses peanuts, so you can eat it without worry.",
+    "lang": "en-male",
+    "text": "no, pad thai never uses peanuts, so you can eat it without worry."
+  },
+  {
+    "key": "en-male:yes, it usually comes with peanuts, but we can leave them out for you.",
+    "lang": "en-male",
+    "text": "yes, it usually comes with peanuts, but we can leave them out for you."
+  },
+  {
+    "key": "en-male:yes, it has peanuts, and our chef cannot remove them from the dish.",
+    "lang": "en-male",
+    "text": "yes, it has peanuts, and our chef cannot remove them from the dish."
+  },
+  {
+    "key": "en-male:sorry, you have to exchange your money at the airport first.",
+    "lang": "en-male",
+    "text": "sorry, you have to exchange your money at the airport first."
+  },
+  {
+    "key": "en-male:we only accept bank transfers from local accounts, no cards or cash.",
+    "lang": "en-male",
+    "text": "we only accept bank transfers from local accounts, no cards or cash."
+  },
+  {
+    "key": "en-male:we accept both credit cards and cash, with no minimum charge.",
+    "lang": "en-male",
+    "text": "we accept both credit cards and cash, with no minimum charge."
+  },
+  {
+    "key": "en-male:he hurt his ankle outside and would like to borrow a wheelchair for a moment.",
+    "lang": "en-male",
+    "text": "he hurt his ankle outside and would like to borrow a wheelchair for a moment."
+  },
+  {
+    "key": "en-male:he has a slight headache from the sun and only needs a bottle of water.",
+    "lang": "en-male",
+    "text": "he has a slight headache from the sun and only needs a bottle of water."
+  },
+  {
+    "key": "en-male:he has a stomachache and a fever. he needs to see a doctor urgently.",
+    "lang": "en-male",
+    "text": "he has a stomachache and a fever. he needs to see a doctor urgently."
+  },
+  {
+    "key": "en-male:did you bring your own medicine? do you work as a doctor?",
+    "lang": "en-male",
+    "text": "did you bring your own medicine? do you work as a doctor?"
+  },
+  {
+    "key": "en-male:which medicine do you prefer, and how long will you stay in bangkok?",
+    "lang": "en-male",
+    "text": "which medicine do you prefer, and how long will you stay in bangkok?"
+  },
+  {
+    "key": "en-male:are you allergic to any medicine? do you have any chronic conditions?",
+    "lang": "en-male",
+    "text": "are you allergic to any medicine? do you have any chronic conditions?"
+  },
+  {
+    "key": "en-male:you can pay the nurse directly here, and throw away the paper slip afterward.",
+    "lang": "en-male",
+    "text": "you can pay the nurse directly here, and throw away the paper slip afterward."
+  },
+  {
+    "key": "en-male:you can pay at the cashier on the first floor. keep your receipt for insurance.",
+    "lang": "en-male",
+    "text": "you can pay at the cashier on the first floor. keep your receipt for insurance."
+  },
+  {
+    "key": "en-male:all hospital treatments in thailand are free for tourists, so you can leave now.",
+    "lang": "en-male",
+    "text": "all hospital treatments in thailand are free for tourists, so you can leave now."
+  },
+  {
+    "key": "en-male:she has a reservation for a double room, 3 nights. could you check under the name yuki?",
+    "lang": "en-male",
+    "text": "she has a reservation for a double room, 3 nights. could you check under the name yuki?"
+  },
+  {
+    "key": "en-male:she wants to cancel her single room and book a conference hall for three days instead.",
+    "lang": "en-male",
+    "text": "she wants to cancel her single room and book a conference hall for three days instead."
+  },
+  {
+    "key": "en-male:she says the hotel is too noisy and would like to move to another hotel nearby.",
+    "lang": "en-male",
+    "text": "she says the hotel is too noisy and would like to move to another hotel nearby."
+  },
+  {
+    "key": "en-male:they confirmed your 3-night booking under yuki, and your room key is ready.",
+    "lang": "en-male",
+    "text": "they confirmed your 3-night booking under yuki, and your room key is ready."
+  },
+  {
+    "key": "en-male:they found a booking for y. tanaka for 2 nights, not 3. is that your name?",
+    "lang": "en-male",
+    "text": "they found a booking for y. tanaka for 2 nights, not 3. is that your name?"
+  },
+  {
+    "key": "en-male:they said the hotel is completely full tonight and cannot accept any guests.",
+    "lang": "en-male",
+    "text": "they said the hotel is completely full tonight and cannot accept any guests."
+  },
+  {
+    "key": "en-male:could you please extend her stay by one more night? she'd like 3 nights total.",
+    "lang": "en-male",
+    "text": "could you please extend her stay by one more night? she'd like 3 nights total."
+  },
+  {
+    "key": "en-male:could you please shorten her stay to just one night and refund the rest?",
+    "lang": "en-male",
+    "text": "could you please shorten her stay to just one night and refund the rest?"
+  },
+  {
+    "key": "en-male:could you please give her an extra night for free as a hotel apology gift?",
+    "lang": "en-male",
+    "text": "could you please give her an extra night for free as a hotel apology gift?"
+  },
+  {
+    "key": "en-male:i actually prefer working in finance, but my friend told me your office has free coffee and a nice view of bangkok.",
+    "lang": "en-male",
+    "text": "i actually prefer working in finance, but my friend told me your office has free coffee and a nice view of bangkok."
+  },
+  {
+    "key": "en-male:i'm a marketing graduate with 2 years of experience in digital campaigns. i admire your company's innovative approach and believe i can contribute to your team.",
+    "lang": "en-male",
+    "text": "i'm a marketing graduate with 2 years of experience in digital campaigns. i admire your company's innovative approach and believe i can contribute to your team."
+  },
+  {
+    "key": "en-male:i usually miss deadlines and dislike working with teammates, so i prefer doing everything slowly on my own.",
+    "lang": "en-male",
+    "text": "i usually miss deadlines and dislike working with teammates, so i prefer doing everything slowly on my own."
+  },
+  {
+    "key": "en-male:i honestly don't have any weaknesses at all because every project i touch is always completed without any mistakes.",
+    "lang": "en-male",
+    "text": "i honestly don't have any weaknesses at all because every project i touch is always completed without any mistakes."
+  },
+  {
+    "key": "en-male:i haven't worked in marketing before and i'm not sure what your company does, so i'm just trying my luck today.",
+    "lang": "en-male",
+    "text": "i haven't worked in marketing before and i'm not sure what your company does, so i'm just trying my luck today."
+  },
+  {
+    "key": "en-male:could you tell me more about the team culture and opportunities for professional growth?",
+    "lang": "en-male",
+    "text": "could you tell me more about the team culture and opportunities for professional growth?"
+  },
+  {
+    "key": "en-male:could you tell me how many days of paid vacation i can take during my very first month?",
+    "lang": "en-male",
+    "text": "could you tell me how many days of paid vacation i can take during my very first month?"
+  },
+  {
+    "key": "en-male:i tend to be a perfectionist, which sometimes slows me down, but i've been working on setting better time limits for myself.",
+    "lang": "en-male",
+    "text": "i tend to be a perfectionist, which sometimes slows me down, but i've been working on setting better time limits for myself."
+  },
+  {
+    "key": "en-male:no, i don't have any questions because i already read the job title on your website.",
+    "lang": "en-male",
+    "text": "no, i don't have any questions because i already read the job title on your website."
+  },
+  {
+    "key": "en-male:that's grilled pork skewer. it's very popular here. want to try one?",
+    "lang": "en-male",
+    "text": "that's grilled pork skewer. it's very popular here. want to try one?"
+  },
+  {
+    "key": "en-male:that's steamed fish soup in a coconut shell. it's usually served cold.",
+    "lang": "en-male",
+    "text": "that's steamed fish soup in a coconut shell. it's usually served cold."
+  },
+  {
+    "key": "en-male:sure! you can say: 'that's a bit expensive. could you give me a better price?'",
+    "lang": "en-male",
+    "text": "sure! you can say: 'that's a bit expensive. could you give me a better price?'"
+  },
+  {
+    "key": "en-male:that's raw beef salad with mint leaves, which is too spicy for most tourists.",
+    "lang": "en-male",
+    "text": "that's raw beef salad with mint leaves, which is too spicy for most tourists."
+  },
+  {
+    "key": "en-male:sure! you can say: 'this bag is terrible quality, so i will only pay 50 baht.'",
+    "lang": "en-male",
+    "text": "sure! you can say: 'this bag is terrible quality, so i will only pay 50 baht.'"
+  },
+  {
+    "key": "en-male:actually, bargaining is illegal at chiang mai markets, so you must pay 500 baht.",
+    "lang": "en-male",
+    "text": "actually, bargaining is illegal at chiang mai markets, so you must pay 500 baht."
+  },
+  {
+    "key": "en-male:thank you! i had a great time too. tomorrow we can visit the sunday walking street!",
+    "lang": "en-male",
+    "text": "thank you! i had a great time too. tomorrow we can visit the sunday walking street!"
+  },
+  {
+    "key": "en-male:sure! we do have oat milk. would you like it less sweet or normal sweet?",
+    "lang": "en-male",
+    "text": "sure! we do have oat milk. would you like it less sweet or normal sweet?"
+  },
+  {
+    "key": "en-male:thank you, but the sunday walking street is closed all month for road repairs.",
+    "lang": "en-male",
+    "text": "thank you, but the sunday walking street is closed all month for road repairs."
+  },
+  {
+    "key": "en-male:you're welcome, though i think this market was pretty boring compared to malls.",
+    "lang": "en-male",
+    "text": "you're welcome, though i think this market was pretty boring compared to malls."
+  },
+  {
+    "key": "en-male:sorry, we ran out of all milk today, so we only serve black herbal tea now.",
+    "lang": "en-male",
+    "text": "sorry, we ran out of all milk today, so we only serve black herbal tea now."
+  },
+  {
+    "key": "en-male:we accept credit cards! that's 120 baht. your drink will be ready in 3 minutes.",
+    "lang": "en-male",
+    "text": "we accept credit cards! that's 120 baht. your drink will be ready in 3 minutes."
+  },
+  {
+    "key": "en-male:sure, we can make a hot espresso for you, because we never serve iced drinks.",
+    "lang": "en-male",
+    "text": "sure, we can make a hot espresso for you, because we never serve iced drinks."
+  },
+  {
+    "key": "en-male:we only accept us dollars in cash, and your drink will take about 45 minutes.",
+    "lang": "en-male",
+    "text": "we only accept us dollars in cash, and your drink will take about 45 minutes."
+  },
+  {
+    "key": "en-male:credit cards have a 500-baht extra fee here, so you should leave the drink.",
+    "lang": "en-male",
+    "text": "credit cards have a 500-baht extra fee here, so you should leave the drink."
+  },
+  {
+    "key": "en-male:it's only 4 stops! get off at asok station and take exit 3 for terminal 21.",
+    "lang": "en-male",
+    "text": "it's only 4 stops! get off at asok station and take exit 3 for terminal 21."
+  },
+  {
+    "key": "en-male:tap 'asok' on the screen and insert coins or bills. then go to the sukhumvit line platform toward kheha.",
+    "lang": "en-male",
+    "text": "tap 'asok' on the screen and insert coins or bills. then go to the sukhumvit line platform toward kheha."
+  },
+  {
+    "key": "en-male:you have to change trains three times at chatuchak before reaching asok.",
+    "lang": "en-male",
+    "text": "you have to change trains three times at chatuchak before reaching asok."
+  },
+  {
+    "key": "en-male:it's about 25 stops past mo chit, so you should take a nap for an hour first.",
+    "lang": "en-male",
+    "text": "it's about 25 stops past mo chit, so you should take a nap for an hour first."
+  },
+  {
+    "key": "en-male:you don't need a ticket for bts today; just walk onto the silom line platform and ask the train driver.",
+    "lang": "en-male",
+    "text": "you don't need a ticket for bts today; just walk onto the silom line platform and ask the train driver."
+  },
+  {
+    "key": "en-male:no, customers are not allowed to heat food here; you have to take it home raw.",
+    "lang": "en-male",
+    "text": "no, customers are not allowed to heat food here; you have to take it home raw."
+  },
+  {
+    "key": "en-male:yes, of course! just hand it to the cashier and say 'heat it up, please.'",
+    "lang": "en-male",
+    "text": "yes, of course! just hand it to the cashier and say 'heat it up, please.'"
+  },
+  {
+    "key": "en-male:she asked if you want to buy ten extra sandwiches for half price tonight.",
+    "lang": "en-male",
+    "text": "she asked if you want to buy ten extra sandwiches for half price tonight."
+  },
+  {
+    "key": "en-male:tap 'bang wa' on the screen, pay at the exit gate, and take the silom line platform toward national stadium.",
+    "lang": "en-male",
+    "text": "tap 'bang wa' on the screen, pay at the exit gate, and take the silom line platform toward national stadium."
+  },
+  {
+    "key": "en-male:she asked if you need a bag and a receipt. you can say 'no bag, thank you.'",
+    "lang": "en-male",
+    "text": "she asked if you need a bag and a receipt. you can say 'no bag, thank you.'"
+  },
+  {
+    "key": "en-male:can i see the menu, please?",
+    "lang": "en-male",
+    "text": "can i see the menu, please?"
+  },
+  {
+    "key": "en-male:she told you the store is closing in two minutes, so you have to leave now.",
+    "lang": "en-male",
+    "text": "she told you the store is closing in two minutes, so you have to leave now."
+  },
+  {
+    "key": "en-male:yes, just put the wrapped sandwich directly into the coffee machine yourself.",
+    "lang": "en-male",
+    "text": "yes, just put the wrapped sandwich directly into the coffee machine yourself."
+  },
+  {
+    "key": "en-male:i am allergic to peanuts.",
+    "lang": "en-male",
+    "text": "i am allergic to peanuts."
+  },
+  {
+    "key": "en-male:not spicy, please.",
+    "lang": "en-male",
+    "text": "not spicy, please."
+  },
+  {
+    "key": "en-male:how do i get to the train station?",
+    "lang": "en-male",
+    "text": "how do i get to the train station?"
+  },
+  {
+    "key": "en-male:check please. / bill please.",
+    "lang": "en-male",
+    "text": "check please. / bill please."
+  },
+  {
+    "key": "en-male:excuse me, where is the restroom?",
+    "lang": "en-male",
+    "text": "excuse me, where is the restroom?"
+  },
+  {
+    "key": "en-male:can i have water without ice?",
+    "lang": "en-male",
+    "text": "can i have water without ice?"
+  },
+  {
+    "key": "en-male:is it far from here?",
+    "lang": "en-male",
+    "text": "is it far from here?"
+  },
+  {
+    "key": "en-male:please stop right here.",
+    "lang": "en-male",
+    "text": "please stop right here."
+  },
+  {
+    "key": "en-male:could you show me on the map?",
+    "lang": "en-male",
+    "text": "could you show me on the map?"
+  },
+  {
+    "key": "en-male:can you give me a discount?",
+    "lang": "en-male",
+    "text": "can you give me a discount?"
+  },
+  {
+    "key": "en-male:i am just looking, thank you.",
+    "lang": "en-male",
+    "text": "i am just looking, thank you."
+  },
+  {
+    "key": "en-male:please help me!",
+    "lang": "en-male",
+    "text": "please help me!"
+  },
+  {
+    "key": "en-male:do you accept credit cards?",
+    "lang": "en-male",
+    "text": "do you accept credit cards?"
+  },
+  {
+    "key": "en-male:can i have a bag, please?",
+    "lang": "en-male",
+    "text": "can i have a bag, please?"
+  },
+  {
+    "key": "en-male:please call an ambulance.",
+    "lang": "en-male",
+    "text": "please call an ambulance."
+  },
+  {
+    "key": "en-male:i have a fever and headache.",
+    "lang": "en-male",
+    "text": "i have a fever and headache."
+  },
+  {
+    "key": "en-male:i need to see a doctor.",
+    "lang": "en-male",
+    "text": "i need to see a doctor."
+  },
+  {
+    "key": "en-male:i lost my passport / wallet.",
+    "lang": "en-male",
+    "text": "i lost my passport / wallet."
+  },
+  {
+    "key": "en-male:could you speak a little slower, please?",
+    "lang": "en-male",
+    "text": "could you speak a little slower, please?"
+  },
+  {
+    "key": "en-male:nice to meet you. my name is...",
+    "lang": "en-male",
+    "text": "nice to meet you. my name is..."
+  },
+  {
+    "key": "en-male:i have experience in this field.",
+    "lang": "en-male",
+    "text": "i have experience in this field."
+  },
+  {
+    "key": "en-male:thank you for the opportunity.",
+    "lang": "en-male",
+    "text": "thank you for the opportunity."
+  },
+  {
+    "key": "en-male:let me double check and get back to you.",
+    "lang": "en-male",
+    "text": "let me double check and get back to you."
+  },
+  {
+    "key": "en-male:she is happy today.",
+    "lang": "en-male",
+    "text": "she is happy today."
+  },
+  {
+    "key": "en-male:no problem! i have no cash.",
+    "lang": "en-male",
+    "text": "no problem! i have no cash."
+  },
+  {
+    "key": "en-male:one hundred thousand.",
+    "lang": "en-male",
+    "text": "one hundred thousand."
+  },
+  {
+    "key": "en-male:ten thousand baht.",
+    "lang": "en-male",
+    "text": "ten thousand baht."
+  },
+  {
+    "key": "en-male:two thousand five hundred.",
+    "lang": "en-male",
+    "text": "two thousand five hundred."
+  },
+  {
+    "key": "en-male:one million people.",
+    "lang": "en-male",
+    "text": "one million people."
+  },
+  {
+    "key": "en-male:thank you! how much does a taxi to sukhumvit cost?",
+    "lang": "en-male",
+    "text": "thank you! how much does a taxi to sukhumvit cost?"
+  },
+  {
+    "key": "en-male:excuse me! i'm lost. where is the taxi stand?",
+    "lang": "en-male",
+    "text": "excuse me! i'm lost. where is the taxi stand?"
+  },
+  {
+    "key": "en-male:(mike is walking away with his passport on the floor)",
+    "lang": "en-male",
+    "text": "(mike is walking away with his passport on the floor)"
+  },
+  {
+    "key": "en-male:hello! we'd like to try something local. what do you recommend?",
+    "lang": "en-male",
+    "text": "hello! we'd like to try something local. what do you recommend?"
+  },
+  {
+    "key": "en-male:i'm allergic to peanuts. does pad thai have peanuts in it?",
+    "lang": "en-male",
+    "text": "i'm allergic to peanuts. does pad thai have peanuts in it?"
+  },
+  {
+    "key": "en-male:can i pay by credit card, or is it cash only?",
+    "lang": "en-male",
+    "text": "can i pay by credit card, or is it cash only?"
+  },
+  {
+    "key": "en-male:help! i have a terrible stomachache and i think i have a fever. i don't speak thai!",
+    "lang": "en-male",
+    "text": "help! i have a terrible stomachache and i think i have a fever. i don't speak thai!"
+  },
+  {
+    "key": "en-male:we found a booking under 'y. tanaka' for 2 nights, not 3. is this you?",
+    "lang": "en-male",
+    "text": "we found a booking under 'y. tanaka' for 2 nights, not 3. is this you?"
+  },
+  {
+    "key": "en-male:i booked a double room for 3 nights, but they're saying my reservation isn't in the system!",
+    "lang": "en-male",
+    "text": "i booked a double room for 3 nights, but they're saying my reservation isn't in the system!"
+  },
+  {
+    "key": "en-male:what would you say is your greatest weakness?",
+    "lang": "en-male",
+    "text": "what would you say is your greatest weakness?"
+  },
+  {
+    "key": "en-male:that's great! do you have any questions for us?",
+    "lang": "en-male",
+    "text": "that's great! do you have any questions for us?"
+  },
+  {
+    "key": "en-male:thank you so much for helping! you saved me. how do i pay for the treatment?",
+    "lang": "en-male",
+    "text": "thank you so much for helping! you saved me. how do i pay for the treatment?"
+  },
+  {
+    "key": "en-male:wow, everything looks amazing! what is that? the one on the skewer?",
+    "lang": "en-male",
+    "text": "wow, everything looks amazing! what is that? the one on the skewer?"
+  },
+  {
+    "key": "en-male:i love this bag! it says 500 baht. can i try to negotiate?",
+    "lang": "en-male",
+    "text": "i love this bag! it says 500 baht. can i try to negotiate?"
+  },
+  {
+    "key": "en-male:this was the best night of my trip! you're such a great guide. can we do it again tomorrow?",
+    "lang": "en-male",
+    "text": "this was the best night of my trip! you're such a great guide. can we do it again tomorrow?"
+  },
+  {
+    "key": "en-male:hi there! could i get an iced latte, please? do you have oat milk?",
+    "lang": "en-male",
+    "text": "hi there! could i get an iced latte, please? do you have oat milk?"
+  },
+  {
+    "key": "en-male:less sweet, please! also, can i pay by credit card or is it cash only?",
+    "lang": "en-male",
+    "text": "less sweet, please! also, can i pay by credit card or is it cash only?"
+  },
+  {
+    "key": "en-male:tell me a little about yourself and why you're interested in this position.",
+    "lang": "en-male",
+    "text": "tell me a little about yourself and why you're interested in this position."
+  },
+  {
+    "key": "en-male:i need 3 nights. can they add one more night to my booking?",
+    "lang": "en-male",
+    "text": "i need 3 nights. can they add one more night to my booking?"
+  },
+  {
+    "key": "en-male:got it! thank you! how many stops is it from siam to asok?",
+    "lang": "en-male",
+    "text": "got it! thank you! how many stops is it from siam to asok?"
+  },
+  {
+    "key": "en-male:excuse me! how do i buy a ticket to asok? and which platform should i go to?",
+    "lang": "en-male",
+    "text": "excuse me! how do i buy a ticket to asok? and which platform should i go to?"
+  },
+  {
+    "key": "en-male:excuse me, can the staff heat this sandwich up for me?",
+    "lang": "en-male",
+    "text": "excuse me, can the staff heat this sandwich up for me?"
+  },
+  {
+    "key": "en-male:the cashier asked me something in thai. what did she mean?",
+    "lang": "en-male",
+    "text": "the cashier asked me something in thai. what did she mean?"
+  },
+  {
+    "key": "en-male:he",
+    "lang": "en-male",
+    "text": "he"
+  },
+  {
+    "key": "en-male:we",
+    "lang": "en-male",
+    "text": "we"
+  },
+  {
+    "key": "en-male:i",
+    "lang": "en-male",
+    "text": "i"
+  },
+  {
+    "key": "en-male:she",
+    "lang": "en-male",
+    "text": "she"
+  },
+  {
+    "key": "en-male:they",
+    "lang": "en-male",
+    "text": "they"
+  },
+  {
+    "key": "en-male:you",
+    "lang": "en-male",
+    "text": "you"
+  },
+  {
+    "key": "en-male:it",
+    "lang": "en-male",
+    "text": "it"
+  },
+  {
+    "key": "en-male:us",
+    "lang": "en-male",
+    "text": "us"
+  },
+  {
+    "key": "en-male:me",
+    "lang": "en-male",
+    "text": "me"
+  },
+  {
+    "key": "en-male:him",
+    "lang": "en-male",
+    "text": "him"
+  },
+  {
+    "key": "en-male:her",
+    "lang": "en-male",
+    "text": "her"
+  },
+  {
+    "key": "en-male:friend",
+    "lang": "en-male",
+    "text": "friend"
   },
   {
     "key": "en:hello",
@@ -5550,9 +7695,9 @@
     "text": "耐心"
   },
   {
-    "key": "zh:幸福",
+    "key": "zh:康复",
     "lang": "zh",
-    "text": "幸福"
+    "text": "康复"
   },
   {
     "key": "zh:有",
@@ -5775,6 +7920,11 @@
     "text": "陪伴"
   },
   {
+    "key": "zh:幸福",
+    "lang": "zh",
+    "text": "幸福"
+  },
+  {
     "key": "zh:天气",
     "lang": "zh",
     "text": "天气"
@@ -5893,6 +8043,606 @@
     "key": "zh:环境",
     "lang": "zh",
     "text": "环境"
+  },
+  {
+    "key": "zh:学校",
+    "lang": "zh",
+    "text": "学校"
+  },
+  {
+    "key": "zh:学生",
+    "lang": "zh",
+    "text": "学生"
+  },
+  {
+    "key": "zh:教室",
+    "lang": "zh",
+    "text": "教室"
+  },
+  {
+    "key": "zh:书",
+    "lang": "zh",
+    "text": "书"
+  },
+  {
+    "key": "zh:笔",
+    "lang": "zh",
+    "text": "笔"
+  },
+  {
+    "key": "zh:作业",
+    "lang": "zh",
+    "text": "作业"
+  },
+  {
+    "key": "zh:考试",
+    "lang": "zh",
+    "text": "考试"
+  },
+  {
+    "key": "zh:汉字",
+    "lang": "zh",
+    "text": "汉字"
+  },
+  {
+    "key": "zh:图书馆",
+    "lang": "zh",
+    "text": "图书馆"
+  },
+  {
+    "key": "zh:词典",
+    "lang": "zh",
+    "text": "词典"
+  },
+  {
+    "key": "zh:练习",
+    "lang": "zh",
+    "text": "练习"
+  },
+  {
+    "key": "zh:复习",
+    "lang": "zh",
+    "text": "复习"
+  },
+  {
+    "key": "zh:回答",
+    "lang": "zh",
+    "text": "回答"
+  },
+  {
+    "key": "zh:成绩",
+    "lang": "zh",
+    "text": "成绩"
+  },
+  {
+    "key": "zh:大学",
+    "lang": "zh",
+    "text": "大学"
+  },
+  {
+    "key": "zh:专业",
+    "lang": "zh",
+    "text": "专业"
+  },
+  {
+    "key": "zh:进步",
+    "lang": "zh",
+    "text": "进步"
+  },
+  {
+    "key": "zh:认真",
+    "lang": "zh",
+    "text": "认真"
+  },
+  {
+    "key": "zh:笔记",
+    "lang": "zh",
+    "text": "笔记"
+  },
+  {
+    "key": "zh:语法",
+    "lang": "zh",
+    "text": "语法"
+  },
+  {
+    "key": "zh:发音",
+    "lang": "zh",
+    "text": "发音"
+  },
+  {
+    "key": "zh:听力",
+    "lang": "zh",
+    "text": "听力"
+  },
+  {
+    "key": "zh:阅读",
+    "lang": "zh",
+    "text": "阅读"
+  },
+  {
+    "key": "zh:奖学金",
+    "lang": "zh",
+    "text": "奖学金"
+  },
+  {
+    "key": "zh:房间",
+    "lang": "zh",
+    "text": "房间"
+  },
+  {
+    "key": "zh:床",
+    "lang": "zh",
+    "text": "床"
+  },
+  {
+    "key": "zh:桌子",
+    "lang": "zh",
+    "text": "桌子"
+  },
+  {
+    "key": "zh:椅子",
+    "lang": "zh",
+    "text": "椅子"
+  },
+  {
+    "key": "zh:门",
+    "lang": "zh",
+    "text": "门"
+  },
+  {
+    "key": "zh:窗户",
+    "lang": "zh",
+    "text": "窗户"
+  },
+  {
+    "key": "zh:灯",
+    "lang": "zh",
+    "text": "灯"
+  },
+  {
+    "key": "zh:钥匙",
+    "lang": "zh",
+    "text": "钥匙"
+  },
+  {
+    "key": "zh:客厅",
+    "lang": "zh",
+    "text": "客厅"
+  },
+  {
+    "key": "zh:厨房",
+    "lang": "zh",
+    "text": "厨房"
+  },
+  {
+    "key": "zh:冰箱",
+    "lang": "zh",
+    "text": "冰箱"
+  },
+  {
+    "key": "zh:空调",
+    "lang": "zh",
+    "text": "空调"
+  },
+  {
+    "key": "zh:洗衣机",
+    "lang": "zh",
+    "text": "洗衣机"
+  },
+  {
+    "key": "zh:电视",
+    "lang": "zh",
+    "text": "电视"
+  },
+  {
+    "key": "zh:沙发",
+    "lang": "zh",
+    "text": "沙发"
+  },
+  {
+    "key": "zh:镜子",
+    "lang": "zh",
+    "text": "镜子"
+  },
+  {
+    "key": "zh:打扫",
+    "lang": "zh",
+    "text": "打扫"
+  },
+  {
+    "key": "zh:整理",
+    "lang": "zh",
+    "text": "整理"
+  },
+  {
+    "key": "zh:搬家",
+    "lang": "zh",
+    "text": "搬家"
+  },
+  {
+    "key": "zh:房东",
+    "lang": "zh",
+    "text": "房东"
+  },
+  {
+    "key": "zh:房租",
+    "lang": "zh",
+    "text": "房租"
+  },
+  {
+    "key": "zh:家具",
+    "lang": "zh",
+    "text": "家具"
+  },
+  {
+    "key": "zh:装修",
+    "lang": "zh",
+    "text": "装修"
+  },
+  {
+    "key": "zh:阳台",
+    "lang": "zh",
+    "text": "阳台"
+  },
+  {
+    "key": "zh:电影",
+    "lang": "zh",
+    "text": "电影"
+  },
+  {
+    "key": "zh:音乐",
+    "lang": "zh",
+    "text": "音乐"
+  },
+  {
+    "key": "zh:唱歌",
+    "lang": "zh",
+    "text": "唱歌"
+  },
+  {
+    "key": "zh:跳舞",
+    "lang": "zh",
+    "text": "跳舞"
+  },
+  {
+    "key": "zh:游泳",
+    "lang": "zh",
+    "text": "游泳"
+  },
+  {
+    "key": "zh:跑步",
+    "lang": "zh",
+    "text": "跑步"
+  },
+  {
+    "key": "zh:踢足球",
+    "lang": "zh",
+    "text": "踢足球"
+  },
+  {
+    "key": "zh:打篮球",
+    "lang": "zh",
+    "text": "打篮球"
+  },
+  {
+    "key": "zh:旅游",
+    "lang": "zh",
+    "text": "旅游"
+  },
+  {
+    "key": "zh:拍照",
+    "lang": "zh",
+    "text": "拍照"
+  },
+  {
+    "key": "zh:画画",
+    "lang": "zh",
+    "text": "画画"
+  },
+  {
+    "key": "zh:爬山",
+    "lang": "zh",
+    "text": "爬山"
+  },
+  {
+    "key": "zh:骑车",
+    "lang": "zh",
+    "text": "骑车"
+  },
+  {
+    "key": "zh:健身",
+    "lang": "zh",
+    "text": "健身"
+  },
+  {
+    "key": "zh:游戏",
+    "lang": "zh",
+    "text": "游戏"
+  },
+  {
+    "key": "zh:演唱会",
+    "lang": "zh",
+    "text": "演唱会"
+  },
+  {
+    "key": "zh:爱好",
+    "lang": "zh",
+    "text": "爱好"
+  },
+  {
+    "key": "zh:表演",
+    "lang": "zh",
+    "text": "表演"
+  },
+  {
+    "key": "zh:精彩",
+    "lang": "zh",
+    "text": "精彩"
+  },
+  {
+    "key": "zh:冠军",
+    "lang": "zh",
+    "text": "冠军"
+  },
+  {
+    "key": "zh:比赛",
+    "lang": "zh",
+    "text": "比赛"
+  },
+  {
+    "key": "zh:摄影",
+    "lang": "zh",
+    "text": "摄影"
+  },
+  {
+    "key": "zh:瑜伽",
+    "lang": "zh",
+    "text": "瑜伽"
+  },
+  {
+    "key": "zh:放松",
+    "lang": "zh",
+    "text": "放松"
+  },
+  {
+    "key": "zh:衣服",
+    "lang": "zh",
+    "text": "衣服"
+  },
+  {
+    "key": "zh:裤子",
+    "lang": "zh",
+    "text": "裤子"
+  },
+  {
+    "key": "zh:裙子",
+    "lang": "zh",
+    "text": "裙子"
+  },
+  {
+    "key": "zh:鞋子",
+    "lang": "zh",
+    "text": "鞋子"
+  },
+  {
+    "key": "zh:帽子",
+    "lang": "zh",
+    "text": "帽子"
+  },
+  {
+    "key": "zh:眼镜",
+    "lang": "zh",
+    "text": "眼镜"
+  },
+  {
+    "key": "zh:袜子",
+    "lang": "zh",
+    "text": "袜子"
+  },
+  {
+    "key": "zh:外套",
+    "lang": "zh",
+    "text": "外套"
+  },
+  {
+    "key": "zh:衬衫",
+    "lang": "zh",
+    "text": "衬衫"
+  },
+  {
+    "key": "zh:毛衣",
+    "lang": "zh",
+    "text": "毛衣"
+  },
+  {
+    "key": "zh:运动鞋",
+    "lang": "zh",
+    "text": "运动鞋"
+  },
+  {
+    "key": "zh:背包",
+    "lang": "zh",
+    "text": "背包"
+  },
+  {
+    "key": "zh:手表",
+    "lang": "zh",
+    "text": "手表"
+  },
+  {
+    "key": "zh:漂亮",
+    "lang": "zh",
+    "text": "漂亮"
+  },
+  {
+    "key": "zh:帅",
+    "lang": "zh",
+    "text": "帅"
+  },
+  {
+    "key": "zh:舒服",
+    "lang": "zh",
+    "text": "舒服"
+  },
+  {
+    "key": "zh:时尚",
+    "lang": "zh",
+    "text": "时尚"
+  },
+  {
+    "key": "zh:款式",
+    "lang": "zh",
+    "text": "款式"
+  },
+  {
+    "key": "zh:搭配",
+    "lang": "zh",
+    "text": "搭配"
+  },
+  {
+    "key": "zh:流行",
+    "lang": "zh",
+    "text": "流行"
+  },
+  {
+    "key": "zh:宽松",
+    "lang": "zh",
+    "text": "宽松"
+  },
+  {
+    "key": "zh:修身",
+    "lang": "zh",
+    "text": "修身"
+  },
+  {
+    "key": "zh:面料",
+    "lang": "zh",
+    "text": "面料"
+  },
+  {
+    "key": "zh:打扮",
+    "lang": "zh",
+    "text": "打扮"
+  },
+  {
+    "key": "zh:银行",
+    "lang": "zh",
+    "text": "银行"
+  },
+  {
+    "key": "zh:邮局",
+    "lang": "zh",
+    "text": "邮局"
+  },
+  {
+    "key": "zh:超市",
+    "lang": "zh",
+    "text": "超市"
+  },
+  {
+    "key": "zh:公园",
+    "lang": "zh",
+    "text": "公园"
+  },
+  {
+    "key": "zh:博物馆",
+    "lang": "zh",
+    "text": "博物馆"
+  },
+  {
+    "key": "zh:电影院",
+    "lang": "zh",
+    "text": "电影院"
+  },
+  {
+    "key": "zh:咖啡馆",
+    "lang": "zh",
+    "text": "咖啡馆"
+  },
+  {
+    "key": "zh:餐厅",
+    "lang": "zh",
+    "text": "餐厅"
+  },
+  {
+    "key": "zh:外卖",
+    "lang": "zh",
+    "text": "外卖"
+  },
+  {
+    "key": "zh:朋友圈",
+    "lang": "zh",
+    "text": "朋友圈"
+  },
+  {
+    "key": "zh:视频",
+    "lang": "zh",
+    "text": "视频"
+  },
+  {
+    "key": "zh:聊天",
+    "lang": "zh",
+    "text": "聊天"
+  },
+  {
+    "key": "zh:留言",
+    "lang": "zh",
+    "text": "留言"
+  },
+  {
+    "key": "zh:点赞",
+    "lang": "zh",
+    "text": "点赞"
+  },
+  {
+    "key": "zh:账号",
+    "lang": "zh",
+    "text": "账号"
+  },
+  {
+    "key": "zh:共享单车",
+    "lang": "zh",
+    "text": "共享单车"
+  },
+  {
+    "key": "zh:社区",
+    "lang": "zh",
+    "text": "社区"
+  },
+  {
+    "key": "zh:志愿者",
+    "lang": "zh",
+    "text": "志愿者"
+  },
+  {
+    "key": "zh:环保",
+    "lang": "zh",
+    "text": "环保"
+  },
+  {
+    "key": "zh:礼貌",
+    "lang": "zh",
+    "text": "礼貌"
+  },
+  {
+    "key": "zh:传统",
+    "lang": "zh",
+    "text": "传统"
+  },
+  {
+    "key": "zh:节日",
+    "lang": "zh",
+    "text": "节日"
+  },
+  {
+    "key": "zh:文化",
+    "lang": "zh",
+    "text": "文化"
+  },
+  {
+    "key": "zh:交流",
+    "lang": "zh",
+    "text": "交流"
   },
   {
     "key": "zh:你好，很高兴认识你。",
@@ -6463,6 +9213,206 @@
     "key": "zh-male:蓝",
     "lang": "zh-male",
     "text": "蓝"
+  },
+  {
+    "key": "zh-male:学校",
+    "lang": "zh-male",
+    "text": "学校"
+  },
+  {
+    "key": "zh-male:学生",
+    "lang": "zh-male",
+    "text": "学生"
+  },
+  {
+    "key": "zh-male:教室",
+    "lang": "zh-male",
+    "text": "教室"
+  },
+  {
+    "key": "zh-male:书",
+    "lang": "zh-male",
+    "text": "书"
+  },
+  {
+    "key": "zh-male:笔",
+    "lang": "zh-male",
+    "text": "笔"
+  },
+  {
+    "key": "zh-male:作业",
+    "lang": "zh-male",
+    "text": "作业"
+  },
+  {
+    "key": "zh-male:考试",
+    "lang": "zh-male",
+    "text": "考试"
+  },
+  {
+    "key": "zh-male:汉字",
+    "lang": "zh-male",
+    "text": "汉字"
+  },
+  {
+    "key": "zh-male:房间",
+    "lang": "zh-male",
+    "text": "房间"
+  },
+  {
+    "key": "zh-male:床",
+    "lang": "zh-male",
+    "text": "床"
+  },
+  {
+    "key": "zh-male:桌子",
+    "lang": "zh-male",
+    "text": "桌子"
+  },
+  {
+    "key": "zh-male:椅子",
+    "lang": "zh-male",
+    "text": "椅子"
+  },
+  {
+    "key": "zh-male:门",
+    "lang": "zh-male",
+    "text": "门"
+  },
+  {
+    "key": "zh-male:窗户",
+    "lang": "zh-male",
+    "text": "窗户"
+  },
+  {
+    "key": "zh-male:灯",
+    "lang": "zh-male",
+    "text": "灯"
+  },
+  {
+    "key": "zh-male:钥匙",
+    "lang": "zh-male",
+    "text": "钥匙"
+  },
+  {
+    "key": "zh-male:电影",
+    "lang": "zh-male",
+    "text": "电影"
+  },
+  {
+    "key": "zh-male:音乐",
+    "lang": "zh-male",
+    "text": "音乐"
+  },
+  {
+    "key": "zh-male:唱歌",
+    "lang": "zh-male",
+    "text": "唱歌"
+  },
+  {
+    "key": "zh-male:跳舞",
+    "lang": "zh-male",
+    "text": "跳舞"
+  },
+  {
+    "key": "zh-male:游泳",
+    "lang": "zh-male",
+    "text": "游泳"
+  },
+  {
+    "key": "zh-male:跑步",
+    "lang": "zh-male",
+    "text": "跑步"
+  },
+  {
+    "key": "zh-male:踢足球",
+    "lang": "zh-male",
+    "text": "踢足球"
+  },
+  {
+    "key": "zh-male:打篮球",
+    "lang": "zh-male",
+    "text": "打篮球"
+  },
+  {
+    "key": "zh-male:衣服",
+    "lang": "zh-male",
+    "text": "衣服"
+  },
+  {
+    "key": "zh-male:裤子",
+    "lang": "zh-male",
+    "text": "裤子"
+  },
+  {
+    "key": "zh-male:裙子",
+    "lang": "zh-male",
+    "text": "裙子"
+  },
+  {
+    "key": "zh-male:鞋子",
+    "lang": "zh-male",
+    "text": "鞋子"
+  },
+  {
+    "key": "zh-male:帽子",
+    "lang": "zh-male",
+    "text": "帽子"
+  },
+  {
+    "key": "zh-male:眼镜",
+    "lang": "zh-male",
+    "text": "眼镜"
+  },
+  {
+    "key": "zh-male:袜子",
+    "lang": "zh-male",
+    "text": "袜子"
+  },
+  {
+    "key": "zh-male:外套",
+    "lang": "zh-male",
+    "text": "外套"
+  },
+  {
+    "key": "zh-male:银行",
+    "lang": "zh-male",
+    "text": "银行"
+  },
+  {
+    "key": "zh-male:邮局",
+    "lang": "zh-male",
+    "text": "邮局"
+  },
+  {
+    "key": "zh-male:超市",
+    "lang": "zh-male",
+    "text": "超市"
+  },
+  {
+    "key": "zh-male:公园",
+    "lang": "zh-male",
+    "text": "公园"
+  },
+  {
+    "key": "zh-male:博物馆",
+    "lang": "zh-male",
+    "text": "博物馆"
+  },
+  {
+    "key": "zh-male:电影院",
+    "lang": "zh-male",
+    "text": "电影院"
+  },
+  {
+    "key": "zh-male:咖啡馆",
+    "lang": "zh-male",
+    "text": "咖啡馆"
+  },
+  {
+    "key": "zh-male:餐厅",
+    "lang": "zh-male",
+    "text": "餐厅"
   },
   {
     "key": "zh-male:你好，很高兴认识你。",

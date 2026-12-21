@@ -144,6 +144,23 @@ def _extract_chinese_starter_phrases() -> Tuple[List[str], List[str]]:
     return tone_pairs + all_words + examples[:24], tone_pairs + male_starter + examples[:24]
 
 
+def _extract_baklae_fx_quotes() -> List[str]:
+    fx_path = os.path.join(ROOT, "js", "baklae-fx.js")
+    phrases: List[str] = []
+    if not os.path.exists(fx_path):
+        return phrases
+    with open(fx_path, "r", encoding="utf-8") as fh:
+        content = fh.read()
+    m_block = re.search(r"var QUOTES\s*=\s*\{([\s\S]*?)\n  \};", content)
+    if not m_block:
+        return phrases
+    for m in re.finditer(r'"([^"]+)"', m_block.group(1)):
+        txt = m.group(1).strip()
+        if txt and any("\u0e00" <= ch <= "\u0e7f" for ch in txt):
+            phrases.append(txt)
+    return phrases
+
+
 def build_targets(gender: str = "both") -> List[Dict[str, str]]:
     existing_pack: Dict[str, str] = {}
     if os.path.exists(PACK_PATH):
@@ -163,8 +180,8 @@ def build_targets(gender: str = "both") -> List[Dict[str, str]]:
         seen_keys.add(key)
         targets.append({"key": key, "lang": lang, "text": clean_text})
 
-    # 1. Ensure high-priority UI voice toggle & hero phrases are present for BOTH Thai genders
-    for phrase in UI_THAI_PHRASES:
+    # 1. Ensure high-priority UI voice toggle, hero & Baklae FX reaction phrases are present for BOTH Thai genders
+    for phrase in UI_THAI_PHRASES + _extract_baklae_fx_quotes():
         if gender in ("both", "female"):
             add_target("th-female", phrase)
         if gender in ("both", "male"):

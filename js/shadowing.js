@@ -370,6 +370,52 @@
     return false;
   }
 
+  function levenshtein(a, b) {
+    var m = a.length;
+    var n = b.length;
+    var d = [];
+    for (var i = 0; i <= m; i++) d[i] = [i];
+    for (var j = 0; j <= n; j++) d[0][j] = j;
+    for (var r = 1; r <= m; r++) {
+      for (var c = 1; c <= n; c++) {
+        var cost = a[r - 1] === b[c - 1] ? 0 : 1;
+        d[r][c] = Math.min(d[r - 1][c] + 1, d[r][c - 1] + 1, d[r - 1][c - 1] + cost);
+      }
+    }
+    return d[m][n];
+  }
+
+  function diagnoseThaiPronunciationTip(targetWord, heardWord) {
+    var t = String(targetWord || "").toLowerCase().replace(/[^a-z']/g, "");
+    var h = String(heardWord || "").toLowerCase().replace(/[^a-z']/g, "");
+    if (!t) return null;
+    if ((/(s|es|ed)$/.test(t)) && h && t.indexOf(h) === 0 && h.length >= 2) {
+      return { key: "ending", tip: 'อย่าลืมออกเสียงท้าย -s / -ed เบาๆ ในคำว่า "' + targetWord + '"' };
+    }
+    if (t.indexOf("th") !== -1) {
+      return { key: "th", tip: 'คำว่า "' + targetWord + '" ให้แลบลิ้นแตะฟันบนเบาๆ แล้วเป่าลม (เสียง th)' };
+    }
+    if ((/[rl]/.test(t)) && (!h || h.indexOf("l") !== -1 || h.indexOf("r") !== -1)) {
+      return { key: "rl", tip: 'ระวังเสียง R/L ในคำว่า "' + targetWord + '" (เสียง R ห่อลิ้นไม่แตะเพดาน)' };
+    }
+    if (t.indexOf("v") !== -1) {
+      return { key: "vw", tip: 'คำว่า "' + targetWord + '" ให้ฟันบนแตะริมฝีปากล่างสั่นคอเบาๆ (เสียง V)' };
+    }
+    if (/^(str|spr|tr|pl|pr|cl|cr|fl|fr|br|bl)/.test(t)) {
+      return { key: "cluster", tip: 'ออกเสียงพยัญชนะควบกล้ำต้นคำ "' + targetWord + '" ติดกัน ไม่ต้องใส่เสียง "อะ" คั่น' };
+    }
+    return { key: "general", tip: 'กดที่คำว่า "' + targetWord + '" เพื่อฟังช้าๆ แล้วพูดซ้ำอีกครั้ง' };
+  }
+
+  function recordPronWeakspot(key) {
+    if (!key || key === "general") return;
+    try {
+      var map = JSON.parse(localStorage.getItem("baklae_pron_weakspots_v1") || "{}") || {};
+      map[key] = (map[key] || 0) + 1;
+      localStorage.setItem("baklae_pron_weakspots_v1", JSON.stringify(map));
+    } catch (e) {}
+  }
+
   function evaluateShadowSpeech(target, spoken, lang) {
     var tDisplay = [];
     var tClean = [];
@@ -391,7 +437,8 @@
       return {
         spoken: spoken,
         pct: 0,
-        tokens: tDisplay.map(function (w) { return { word: w, ok: false }; })
+        tips: [],
+        tokens: tDisplay.map(function (w) { return { word: w, ok: false, status: "miss", heard: "", tip: null }; })
       };
     }
 
@@ -421,17 +468,51 @@
       }
     }
 
-    var hits = Object.keys(matchedIdx).length;
-    var recall = hits / m;
-    var precision = hits / n;
-    var beta2 = 1.96; // Learner-friendly F1.4: tolerates small natural hesitations, blocks garbage stuffing!
-    var pct = hits ? Math.min(100, Math.round((((1 + beta2) * precision * recall) / (beta2 * precision + recall)) * 100)) : 0;
-
+    var closeHits = 0;
+    var tips = [];
+    var seenTipKeys = {};
     var tokens = tDisplay.map(function (w, idx) {
-      return { word: w, ok: Boolean(matchedIdx[idx]) };
+      if (matchedIdx[idx]) {
+        return { word: w, ok: true, status: "ok", heard: w, tip: null };
+      }
+      var tc = tClean[idx];
+      var bestHeard = "";
+      var bestDist = 99;
+      if (lang !== "zh" && tc) {
+        for (var si = 0; si < sClean.length; si++) {
+          var dist = levenshtein(tc, sClean[si]);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestHeard = sClean[si];
+          }
+        }
+      }
+      var maxCloseDist = tc.length >= 5 ? 2 : 1;
+      var isClose = lang !== "zh" && tc.length >= 2 && bestDist <= maxCloseDist;
+      if (isClose) closeHits += 1;
+      var diag = lang !== "zh" ? diagnoseThaiPronunciationTip(w, isClose ? bestHeard : "") : null;
+      if (diag && diag.key && !seenTipKeys[diag.key] && tips.length < 2) {
+        seenTipKeys[diag.key] = true;
+        tips.push(diag.tip);
+        recordPronWeakspot(diag.key);
+      }
+      return {
+        word: w,
+        ok: false,
+        status: isClose ? "close" : "miss",
+        heard: isClose ? bestHeard : "",
+        tip: diag ? diag.tip : null
+      };
     });
 
-    return { spoken: spoken, pct: pct, tokens: tokens };
+    var exactHits = Object.keys(matchedIdx).length;
+    var effectiveHits = exactHits + closeHits * 0.55;
+    var recall = effectiveHits / m;
+    var precision = Math.min(1, effectiveHits / n);
+    var beta2 = 1.96;
+    var pct = effectiveHits ? Math.min(100, Math.round((((1 + beta2) * precision * recall) / (beta2 * precision + recall)) * 100)) : 0;
+
+    return { spoken: spoken, pct: pct, tokens: tokens, tips: tips };
   }
 
   function markLinePracticed() {
@@ -564,15 +645,22 @@
         checkHtml = '<div class="sh-feedback-box is-warn">' + escapeHtml(lastCheck.error) + "</div>";
       } else {
         var grade = lastCheck.pct >= 85 ? "is-great" : (lastCheck.pct >= 60 ? "is-ok" : "is-warn");
-        var badgeTxt = lastCheck.pct >= 85 ? "ชัดมากระดับเจ้าของภาษา!" : (lastCheck.pct >= 60 ? "ใกล้เป๊ะแล้ว ลองเน้นคำสีแดงอีกนิด!" : "ลองเปิด 0.75x ฟังแล้วพูดตามทีละท่อนนะครับ");
+        var badgeTxt = lastCheck.pct >= 85 ? "ชัดมากระดับเจ้าของภาษา" : (lastCheck.pct >= 60 ? "ใกล้เป๊ะแล้ว แตะคำสีเหลือง/แดงเพื่อฟังช้าๆ ได้เลย" : "แตะคำสีแดงเพื่อฟังทีละคำ แล้วลองพูดซ้ำนะครับ");
+        var tipsHtml = (Array.isArray(lastCheck.tips) && lastCheck.tips.length)
+          ? '<ul class="sh-accent-tips">' + lastCheck.tips.map(function (tp) { return '<li>' + escapeHtml(tp) + '</li>'; }).join("") + '</ul>'
+          : '';
         checkHtml =
           '<div class="sh-feedback-box ' + grade + '">' +
             '<div class="sh-fb-head"><strong>ความชัด ' + lastCheck.pct + "%</strong><span>" + badgeTxt + "</span></div>" +
             '<div class="sh-word-chips">' +
               lastCheck.tokens.map(function (t) {
-                return '<span class="sh-wchip ' + (t.ok ? "is-hit" : "is-miss") + '">' + escapeHtml(t.word) + "</span>";
+                var st = t.status || (t.ok ? "ok" : "miss");
+                var cls = st === "ok" ? "is-hit" : (st === "close" ? "is-close" : "is-miss");
+                var titleAttr = st === "ok" ? "ชัดเจน" : (t.tip || "แตะเพื่อฟังคำนี้ช้าๆ");
+                return '<button type="button" class="sh-wchip ' + cls + '" data-sh-speak-word="' + escapeHtml(t.word) + '" title="' + escapeHtml(titleAttr) + '">' + escapeHtml(t.word) + "</button>";
               }).join("") +
             "</div>" +
+            tipsHtml +
             '<small class="muted">ระบบได้ยินว่า: "' + escapeHtml(lastCheck.spoken) + '"</small>' +
           "</div>";
       }
@@ -678,6 +766,14 @@
       } else {
         runWordAccuracyCheck();
       }
+    });
+    root.querySelectorAll("[data-sh-speak-word]").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        var w = chip.getAttribute("data-sh-speak-word");
+        if (w && window.LINGO_AUDIO && typeof window.LINGO_AUDIO.speakEnglish === "function") {
+          window.LINGO_AUDIO.speakEnglish(w, { slow: true });
+        }
+      });
     });
 
     if ($("btnShPlayCompare")) {

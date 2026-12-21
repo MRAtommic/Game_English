@@ -2641,10 +2641,20 @@
     shadowing: "viewShadowing",
     nativeswipe: "viewNativeSwipe",
     hanzilab: "viewHanziLab",
-    myscripts: "viewMyScripts"
+    myscripts: "viewMyScripts",
+    writingLab: "viewWritingLab",
+    readingLab: "viewReadingLab"
   };
 
   window.__baklaeSwitchView = switchView;
+  window.__baklaeAddBonusXp = function (xpAmt, label) {
+    var credited = addEarnedXp(xpAmt);
+    saveState(true);
+    updateHud();
+    if (credited > 0) {
+      showToast("ได้รับโบนัส XP", (label || "ทำภารกิจสำเร็จ") + " (+" + credited + " XP)", "trophy");
+    }
+  };
 
   function switchView(viewName, options) {
     var prevView = currentView;
@@ -2705,6 +2715,15 @@
     }
     if (currentView === "myscripts" && viewName !== "myscripts" && window.LINGO_MY_SCRIPTS && typeof window.LINGO_MY_SCRIPTS.stop === "function") {
       window.LINGO_MY_SCRIPTS.stop();
+    }
+    if (currentView === "writingLab" && viewName !== "writingLab" && window.BAKLAE_WRITING_LAB && typeof window.BAKLAE_WRITING_LAB.stop === "function") {
+      window.BAKLAE_WRITING_LAB.stop();
+    }
+    if (currentView === "readingLab" && viewName !== "readingLab" && window.BAKLAE_READING_LAB && typeof window.BAKLAE_READING_LAB.stop === "function") {
+      window.BAKLAE_READING_LAB.stop();
+    }
+    if ((viewName === "learn" || viewName === "stats") && window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.render === "function") {
+      setTimeout(function () { window.BAKLAE_DAILY_PLAN.render(); }, 40);
     }
     currentView = viewName;
     if (!(options && options.fromPopState) && prevView !== viewName && window.history && typeof window.history.pushState === "function") {
@@ -4146,19 +4165,19 @@
       justPurchased = true;
       AUDIO.playComplete({ silentFx: true });
       reaction = tDialect({
-        th: "เป็นไงครับ " + item.name + " ชุดใหม่! หล่อระดับเดินพรมแดงเลยไหมครับ!",
-        isan: "เบิ่ง " + item.name + " ชุดใหม่ข่อยแหน่เด้อ! หล่อคักปานดาราเดินพรมแดง!",
-        north: "ผ่อกอย " + item.name + " ชุดใหม่เน้อ! หล่อแต๊ๆ ปานดาราพรมแดงเจ้า!",
-        south: "แล " + item.name + " ชุดใหม่ต๊ะ! หล่อจังหูเดินพรมแดงเลยเหอ!"
+        th: "ใส่แล้วเข้ากันดีเลย ลุคนี้ผ่านไหม",
+        isan: "ใส่แล้วเข้าท่าคัก ลุคนี้ผ่านบ่",
+        north: "ใส่แล้วเข้ากั๋นดีแต๊ ลุคนี้ผ่านก่อ",
+        south: "ใส่แล้วเข้ากันดีจัง ลุคนี้ผ่านหม้าย"
       });
     } else {
       state.equippedOutfit[item.slot] = item.id;
       AUDIO.playPop();
       reaction = tDialect({
-        th: "เปลี่ยนมาใส่ " + item.name + " แล้วครับ ดูดีขึ้นเลยไหมครับ!",
-        isan: "เปลี่ยนมาใส่ " + item.name + " แล้วเด้อ เท่ปานพระเอก!",
-        north: "เปลี่ยนมาใส่ " + item.name + " แล้วเน้อ หล่อปานพระเอกเลย!",
-        south: "เปลี่ยนมาใส่ " + item.name + " แล้วนะ หล่อแรงเลยหม้าย!"
+        th: "เปลี่ยนมาใส่ " + item.name + " แล้วครับ",
+        isan: "เปลี่ยนมาใส่ " + item.name + " แล้วเด้อ",
+        north: "เปลี่ยนมาใส่ " + item.name + " แล้วเน้อ",
+        south: "เปลี่ยนมาใส่ " + item.name + " แล้วนะ"
       });
     }
 
@@ -8263,6 +8282,20 @@
       engine.openHub();
     }
 
+    if ($("btnOpenWritingLabHome")) {
+      $("btnOpenWritingLabHome").addEventListener("click", function () {
+        if (!window.BAKLAE_WRITING_LAB) return;
+        switchView("writingLab");
+        window.BAKLAE_WRITING_LAB.open();
+      });
+    }
+    if ($("btnOpenReadingLabHome")) {
+      $("btnOpenReadingLabHome").addEventListener("click", function () {
+        if (!window.BAKLAE_READING_LAB) return;
+        switchView("readingLab");
+        window.BAKLAE_READING_LAB.open();
+      });
+    }
     if ($("btnOpenFablesHome")) {
       $("btnOpenFablesHome").addEventListener("click", openFablesHub);
     }

@@ -45,7 +45,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=179" />
+  <link rel="stylesheet" href="styles.css?v=185" />
 </head>
 
 <body>
@@ -322,6 +322,9 @@
               </div>
             </div>
 
+            <!-- v181: แผนเรียนวันนี้ 10 นาที + CEFR Meter -->
+            <div id="dailySmartPlanMount"></div>
+
             <!-- 3. แถบทางลัด 2 ช่อง (ฝึกด่วน 5 นาที + เตรียมสอบ TOEIC/HSK แบบสั้นกระชับ) -->
             <div class="home-bento-row">
               <div class="daily-plan-card home-bento-card" id="dailyPlanCard">
@@ -500,6 +503,36 @@
                   <span class="qhi-text">
                     <strong>ซ้อมบทพูด &amp; พรีเซนต์ส่วนตัว</strong>
                     <small>เพิ่มบทเอง • อัดเสียงฟัง • ตรวจเป๊ะคำต่อคำ</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+
+                <button class="quick-hub-item is-highlight" id="btnOpenWritingLabHome" type="button">
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>ฝึกเขียน &amp; ตรวจ AI</strong>
+                    <small>18 โจทย์แชท-อีเมล • เทียบเจ้าของภาษา</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+
+                <button class="quick-hub-item is-clip" id="btnOpenReadingLabHome" type="button">
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>อ่านบทความ (A2–B2)</strong>
+                    <small>12 เรื่องจริง • แตะแปลคำศัพท์ได้</small>
                   </span>
                   <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
                 </button>
@@ -813,6 +846,12 @@
           </div>
           <span class="units-section-pill" id="grammarProgressPill">ผ่านแล้ว 0 / 26 ด่าน</span>
         </div>
+        <div class="gh-tabs-bar" id="grammarHubTabs" role="tablist">
+          <button type="button" class="gh-tab-btn is-active" data-gh-tab="stages">ด่านฝึก 26 ด่าน</button>
+          <button type="button" class="gh-tab-btn" data-gh-tab="cheatsheet">แผนที่ 12 Tenses &amp; สรุปย่อ</button>
+          <button type="button" class="gh-tab-btn" data-gh-tab="tinglish">แก้ Tinglish 8 ชุด</button>
+        </div>
+        <div id="grammarCheatsheetMount" hidden></div>
         <div class="grammar-stages-grid" id="grammarStagesGrid"></div>
 
         <div class="tinglish-section-head">
@@ -1078,6 +1117,7 @@
           </div>
         </div>
         <div class="stats-summary-grid" id="statsSummaryGrid"></div>
+        <div id="statsSkillRadarMount"></div>
         <div class="stats-section-card" id="statsModesCard">
           <div class="stats-modes-head">
             <div>
@@ -1361,6 +1401,16 @@
       <!-- VIEW 5.14: Personal Script & Presentation Rehearsal Studio -->
       <section class="view" id="viewMyScripts">
         <div class="fables-stage" id="myScriptsRoot"></div>
+      </section>
+
+      <!-- VIEW 5.15: Guided Writing Lab + AI Feedback (v182) -->
+      <section class="view" id="viewWritingLab">
+        <div class="fables-stage" id="writingLabContainer"></div>
+      </section>
+
+      <!-- VIEW 5.16: Interactive Reading Lab A2-B2 (v184) -->
+      <section class="view" id="viewReadingLab">
+        <div class="fables-stage" id="readingLabContainer"></div>
       </section>
     </main>
   </div>
@@ -1872,9 +1922,9 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script defer src="js/firebase-config.js?v=152"></script>
   <script defer src="js/cloud-sync.js?v=173"></script>
-  <script defer src="js/baklae-fx.js?v=179"></script>
-  <script defer src="js/audio.js?v=172"></script>
-  <script defer src="js/ai-tutor.js?v=175"></script>
+  <script defer src="js/baklae-fx.js?v=185"></script>
+  <script defer src="js/audio.js?v=185"></script>
+  <script defer src="js/ai-tutor.js?v=185"></script>
   <script defer src="js/account.js?v=92"></script>
   <script defer src="js/piccards.js?v=105"></script>
   <script defer src="js/minigames.js?v=92"></script>
@@ -1889,13 +1939,20 @@
   <script defer src="js/listening-clips.js?v=151"></script>
   <script defer src="js/fables.js?v=141"></script>
   <script defer src="js/roleplay.js?v=151"></script>
-  <script defer src="js/shadowing.js?v=148"></script>
+  <script defer src="js/shadowing.js?v=185"></script>
   <script defer src="js/native-swipe.js?v=151"></script>
   <script defer src="js/hanzi-lab.js?v=124"></script>
   <script defer src="js/my-scripts.js?v=149"></script>
+  <script defer src="data/writing-prompts.js?v=185"></script>
+  <script defer src="data/grammar-cheatsheet.js?v=185"></script>
+  <script defer src="data/reading-articles.js?v=185"></script>
+  <script defer src="js/daily-plan.js?v=185"></script>
+  <script defer src="js/writing-lab.js?v=185"></script>
+  <script defer src="js/grammar-hub.js?v=185"></script>
+  <script defer src="js/reading-lab.js?v=185"></script>
   <script defer src="js/roadmap.js?v=148"></script>
   <script defer src="js/chat-ui.js?v=173"></script>
-  <script defer src="js/app.js?v=174"></script>
+  <script defer src="js/app.js?v=185"></script>
 </body>
 
 </html>

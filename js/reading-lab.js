@@ -1,0 +1,313 @@
+(function () {
+  "use strict";
+
+  var PROGRESS_KEY = "baklae_reading_progress_v1";
+  var SAVED_WORDS_KEY = "baklae_saved_reading_words_v1";
+  var activeFilter = "ALL";
+  var activeArticle = null;
+  var showThai = false;
+  var quizAnswers = {};
+  var selectedWord = null;
+
+  function safeJson(key, fb) {
+    try { return JSON.parse(localStorage.getItem(key) || "") || fb; } catch (e) { return fb; }
+  }
+
+  function saveJson(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+
+  function esc(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getArticles() {
+    return Array.isArray(window.BAKLAE_READING_ARTICLES) ? window.BAKLAE_READING_ARTICLES : [];
+  }
+
+  function lookupWord(wordRaw, article) {
+    var clean = String(wordRaw || "").toLowerCase().replace(/[^a-z'-]/g, "");
+    if (!clean) return null;
+    if (article && article.glossary && article.glossary[clean]) {
+      return { word: clean, ph: article.glossary[clean].ph, th: article.glossary[clean].th, pos: article.glossary[clean].pos };
+    }
+    // Fallback to global vocab dictionary if loaded
+    var cats = (window.LINGO_DATA && window.LINGO_DATA.categories) || [];
+    for (var i = 0; i < cats.length; i++) {
+      var ws = cats[i].words || [];
+      for (var j = 0; j < ws.length; j++) {
+        var w = ws[j];
+        if (w && String(w.en || "").toLowerCase() === clean) {
+          return { word: w.en, ph: w.phonetic || "", th: w.th || "", pos: "" };
+        }
+      }
+    }
+    return { word: clean, ph: "", th: "แตะฟังเสียงหรือถามครู AI เพื่อดูคำแปลเชิงบริบท", pos: "" };
+  }
+
+  function renderHub() {
+    var root = document.getElementById("readingLabContainer");
+    if (!root) return;
+    activeArticle = null;
+    selectedWord = null;
+
+    var list = getArticles();
+    var prog = safeJson(PROGRESS_KEY, {});
+    var savedMap = safeJson(SAVED_WORDS_KEY, {});
+    var doneCount = Object.keys(prog).filter(function (k) { return prog[k] && prog[k].done; }).length;
+    var savedCount = Object.keys(savedMap).length;
+
+    var filtered = list.filter(function (a) {
+      return activeFilter === "ALL" || a.level === activeFilter;
+    });
+
+    var cardsHtml = filtered.map(function (a) {
+      var isDone = Boolean(prog[a.id] && prog[a.id].done);
+      return (
+        '<button type="button" class="rl-card' + (isDone ? ' is-done' : '') + '" data-rl-id="' + esc(a.id) + '">' +
+          '<div class="rl-card-top">' +
+            '<span class="wl-level-pill is-' + esc(a.level.toLowerCase()) + '">' + esc(a.level) + '</span>' +
+            '<span class="wl-cat-label">' + esc(a.category) + '</span>' +
+            (isDone ? '<span class="wl-done-tag">อ่านจบแล้ว</span>' : '') +
+          '</div>' +
+          '<h3>' + esc(a.title) + '</h3>' +
+          '<p>' + esc(a.titleTh) + '</p>' +
+          '<div class="wl-card-foot">' + a.paragraphs.length + ' ย่อหน้า • แตะแปลคำศัพท์ + ควิซ ' + a.questions.length + ' ข้อ</div>' +
+        '</button>'
+      );
+    }).join("");
+
+    root.innerHTML =
+      '<div class="wl-wrap">' +
+        '<div class="wl-topbar">' +
+          '<button type="button" class="btn btn-outline btn-xs" id="btnRlBackHome">กลับหน้าหลัก</button>' +
+          '<span class="units-section-pill">อ่านจบ ' + doneCount + ' / ' + list.length + ' เรื่อง' + (savedCount ? ' • เซฟ ' + savedCount + ' คำ' : '') + '</span>' +
+        '</div>' +
+        '<div class="wl-hero">' +
+          '<h1>อ่านบทความจับใจความ (A2–B2)</h1>' +
+          '<p class="muted">ฝึกอ่านข่าว อีเมลงาน และบทความจริง แตะที่คำศัพท์เพื่อดูคำแปล ฟังเสียง และเซฟเก็บไว้ทบทวนได้ทันที</p>' +
+        '</div>' +
+        '<div class="wl-filter-row">' +
+          '<button type="button" class="wl-filter-btn' + (activeFilter === "ALL" ? " is-active" : "") + '" data-rl-filter="ALL">ทั้งหมด (' + list.length + ')</button>' +
+          '<button type="button" class="wl-filter-btn' + (activeFilter === "A2" ? " is-active" : "") + '" data-rl-filter="A2">A2 ชีวิตประจำวัน</button>' +
+          '<button type="button" class="wl-filter-btn' + (activeFilter === "B1" ? " is-active" : "") + '" data-rl-filter="B1">B1 การทำงาน</button>' +
+          '<button type="button" class="wl-filter-btn' + (activeFilter === "B2" ? " is-active" : "") + '" data-rl-filter="B2">B2 บทความเชิงลึก</button>' +
+        '</div>' +
+        '<div class="wl-grid">' + cardsHtml + '</div>' +
+      '</div>';
+
+    document.getElementById("btnRlBackHome").addEventListener("click", function () {
+      if (typeof window.__baklaeSwitchView === "function") window.__baklaeSwitchView("learn");
+    });
+
+    root.querySelectorAll("[data-rl-filter]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        activeFilter = btn.getAttribute("data-rl-filter") || "ALL";
+        renderHub();
+      });
+    });
+
+    root.querySelectorAll("[data-rl-id]").forEach(function (card) {
+      card.addEventListener("click", function () {
+        var id = card.getAttribute("data-rl-id");
+        var found = list.find(function (x) { return x.id === id; });
+        if (found) {
+          quizAnswers = {};
+          selectedWord = null;
+          showThai = false;
+          renderReader(found);
+        }
+      });
+    });
+  }
+
+  function tokenizeParagraph(text, article) {
+    var gloss = (article && article.glossary) || {};
+    return String(text || "").split(/(\s+)/).map(function (seg) {
+      if (/^\s+$/.test(seg)) return seg;
+      var clean = seg.toLowerCase().replace(/[^a-z'-]/g, "");
+      if (!clean) return esc(seg);
+      var isGloss = Boolean(gloss[clean]);
+      return '<span class="rl-token' + (isGloss ? ' is-gloss' : '') + '" role="button" tabindex="0" data-rl-word="' + esc(clean) + '">' + esc(seg) + '</span>';
+    }).join("");
+  }
+
+  function renderReader(article) {
+    var root = document.getElementById("readingLabContainer");
+    if (!root) return;
+    activeArticle = article;
+    var savedMap = safeJson(SAVED_WORDS_KEY, {});
+
+    var parasHtml = (article.paragraphs || []).map(function (p, idx) {
+      return (
+        '<div class="rl-para-block">' +
+          '<div class="rl-para-tools">' +
+            '<span class="rl-para-num">ย่อหน้า ' + (idx + 1) + '</span>' +
+            '<button type="button" class="btn btn-outline btn-xs" data-rl-listen="' + idx + '">ฟังย่อหน้านี้</button>' +
+          '</div>' +
+          '<p class="rl-en-text">' + tokenizeParagraph(p.en, article) + '</p>' +
+          (showThai ? '<p class="rl-th-text">' + esc(p.th) + '</p>' : '') +
+        '</div>'
+      );
+    }).join("");
+
+    var popoverHtml = selectedWord
+      ? '<div class="rl-word-bar">' +
+          '<div class="rl-word-info">' +
+            '<strong>' + esc(selectedWord.word) + '</strong>' +
+            (selectedWord.pos ? '<span class="rl-pos">' + esc(selectedWord.pos) + '</span>' : '') +
+            (selectedWord.ph ? '<span class="muted">/' + esc(selectedWord.ph) + '/</span>' : '') +
+            '<p>' + esc(selectedWord.th) + '</p>' +
+          '</div>' +
+          '<div class="rl-word-actions">' +
+            '<button type="button" class="btn btn-outline btn-xs" id="btnRlSpeakWord">ฟังเสียง</button>' +
+            '<button type="button" class="btn btn-primary btn-xs" id="btnRlSaveWord">' +
+              (savedMap[selectedWord.word] ? 'เซฟแล้ว' : '+ เซฟคำศัพท์') +
+            '</button>' +
+          '</div>' +
+        '</div>'
+      : '<div class="rl-word-hint">แตะคำที่มีเส้นประใต้คำ (หรือคำไหนก็ได้) เพื่อดูคำแปลและฟังเสียง</div>';
+
+    var answeredCount = 0;
+    var correctCount = 0;
+    var qsHtml = (article.questions || []).map(function (q, qIdx) {
+      var picked = typeof quizAnswers[qIdx] === "number" ? quizAnswers[qIdx] : -1;
+      if (picked !== -1) {
+        answeredCount += 1;
+        if (picked === q.ans) correctCount += 1;
+      }
+      var optsHtml = q.opts.map(function (o, oIdx) {
+        var cls = "gh-drill-opt";
+        if (picked !== -1) {
+          if (oIdx === q.ans) cls += " is-correct";
+          else if (oIdx === picked) cls += " is-wrong";
+        }
+        return '<button type="button" class="' + cls + '" data-rl-q="' + qIdx + '" data-rl-o="' + oIdx + '">' + esc(o) + '</button>';
+      }).join("");
+      return (
+        '<div class="gh-drill-q">' +
+          '<p>' + (qIdx + 1) + '. ' + esc(q.q) + '</p>' +
+          '<div class="gh-drill-opts">' + optsHtml + '</div>' +
+          (picked !== -1 ? '<small class="gh-drill-exp">' + (picked === q.ans ? 'ถูกต้อง: ' : 'เฉลย: ') + esc(q.exp) + '</small>' : '') +
+        '</div>'
+      );
+    }).join("");
+
+    root.innerHTML =
+      '<div class="wl-wrap">' +
+        '<div class="wl-topbar">' +
+          '<button type="button" class="btn btn-outline btn-xs" id="btnRlBackHub">กลับรายการบทความ</button>' +
+          '<div class="rl-top-right">' +
+            '<button type="button" class="btn btn-outline btn-xs" id="btnRlToggleTh">' + (showThai ? 'ซ่อนคำแปลไทย' : 'ดูคำแปลไทย') + '</button>' +
+            '<span class="wl-level-pill is-' + esc(article.level.toLowerCase()) + '">' + esc(article.level) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<article class="rl-article-card">' +
+          '<h2>' + esc(article.title) + '</h2>' +
+          '<p class="muted rl-article-sub">' + esc(article.titleTh) + '</p>' +
+          popoverHtml +
+          parasHtml +
+        '</article>' +
+        '<div class="rl-quiz-card">' +
+          '<div class="gh-drill-head">' +
+            '<strong>คำถามจับใจความ (' + article.questions.length + ' ข้อ)</strong>' +
+            (answeredCount === article.questions.length ? '<span class="gh-drill-score">ได้ ' + correctCount + '/' + article.questions.length + '</span>' : '') +
+          '</div>' +
+          qsHtml +
+        '</div>' +
+      '</div>';
+
+    document.getElementById("btnRlBackHub").addEventListener("click", renderHub);
+    document.getElementById("btnRlToggleTh").addEventListener("click", function () {
+      showThai = !showThai;
+      renderReader(article);
+    });
+
+    root.querySelectorAll("[data-rl-listen]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = parseInt(btn.getAttribute("data-rl-listen"), 10);
+        var para = article.paragraphs[idx];
+        if (para && window.LINGO_AUDIO && typeof window.LINGO_AUDIO.speakEnglish === "function") {
+          window.LINGO_AUDIO.speakEnglish(para.en);
+        }
+      });
+    });
+
+    root.querySelectorAll("[data-rl-word]").forEach(function (tok) {
+      tok.addEventListener("click", function () {
+        var w = tok.getAttribute("data-rl-word");
+        selectedWord = lookupWord(w, article);
+        renderReader(article);
+      });
+    });
+
+    var spBtn = document.getElementById("btnRlSpeakWord");
+    if (spBtn && selectedWord) {
+      spBtn.addEventListener("click", function () {
+        if (window.LINGO_AUDIO && typeof window.LINGO_AUDIO.speakEnglish === "function") {
+          window.LINGO_AUDIO.speakEnglish(selectedWord.word, { slow: true });
+        }
+      });
+    }
+
+    var saveBtn = document.getElementById("btnRlSaveWord");
+    if (saveBtn && selectedWord) {
+      saveBtn.addEventListener("click", function () {
+        var map = safeJson(SAVED_WORDS_KEY, {});
+        map[selectedWord.word] = {
+          word: selectedWord.word,
+          ph: selectedWord.ph || "",
+          th: selectedWord.th || "",
+          articleId: article.id,
+          savedAt: Date.now()
+        };
+        saveJson(SAVED_WORDS_KEY, map);
+        renderReader(article);
+      });
+    }
+
+    root.querySelectorAll("[data-rl-q]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var qIdx = parseInt(btn.getAttribute("data-rl-q"), 10);
+        var oIdx = parseInt(btn.getAttribute("data-rl-o"), 10);
+        quizAnswers[qIdx] = oIdx;
+
+        if (Object.keys(quizAnswers).length >= article.questions.length) {
+          var p = safeJson(PROGRESS_KEY, {});
+          var already = Boolean(p[article.id] && p[article.id].done);
+          p[article.id] = { done: true, updatedAt: Date.now() };
+          saveJson(PROGRESS_KEY, p);
+          if (!already && typeof window.__baklaeAddBonusXp === "function") {
+            window.__baklaeAddBonusXp(20, "อ่านจบ: " + article.titleTh);
+          }
+          if (!already && window.BAKLAE_FX && typeof window.BAKLAE_FX.celebrate === "function") {
+            window.BAKLAE_FX.celebrate({ grand: false });
+          }
+          if (window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.render === "function") {
+            window.BAKLAE_DAILY_PLAN.render();
+          }
+        }
+        renderReader(article);
+      });
+    });
+  }
+
+  function open() {
+    renderHub();
+  }
+
+  function stop() {
+    if (window.LINGO_AUDIO && typeof window.LINGO_AUDIO.stopSpeaking === "function") {
+      window.LINGO_AUDIO.stopSpeaking();
+    }
+  }
+
+  window.BAKLAE_READING_LAB = {
+    open: open,
+    stop: stop
+  };
+})();

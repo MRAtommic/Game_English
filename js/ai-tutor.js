@@ -1452,12 +1452,87 @@
     };
   }
 
+  function evaluateWriting(opts) {
+    var o = opts || {};
+    var promptObj = o.prompt || {};
+    var userText = String(o.userText || "").trim();
+    var lang = o.lang || "th";
+
+    function buildOfflineWritingFeedback() {
+      var words = userText ? userText.split(/\s+/).filter(Boolean).length : 0;
+      var lower = userText.toLowerCase();
+      var kws = promptObj.keywords || [];
+      var hits = kws.filter(function (k) { return lower.indexOf(k) !== -1; }).length;
+      var fixes = [];
+      SENTENCE_TRAPS.forEach(function (tr) {
+        if (tr.re && tr.re.test(userText)) {
+          fixes.push({
+            from: tr.bad || "จุดที่พบบ่อย",
+            to: tr.good || "ปรับให้เป็นธรรมชาติขึ้น",
+            reasonTh: tr.why || ""
+          });
+        }
+      });
+      var taskScore = Math.min(10, Math.max(4, Math.round(5 + (hits / Math.max(1, kws.length)) * 5)));
+      var gramScore = Math.max(4, Math.min(9, 8 - fixes.length));
+      var natScore = Math.max(4, Math.min(9, Math.round((gramScore + taskScore) / 2) - (words < (promptObj.minWords || 15) ? 1 : 0)));
+      var overall = Math.min(92, Math.round((gramScore + natScore + 8 + taskScore) * 2.5));
+      return {
+        viaAi: false,
+        scores: { grammar: gramScore, naturalness: natScore, tone: 8, task: taskScore },
+        overall: overall,
+        corrected: userText,
+        nativeRewrite: promptObj.sampleNatural || userText,
+        fixes: fixes.slice(0, 4),
+        praiseTh: words < (promptObj.minWords || 15)
+          ? "เริ่มต้นดีแล้ว ลองเขียนขยายเพิ่มให้ครบอย่างน้อย " + (promptObj.minWords || 15) + " คำนะครับ"
+          : "สื่อสารได้ชัดเจนดีครับ ลองเทียบสำนวนกับฉบับเจ้าของภาษาด้านล่างได้เลย"
+      };
+    }
+
+    var isSignedIn = Boolean(window.BAKLAE_ACCOUNT && typeof window.BAKLAE_ACCOUNT.isSignedIn === "function" && window.BAKLAE_ACCOUNT.isSignedIn());
+    if (!isLiveAiReady() || !isSignedIn) {
+      return Promise.resolve(buildOfflineWritingFeedback());
+    }
+
+    var sysPrompt =
+      "You are a concise, friendly English writing coach for Thai learners. " +
+      "Return ONLY valid JSON (no markdown fences) with keys: " +
+      '{"scores":{"grammar":0-10,"naturalness":0-10,"tone":0-10,"task":0-10},"overall":0-100,"corrected":"...","nativeRewrite":"...","fixes":[{"from":"...","to":"...","reasonTh":"..."}],"praiseTh":"..."}. ' +
+      "Keep reasonTh and praiseTh concise and natural in Thai.";
+
+    var userPrompt =
+      "Task: " + (promptObj.title || "") + " (" + (promptObj.level || "A2") + ")\n" +
+      "Situation: " + (promptObj.situationTh || "") + "\n" +
+      "Checklist: " + (promptObj.checklistTh || []).join("; ") + "\n" +
+      "Learner's writing:\n" + userText;
+
+    return callGeminiApi(userPrompt, lang, { charName: "บักแหล่" }, [], sysPrompt)
+      .then(function (raw) {
+        var cleaned = String(raw || "").replace(/```json|```/gi, "").trim();
+        var s = cleaned.indexOf("{");
+        var e = cleaned.lastIndexOf("}");
+        if (s !== -1 && e > s) {
+          var parsed = JSON.parse(cleaned.slice(s, e + 1));
+          if (parsed && typeof parsed.overall === "number") {
+            parsed.viaAi = true;
+            return parsed;
+          }
+        }
+        return buildOfflineWritingFeedback();
+      })
+      .catch(function () {
+        return buildOfflineWritingFeedback();
+      });
+  }
+
   window.BAKLAE_AI_TUTOR = {
     getConfig: getConfig,
     setConfig: setConfig,
     clearConfigKeys: clearConfigKeys,
     isLiveAiReady: isLiveAiReady,
     askTutor: askTutor,
+    evaluateWriting: evaluateWriting,
     testConnection: testConnection,
     extractEnglishSentenceForSpeech: extractEnglishSentenceForSpeech,
     ROLEPLAY_SCENARIOS: ROLEPLAY_SCENARIOS,

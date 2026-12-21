@@ -17,9 +17,15 @@
   }
 
   function getThaiSpeechRate() {
+    if (speechSpeedMode === "slow") return 0.88;
+    if (speechSpeedMode === "fast") return 1.16;
+    return 1.00;
+  }
+
+  function getThaiMp3Rate() {
     if (speechSpeedMode === "slow") return 0.90;
-    if (speechSpeedMode === "fast") return 1.24;
-    return 1.08;
+    if (speechSpeedMode === "fast") return 1.12;
+    return 1.00;
   }
   var cachedVoices = [];
   var speakTimer = null;
@@ -57,7 +63,7 @@
   function loadVoicePackManifest() {
     if (voicePackLoaded || typeof fetch !== "function") return;
     voicePackLoaded = true;
-    fetch("./assets/audio/pack.json?v=88")
+    fetch("./assets/audio/pack.json?v=180")
       .then(function (res) {
         if (!res.ok) return null;
         return res.json();
@@ -1123,19 +1129,32 @@
     var cleaned = cleanThaiSpeechText(text);
     if (!cleaned) return;
 
+    function normalizeThaiPackKey(raw) {
+      return String(raw || "")
+        .replace(/[!?.…]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
     function lookupThaiPack(textKey) {
-      if (voiceGender === "male") {
-        // STRICT: NEVER play female th: MP3 when Male is selected!
-        if (voicePackMap["th-male:" + textKey]) {
-          return { src: voicePackMap["th-male:" + textKey], genderMatched: true };
+      var variants = [textKey];
+      var norm = normalizeThaiPackKey(textKey);
+      if (norm && norm !== textKey) variants.push(norm);
+      for (var v = 0; v < variants.length; v++) {
+        var k = variants[v];
+        if (voiceGender === "male") {
+          // STRICT: NEVER play female th: MP3 when Male is selected!
+          if (voicePackMap["th-male:" + k]) {
+            return { src: voicePackMap["th-male:" + k], genderMatched: true };
+          }
+          continue;
         }
-        return null;
-      }
-      if (voicePackMap["th-female:" + textKey]) {
-        return { src: voicePackMap["th-female:" + textKey], genderMatched: true };
-      }
-      if (voicePackMap["th:" + textKey]) {
-        return { src: voicePackMap["th:" + textKey], genderMatched: true };
+        if (voicePackMap["th-female:" + k]) {
+          return { src: voicePackMap["th-female:" + k], genderMatched: true };
+        }
+        if (voicePackMap["th:" + k]) {
+          return { src: voicePackMap["th:" + k], genderMatched: true };
+        }
       }
       return null;
     }
@@ -1150,16 +1169,12 @@
         var normalizedForPack = cleaned.split(characterName).join("บักแหล่");
         packHit = lookupThaiPack(normalizedForPack);
       }
-      var thVoice = pickBestThaiVoice();
-      var thVoiceMatchesGender = Boolean(
-        thVoice && (voiceGender === "male" ? isMaleVoiceName(thVoice.name) : isFemaleVoiceName(thVoice.name))
-      );
-      var preferConsistentThaiSynth = thVoiceMatchesGender && isVoiceNatural(thVoice);
-      if (packHit && packHit.src && !preferConsistentThaiSynth) {
+      // v180: ALWAYS prefer natural Neural MP3 voice pack over browser speechSynthesis!
+      if (packHit && packHit.src) {
         notifySpeaking(true);
         playAudioFile(
           packHit.src,
-          getSpeechRate(),
+          getThaiMp3Rate(),
           function () { if (myGen === speechGen) notifySpeaking(false); },
           function () { if (myGen === speechGen) speakThaiWithSynth(text, myGen); },
           myGen
