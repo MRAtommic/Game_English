@@ -349,7 +349,7 @@
       phrase: "I'm still on the fence about it.", isNative: true,
       nativeUpgrade: "I'm still on the fence about it.",
       th: "ฉันยังลังเลตัดสินใจไม่ได้เลย",
-      explain: "'on the fence' = นั่งอยู่บนรั้วยังไม่เลือกฝั่ง (ยังลังเล) โคตรเจ้าของภาษา!"
+      explain: "'on the fence' = นั่งอยู่บนรั้วยังไม่เลือกฝั่ง (ยังลังเล) ธรรมชาติแบบเจ้าของภาษาเลย!"
     },
     {
       id: "ns-en-50", lang: "en", context: "อยากบอกว่า 'บ้านฉันอยู่ใกล้ BTS'",
@@ -685,7 +685,7 @@
       phrase: "Once in a blue moon.", isNative: true,
       nativeUpgrade: "Once in a blue moon.",
       th: "นานๆ ทีปีหนเลยนะ",
-      explain: "สำนวนแปลว่านานมากกกกว่าจะเกิดขึ้นสักครั้ง เจ้าของภาษาใช้กันบ่อยมากครับ"
+      explain: "สำนวนแปลว่านานมากกว่าจะเกิดขึ้นสักครั้ง เจ้าของภาษาใช้กันบ่อยมากครับ"
     },
     {
       id: "ns-en-98", lang: "en", context: "อยากบอกว่า 'วันพรุ่งนี้ฉันว่างทั้งวัน'",
@@ -1023,7 +1023,7 @@
       phrase: "对了，我刚想起来一件事。", pinyin: "Duìle, wǒ gāng xiǎng qǐlái yí jiàn shì.", isNative: true,
       nativeUpgrade: "对了，我刚想起来一件事！ (Duìle, wǒ gāng xiǎng qǐlái yí jiàn shì!)",
       th: "เออใช่ ฉันเพิ่งนึกเรื่องนึงขึ้นมาได้พอดี!",
-      explain: "ขึ้นต้นด้วย '对了 (ตุ้ยเลอ = เออใช่!)' เชื่อมเปลี่ยนเรื่องคุยได้โคตรลื่น!"
+      explain: "ขึ้นต้นด้วย '对了 (ตุ้ยเลอ = เออใช่!)' เชื่อมเปลี่ยนเรื่องคุยได้ลื่นมาก!"
     },
     {
       id: "ns-zh-46", lang: "zh", context: "อยากบอกว่า 'ฉันกำลังดูหนังอยู่'",

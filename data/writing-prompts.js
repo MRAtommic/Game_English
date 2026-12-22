@@ -11,7 +11,7 @@
       situationTh: "คุณเพิ่งเข้ากลุ่มเรียนภาษาออนไลน์ ลองพิมพ์แนะนำตัวสั้นๆ ให้เพื่อนรู้จัก 3–4 ประโยค",
       checklistTh: ["บอกชื่อและว่ามาจากประเทศไทย", "บอกงานอดิเรกที่ชอบ 1 อย่าง", "ถามกลับเพื่อชวนคุย 1 ประโยค"],
       usefulPhrases: ["Hi! My name is...", "I'm from Thailand.", "In my free time, I like...", "Nice to meet you! Where are you from?"],
-      keywords: ["name", "thailand", "like", "nice"],
+      keywords: ["name", "thailand", "like", "enjoy", "free time", "meet", "nice"],
       minWords: 15,
       sampleNatural: "Hi! My name is Mint, and I'm from Thailand. In my free time, I enjoy cooking and watching movies. Nice to meet you! Where are you from?"
     },
@@ -23,7 +23,7 @@
       situationTh: "เย็นนี้วันศุกร์ คุณอยากชวนเพื่อนต่างชาติไปกินอาหารไทยใกล้ๆ ที่ทำงาน",
       checklistTh: ["ถามว่าเย็นนี้ว่างไหม", "ชวนไปกินอาหารไทย", "นัดเวลาหรือสถานที่คร่าวๆ"],
       usefulPhrases: ["Are you free tonight?", "Would you like to have dinner?", "Let's meet at 6 PM.", "There's a great Thai restaurant nearby."],
-      keywords: ["free", "dinner", "thai", "meet"],
+      keywords: ["free", "tonight", "dinner", "thai", "restaurant", "meet"],
       minWords: 15,
       sampleNatural: "Hey! Are you free tonight? Would you like to try a great Thai restaurant near our office? We could meet at 6:30 PM if that works for you."
     },
@@ -35,7 +35,7 @@
       situationTh: "คุณเพิ่งไปคาเฟ่ใหม่ที่กาแฟอร่อยและบรรยากาศดี ลองเขียนรีวิวสั้นๆ บน Google Maps",
       checklistTh: ["บอกว่าสั่งเมนูอะไร", "ชมรสชาติหรือบรรยากาศร้าน", "แนะนำให้คนอื่นลองมา"],
       usefulPhrases: ["I ordered an iced latte.", "The atmosphere is cozy.", "The staff were very friendly.", "I highly recommend this place."],
-      keywords: ["coffee", "latte", "nice", "recommend"],
+      keywords: ["cafe", "coffee", "latte", "delicious", "cozy", "atmosphere", "nice", "recommend"],
       minWords: 18,
       sampleNatural: "I visited this cafe today and ordered an iced latte with a croissant. Both were delicious, and the atmosphere is super cozy. The staff were really friendly too—I definitely recommend stopping by!"
     },
@@ -85,7 +85,7 @@
       situationTh: "คุณมีธุระส่วนตัวจำเป็นวันศุกร์นี้ เขียนอีเมลสั้นๆ ถึงหัวหน้าเพื่อขอลาพักร้อน 1 วัน",
       checklistTh: ["ระบุวันที่ต้องการลาชัดเจน", "บอกว่าเคลียร์งานด่วนไว้เรียบร้อยแล้ว", "ลงท้ายแบบสุภาพ"],
       usefulPhrases: ["I would like to request a day off on Friday.", "I have completed my urgent tasks.", "I will be reachable for emergencies.", "Best regards,"],
-      keywords: ["leave", "day off", "friday", "regards"],
+      keywords: ["leave", "day off", "personal", "friday", "urgent", "regards"],
       minWords: 25,
       sampleNatural: "Hi Manager,\n\nI would like to request a day of personal leave this Friday, May 15. I have already wrapped up my urgent tasks and briefed Pim in case anything comes up. Thank you for your understanding.\n\nBest regards,"
     },
@@ -97,7 +97,7 @@
       situationTh: "พัสดุของลูกค้าล่าช้าไป 2 วันเพราะสภาพอากาศ เขียนข้อความขอโทษอย่างมืออาชีพและแจ้งวันส่งใหม่",
       checklistTh: ["ขอโทษในความไม่สะดวก", "แจ้งสาเหตุสั้นๆ และวันที่คาดว่าจะได้รับ", "เปิดทางให้ลูกค้าติดต่อกลับได้"],
       usefulPhrases: ["We sincerely apologize for the delay.", "Due to unexpected weather conditions,", "Your order is expected to arrive by Thursday.", "Please let us know if you have any questions."],
-      keywords: ["apologize", "delay", "arrive", "questions"],
+      keywords: ["apologize", "delay", "order", "arrive", "reach out", "assist", "questions"],
       minWords: 25,
       sampleNatural: "Dear Customer,\n\nWe sincerely apologize for the delay with your order. Due to severe weather, delivery has been pushed back by two days, and your package is now expected to arrive by Thursday. Please reach out if there is anything else we can assist you with."
     },
@@ -121,7 +121,7 @@
       situationTh: "คุณกำลังส่งเรซูเม่สมัครตำแหน่ง Marketing Coordinator เขียนย่อหน้าแนะนำตัวสั้นๆ",
       checklistTh: ["ระบุตำแหน่งที่สมัคร", "บอกประสบการณ์หรือจุดแข็ง 1–2 ข้อ", "แสดงความตั้งใจและขอบคุณ"],
       usefulPhrases: ["I am writing to apply for the position of...", "I have three years of experience in...", "I am excited about the opportunity to...", "Thank you for considering my application."],
-      keywords: ["apply", "experience", "opportunity", "thank"],
+      keywords: ["apply", "position", "experience", "contribute", "opportunity", "thank"],
       minWords: 28,
       sampleNatural: "Dear Hiring Manager,\n\nI am writing to apply for the Marketing Coordinator position. With three years of experience in social media campaigns and content planning, I am confident I can contribute to your team's growth. Thank you for considering my application."
     },
@@ -133,7 +133,7 @@
       situationTh: "คุณติดประชุมด่วนกับลูกค้า จึงต้องขอเลื่อนนัดคุยกับพาร์ตเนอร์จากบ่ายวันนี้เป็นพรุ่งนี้เช้า",
       checklistTh: ["ขอโทษที่ต้องแจ้งกะทันหัน", "ขอเลื่อนนัดพร้อมเสนอเวลาใหม่", "ขอบคุณที่เข้าใจ"],
       usefulPhrases: ["Apologies for the short notice.", "Could we reschedule our call to tomorrow morning?", "Something urgent came up.", "Thank you for your flexibility."],
-      keywords: ["reschedule", "tomorrow", "sorry", "thank"],
+      keywords: ["reschedule", "tomorrow", "apologies", "sorry", "urgent", "flexibility", "thank"],
       minWords: 22,
       sampleNatural: "Hi David, apologies for the short notice, but an urgent client issue just came up. Would it be possible to reschedule our call to tomorrow morning at 10 AM instead? Thank you so much for your flexibility."
     },
@@ -159,7 +159,7 @@
       situationTh: "เขียนย่อหน้าสั้นๆ แสดงความเห็นเรื่องข้อดีและข้อท้าทายของการทำงานจากที่บ้าน",
       checklistTh: ["ระบุข้อดีอย่างน้อย 1 ข้อ", "ระบุข้อท้าทายอย่างน้อย 1 ข้อ", "สรุปจุดยืนของคุณ (เช่น Hybrid ดีที่สุด)"],
       usefulPhrases: ["On the one hand,", "However, one major challenge is...", "In my opinion, a hybrid model works best because..."],
-      keywords: ["remote", "home", "however", "opinion"],
+      keywords: ["home", "remote", "hybrid", "however", "believe", "opinion", "balance", "collaboration"],
       minWords: 35,
       sampleNatural: "Working from home saves hours of commuting and helps many employees focus better. However, it can also make team collaboration slower and blur the line between work and rest. Overall, I believe a hybrid schedule offers the best balance of flexibility and connection."
     },
@@ -171,7 +171,7 @@
       situationTh: "แนะนำหนังหรือซีรีส์ 1 เรื่องที่คุณชอบมากให้เพื่อนต่างชาติฟัง โดยไม่สปอยล์ตอนจบ",
       checklistTh: ["เกริ่นเรื่องย่อสั้นๆ 1–2 ประโยค", "บอกว่าประทับใจอะไร (การแสดง/เพลง/บท)", "สรุปว่าเหมาะกับคนแนวไหน"],
       usefulPhrases: ["One movie that really stood out to me is...", "What impressed me most was...", "Without spoiling the ending,", "If you enjoy..., you'll love this."],
-      keywords: ["movie", "story", "recommend", "character"],
+      keywords: ["film", "movie", "story", "journey", "impressed", "cinematography", "must-watch", "recommend", "character"],
       minWords: 35,
       sampleNatural: "One film that really stayed with me is 'The Secret Life of Walter Mitty.' It follows an ordinary office worker who sets off on an unexpected journey around the world. What impressed me most was the breathtaking cinematography and uplifting message—it's a must-watch if you need a fresh burst of inspiration."
     },
@@ -195,7 +195,7 @@
       situationTh: "เขียนโพสต์สั้นๆ สไตล์ LinkedIn แชร์ 1 บทเรียนสำคัญที่คุณได้เรียนรู้จากการทำงานในปีนี้",
       checklistTh: ["เปิดด้วยประโยคดึงความสนใจ", "เล่าบทเรียนสั้นๆ 2–3 ประโยค", "ปิดด้วยคำถามชวนคนอ่านคอมเมนต์"],
       usefulPhrases: ["One of the biggest lessons I learned this year is...", "At first, I used to think...", "Over time, I realized that...", "What's a lesson that changed how you work?"],
-      keywords: ["learned", "realized", "work", "what"],
+      keywords: ["learned", "lesson", "realized", "career", "questions", "confidence", "improved", "what"],
       minWords: 35,
       sampleNatural: "One of the biggest lessons I learned this year is that asking clear questions saves more time than pretending to know everything. Early in my career, I hesitated to speak up out of fear of looking inexperienced. Once I started clarifying expectations early, both my confidence and output improved. What lesson helped you grow most this year?"
     },
@@ -207,7 +207,7 @@
       situationTh: "แสดงความเห็นสั้นๆ ว่า AI ช่วยให้ทำงานเร็วขึ้นยังไง และทำไมทักษะมนุษย์ยังสำคัญ",
       checklistTh: ["ยกตัวอย่างงานที่ AI ช่วยได้ดี", "ระบุข้อจำกัดที่ต้องใช้คนตัดสินใจ", "สรุปมุมมองของคุณ"],
       usefulPhrases: ["AI tools have significantly boosted productivity in...", "Nevertheless, human judgment remains essential for...", "Rather than replacing people, AI works best when..."],
-      keywords: ["ai", "human", "work", "best"],
+      keywords: ["ai", "human", "tasks", "judgment", "partner", "work", "best"],
       minWords: 35,
       sampleNatural: "AI tools have dramatically sped up routine tasks like drafting emails, summarizing notes, and brainstorming ideas. Nevertheless, human judgment and empathy remain essential for making nuanced decisions and building real relationships. Rather than replacing us, AI delivers the best results when used as a thoughtful partner."
     },
@@ -219,7 +219,7 @@
       situationTh: "คุณเพิ่งสัมภาษณ์งานเสร็จเมื่อเช้า เขียนอีเมลสั้นๆ ขอบคุณผู้สัมภาษณ์และย้ำความสนใจในตำแหน่งนี้",
       checklistTh: ["ขอบคุณที่สละเวลาสัมภาษณ์", "อ้างถึงสิ่งที่คุยกันแล้วรู้สึกตื่นเต้น", "ย้ำความพร้อมและรอฟังผล"],
       usefulPhrases: ["Thank you for taking the time to speak with me today.", "I really enjoyed learning more about...", "Our conversation reinforced my enthusiasm for this role.", "Please let me know if you need any additional information."],
-      keywords: ["thank", "interview", "role", "looking forward"],
+      keywords: ["thank", "speak", "interview", "role", "excited", "look forward", "looking forward", "hearing"],
       minWords: 32,
       sampleNatural: "Dear Ms. Anna,\n\nThank you for taking the time to speak with me today about the Product Specialist role. I really enjoyed learning more about your upcoming international launch, and our conversation made me even more excited to contribute my experience to the team. Please let me know if you need any additional details, and I look forward to hearing from you."
     }

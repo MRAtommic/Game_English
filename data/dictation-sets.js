@@ -63,7 +63,7 @@
         { text: "I booked a room for two nights", th: "ฉันจองห้องพักไว้ 2 คืน" },
         { text: "Is breakfast included in the price", th: "ราคานี้รวมอาหารเช้าไหม" },
         { text: "Please drop me off at the entrance", th: "กรุณาจอดส่งหน้าทางเข้า" },
-        { text: "Let us meet at six o'clock", th: "เจอกันตอน 6 โมงนะครับ" }
+        { text: "Let's meet at six o'clock", th: "เจอกันตอน 6 โมงนะครับ" }
       ]
     },
     {
@@ -89,7 +89,7 @@
       desc: "ฝึกพิมพ์ประโยคออฟฟิศที่ใช้บ่อยให้สะกดแม่นระดับมือโปร",
       items: [
         { text: "I will send you the updated file today", th: "ฉันจะส่งไฟล์อัปเดตให้คุณวันนี้" },
-        { text: "Could we reschedule our call to Thursday", th: "เราเลื่อนคอลไปวันพฤหัสได้ไหม" },
+        { text: "Could we reschedule our call to Thursday", th: "เราเลื่อนการโทรไปวันพฤหัสบดีได้ไหม" },
         { text: "Please let me know if you need help", th: "แจ้งได้เลยนะถ้าต้องการความช่วยเหลือ" },
         { text: "Thank you for your quick response", th: "ขอบคุณที่ตอบกลับอย่างรวดเร็ว" },
         { text: "We need to launch before next Friday", th: "เราต้องเปิดตัวก่อนวันศุกร์หน้า" },

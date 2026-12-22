@@ -15,7 +15,7 @@
         { th: "อันนี้เผ็ดไหมครับ", en: "Is this dish spicy", extra: ["are", "sweet"] },
         { th: "ขอน้ำเปล่าแก้วหนึ่งครับ", en: "Can I get some water", extra: ["milk", "buy"] },
         { th: "อร่อยมากเลยครับ", en: "This tastes really good", extra: ["bad", "sound"] },
-        { th: "ขอสั่งกลับบ้านครับ", en: "I would like it to go", extra: ["stay", "eat"] },
+        { th: "ขอสั่งกลับบ้านนะครับ", en: "Can I get this to go", extra: ["stay", "eat"] },
         { th: "ไม่ต้องทอนครับ ขอบคุณ", en: "Keep the change thank you", extra: ["give", "sorry"] }
       ]
     },
@@ -28,7 +28,7 @@
         { th: "สถานีรถไฟอยู่ไกลไหม", en: "Is the train station far", extra: ["near", "are"] },
         { th: "ฉันขอเช็กอินหน่อยครับ", en: "I would like to check in", extra: ["out", "go"] },
         { th: "ไปสนามบินราคาเท่าไหร่", en: "How much to the airport", extra: ["many", "hotel"] },
-        { th: "ช่วยพูดช้าๆ อีกทีได้ไหม", en: "Could you speak more slowly", extra: ["fast", "never"] },
+        { th: "ช่วยพูดช้าลงหน่อยได้ไหม", en: "Could you speak more slowly", extra: ["fast", "never"] },
         { th: "ประตูขึ้นเครื่องอยู่ไหน", en: "Where is the boarding gate", extra: ["bus", "door"] },
         { th: "ฉันทำพาสปอร์ตหาย", en: "I lost my passport", extra: ["found", "ticket"] },
         { th: "เที่ยวบินนี้ตรงเวลาไหม", en: "Is this flight on time", extra: ["late", "was"] },
@@ -44,13 +44,13 @@
         { th: "ขออัปเดตงานนิดนึงครับ", en: "Let me give a quick update", extra: ["take", "slow"] },
         { th: "เดี๋ยวส่งไฟล์ให้วันนี้ครับ", en: "I will send the file today", extra: ["did", "last"] },
         { th: "ขอเลื่อนประชุมไปพรุ่งนี้ได้ไหม", en: "Can we move the meeting to tomorrow", extra: ["yesterday", "stay"] },
-        { th: "ขอเช็กก่อนแล้วแจ้งกลับนะครับ", en: "Let me check and get back", extra: ["stop", "run"] },
+        { th: "ขอเช็กก่อนแล้วแจ้งกลับนะครับ", en: "Let me check and get back to you", extra: ["stop", "run"] },
         { th: "เห็นด้วยกับไอเดียนี้เลยครับ", en: "I agree with that idea", extra: ["am", "not"] },
         { th: "มีคำถามอะไรไหมครับ", en: "Do you have any questions", extra: ["is", "much"] },
         { th: "ขออภัยที่ตอบช้าครับ", en: "Sorry for the late reply", extra: ["early", "call"] },
         { th: "ขอบคุณที่ช่วยนะครับ", en: "Thank you for your help", extra: ["his", "work"] },
         { th: "ได้ยินเสียงผมชัดไหมครับ", en: "Can you hear me clearly", extra: ["listen", "loud"] },
-        { th: "ไว้คุยต่อพรุ่งนี้นะครับ", en: "Let us talk again tomorrow", extra: ["today", "went"] }
+        { th: "ไว้คุยต่อพรุ่งนี้นะครับ", en: "Let's talk again tomorrow", extra: ["today", "went"] }
       ]
     },
     {
@@ -66,7 +66,7 @@
         { th: "แล้วเจอกันใหม่นะ", en: "See you next time", extra: ["last", "meet"] },
         { th: "คุณว่างคืนนี้ไหม", en: "Are you free tonight", extra: ["do", "busy"] },
         { th: "ไม่เป็นไรเลย สบายมาก", en: "No worries at all", extra: ["never", "very"] },
-        { th: "ฉันเห็นด้วยนะ", en: "I think so too", extra: ["does", "not"] },
+        { th: "ฉันก็คิดแบบนั้นเหมือนกัน", en: "I think so too", extra: ["does", "not"] },
         { th: "ดูแลตัวเองด้วยนะ", en: "Take care of yourself", extra: ["give", "myself"] }
       ]
     },
@@ -75,13 +75,13 @@
       title: "แก้สถานการณ์ฉุกเฉิน",
       desc: "ประโยคสำคัญที่ต้องนึกออกให้ไวเวลาเกิดปัญหา",
       items: [
-        { th: "ช่วยด้วยครับ", en: "Please help me right now", extra: ["let", "stop"] },
+        { th: "ช่วยผมเดี๋ยวนี้เลยครับ", en: "Please help me right now", extra: ["let", "stop"] },
         { th: "ฉันรู้สึกไม่สบาย", en: "I do not feel well", extra: ["am", "good"] },
-        { th: "ร้านขายยาอยู่ไหนครับ", en: "Where is the nearest pharmacy", extra: ["bank", "school"] },
+        { th: "ร้านขายยาที่ใกล้ที่สุดอยู่ไหนครับ", en: "Where is the nearest pharmacy", extra: ["bank", "school"] },
         { th: "ฉันแพ้อาหารทะเล", en: "I am allergic to seafood", extra: ["like", "meat"] },
         { th: "ช่วยเรียกหมอให้หน่อย", en: "Please call a doctor", extra: ["driver", "friend"] },
         { th: "กระเป๋าตังค์ฉันหาย", en: "I lost my wallet", extra: ["bag", "found"] },
-        { th: "คุณช่วยพูดภาษาอังกฤษได้ไหม", en: "Do you speak English", extra: ["can", "read"] },
+        { th: "คุณพูดภาษาอังกฤษได้ไหมครับ", en: "Do you speak English", extra: ["can", "read"] },
         { th: "ฉันไม่เข้าใจครับ", en: "I do not understand", extra: ["am", "know"] },
         { th: "ขอใช้โทรศัพท์หน่อยได้ไหม", en: "Can I use your phone", extra: ["buy", "my"] },
         { th: "กรุณารอสักครู่", en: "Please wait a moment", extra: ["hour", "leave"] }

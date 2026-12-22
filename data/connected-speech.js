@@ -7,14 +7,14 @@
       title: "รวบคำยอดฮิต (Reductions)",
       desc: "คำที่ฝรั่งแทบไม่เคยพูดเต็มคำในชีวิตจริง",
       items: [
-        { full: "going to", fast: "gonna", ph: "กอน-นะ", ex: "I am going to call you tonight.", th: "คืนนี้ฉันจะโทรหาคุณ", tip: "ใช้ได้เฉพาะตอนพูดถึงแผนอนาคต (ไม่ใช้กับ go to school)" },
+        { full: "going to", fast: "gonna", ph: "กอน-นะ", ex: "I'm going to call you tonight.", th: "คืนนี้ฉันจะโทรหาคุณ", tip: "ใช้ได้เฉพาะตอนพูดถึงแผนอนาคต (ไม่ใช้กับ go to school)" },
         { full: "want to", fast: "wanna", ph: "วอน-นะ", ex: "Do you want to grab some coffee?", th: "ไปดื่มกาแฟกันไหม", tip: "ใช้ในบทสนทนาทั่วไป ไม่ใช้ในอีเมลทางการ" },
-        { full: "got to", fast: "gotta", ph: "กอต-ทะ", ex: "I have got to leave right now.", th: "ฉันต้องไปแล้วเดี๋ยวนี้", tip: "หมายถึงต้องทำ เหมือน have to" },
-        { full: "kind of", fast: "kinda", ph: "ไคน์-ดะ", ex: "It is kind of cold in here.", th: "ในนี้ค่อนข้างหนาวนะ", tip: "ใช้ลดความแรงของคำคุณศัพท์ (ค่อนข้าง...)" },
-        { full: "out of", fast: "outta", ph: "เอาท์-ทะ", ex: "We are out of coffee beans.", th: "เมล็ดกาแฟเราหมดแล้ว", tip: "พูดเร็วๆ จาก out of เป็น outta" },
+        { full: "got to", fast: "gotta", ph: "กอด-ดะ", ex: "I've got to leave right now.", th: "ฉันต้องไปแล้วเดี๋ยวนี้", tip: "หมายถึงต้องทำ เหมือน have to" },
+        { full: "kind of", fast: "kinda", ph: "ไคน์-ดะ", ex: "It's kind of cold in here.", th: "ในนี้ค่อนข้างหนาวนะ", tip: "ใช้ลดความแรงของคำคุณศัพท์ (ค่อนข้าง...)" },
+        { full: "out of", fast: "outta", ph: "เอาท์-ทะ", ex: "We're out of coffee beans.", th: "เมล็ดกาแฟเราหมดแล้ว", tip: "พูดเร็วๆ จาก out of เป็น outta" },
         { full: "let me", fast: "lemme", ph: "เล็ม-มี", ex: "Let me check that for you.", th: "ให้ฉันเช็กให้หน่อยนะ", tip: "ได้ยินบ่อยมากเวลาคนขออาสาช่วย" },
         { full: "give me", fast: "gimme", ph: "กิม-มี", ex: "Give me five minutes please.", th: "ขอเวลาฉัน 5 นาทีนะ", tip: "ใช้กับเพื่อนหรือคนสนิท" },
-        { full: "do not know", fast: "dunno", ph: "ดัน-โน", ex: "I do not know what happened.", th: "ฉันไม่รู้ว่าเกิดอะไรขึ้น", tip: "เวลาพูดเร็ว t ใน don't จะหายไปเลย" }
+        { full: "do not know", fast: "dunno", ph: "ดัน-โน", ex: "I don't know what happened.", th: "ฉันไม่รู้ว่าเกิดอะไรขึ้น", tip: "เวลาพูดเร็ว t ใน don't จะหายไปเลย" }
       ]
     },
     {
@@ -38,7 +38,7 @@
       desc: "เสียงท้ายคำหน้าไหลไปเกาะสระคำหลังจนฟังเหมือนคำใหม่",
       items: [
         { full: "check it out", fast: "check-i-dout", ph: "เช็ก-กิ-เดาท์", ex: "Check it out, this cafe is nice!", th: "ดูนี่สิ คาเฟ่นี้น่ารักมาก!", tip: "k ไหลไป it แล้ว t ไหลไป out" },
-        { full: "pick it up", fast: "pick-i-dup", ph: "พิก-กิ-ดัพ", ex: "I will pick it up at five.", th: "ฉันจะไปรับของตอน 5 โมง", tip: "ฟังเป็น 3 พยางค์ติดกัน" },
+        { full: "pick it up", fast: "pick-i-dup", ph: "พิก-กิ-ดัพ", ex: "I'll pick it up at five.", th: "ฉันจะไปรับของตอน 5 โมง", tip: "ฟังเป็น 3 พยางค์ติดกัน" },
         { full: "an apple", fast: "a-napple", ph: "อะ-แนป-เพิล", ex: "She ate an apple for lunch.", th: "เธอกินแอปเปิลเป็นมื้อเที่ยง", tip: "n ย้ายไปเกาะกับ apple" },
         { full: "turn it off", fast: "tur-ni-doff", ph: "เทอร์-นิ-ดอฟ", ex: "Please turn it off before leaving.", th: "กรุณาปิดก่อนออกไปนะครับ", tip: "t เปลี่ยนเป็นเสียง ด นุ่มๆ หน้า off" },
         { full: "hold on", fast: "hol-don", ph: "โฮล-ดอน", ex: "Hold on a second please.", th: "รอสักครู่นะครับ", tip: "d ท้าย hold เชื่อมกับ on ทันที" },
@@ -57,8 +57,8 @@
         { full: "internet", fast: "innernet", ph: "อิน-เนอร์-เนต", ex: "The internet is really slow today.", th: "วันนี้อินเทอร์เน็ตช้ามาก", tip: "หลังตัว n ตัว t มักหายไปในภาษาพูด" },
         { full: "next day", fast: "nex' day", ph: "เนกซ์ เดย์", ex: "It arrived the next day.", th: "ของมาถึงในวันถัดไป", tip: "t ท้ายคำติดพยัญชนะ d มักละไว้ไม่พ่นลม" },
         { full: "most people", fast: "mos' people", ph: "โมส พี-เพิล", ex: "Most people prefer iced coffee.", th: "คนส่วนใหญ่ชอบกาแฟเย็น", tip: "ละ t ท้าย most เพื่อไม่ให้สะดุด" },
-        { full: "tell him", fast: "tell'im", ph: "เทล-ลิม", ex: "I will tell him tomorrow morning.", th: "ฉันจะบอกเขาพรุ่งนี้เช้า", tip: "เสียง h ใน him / her มักหายเวลาพูดเร็ว" },
-        { full: "ask her", fast: "ask'er", ph: "แอส-เคอร์", ex: "Let us ask her about the budget.", th: "ลองถามเธอเรื่องงบกันเถอะ", tip: "k ท้าย ask ไหลเข้า er เลย" },
+        { full: "tell him", fast: "tell'im", ph: "เทล-ลิม", ex: "I'll tell him tomorrow morning.", th: "ฉันจะบอกเขาพรุ่งนี้เช้า", tip: "เสียง h ใน him / her มักหายเวลาพูดเร็ว" },
+        { full: "ask her", fast: "ask'er", ph: "แอส-เคอร์", ex: "Let's ask her about the budget.", th: "ลองถามเธอเรื่องงบกันเถอะ", tip: "k ท้าย ask ไหลเข้า er เลย" },
         { full: "cup of coffee", fast: "cuppa coffee", ph: "คัพ-พะ คอฟ-ฟี", ex: "I need a cup of coffee now.", th: "ฉันต้องการกาแฟสักแก้วตอนนี้", tip: "ใช้บ่อยมากทั้งอังกฤษและอเมริกัน" }
       ]
     }

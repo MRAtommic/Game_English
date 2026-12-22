@@ -700,7 +700,7 @@
           var st = $("chatAuthStatus");
           var CLOUD = getCloud();
           if (!CLOUD || typeof CLOUD.signInWithGooglePopup !== "function") {
-            if (st) { st.hidden = false; st.textContent = "ระบบล็อกอินยังไม่พร้อม กรุณารีเฟรชหน้าเว็ป"; }
+            if (st) { st.hidden = false; st.textContent = "ระบบเข้าสู่ระบบยังไม่พร้อม กรุณารีเฟรชหน้าเว็บ"; }
             return;
           }
           if (st) { st.hidden = false; st.textContent = "กำลังเปิดหน้าต่างเข้าสู่ระบบ Google..."; }
