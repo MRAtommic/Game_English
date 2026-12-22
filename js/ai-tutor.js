@@ -1553,6 +1553,54 @@
       });
   }
 
+  function evaluateSpeaking(opts) {
+    var o = opts || {};
+    var promptObj = o.prompt || {};
+    var userText = String(o.userText || "").trim();
+    var lang = o.lang || "th";
+    var fallbackFn = (typeof o.fallback === "function") ? o.fallback : function () { return null; };
+
+    var isSignedIn = Boolean(
+      (window.BAKLAE_ACCOUNT && typeof window.BAKLAE_ACCOUNT.isSignedIn === "function" && window.BAKLAE_ACCOUNT.isSignedIn()) ||
+      (window.LINGO_CLOUD && typeof window.LINGO_CLOUD.getCurrentUser === "function" && window.LINGO_CLOUD.getCurrentUser())
+    );
+    if (!isLiveAiReady() || !isSignedIn || !userText) {
+      return Promise.resolve(fallbackFn());
+    }
+
+    var sysPrompt =
+      "You are a friendly, honest English speaking coach for Thai learners. " +
+      "Evaluate the learner's 1-minute spoken transcript. Return ONLY valid JSON (no markdown fences) with keys: " +
+      '{"scores":{"fluency":0-10,"grammar":0-10,"vocab":0-10,"task":0-10},"overall":0-100,"feedbackTh":"...","nativeRewrite":"..."}. ' +
+      "Ensure feedbackTh matches the overall score honestly (if overall < 65, give gentle actionable advice instead of saying it is great). " +
+      "Keep feedbackTh concise and natural in Thai.";
+
+    var userPrompt =
+      "Prompt: " + (promptObj.title || "") + " (" + (promptObj.level || "B1") + ")\n" +
+      "Goal (Thai): " + (promptObj.th || "") + "\n" +
+      "Outline: " + (promptObj.outline || []).join("; ") + "\n" +
+      "Learner's transcript:\n" + userText;
+
+    return callGeminiApi(userPrompt, lang, { charName: "บักแหล่" }, [], sysPrompt)
+      .then(function (raw) {
+        var cleaned = String(raw || "").replace(/```json|```/gi, "").trim();
+        var s = cleaned.indexOf("{");
+        var e = cleaned.lastIndexOf("}");
+        if (s !== -1 && e > s) {
+          var parsed = JSON.parse(cleaned.slice(s, e + 1));
+          if (parsed && typeof parsed.overall === "number" && parsed.scores) {
+            parsed.viaAi = true;
+            parsed.overall = Math.max(0, Math.min(100, Math.round(parsed.overall)));
+            return parsed;
+          }
+        }
+        return fallbackFn();
+      })
+      .catch(function () {
+        return fallbackFn();
+      });
+  }
+
   window.BAKLAE_AI_TUTOR = {
     getConfig: getConfig,
     setConfig: setConfig,
@@ -1560,6 +1608,7 @@
     isLiveAiReady: isLiveAiReady,
     askTutor: askTutor,
     evaluateWriting: evaluateWriting,
+    evaluateSpeaking: evaluateSpeaking,
     testConnection: testConnection,
     extractEnglishSentenceForSpeech: extractEnglishSentenceForSpeech,
     ROLEPLAY_SCENARIOS: ROLEPLAY_SCENARIOS,

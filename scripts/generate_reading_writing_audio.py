@@ -17,7 +17,13 @@ def extract_texts():
     require('./data/reading-articles-extra.js');
     require('./data/writing-prompts.js');
     require('./data/dictation-sets.js');
+    require('./data/connected-speech.js');
     const texts = [];
+    for (const cs of (window.BAKLAE_CONNECTED_SPEECH || [])) {
+      for (const it of (cs.items || [])) {
+        if (it && it.ex) texts.push(String(it.ex).trim());
+      }
+    }
     for (const ds of (window.BAKLAE_DICTATION_SETS || [])) {
       for (const it of (ds.items || [])) {
         if (it && it.text) texts.push(String(it.text).trim());

@@ -9,6 +9,8 @@
   var transcript = "";
   var evalRes = null;
   var isRec = false;
+  var usedMic = false;
+  var isEvaluating = false;
   var recognition = null;
   var hooks = {};
 
@@ -88,6 +90,8 @@
     stopAll();
     phase = "speak";
     timeLeft = 60;
+    usedMic = false;
+    isEvaluating = false;
     renderStage();
 
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -107,6 +111,7 @@
             else interimStr += r[0].transcript;
           }
           transcript = (baseText + " " + finalStr + interimStr).trim();
+          if (transcript) usedMic = true;
           var ta = document.getElementById("spTranscript");
           var wc = document.getElementById("spWpm");
           if (ta) ta.value = transcript;
@@ -134,35 +139,56 @@
     var fillers = (lower.match(/\b(um|uh|er|like)\b/g) || []).length;
     var hasLink = /\b(first|second|because|however|example|also|then|finally|so|in conclusion)\b/.test(lower);
     var offTopic = words < 10 || (kws.length >= 3 && hits === 0);
-    var fluency = Math.max(3, Math.min(10, Math.round(words / 10) - Math.min(3, Math.floor(fillers / 2))));
+    var fillerPenalty = Math.min(3, Math.floor(fillers / 2));
+    var fluency = offTopic
+      ? Math.max(3, Math.min(5, Math.round(words / 6)))
+      : Math.max(4, Math.min(10, Math.round(4 + Math.min(6, words / 7)) - fillerPenalty));
     var task = offTopic ? 3 : Math.min(10, Math.max(4, Math.round(5 + (hits / Math.max(1, kws.length)) * 5)));
     var vocab = Math.min(9, Math.max(4, 5 + (hasLink ? 2 : 0) + (hits >= 2 ? 2 : 0)));
     var gram = Math.min(9, Math.max(4, Math.round((fluency + task) / 2)));
-    var overall = offTopic ? Math.min(50, Math.round((fluency + task + vocab + gram) * 2.1)) : Math.min(92, Math.round((fluency + task + vocab + gram) * 2.4));
+    var overall = offTopic
+      ? Math.min(50, Math.round((fluency + task + vocab + gram) * 2.1))
+      : Math.min(94, Math.round((fluency + task + vocab + gram) * 2.5));
+    var feedbackTh;
+    if (words < 15) {
+      feedbackTh = "พูดสั้นไปนิดครับ ลองขยายให้ได้อย่างน้อย 25–50 คำโดยไล่ตามโครง 3 ข้อด้านบน";
+    } else if (offTopic) {
+      feedbackTh = "เนื้อหายังไม่ค่อยตรงกับคำถาม ลองดูประเด็นที่ควรพูดด้านบนแล้วลองใหม่นะครับ";
+    } else if (overall < 65) {
+      feedbackTh = "เริ่มจับประเด็นได้แล้วครับ ลองเพิ่มคำเชื่อม (First / Because / For example) และขยายรายละเอียดอีกนิดจะผ่านเกณฑ์เลย";
+    } else if (fillers >= 3) {
+      feedbackTh = "สื่อสารรู้เรื่องดีครับ ลองลดคำติดปาก (um/uh/like) เพื่อให้น้ำเสียงมั่นใจขึ้น";
+    } else {
+      feedbackTh = "พูดต่อเนื่องและมีโครงสร้างชัดเจนเลยครับ ลองเทียบสำนวนกับตัวอย่างเจ้าของภาษาด้านล่างนะ";
+    }
     return {
       viaAi: false,
       overall: overall,
       fillers: fillers,
       scores: { fluency: fluency, grammar: gram, vocab: vocab, task: task },
       sample: promptObj.sample,
-      feedbackTh: words < 15
-        ? "พูดสั้นไปนิดครับ ลองพูดขยายให้ได้อย่างน้อย 30–60 คำโดยไล่ตามโครง 3 ข้อด้านบน"
-        : (offTopic
-          ? "เนื้อหายังไม่ค่อยตรงกับคำถาม ลองดูประเด็นที่ควรพูดด้านบนแล้วลองใหม่นะครับ"
-          : (fillers >= 3
-            ? "สื่อสารรู้เรื่องดีครับ ลองลดคำติดปาก (um/uh/like) เพื่อให้น้ำเสียงมั่นใจขึ้น"
-            : "พูดต่อเนื่องและมีโครงสร้างชัดเจนเลยครับ ลองเทียบสำนวนกับตัวอย่างเจ้าของภาษาด้านล่างนะ"))
+      feedbackTh: feedbackTh
     };
   }
 
-  function submitEvaluation() {
-    var ta = document.getElementById("spTranscript");
-    if (ta) transcript = ta.value.trim();
-    stopAll();
-    phase = "result";
-    evalRes = offlineEvaluate(activePrompt, transcript);
-    var elapsed = Math.max(1, 60 - timeLeft);
-    evalRes.wpm = Math.round((countWords(transcript) / elapsed) * 60);
+  function finalizeSpeakingResult(res, elapsed) {
+    var words = countWords(transcript);
+    var fillers = (transcript.toLowerCase().match(/\b(um|uh|er|like)\b/g) || []).length;
+    evalRes = Object.assign({
+      viaAi: false,
+      overall: 0,
+      fillers: fillers,
+      scores: { fluency: 0, grammar: 0, vocab: 0, task: 0 },
+      sample: activePrompt.sample,
+      feedbackTh: ""
+    }, res || {});
+    if (res && res.nativeRewrite) evalRes.sample = res.nativeRewrite;
+    if (!evalRes.sample) evalRes.sample = activePrompt.sample;
+    if (usedMic && elapsed >= 3 && words >= 5) {
+      evalRes.wpm = Math.round((words / elapsed) * 60);
+    } else {
+      evalRes.wpm = null;
+    }
 
     var prog = safeJson(STORAGE_KEY, {});
     var prev = prog[activePrompt.id] || {};
@@ -172,7 +198,38 @@
     saveJson(STORAGE_KEY, prog);
     if (firstPass && typeof hooks.awardXp === "function") hooks.awardXp(20, "ซ้อมพูด 1 นาที: " + activePrompt.title);
 
+    isEvaluating = false;
+    phase = "result";
     renderStage();
+  }
+
+  function submitEvaluation() {
+    var ta = document.getElementById("spTranscript");
+    if (ta) transcript = ta.value.trim();
+    var elapsed = Math.max(1, 60 - timeLeft);
+    stopAll();
+
+    var fallbackRes = offlineEvaluate(activePrompt, transcript);
+    var tutor = window.BAKLAE_AI_TUTOR;
+    var canAi = Boolean(tutor && typeof tutor.evaluateSpeaking === "function" && typeof tutor.isLiveAiReady === "function" && tutor.isLiveAiReady());
+    if (!canAi || !transcript) {
+      finalizeSpeakingResult(fallbackRes, elapsed);
+      return;
+    }
+
+    isEvaluating = true;
+    phase = "result";
+    renderStage();
+    tutor.evaluateSpeaking({
+      prompt: activePrompt,
+      userText: transcript,
+      lang: "th",
+      fallback: function () { return fallbackRes; }
+    }).then(function (res) {
+      finalizeSpeakingResult(res || fallbackRes, elapsed);
+    }).catch(function () {
+      finalizeSpeakingResult(fallbackRes, elapsed);
+    });
   }
 
   function renderStage() {
@@ -216,9 +273,27 @@
       return;
     }
 
+    if (isEvaluating) {
+      root.innerHTML =
+        '<div class="wl-wrap">' +
+          '<div class="wl-topbar"><button type="button" class="btn btn-outline btn-xs" id="btnSpCancel">กลับรายการโจทย์</button><span class="units-section-pill">กำลังตรวจผล</span></div>' +
+          '<div class="wl-studio-card" style="text-align:center;padding:28px 18px;">' +
+            '<h3 style="margin:0 0 8px;">ครู AI กำลังตรวจคำพูดของคุณ...</h3>' +
+            '<p class="muted" style="margin:0;">กำลังวิเคราะห์ความคล่องแคล่ว คำศัพท์ ไวยากรณ์ และความครบประเด็น</p>' +
+          '</div>' +
+        '</div>';
+      document.getElementById("btnSpCancel").addEventListener("click", renderHub);
+      return;
+    }
+
+    var wpmText = evalRes.wpm !== null
+      ? ('ความเร็วโดยประมาณ: <strong>' + evalRes.wpm + ' คำ/นาที</strong>')
+      : 'โหมดพิมพ์ / อัดสั้น (ไม่คำนวณ WPM)';
+    var sourceBadge = evalRes.viaAi ? 'ตรวจโดยครู AI' : 'ตรวจแบบออฟไลน์';
+
     root.innerHTML =
       '<div class="wl-wrap">' +
-        '<div class="wl-topbar"><button type="button" class="btn btn-outline btn-xs" id="btnSpCancel">กลับรายการโจทย์</button><span class="units-section-pill">สรุปผลพูด 1 นาที</span></div>' +
+        '<div class="wl-topbar"><button type="button" class="btn btn-outline btn-xs" id="btnSpCancel">กลับรายการโจทย์</button><span class="units-section-pill">' + sourceBadge + '</span></div>' +
         '<div class="wl-result-card ' + (evalRes.overall >= 65 ? "is-pass" : "is-retry") + '">' +
           '<div class="wl-result-head"><div><h3>' + (evalRes.overall >= 65 ? "พูดได้ดีมากครับ!" : "ลองซ้อมอีกรอบนะ") + '</h3><p class="muted">' + esc(evalRes.feedbackTh) + '</p></div>' +
           '<div class="wl-score-circle"><strong>' + evalRes.overall + '</strong><small>/100</small></div></div>' +
@@ -228,7 +303,7 @@
             '<div class="wl-axis"><span>คำศัพท์</span><strong>' + evalRes.scores.vocab + '/10</strong></div>' +
             '<div class="wl-axis"><span>ความครบประเด็น</span><strong>' + evalRes.scores.task + '/10</strong></div>' +
           '</div>' +
-          '<p class="muted" style="margin:8px 0;">ความเร็วโดยประมาณ: <strong>' + (evalRes.wpm || 0) + ' คำ/นาที</strong> • คำติดปาก (um/uh/like): <strong>' + evalRes.fillers + ' ครั้ง</strong></p>' +
+          '<p class="muted" style="margin:8px 0;">' + wpmText + ' • คำติดปาก (um/uh/like): <strong>' + evalRes.fillers + ' ครั้ง</strong></p>' +
           '<div class="wl-compare-col is-native" style="margin-top:10px;"><div class="wl-native-head"><small>ตัวอย่างการตอบแบบเจ้าของภาษา</small><button type="button" class="btn btn-outline btn-xs" id="btnSpSpeakSample">ฟังเสียง</button></div><p>' + esc(evalRes.sample) + '</p></div>' +
           '<div style="display:flex;gap:8px;margin-top:14px;"><button type="button" class="btn btn-primary" id="btnSpRetry">ซ้อมอีกรอบ</button><button type="button" class="btn btn-outline" id="btnSpHub">เลือกโจทย์อื่น</button></div>' +
         '</div>' +

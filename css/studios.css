@@ -1398,6 +1398,15 @@
 [data-theme="dark"] .dt-diff-miss {
   color: #FCD34D;
 }
+.dt-play-card {
+  margin-bottom: 18px;
+}
+@media (max-width: 640px) {
+  .dt-play-card {
+    padding-bottom: 22px;
+    margin-bottom: 120px;
+  }
+}
 
 .cs-list {
   display: grid;

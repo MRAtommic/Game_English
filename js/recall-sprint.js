@@ -10,6 +10,7 @@
   var pickedWords = [];
   var poolWords = [];
   var results = [];
+  var answered = false;
   var startTs = 0;
   var hooks = {};
 
@@ -86,6 +87,7 @@
     var toks = it.en.split(/\s+/).concat(it.extra || []);
     poolWords = shuffle(toks.map(function (w, i) { return { id: i, text: w, used: false }; }));
     pickedWords = [];
+    answered = false;
     timeLeft = 12;
     startTs = Date.now();
     renderQuestion();
@@ -104,7 +106,19 @@
   }
 
   function finishQuestion(isOk, timedOut) {
+    if (answered) return;
+    answered = true;
     stopTimer();
+    var root = document.getElementById("recallSprintRoot");
+    if (root) {
+      ["btnRsCheck", "btnRsMic", "btnRsClear"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.disabled = true;
+      });
+      root.querySelectorAll("[data-rs-pick],[data-rs-unpick]").forEach(function (b) {
+        b.disabled = true;
+      });
+    }
     var it = activeSet.items[curIdx];
     var sec = ((Date.now() - startTs) / 1000).toFixed(1);
     results.push({ ok: isOk, sec: Number(sec), en: it.en, th: it.th });
@@ -155,9 +169,9 @@
             }).join("") +
           '</div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">' +
-            '<button type="button" class="btn btn-primary" id="btnRsCheck">ตรวจคำตอบ</button>' +
-            '<button type="button" class="btn btn-outline" id="btnRsMic">พูดตอบใส่ไมค์</button>' +
-            '<button type="button" class="btn btn-outline" id="btnRsClear">ล้างคำ</button>' +
+            '<button type="button" class="btn btn-primary" id="btnRsCheck"' + (pickedWords.length === 0 || answered ? " disabled" : "") + '>ตรวจคำตอบ</button>' +
+            '<button type="button" class="btn btn-outline" id="btnRsMic"' + (answered ? " disabled" : "") + '>พูดตอบใส่ไมค์</button>' +
+            '<button type="button" class="btn btn-outline" id="btnRsClear"' + (answered || pickedWords.length === 0 ? " disabled" : "") + '>ล้างคำ</button>' +
           '</div>' +
           '<div id="rsFeedback"></div>' +
         '</div>' +
@@ -187,6 +201,7 @@
       renderQuestion();
     });
     document.getElementById("btnRsCheck").addEventListener("click", function () {
+      if (answered || pickedWords.length === 0) return;
       var ans = pickedWords.map(function (w) { return w.text; }).join(" ");
       finishQuestion(norm(ans) === norm(it.en), false);
     });

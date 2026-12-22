@@ -63,11 +63,15 @@
     var writingDone = countDoneObj("baklae_writing_progress_v1");
     var readingDone = countDoneObj("baklae_reading_progress_v1");
     var grammarHubDone = countDoneObj("baklae_grammar_hub_v1");
+    var dictationDone = countDoneObj("baklae_dictation_progress_v1");
+    var connectedDone = countDoneObj("baklae_connected_progress_v1");
+    var recallDone = countDoneObj("baklae_recall_sprint_v1");
+    var speakingTimerDone = countDoneObj("baklae_speaking_timer_v1");
 
     var vocabPct = Math.min(100, Math.round((vocabLessons * 2.5) + (masteredWords * 0.45)));
     var grammarPct = Math.min(100, Math.round(((grammarDone + grammarHubDone * 0.5) / 26) * 100));
-    var listeningPct = Math.min(100, Math.round(((clipsDone + fablesDone * 2) / 36) * 100));
-    var speakingPct = Math.min(100, Math.round(((roleplayDone + shadowDone) / 20) * 100));
+    var listeningPct = Math.min(100, Math.round(((clipsDone + fablesDone * 2 + dictationDone * 2 + connectedDone * 2) / 48) * 100));
+    var speakingPct = Math.min(100, Math.round(((roleplayDone + shadowDone + recallDone * 2 + speakingTimerDone) / 28) * 100));
     var readWritePct = Math.min(100, Math.round(((readingDone + writingDone) / 18) * 100));
 
     var total = Math.round(
@@ -116,7 +120,11 @@
         roleplayDone: roleplayDone,
         shadowDone: shadowDone,
         writingDone: writingDone,
-        readingDone: readingDone
+        readingDone: readingDone,
+        dictationDone: dictationDone,
+        connectedDone: connectedDone,
+        recallDone: recallDone,
+        speakingTimerDone: speakingTimerDone
       }
     };
   }

@@ -934,6 +934,22 @@
     Object.keys(gh).forEach(function (id) {
       if (gh[id] && gh[id].done) out["m::gh::" + id] = 1;
     });
+    var dt = readJsonStorageSafe("baklae_dictation_progress_v1");
+    Object.keys(dt).forEach(function (id) {
+      if (dt[id] && dt[id].done) out["m::dt::" + id] = 1000 + Math.max(0, Number(dt[id].best || 0));
+    });
+    var cs = readJsonStorageSafe("baklae_connected_progress_v1");
+    Object.keys(cs).forEach(function (id) {
+      if (cs[id] && cs[id].done) out["m::cs::" + id] = 1;
+    });
+    var rs = readJsonStorageSafe("baklae_recall_sprint_v1");
+    Object.keys(rs).forEach(function (id) {
+      if (rs[id] && rs[id].done) out["m::rs::" + id] = 1000 + Math.max(0, Number(rs[id].best || 0));
+    });
+    var st = readJsonStorageSafe("baklae_speaking_timer_v1");
+    Object.keys(st).forEach(function (id) {
+      if (st[id] && st[id].done) out["m::st::" + id] = 1000 + Math.max(0, Number(st[id].best || 0));
+    });
     return out;
   }
 
@@ -953,9 +969,14 @@
     var wl = readJsonStorageSafe("baklae_writing_progress_v1");
     var rl = readJsonStorageSafe("baklae_reading_progress_v1");
     var gh = readJsonStorageSafe("baklae_grammar_hub_v1");
+    var dt = readJsonStorageSafe("baklae_dictation_progress_v1");
+    var cs = readJsonStorageSafe("baklae_connected_progress_v1");
+    var rs = readJsonStorageSafe("baklae_recall_sprint_v1");
+    var st = readJsonStorageSafe("baklae_speaking_timer_v1");
     var fbDirty = false, rpDirty = false, shDirty = false, hzDirty = false, clDirty = false;
     var hskDirty = false, hskbDirty = false, toeicDirty = false, toeicbDirty = false;
     var wlDirty = false, rlDirty = false, ghDirty = false;
+    var dtDirty = false, csDirty = false, rsDirty = false, stDirty = false;
     var now = Date.now();
 
     Object.keys(bests).forEach(function (k) {
@@ -1060,6 +1081,33 @@
           gh[id] = { done: true, updatedAt: now };
           ghDirty = true;
         }
+      } else if (k.indexOf("m::dt::") === 0) {
+        id = k.slice(7);
+        var dtBest = val >= 1000 ? val - 1000 : val;
+        if (!dt[id] || !dt[id].done || dtBest > Number(dt[id].best || 0)) {
+          dt[id] = { done: true, best: Math.max(dtBest, Number((dt[id] && dt[id].best) || 0)), updatedAt: now };
+          dtDirty = true;
+        }
+      } else if (k.indexOf("m::cs::") === 0) {
+        id = k.slice(7);
+        if (!cs[id] || !cs[id].done) {
+          cs[id] = { done: true, updatedAt: now };
+          csDirty = true;
+        }
+      } else if (k.indexOf("m::rs::") === 0) {
+        id = k.slice(7);
+        var rsBest = val >= 1000 ? val - 1000 : val;
+        if (!rs[id] || !rs[id].done || rsBest > Number(rs[id].best || 0)) {
+          rs[id] = { done: true, best: Math.max(rsBest, Number((rs[id] && rs[id].best) || 0)), updatedAt: now };
+          rsDirty = true;
+        }
+      } else if (k.indexOf("m::st::") === 0) {
+        id = k.slice(7);
+        var stBest = val >= 1000 ? val - 1000 : val;
+        if (!st[id] || !st[id].done || stBest > Number(st[id].best || 0)) {
+          st[id] = { done: true, best: Math.max(stBest, Number((st[id] && st[id].best) || 0)), updatedAt: now };
+          stDirty = true;
+        }
       }
     });
 
@@ -1076,6 +1124,10 @@
     if (wlDirty) writeJsonStorageSafe("baklae_writing_progress_v1", wl);
     if (rlDirty) writeJsonStorageSafe("baklae_reading_progress_v1", rl);
     if (ghDirty) writeJsonStorageSafe("baklae_grammar_hub_v1", gh);
+    if (dtDirty) writeJsonStorageSafe("baklae_dictation_progress_v1", dt);
+    if (csDirty) writeJsonStorageSafe("baklae_connected_progress_v1", cs);
+    if (rsDirty) writeJsonStorageSafe("baklae_recall_sprint_v1", rs);
+    if (stDirty) writeJsonStorageSafe("baklae_speaking_timer_v1", st);
   }
 
   function saveState(immediateCloud) {
