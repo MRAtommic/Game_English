@@ -50,7 +50,7 @@
     })();
   </script>
   <link rel="stylesheet" href="styles.css?v=198" />
-  <link rel="stylesheet" href="css/studios.css?v=203" />
+  <link rel="stylesheet" href="css/studios.css?v=208" />
   <!-- Google Analytics 4 (Firebase Analytics: G-TDYBV7P7ND) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-TDYBV7P7ND"></script>
   <script>
@@ -589,6 +589,50 @@
                     <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
                   </button>
 
+                  <button class="quick-hub-item is-en-only" id="btnOpenDictationHome" type="button">
+                    <span class="qhi-icon" aria-hidden="true">
+                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2" />
+                        <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10" />
+                      </svg>
+                    </span>
+                    <span class="qhi-text">
+                      <strong>ฟังแล้วพิมพ์ตาม</strong>
+                      <small>48 ข้อ • จับเสียงท้าย -s/-ed</small>
+                    </span>
+                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                  </button>
+
+                  <button class="quick-hub-item is-en-only" id="btnOpenConnectedSpeechHome" type="button">
+                    <span class="qhi-icon" aria-hidden="true">
+                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                      </svg>
+                    </span>
+                    <span class="qhi-text">
+                      <strong>ถอดรหัสฝรั่งพูดรัว</strong>
+                      <small>32 รูปแบบ • gonna/wanna</small>
+                    </span>
+                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                  </button>
+
+                  <button class="quick-hub-item is-en-only" id="btnOpenSpeakingTimerHome" type="button">
+                    <span class="qhi-icon" aria-hidden="true">
+                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <polyline points="12 7 12 12 15 14" />
+                      </svg>
+                    </span>
+                    <span class="qhi-text">
+                      <strong>ซ้อมพูด 1 นาที</strong>
+                      <small>20 โจทย์ • สัมภาษณ์ &amp; WPM</small>
+                    </span>
+                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                  </button>
+
                   <button class="quick-hub-item" id="btnHomeToPronunciation" type="button">
                     <span class="qhi-icon" aria-hidden="true">
                       <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -638,8 +682,8 @@
                       </svg>
                     </span>
                     <span class="qhi-text">
-                      <strong>อ่านบทความ (A2–B2)</strong>
-                      <small>12 เรื่องจริง • แตะแปลคำศัพท์ได้</small>
+                      <strong>อ่านบทความ (A1–B2)</strong>
+                      <small>32 เรื่องจริง • แตะแปลคำศัพท์</small>
                     </span>
                     <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
                   </button>
@@ -684,6 +728,20 @@
                   <span class="qhg-chevron" aria-hidden="true">&#9662;</span>
                 </summary>
                 <div class="quick-hub-compact-list">
+                  <button class="quick-hub-item is-highlight is-en-only" id="btnOpenRecallSprintHome" type="button">
+                    <span class="qhi-icon" aria-hidden="true">
+                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                      </svg>
+                    </span>
+                    <span class="qhi-text">
+                      <strong>คิดไทย-ตอบอังกฤษไว</strong>
+                      <small>50 ประโยค • แตะเรียง/พูดไว</small>
+                    </span>
+                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                  </button>
+
                   <button class="quick-hub-item is-highlight" id="btnOpenNativeSwipeHome" type="button">
                     <span class="qhi-icon" aria-hidden="true">
                       <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -1465,9 +1523,29 @@
         <div class="fables-stage" id="writingLabContainer"></div>
       </section>
 
-      <!-- VIEW 5.16: Interactive Reading Lab A2-B2 (v184) -->
+      <!-- VIEW 5.16: Interactive Reading Lab A1-B2 (v204) -->
       <section class="view" id="viewReadingLab">
         <div class="fables-stage" id="readingLabContainer"></div>
+      </section>
+
+      <!-- VIEW 5.17: Dictation / Spell-by-Ear (v205) -->
+      <section class="view" id="viewDictation">
+        <div class="fables-stage" id="dictationRoot"></div>
+      </section>
+
+      <!-- VIEW 5.18: Connected Speech Lab (v206) -->
+      <section class="view" id="viewConnectedSpeech">
+        <div class="fables-stage" id="connectedSpeechRoot"></div>
+      </section>
+
+      <!-- VIEW 5.19: Active Recall Sprint (v207) -->
+      <section class="view" id="viewRecallSprint">
+        <div class="fables-stage" id="recallSprintRoot"></div>
+      </section>
+
+      <!-- VIEW 5.20: 1-Min Speaking Timer (v208) -->
+      <section class="view" id="viewSpeakingTimer">
+        <div class="fables-stage" id="speakingTimerRoot"></div>
       </section>
     </main>
   </div>
@@ -1966,11 +2044,11 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script defer src="js/firebase-config.js?v=200"></script>
   <script defer src="js/cloud-sync.js?v=199"></script>
-  <script defer src="js/lazy-loader.js?v=198"></script>
+  <script defer src="js/lazy-loader.js?v=208"></script>
   <script defer src="js/study-reminder.js?v=199"></script>
   <script defer src="js/baklae-fx.js?v=186"></script>
   <script defer src="js/audio.js?v=186"></script>
-  <script defer src="js/ai-tutor.js?v=193"></script>
+  <script defer src="js/ai-tutor.js?v=208"></script>
   <script defer src="js/account.js?v=193"></script>
   <script defer src="js/piccards.js?v=105"></script>
   <script defer src="js/minigames.js?v=92"></script>
@@ -1982,7 +2060,7 @@
   <script defer src="js/daily-plan.js?v=193"></script>
   <script defer src="js/roadmap.js?v=193"></script>
   <script defer src="js/chat-ui.js?v=193"></script>
-  <script defer src="js/app.js?v=203"></script>
+  <script defer src="js/app.js?v=208"></script>
 </body>
 
 </html>

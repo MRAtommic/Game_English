@@ -2720,7 +2720,11 @@
     hanzilab: "viewHanziLab",
     myscripts: "viewMyScripts",
     writingLab: "viewWritingLab",
-    readingLab: "viewReadingLab"
+    readingLab: "viewReadingLab",
+    dictation: "viewDictation",
+    connectedSpeech: "viewConnectedSpeech",
+    recallSprint: "viewRecallSprint",
+    speakingTimer: "viewSpeakingTimer"
   };
 
   window.__baklaeSwitchView = switchView;
@@ -2786,6 +2790,18 @@
     }
     if (currentView === "nativeswipe" && viewName !== "nativeswipe" && window.LINGO_NATIVE_SWIPE && typeof window.LINGO_NATIVE_SWIPE.stop === "function") {
       window.LINGO_NATIVE_SWIPE.stop();
+    }
+    if (currentView === "dictation" && viewName !== "dictation" && window.BAKLAE_DICTATION && typeof window.BAKLAE_DICTATION.stop === "function") {
+      window.BAKLAE_DICTATION.stop();
+    }
+    if (currentView === "connectedSpeech" && viewName !== "connectedSpeech" && window.BAKLAE_CONNECTED && typeof window.BAKLAE_CONNECTED.stop === "function") {
+      window.BAKLAE_CONNECTED.stop();
+    }
+    if (currentView === "recallSprint" && viewName !== "recallSprint" && window.BAKLAE_RECALL_SPRINT_LAB && typeof window.BAKLAE_RECALL_SPRINT_LAB.stop === "function") {
+      window.BAKLAE_RECALL_SPRINT_LAB.stop();
+    }
+    if (currentView === "speakingTimer" && viewName !== "speakingTimer" && window.BAKLAE_SPEAKING_TIMER && typeof window.BAKLAE_SPEAKING_TIMER.stop === "function") {
+      window.BAKLAE_SPEAKING_TIMER.stop();
     }
     if (currentView === "hanzilab" && viewName !== "hanzilab" && window.LINGO_HANZI_LAB && typeof window.LINGO_HANZI_LAB.stop === "function") {
       window.LINGO_HANZI_LAB.stop();
@@ -7323,6 +7339,10 @@
           writingLab: "btnOpenWritingLabHome",
           reading: "btnOpenReadingLabHome",
           readingLab: "btnOpenReadingLabHome",
+          dictation: "btnOpenDictationHome",
+          connectedSpeech: "btnOpenConnectedSpeechHome",
+          recallSprint: "btnOpenRecallSprintHome",
+          speakingTimer: "btnOpenSpeakingTimerHome",
           myscripts: "btnOpenMyScriptsHome",
           pronunciation: "btnHomeToPronunciation"
         };
@@ -8567,6 +8587,42 @@
           if (!window.BAKLAE_READING_LAB) return;
           switchView("readingLab");
           window.BAKLAE_READING_LAB.open();
+        });
+      });
+    }
+    if ($("btnOpenDictationHome")) {
+      $("btnOpenDictationHome").addEventListener("click", function () {
+        withLazy("dictation", function () {
+          if (!window.BAKLAE_DICTATION) return;
+          window.BAKLAE_DICTATION.init(makeStudioHooks("จบชุด Dictation!"));
+          window.BAKLAE_DICTATION.openHub();
+        });
+      });
+    }
+    if ($("btnOpenConnectedSpeechHome")) {
+      $("btnOpenConnectedSpeechHome").addEventListener("click", function () {
+        withLazy("connectedSpeech", function () {
+          if (!window.BAKLAE_CONNECTED) return;
+          window.BAKLAE_CONNECTED.init(makeStudioHooks("จบควิซ Connected Speech!"));
+          window.BAKLAE_CONNECTED.openHub();
+        });
+      });
+    }
+    if ($("btnOpenRecallSprintHome")) {
+      $("btnOpenRecallSprintHome").addEventListener("click", function () {
+        withLazy("recallSprint", function () {
+          if (!window.BAKLAE_RECALL_SPRINT_LAB) return;
+          window.BAKLAE_RECALL_SPRINT_LAB.init(makeStudioHooks("จบ Active Recall!"));
+          window.BAKLAE_RECALL_SPRINT_LAB.openHub();
+        });
+      });
+    }
+    if ($("btnOpenSpeakingTimerHome")) {
+      $("btnOpenSpeakingTimerHome").addEventListener("click", function () {
+        withLazy("speakingTimer", function () {
+          if (!window.BAKLAE_SPEAKING_TIMER) return;
+          window.BAKLAE_SPEAKING_TIMER.init(makeStudioHooks("ซ้อมพูด 1 นาทีสำเร็จ!"));
+          window.BAKLAE_SPEAKING_TIMER.openHub();
         });
       });
     }
@@ -10373,7 +10429,7 @@
         var wlTot = (window.BAKLAE_WRITING_PROMPTS || []).length || 18;
         var wlDone = Object.keys(wlProg).filter(function (k) { return wlProg[k] && wlProg[k].passed; }).length;
         var rlProg = readJsonStorageSafe("baklae_reading_progress_v1");
-        var rlTot = (window.BAKLAE_READING_ARTICLES || []).length || 12;
+        var rlTot = (window.BAKLAE_READING_ARTICLES || []).length || 32;
         var rlDone = Object.keys(rlProg).filter(function (k) { return rlProg[k] && rlProg[k].done; }).length;
         var ghProg = readJsonStorageSafe("baklae_grammar_hub_v1");
         var ghData = window.BAKLAE_GRAMMAR_CHEATSHEET || {};
@@ -10381,8 +10437,22 @@
         var ghDone = Object.keys(ghProg).filter(function (k) { return ghProg[k] && ghProg[k].done; }).length;
 
         tiles.push({ name: "ฝึกเขียน & ตรวจ AI", badge: wlDone + "/" + wlTot + " โจทย์", val: Math.round((wlDone / Math.max(1, wlTot)) * 100) + "%", sub: "แชท-อีเมล • เทียบเจ้าของภาษา", pct: Math.round((wlDone / Math.max(1, wlTot)) * 100), action: "writing" });
-        tiles.push({ name: "อ่านบทความ (A2–B2)", badge: rlDone + "/" + rlTot + " เรื่อง", val: Math.round((rlDone / Math.max(1, rlTot)) * 100) + "%", sub: "แตะแปลคำศัพท์ + ควิซ", pct: Math.round((rlDone / Math.max(1, rlTot)) * 100), action: "reading" });
+        tiles.push({ name: "อ่านบทความ (A1–B2)", badge: rlDone + "/" + rlTot + " เรื่อง", val: Math.round((rlDone / Math.max(1, rlTot)) * 100) + "%", sub: "แตะแปลคำศัพท์ + ควิซ", pct: Math.round((rlDone / Math.max(1, rlTot)) * 100), action: "reading" });
         tiles.push({ name: "แผนที่ 12 Tenses", badge: ghDone + "/" + ghTot + " เรื่อง", val: Math.round((ghDone / Math.max(1, ghTot)) * 100) + "%", sub: "สรุปย่อ + จุดตายคนไทย", pct: Math.round((ghDone / Math.max(1, ghTot)) * 100), action: "grammarHub" });
+
+        var dtProg = readJsonStorageSafe("baklae_dictation_progress_v1");
+        var dtDone = Object.keys(dtProg).filter(function (k) { return dtProg[k] && dtProg[k].done; }).length;
+        var csProg = readJsonStorageSafe("baklae_connected_progress_v1");
+        var csDone = Object.keys(csProg).filter(function (k) { return csProg[k] && csProg[k].done; }).length;
+        var rsProg = readJsonStorageSafe("baklae_recall_sprint_v1");
+        var rsDone = Object.keys(rsProg).filter(function (k) { return rsProg[k] && rsProg[k].done; }).length;
+        var spProg = readJsonStorageSafe("baklae_speaking_timer_v1");
+        var spDone = Object.keys(spProg).filter(function (k) { return spProg[k] && spProg[k].done; }).length;
+
+        tiles.push({ name: "ฟังแล้วพิมพ์ตาม", badge: dtDone + "/6 ชุด", val: Math.round((dtDone / 6) * 100) + "%", sub: "จับเสียงท้าย -s / -ed", pct: Math.round((dtDone / 6) * 100), action: "dictation" });
+        tiles.push({ name: "ถอดรหัสฝรั่งพูดรัว", badge: csDone + "/4 หมวด", val: Math.round((csDone / 4) * 100) + "%", sub: "32 รูปแบบรวบคำจริง", pct: Math.round((csDone / 4) * 100), action: "connectedSpeech" });
+        tiles.push({ name: "คิดไทย-ตอบอังกฤษไว", badge: rsDone + "/5 ชุด", val: Math.round((rsDone / 5) * 100) + "%", sub: "50 ประโยคชีวิตจริง", pct: Math.round((rsDone / 5) * 100), action: "recallSprint" });
+        tiles.push({ name: "ซ้อมพูด 1 นาที", badge: spDone + "/20 โจทย์", val: Math.round((spDone / 20) * 100) + "%", sub: "สัมภาษณ์งาน & WPM", pct: Math.round((spDone / 20) * 100), action: "speakingTimer" });
       }
 
       tiles.push({ name: "คุยโต้ตอบจริง", badge: rpDone + "/" + rpTotal + " ฉาก", val: Math.round((rpDone / Math.max(1, rpTotal)) * 100) + "%", sub: "จำลองคุยสถานการณ์จริง", pct: Math.round((rpDone / Math.max(1, rpTotal)) * 100), action: "roleplay" });
@@ -10417,6 +10487,10 @@
           else if (act === "hanzi" && $("btnOpenHanziLabHome")) $("btnOpenHanziLabHome").click();
           else if (act === "writing" && $("btnOpenWritingLabHome")) $("btnOpenWritingLabHome").click();
           else if (act === "reading" && $("btnOpenReadingLabHome")) $("btnOpenReadingLabHome").click();
+          else if (act === "dictation" && $("btnOpenDictationHome")) $("btnOpenDictationHome").click();
+          else if (act === "connectedSpeech" && $("btnOpenConnectedSpeechHome")) $("btnOpenConnectedSpeechHome").click();
+          else if (act === "recallSprint" && $("btnOpenRecallSprintHome")) $("btnOpenRecallSprintHome").click();
+          else if (act === "speakingTimer" && $("btnOpenSpeakingTimerHome")) $("btnOpenSpeakingTimerHome").click();
           else if (act === "grammarHub") {
             switchView("grammar");
             withLazy("grammarHub", function () {

@@ -11,7 +11,24 @@
     ],
     reading: [
       "data/reading-articles.js?v=192",
-      "js/reading-lab.js?v=193"
+      "data/reading-articles-extra.js?v=208",
+      "js/reading-lab.js?v=208"
+    ],
+    dictation: [
+      "data/dictation-sets.js?v=208",
+      "js/dictation-lab.js?v=208"
+    ],
+    connectedSpeech: [
+      "data/connected-speech.js?v=208",
+      "js/connected-speech.js?v=208"
+    ],
+    recallSprint: [
+      "data/recall-sprint.js?v=208",
+      "js/recall-sprint.js?v=208"
+    ],
+    speakingTimer: [
+      "data/speaking-prompts.js?v=208",
+      "js/speaking-timer.js?v=208"
     ],
     grammarHub: [
       "data/grammar-cheatsheet.js?v=192",

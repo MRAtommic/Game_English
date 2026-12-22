@@ -100,7 +100,8 @@
   var ALLOWED_MODES = [
     "pronunciation", "grammar", "clips", "roleplay", "shadowing", "survival",
     "story", "vocab", "toeicbootcamp", "toeic", "hskbootcamp", "hsk", "hanzilab",
-    "writing", "reading", "fables", "nativeswipe", "myscripts", "grammarHub"
+    "writing", "reading", "fables", "nativeswipe", "myscripts", "grammarHub",
+    "dictation", "connectedSpeech", "recallSprint", "speakingTimer"
   ];
   var ALLOWED_ACTIONS = ["daily", "weak", "roadmap", "placement"];
   var ALLOWED_RP = ["cafe", "restaurant", "hotel", "airport", "shopping", "taxi", "friends", "doctor", "interview", "work"];

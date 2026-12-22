@@ -4,6 +4,7 @@
   var PROGRESS_KEY = "baklae_reading_progress_v1";
   var SAVED_WORDS_KEY = "baklae_saved_reading_words_v1";
   var activeFilter = "ALL";
+  var searchQuery = "";
   var activeArticle = null;
   var showThai = false;
   var quizAnswers = {};
@@ -102,24 +103,30 @@
         }).join("") + '</div>';
       }
     } else {
+      var q = searchQuery.trim().toLowerCase();
       var filtered = list.filter(function (a) {
-        return activeFilter === "ALL" || a.level === activeFilter;
+        var lvlOk = activeFilter === "ALL" || a.level === activeFilter;
+        if (!lvlOk) return false;
+        if (!q) return true;
+        return (a.title + " " + a.titleTh + " " + a.category).toLowerCase().indexOf(q) !== -1;
       });
-      contentHtml = '<div class="wl-grid">' + filtered.map(function (a) {
-        var isDone = Boolean(prog[a.id] && prog[a.id].done);
-        return (
-          '<button type="button" class="rl-card' + (isDone ? ' is-done' : '') + '" data-rl-id="' + esc(a.id) + '">' +
-            '<div class="rl-card-top">' +
-              '<span class="wl-level-pill is-' + esc(a.level.toLowerCase()) + '">' + esc(a.level) + '</span>' +
-              '<span class="wl-cat-label">' + esc(a.category) + '</span>' +
-              (isDone ? '<span class="wl-done-tag">อ่านจบแล้ว</span>' : '') +
-            '</div>' +
-            '<h3>' + esc(a.title) + '</h3>' +
-            '<p>' + esc(a.titleTh) + '</p>' +
-            '<div class="wl-card-foot">' + a.paragraphs.length + ' ย่อหน้า • แตะแปลคำศัพท์ + ควิซ ' + a.questions.length + ' ข้อ</div>' +
-          '</button>'
-        );
-      }).join("") + '</div>';
+      contentHtml = filtered.length
+        ? '<div class="wl-grid">' + filtered.map(function (a) {
+          var isDone = Boolean(prog[a.id] && prog[a.id].done);
+          return (
+            '<button type="button" class="rl-card' + (isDone ? ' is-done' : '') + '" data-rl-id="' + esc(a.id) + '">' +
+              '<div class="rl-card-top">' +
+                '<span class="wl-level-pill is-' + esc(a.level.toLowerCase()) + '">' + esc(a.level) + '</span>' +
+                '<span class="wl-cat-label">' + esc(a.category) + '</span>' +
+                (isDone ? '<span class="wl-done-tag">อ่านจบแล้ว</span>' : '') +
+              '</div>' +
+              '<h3>' + esc(a.title) + '</h3>' +
+              '<p>' + esc(a.titleTh) + '</p>' +
+              '<div class="wl-card-foot">' + a.paragraphs.length + ' ย่อหน้า • แตะแปลคำศัพท์ + ควิซ ' + a.questions.length + ' ข้อ</div>' +
+            '</button>'
+          );
+        }).join("") + '</div>'
+        : '<div class="wl-result-card"><p class="muted">ไม่พบบทความที่ค้นหา ลองพิมพ์คำอื่นเช่น กาแฟ, อีเมล, ประชุม</p></div>';
     }
 
     root.innerHTML =
@@ -129,11 +136,13 @@
           '<span class="units-section-pill">อ่านจบ ' + doneCount + ' / ' + list.length + ' เรื่อง' + (savedCount ? ' • เซฟ ' + savedCount + ' คำ' : '') + '</span>' +
         '</div>' +
         '<div class="wl-hero">' +
-          '<h1>อ่านบทความจับใจความ (A2–B2)</h1>' +
-          '<p class="muted">ฝึกอ่านข่าว อีเมลงาน และบทความจริง แตะที่คำศัพท์เพื่อดูคำแปล ฟังเสียง และเซฟเก็บไว้ทบทวนได้ทันที</p>' +
+          '<h1>อ่านบทความจับใจความ (A1–B2)</h1>' +
+          '<p class="muted">ฝึกอ่านข่าว อีเมลงาน และบทความจริง ' + list.length + ' เรื่อง แตะที่คำศัพท์เพื่อดูคำแปล ฟังเสียง และเซฟเก็บไว้ทบทวนได้ทันที</p>' +
         '</div>' +
+        '<div class="rl-search-wrap"><input type="search" id="rlSearchInput" class="gh-search" placeholder="ค้นหาบทความ เช่น กาแฟ, สนามบิน, อีเมล, ประชุม..." value="' + esc(searchQuery) + '" /></div>' +
         '<div class="wl-filter-row">' +
           '<button type="button" class="wl-filter-btn' + (activeFilter === "ALL" ? " is-active" : "") + '" data-rl-filter="ALL">ทั้งหมด (' + list.length + ')</button>' +
+          '<button type="button" class="wl-filter-btn' + (activeFilter === "A1" ? " is-active" : "") + '" data-rl-filter="A1">A1 มือใหม่</button>' +
           '<button type="button" class="wl-filter-btn' + (activeFilter === "A2" ? " is-active" : "") + '" data-rl-filter="A2">A2 ชีวิตประจำวัน</button>' +
           '<button type="button" class="wl-filter-btn' + (activeFilter === "B1" ? " is-active" : "") + '" data-rl-filter="B1">B1 การทำงาน</button>' +
           '<button type="button" class="wl-filter-btn' + (activeFilter === "B2" ? " is-active" : "") + '" data-rl-filter="B2">B2 บทความเชิงลึก</button>' +
@@ -166,6 +175,16 @@
     document.getElementById("btnRlBackHome").addEventListener("click", function () {
       if (typeof window.__baklaeSwitchView === "function") window.__baklaeSwitchView("learn");
     });
+
+    var rlSearch = document.getElementById("rlSearchInput");
+    if (rlSearch) {
+      rlSearch.addEventListener("input", function () {
+        searchQuery = rlSearch.value;
+        renderHub();
+        var next = document.getElementById("rlSearchInput");
+        if (next) { next.focus(); next.setSelectionRange(searchQuery.length, searchQuery.length); }
+      });
+    }
 
     root.querySelectorAll("[data-rl-filter]").forEach(function (btn) {
       btn.addEventListener("click", function () {

@@ -14,8 +14,15 @@ def extract_texts():
     node_code = """
     global.window = {};
     require('./data/reading-articles.js');
+    require('./data/reading-articles-extra.js');
     require('./data/writing-prompts.js');
+    require('./data/dictation-sets.js');
     const texts = [];
+    for (const ds of (window.BAKLAE_DICTATION_SETS || [])) {
+      for (const it of (ds.items || [])) {
+        if (it && it.text) texts.push(String(it.text).trim());
+      }
+    }
     for (const a of (window.BAKLAE_READING_ARTICLES || [])) {
       for (const p of (a.paragraphs || [])) {
         if (p && p.en) texts.push(String(p.en).trim());

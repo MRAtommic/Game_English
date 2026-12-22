@@ -1315,3 +1315,210 @@
 [data-theme="dark"] .challenge-result-pill.is-try {
   color: #FCD34D;
 }
+
+/* v204-v208: Reading Search, Dictation Diff, Connected Speech, Recall Sprint & Speaking Timer */
+.rl-search-wrap {
+  margin-bottom: 10px;
+}
+.rl-search-wrap .gh-search {
+  width: 100%;
+  box-sizing: border-box;
+}
+.wl-level-pill.is-a1 {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+[data-theme="dark"] .wl-level-pill.is-a1 {
+  background: rgba(52, 211, 153, 0.18);
+  color: #6EE7B7;
+}
+
+.dt-audio-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.dt-th-hint {
+  margin: 4px 0 8px;
+  font-size: 0.92rem;
+}
+.dt-hint-box {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-soft, #F8FAFC);
+  border: 1px dashed var(--border-light, rgba(15, 23, 42, 0.18));
+  margin-bottom: 10px;
+}
+.dt-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dt-input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-light, rgba(15, 23, 42, 0.16));
+  background: var(--bg-soft, #F8FAFC);
+  color: var(--text-main, #0F172A);
+  font-size: 1rem;
+  font-family: inherit;
+}
+.dt-diff-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 1.02rem;
+  line-height: 1.6;
+}
+.dt-diff-ok {
+  color: #047857;
+  font-weight: 700;
+}
+[data-theme="dark"] .dt-diff-ok {
+  color: #6EE7B7;
+}
+.dt-diff-bad {
+  color: #B91C1C;
+  text-decoration: line-through;
+}
+[data-theme="dark"] .dt-diff-bad {
+  color: #FCA5A5;
+}
+.dt-diff-miss {
+  color: #B45309;
+  border-bottom: 2px dashed #F59E0B;
+  font-weight: 700;
+}
+[data-theme="dark"] .dt-diff-miss {
+  color: #FCD34D;
+}
+
+.cs-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.cs-card {
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--bg-surface, #FFFFFF);
+  border: 1px solid var(--border-light, rgba(15, 23, 42, 0.08));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cs-compare {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cs-col {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-soft, #F8FAFC);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cs-col.is-fast {
+  background: rgba(13, 148, 136, 0.1);
+}
+.cs-col small {
+  font-size: 0.7rem;
+  color: var(--text-muted, #64748B);
+}
+.cs-col strong {
+  font-size: 0.98rem;
+}
+.cs-col span {
+  font-size: 0.76rem;
+  color: var(--text-muted, #64748B);
+}
+.cs-arrow {
+  font-weight: 800;
+  color: var(--text-muted, #64748B);
+}
+.cs-ex {
+  margin: 0;
+  font-size: 0.88rem;
+}
+.cs-tip {
+  color: var(--text-muted, #64748B);
+  font-size: 0.78rem;
+}
+.cs-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+.cs-quiz-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rs-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 0.88rem;
+  color: var(--text-main, #0F172A);
+  cursor: pointer;
+}
+.rs-answer-slot {
+  min-height: 54px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--bg-soft, #F8FAFC);
+  border: 1px dashed var(--border-light, rgba(15, 23, 42, 0.2));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.rs-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rs-tile {
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-light, rgba(15, 23, 42, 0.14));
+  background: var(--bg-surface, #FFFFFF);
+  color: var(--text-main, #0F172A);
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+  min-height: 40px;
+}
+.rs-tile.is-picked {
+  background: rgba(13, 148, 136, 0.14);
+  border-color: rgba(13, 148, 136, 0.45);
+  color: #0F766E;
+}
+[data-theme="dark"] .rs-tile.is-picked {
+  color: #5EEAD4;
+}
+.rs-tile.is-used {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.sp-rec-badge {
+  background: rgba(239, 68, 68, 0.14) !important;
+  color: #B91C1C !important;
+}
+[data-theme="dark"] .sp-rec-badge {
+  color: #FCA5A5 !important;
+}
