@@ -1,7 +1,12 @@
 {
   "name": "baklae-gemini-tutor-proxy",
   "main": "gemini-tutor-worker.js",
-  "compatibility_date": "2026-12-08",
+  "compatibility_date": "2026-12-21",
+  "preview_urls": false,
+  "vars": {
+    "ALLOWED_ORIGINS": "https://mratommic.github.io",
+    "DAILY_LIMIT_PER_USER": "50"
+  },
   "observability": {
     "enabled": true,
     "traces": {
