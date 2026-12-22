@@ -1226,3 +1226,29 @@
 .quick-hub-group:not([open]) .qhg-chevron {
   transform: rotate(-90deg);
 }
+
+/* v201: Mobile sticky lesson footer & larger tap targets */
+@media (max-width: 640px) {
+  #viewLesson .lesson-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 40;
+    background: var(--bg-surface, #FFFFFF);
+    box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.08);
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .guided-inline-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 4px 10px;
+  }
+
+  #viewLearn .home-bento-card .toeic-banner-actions .btn,
+  .pwa-install-actions .btn {
+    min-height: 36px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+}

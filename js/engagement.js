@@ -1561,15 +1561,15 @@
   function buildQuickWinWords(isZh) {
     if (isZh) {
       return [
-        { id: "qw-zh-1", word: "你好", pinyin: "nǐ hǎo", phoneticTh: "หนี ห่าว", meaningTh: "สวัสดี", pos: "คำทักทาย", exampleEn: "你好！", examplePinyin: "Nǐ hǎo!", exampleTh: "สวัสดี!" },
-        { id: "qw-zh-2", word: "谢谢", pinyin: "xièxie", phoneticTh: "เซี่ย-เซี่ย", meaningTh: "ขอบคุณ", pos: "คำสุภาพ", exampleEn: "谢谢你！", examplePinyin: "Xièxie nǐ!", exampleTh: "ขอบคุณนะ!" },
-        { id: "qw-zh-3", word: "水", pinyin: "shuǐ", phoneticTh: "สุ่ย", meaningTh: "น้ำดื่ม", pos: "คำนาม", exampleEn: "我要水。", examplePinyin: "Wǒ yào shuǐ.", exampleTh: "ฉันขอน้ำดื่ม" }
+        { id: "qw-zh-1", word: "你好", pinyin: "nǐ hǎo", phoneticTh: "หนี ห่าว", meaningTh: "สวัสดี", pos: "คำทักทาย", exampleEn: "你好！", examplePinyin: "Nǐ hǎo!", exampleTh: "สวัสดี!", tip: "ใช้ทักทายได้ทั้งวัน ทั้งกับเพื่อนและคนไม่รู้จัก" },
+        { id: "qw-zh-2", word: "谢谢", pinyin: "xièxie", phoneticTh: "เซี่ย-เซี่ย", meaningTh: "ขอบคุณ", pos: "คำสุภาพ", exampleEn: "谢谢你！", examplePinyin: "Xièxie nǐ!", exampleTh: "ขอบคุณนะ!", tip: "พยางค์ที่สองออกเสียงเบาและสั้นกว่าพยางค์แรก" },
+        { id: "qw-zh-3", word: "水", pinyin: "shuǐ", phoneticTh: "สุ่ย", meaningTh: "น้ำดื่ม", pos: "คำนาม", exampleEn: "我要水。", examplePinyin: "Wǒ yào shuǐ.", exampleTh: "ฉันขอน้ำดื่ม", tip: "จำง่ายๆ อยากได้น้ำเปล่าพูดว่า 我要水 (หว่อ เย่า สุ่ย)" }
       ];
     }
     return [
-      { id: "qw-en-1", word: "Hello", phoneticTh: "เฮล-โล่", meaningTh: "สวัสดี", pos: "คำทักทาย", exampleEn: "Hello! Nice to meet you.", exampleTh: "สวัสดี! ยินดีที่ได้รู้จัก" },
-      { id: "qw-en-2", word: "Thank you", phoneticTh: "แธงก์ ยู", meaningTh: "ขอบคุณ", pos: "คำสุภาพ", exampleEn: "Thank you very much!", exampleTh: "ขอบคุณมากครับ!" },
-      { id: "qw-en-3", word: "Water", phoneticTh: "วอ-เทอร์", meaningTh: "น้ำดื่ม", pos: "คำนาม", exampleEn: "Water, please.", exampleTh: "ขอน้ำดื่มหน่อยครับ" }
+      { id: "qw-en-1", word: "Hello", phoneticTh: "เฮล-โล่", meaningTh: "สวัสดี", pos: "คำทักทาย", exampleEn: "Hello! Nice to meet you.", exampleTh: "สวัสดี! ยินดีที่ได้รู้จัก", tip: "ใช้ทักทายได้ทุกเวลา ทุกสถานการณ์ ไม่ต้องกังวลเรื่องมารยาท" },
+      { id: "qw-en-2", word: "Thank you", phoneticTh: "แธงก์ ยู", meaningTh: "ขอบคุณ", pos: "คำสุภาพ", exampleEn: "Thank you very much!", exampleTh: "ขอบคุณมากครับ!", tip: "แตะปลายลิ้นระหว่างฟันเบาๆ ตอนออกเสียง Th แล้วค่อยพูด แองก์" },
+      { id: "qw-en-3", word: "Water", phoneticTh: "วอ-เทอร์", meaningTh: "น้ำดื่ม", pos: "คำนาม", exampleEn: "Water, please.", exampleTh: "ขอน้ำดื่มหน่อยครับ", tip: "เติมคำว่า please ท้ายคำก็สั่งน้ำดื่มอย่างสุภาพได้ทันที" }
     ];
   }
 

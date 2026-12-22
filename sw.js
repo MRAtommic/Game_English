@@ -1,9 +1,9 @@
-const CACHE_NAME = "baklae-english-v200";
+const CACHE_NAME = "baklae-english-v201";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
   "./styles.css?v=198",
-  "./css/studios.css?v=199",
+  "./css/studios.css?v=201",
   "./assets/og-banner.png",
   "./manifest.json",
   "./icon.svg",
@@ -22,11 +22,11 @@ const PRECACHE_ASSETS = [
   "./js/minigames.js?v=92",
   "./js/course-ui.js?v=193",
   "./js/placement-engine.js?v=140",
-  "./js/engagement.js?v=198",
+  "./js/engagement.js?v=201",
   "./js/my-scripts.js?v=149",
   "./js/daily-plan.js?v=193",
   "./js/chat-ui.js?v=193",
-  "./js/app.js?v=198",
+  "./js/app.js?v=201",
   "./js/roadmap.js?v=193",
   "./js/pronunciation.js?v=148",
   "./assets/grammar/zh-tones.svg",

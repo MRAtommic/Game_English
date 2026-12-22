@@ -2842,7 +2842,10 @@
     if ($("btnOpenChatFab")) $("btnOpenChatFab").hidden = !showFab;
     document.body.classList.toggle("is-immersive", isImmersive);
     document.body.classList.toggle("is-learn-view", viewName === "learn");
-    if (viewName === "learn") renderResumeSessionCard();
+    if (prevView === "learn" && viewName !== "learn" && typeof dismissActiveToast === "function") {
+      dismissActiveToast();
+    }
+    if (viewName === "learn") renderGuidedNextCard();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -5375,8 +5378,11 @@
       (w.examplePinyin ? ' <span class="vocab-pinyin" style="display:inline-block;">[' + escapeHtml(w.examplePinyin) + "]</span>" : "") +
       " (" +
       w.exampleTh +
-      ")<br><strong>" + escapeHtml(getCharName()) + "แนะนำ:</strong> " +
-      getWordDialectTip(w, state.assistantLang) +
+      ")" +
+      (function () {
+        var tipTxt = String(getWordDialectTip(w, state.assistantLang) || w.tip || "").trim();
+        return tipTxt ? ("<br><strong>" + escapeHtml(getCharName()) + "แนะนำ:</strong> " + escapeHtml(tipTxt)) : "";
+      })() +
       "</div>";
 
     var audioRow = $("introAudioBtns");
