@@ -11,10 +11,15 @@ const ROOT = path.dirname(__dirname);
 const htmlRaw = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const swRaw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
 const cssRaw = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8");
+const studiosCssRaw = fs.existsSync(path.join(ROOT, "css", "studios.css"))
+  ? fs.readFileSync(path.join(ROOT, "css", "studios.css"), "utf8")
+  : "";
 
 // 1. CSS Brace Parity
 const braceDiff = (cssRaw.match(/{/g) || []).length - (cssRaw.match(/}/g) || []).length;
-assert.strictEqual(braceDiff, 0, "CSS braces balanced");
+assert.strictEqual(braceDiff, 0, "CSS braces balanced (styles.css)");
+const studiosBraceDiff = (studiosCssRaw.match(/{/g) || []).length - (studiosCssRaw.match(/}/g) || []).length;
+assert.strictEqual(studiosBraceDiff, 0, "CSS braces balanced (css/studios.css)");
 
 // 2. Service Worker Precache Parity against index.html
 const htmlAssets = [
