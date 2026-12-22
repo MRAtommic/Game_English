@@ -2797,6 +2797,8 @@
       if (AUDIO && typeof AUDIO.stopListening === "function") AUDIO.stopListening();
       // v148: Clear lingering Baklae reaction sprites/fireworks so they never follow across views!
       if (window.BAKLAE_FX && typeof window.BAKLAE_FX.clear === "function") window.BAKLAE_FX.clear();
+      // v210: Dismiss lingering toasts cleanly when navigating to another tab/view
+      if (typeof dismissActiveToast === "function") dismissActiveToast();
     }
     if (prevView === "pronunciation" && viewName !== "pronunciation" && PRON && typeof PRON.stop === "function") {
       PRON.stop();

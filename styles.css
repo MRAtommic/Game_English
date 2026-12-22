@@ -23704,17 +23704,17 @@ button,
   .bfx-backflip-actor,
   .bfx-mock-actor,
   .bfx-faint-actor {
-    bottom: 156px;
+    bottom: 74px;
   }
 
   .bfx-char-rig:not(.is-runway-model) .bfx-fullbody-wrap {
-    width: 82px;
-    height: 118px;
+    width: 68px;
+    height: 96px;
   }
 
   .bfx-speech-bubble {
-    font-size: 0.78rem;
-    padding: 5px 11px;
+    font-size: 0.74rem;
+    padding: 4px 10px;
   }
 
   .tinglish-num-tile {
