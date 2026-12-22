@@ -237,6 +237,25 @@ service cloud.firestore {
     }
 
     // ===============================================================
+    // Push Notification Tokens (owner-only write/delete; cron uses Admin SA)
+    // ===============================================================
+    match /push_tokens/{userId} {
+      allow get: if isOwner(userId);
+      allow create, update: if isOwner(userId) &&
+        request.resource.data.keys().hasOnly([
+          'token', 'reminderTime', 'tzOffsetMin', 'enabled', 'lastSentDate', 'updatedAt'
+        ]) &&
+        request.resource.data.token is string &&
+        request.resource.data.token.size() >= 20 &&
+        request.resource.data.token.size() <= 4096 &&
+        request.resource.data.reminderTime is string &&
+        request.resource.data.enabled is bool &&
+        request.resource.data.tzOffsetMin is int;
+      allow delete: if isOwner(userId);
+      allow list: if false;
+    }
+
+    // ===============================================================
     // Default Deny All Other Paths
     // ===============================================================
     match /{document=**} {
