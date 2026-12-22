@@ -2,6 +2,9 @@
   "use strict";
 
   var BUNDLES = {
+    feedback: [
+      "js/feedback.js?v=195"
+    ],
     writing: [
       "data/writing-prompts.js?v=192",
       "js/writing-lab.js?v=193"

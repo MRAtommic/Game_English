@@ -1013,6 +1013,32 @@
     });
   }
 
+  function submitFeedback(payload) {
+    if (!hasValidConfig() || !initFirebase() || !fbDb) {
+      return Promise.resolve({ ok: false, reason: "offline" });
+    }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      return Promise.resolve({ ok: false, reason: "offline" });
+    }
+    var doc = {
+      category: String((payload && payload.category) || "content"),
+      message: String((payload && payload.message) || "").slice(0, 600),
+      view: String((payload && payload.view) || "unknown").slice(0, 40),
+      targetLang: (payload && payload.targetLang === "zh") ? "zh" : "en",
+      appVersion: String((payload && payload.appVersion) || "v195").slice(0, 20),
+      screen: String((payload && payload.screen) || "").slice(0, 24),
+      createdAt: Date.now()
+    };
+    if (currentUser && currentUser.uid) {
+      doc.uid = String(currentUser.uid).slice(0, 128);
+    }
+    return fbDb.collection("feedback").add(doc).then(function () {
+      return { ok: true };
+    }).catch(function (err) {
+      return { ok: false, reason: (err && err.code) || "error" };
+    });
+  }
+
   window.LINGO_CLOUD = {
     isConfigured: hasValidConfig,
     isReady: function () { return Boolean(fbAuth && fbDb); },
@@ -1021,6 +1047,7 @@
     getIdToken: getIdToken,
     saveChatHistoryCloud: saveChatHistoryCloud,
     loadChatHistoryCloud: loadChatHistoryCloud,
+    submitFeedback: submitFeedback,
     getStatus: function () { return { status: syncStatus, lastSyncedAt: lastSyncedAt, label: getStatusLabel() }; },
     onStatusChange: function (fn) {
       if (typeof fn === "function") {

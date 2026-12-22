@@ -8485,6 +8485,19 @@
         }
       });
     }
+    ["btnOpenFeedbackFromAuth", "btnOpenFeedbackFromSettings", "btnOpenFeedbackFromStats"].forEach(function (fbId) {
+      if ($(fbId)) {
+        $(fbId).addEventListener("click", function () {
+          if ($("authModal")) $("authModal").hidden = true;
+          if ($("voiceSettingsModal")) $("voiceSettingsModal").hidden = true;
+          withLazy("feedback", function () {
+            if (window.BAKLAE_FEEDBACK && typeof window.BAKLAE_FEEDBACK.open === "function") {
+              window.BAKLAE_FEEDBACK.open();
+            }
+          });
+        });
+      }
+    });
     if ($("btnOpenFablesHome")) {
       $("btnOpenFablesHome").addEventListener("click", openFablesHub);
     }

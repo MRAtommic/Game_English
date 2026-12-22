@@ -1157,6 +1157,10 @@
           <h2 id="statsCategoryTitle">ความคืบหน้าแยกตามหมวดหมู่ (32 หมวด)</h2>
           <div class="stats-bars-list" id="statsCategoryList"></div>
         </div>
+        <div class="stats-feedback-bar">
+          <span class="muted">เจอคำตอบผิด จุดที่งง หรืออยากเสนอฟีเจอร์ใหม่?</span>
+          <button type="button" class="btn btn-outline btn-xs" id="btnOpenFeedbackFromStats">แจ้งปัญหา / เสนอแนะ</button>
+        </div>
       </section>
 
       <!-- VIEW 3: Active Lesson / Exercise Arena -->
@@ -1679,6 +1683,7 @@
       <div class="modal-actions" style="margin-top:14px; display:flex; flex-direction:column; gap:8px;">
         <button class="btn btn-secondary btn-block" id="btnOpenDisplayFromAuth" type="button">ตั้งค่าฟอนต์ &amp;
           ขนาดตัวอักษร / เสียงพูด</button>
+        <button class="btn btn-outline btn-block" id="btnOpenFeedbackFromAuth" type="button">แจ้งปัญหา / เสนอแนะ</button>
         <button class="btn btn-outline btn-block" id="btnCloseAuthModal" type="button">ข้าม /
           เล่นต่อโดยไม่ต้องล็อกอิน</button>
       </div>
@@ -1829,8 +1834,9 @@
           <span class="voice-quality-hint" id="voiceQualityHint"></span>
         </div>
       </div>
-      <div class="modal-actions" style="margin-top:14px;">
+      <div class="modal-actions" style="margin-top:14px; display:flex; flex-direction:column; gap:8px;">
         <button class="btn btn-primary btn-block" id="btnCloseVoiceSettings" type="button">เสร็จสิ้น</button>
+        <button class="btn btn-ghost btn-xs btn-block" id="btnOpenFeedbackFromSettings" type="button">แจ้งปัญหา / เสนอแนะ</button>
       </div>
     </div>
   </div>
