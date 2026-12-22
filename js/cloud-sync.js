@@ -1039,6 +1039,62 @@
     });
   }
 
+  function loadFcmSdk() {
+    if (window.firebase && typeof window.firebase.messaging === "function") return Promise.resolve(true);
+    return new Promise(function (resolve) {
+      var s = document.createElement("script");
+      s.src = "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js";
+      s.onload = function () { resolve(true); };
+      s.onerror = function () { resolve(false); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function registerPushReminder(reminderTime, enabled) {
+    var vapidKey = String(window.BAKLAE_FCM_VAPID_KEY || "").trim();
+    if (!hasValidConfig() || !currentUser || !currentUser.uid || !initFirebase() || !fbDb) {
+      return Promise.resolve({ ok: false, reason: "auth_required" });
+    }
+    if (!vapidKey) {
+      return Promise.resolve({ ok: false, reason: "no_vapid" });
+    }
+    if (!("serviceWorker" in navigator) || !("Notification" in window)) {
+      return Promise.resolve({ ok: false, reason: "unsupported" });
+    }
+    var uid = currentUser.uid;
+    var tzOffsetMin = -new Date().getTimezoneOffset();
+    if (!enabled) {
+      return fbDb.collection("push_tokens").doc(uid).delete().then(function () {
+        return { ok: true, disabled: true };
+      }).catch(function () {
+        return { ok: false, reason: "delete_failed" };
+      });
+    }
+    return loadFcmSdk().then(function (loaded) {
+      if (!loaded || !window.firebase || typeof window.firebase.messaging !== "function") {
+        return { ok: false, reason: "sdk_failed" };
+      }
+      return navigator.serviceWorker.register("./firebase-messaging-sw.js").then(function (reg) {
+        var messaging = window.firebase.messaging();
+        return messaging.getToken({ vapidKey: vapidKey, serviceWorkerRegistration: reg }).then(function (token) {
+          if (!token) return { ok: false, reason: "no_token" };
+          return fbDb.collection("push_tokens").doc(uid).set({
+            token: token,
+            reminderTime: String(reminderTime || "20:00"),
+            tzOffsetMin: tzOffsetMin,
+            enabled: true,
+            lastSentDate: "",
+            updatedAt: Date.now()
+          }).then(function () {
+            return { ok: true, pushActive: true };
+          });
+        });
+      });
+    }).catch(function (err) {
+      return { ok: false, reason: (err && err.code) || "fcm_error" };
+    });
+  }
+
   window.LINGO_CLOUD = {
     isConfigured: hasValidConfig,
     isReady: function () { return Boolean(fbAuth && fbDb); },
@@ -1048,6 +1104,7 @@
     saveChatHistoryCloud: saveChatHistoryCloud,
     loadChatHistoryCloud: loadChatHistoryCloud,
     submitFeedback: submitFeedback,
+    registerPushReminder: registerPushReminder,
     getStatus: function () { return { status: syncStatus, lastSyncedAt: lastSyncedAt, label: getStatusLabel() }; },
     onStatusChange: function (fn) {
       if (typeof fn === "function") {

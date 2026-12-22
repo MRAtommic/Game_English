@@ -13,3 +13,6 @@ window.BAKLAE_FIREBASE_CONFIG = {
 
 // Public Cloudflare Worker Proxy for Baklae Gemini AI Tutor (keeps GEMINI_API_KEY server-side)
 window.BAKLAE_GEMINI_PROXY_URL = "https://baklae-gemini-tutor-proxy.mxmm2547.workers.dev";
+
+// Public Web Push VAPID Key from Firebase Console -> Project Settings -> Cloud Messaging -> Web Push certificates
+window.BAKLAE_FCM_VAPID_KEY = "";

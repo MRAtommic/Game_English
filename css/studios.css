@@ -1182,3 +1182,47 @@
   background: var(--bg-surface);
   border: 1px solid var(--border-light);
 }
+
+/* v199: Collapsible 3-Group Practice Hub */
+.quick-hub-group {
+  border-top: 1px solid var(--border-light, rgba(15, 23, 42, 0.08));
+  padding-top: 6px;
+  margin-top: 6px;
+}
+
+.quick-hub-group:first-of-type {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
+}
+
+.quick-hub-group-head {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 4px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted, #64748B);
+  user-select: none;
+}
+
+.quick-hub-group-head::-webkit-details-marker {
+  display: none;
+}
+
+.quick-hub-group[open] .quick-hub-group-head {
+  color: var(--text-main, #0F172A);
+  margin-bottom: 4px;
+}
+
+.qhg-chevron {
+  transition: transform 0.18s ease;
+  font-size: 0.78rem;
+}
+
+.quick-hub-group:not([open]) .qhg-chevron {
+  transform: rotate(-90deg);
+}

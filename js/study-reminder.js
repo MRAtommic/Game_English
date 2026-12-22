@@ -166,6 +166,16 @@
       p.time = t;
       p.webNotify = wantNotify;
       var note = modalEl.querySelector("#srStatusNote");
+      function syncRemotePush(isEnabled) {
+        if (window.LINGO_CLOUD && typeof window.LINGO_CLOUD.registerPushReminder === "function") {
+          return window.LINGO_CLOUD.registerPushReminder(t, isEnabled).then(function (res) {
+            if (res && res.pushActive && note) {
+              note.textContent = "เปิดแจ้งเตือน Push เวลา " + t + " น. แล้ว (เด้งเตือนได้แม้ปิดเว็บ)";
+            }
+          });
+        }
+        return Promise.resolve();
+      }
       if (wantNotify) {
         if (!("Notification" in window)) {
           p.webNotify = false;
@@ -180,13 +190,16 @@
             p.webNotify = perm === "granted";
             savePrefs(p);
             if (note) note.textContent = perm === "granted" ? ("บันทึกแจ้งเตือนเวลา " + t + " น. แล้ว") : "เบราว์เซอร์ไม่ได้อนุญาตแจ้งเตือน แนะนำใช้ปุ่มเพิ่มลงปฏิทิน (.ics) แทนครับ";
+            if (perm === "granted") syncRemotePush(true);
           });
         } else {
           savePrefs(p);
           if (note) note.textContent = "บันทึกแจ้งเตือนเวลา " + t + " น. เรียบร้อยแล้ว";
+          syncRemotePush(true);
         }
       } else {
         savePrefs(p);
+        syncRemotePush(false);
         if (note) note.textContent = "บันทึกเวลาเรียน " + t + " น. เรียบร้อยแล้ว";
       }
     });
