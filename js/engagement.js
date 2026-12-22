@@ -1174,9 +1174,24 @@
 
     var raw = Math.round(vocabRatio * 45 + lessonRatio * 35 + storyRatio * 15 + placementBonus);
     var score = Math.max(0, Math.min(100, raw));
+    if (!isZh && opts && opts.unifiedCefr && typeof opts.unifiedCefr.score === "number") {
+      score = Math.max(0, Math.min(100, Math.round(opts.unifiedCefr.score)));
+    }
 
     var tier;
-    if (score >= 85) {
+    if (!isZh && opts && opts.unifiedCefr && opts.unifiedCefr.cefr) {
+      var uCefr = opts.unifiedCefr.cefr;
+      var uCanDo = uCefr === "B2"
+        ? "สื่อสารอังกฤษได้อย่างมั่นใจทั้งท่องเที่ยว ทำงาน และแสดงความเห็น"
+        : uCefr === "B1"
+          ? "คุยโต้ตอบเรื่องทั่วไป ท่องเที่ยว สัมภาษณ์เบื้องต้นได้แล้ว"
+          : uCefr === "A2"
+            ? "ทักทาย สั่งอาหาร ถามทาง และแต่งประโยคพื้นฐานได้แล้ว"
+            : uCefr === "A1"
+              ? "ทักทาย แนะนำตัว และเข้าใจคำศัพท์พื้นฐานในชีวิตประจำวันแล้ว"
+              : "เก็บคำศัพท์ชุดแรกและผ่านด่านเริ่มต้นเพื่ออัปคะแนนบักแหล่ได้เลย!";
+      tier = { cefr: uCefr, label: opts.unifiedCefr.label || "มือใหม่พร้อมลุย", canDo: uCanDo };
+    } else if (score >= 85) {
       tier = {
         cefr: isZh ? "HSK 3+" : "B2",
         label: "ระดับโปร คล่องแคล่ว",

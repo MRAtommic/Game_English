@@ -10123,6 +10123,10 @@
     }).length;
     var lessonDone = getCourseCompletedLessonCount();
 
+    var unifiedCefr = (!isChineseCourse() && window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.computeCefrStatus === "function")
+      ? window.BAKLAE_DAILY_PLAN.computeCefrStatus()
+      : null;
+
     if (ENGAGEMENT && typeof ENGAGEMENT.computeBaklaeScore === "function" && $("baklaeScoreCard")) {
       var sc = ENGAGEMENT.computeBaklaeScore({
         masteredCount: masteredCount,
@@ -10132,7 +10136,8 @@
         storiesDone: storyDone,
         totalStories: (DATA.stories || []).length || 1,
         placementLevel: state.placementLevel,
-        isZh: isChineseCourse()
+        isZh: isChineseCourse(),
+        unifiedCefr: unifiedCefr
       });
       if ($("baklaeScoreNum")) $("baklaeScoreNum").textContent = String(sc.score);
       if ($("baklaeScoreCefr")) $("baklaeScoreCefr").textContent = sc.cefr;
@@ -10143,9 +10148,11 @@
     var testedOutCnt = Array.isArray(state.testedOutLessons) ? state.testedOutLessons.length : 0;
     var levelBadgeVal = state.cefrEstimate
       ? state.cefrEstimate.replace(/\s*\(.*$/, "").trim()
-      : (state.placementLevel ? state.placementLevel.toUpperCase() : "ยังไม่วัด");
+      : (state.placementLevel
+        ? state.placementLevel.toUpperCase()
+        : (unifiedCefr ? ("ประเมินเบื้องต้น " + unifiedCefr.cefr) : "ยังไม่วัด"));
     var cards = [
-      { label: isChineseCourse() ? "ระดับความสามารถ (HSK)" : "ระดับความสามารถ (CEFR)", val: levelBadgeVal, sub: state.cefrEstimate || "กด 'วัดระดับ 1 นาที' เพื่อประเมินระดับ" },
+      { label: isChineseCourse() ? "ระดับความสามารถ (HSK)" : "ระดับความสามารถ (CEFR)", val: levelBadgeVal, sub: state.cefrEstimate || "กด 'วัดระดับ 1 นาที' เพื่อสอบข้ามบทง่าย" },
       { label: "XP สะสมทั้งหมด", val: state.totalXp + " XP", sub: "วันนี้ +" + state.dailyXp + " XP · แต้มแลกชุด " + state.xp + " XP" },
       { label: "เรียนต่อเนื่อง", val: state.streak + " วัน", sub: "โล่กันไฟดับ: " + Number(state.streakShields || 0) + "/2 ชิ้น" },
       { label: "คำศัพท์ที่จำได้", val: masteredCount + " / " + uniqueTotal, sub: "คำไม่ซ้ำ • คิดเป็น " + masteredPct + "% ของคลัง" },
