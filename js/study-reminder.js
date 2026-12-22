@@ -23,17 +23,25 @@
 
   function buildIcsContent(timeStr) {
     var parts = String(timeStr || "20:00").split(":");
-    var hh = String(parseInt(parts[0], 10) || 20).padStart(2, "0");
-    var mm = String(parseInt(parts[1], 10) || 0).padStart(2, "0");
-    var endH = String((parseInt(hh, 10) + (parseInt(mm, 10) >= 50 ? 1 : 0)) % 24).padStart(2, "0");
-    var endM = String((parseInt(mm, 10) + 10) % 60).padStart(2, "0");
+    var ph = parseInt(parts[0], 10);
+    var pm = parseInt(parts[1], 10);
+    var hNum = isNaN(ph) ? 20 : Math.max(0, Math.min(23, ph));
+    var mNum = isNaN(pm) ? 0 : Math.max(0, Math.min(59, pm));
 
     var now = new Date();
-    var y = now.getFullYear();
-    var mo = String(now.getMonth() + 1).padStart(2, "0");
-    var d = String(now.getDate()).padStart(2, "0");
-    var stamp = y + mo + d + "T" + hh + mm + "00";
-    var endStamp = y + mo + d + "T" + endH + endM + "00";
+    var startDt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hNum, mNum, 0);
+    var endDt = new Date(startDt.getTime() + 10 * 60000);
+    function fmt(dt) {
+      return dt.getFullYear() +
+        String(dt.getMonth() + 1).padStart(2, "0") +
+        String(dt.getDate()).padStart(2, "0") + "T" +
+        String(dt.getHours()).padStart(2, "0") +
+        String(dt.getMinutes()).padStart(2, "0") + "00";
+    }
+    var hh = String(hNum).padStart(2, "0");
+    var mm = String(mNum).padStart(2, "0");
+    var stamp = fmt(startDt);
+    var endStamp = fmt(endDt);
 
     return [
       "BEGIN:VCALENDAR",
@@ -158,12 +166,25 @@
       p.time = t;
       p.webNotify = wantNotify;
       var note = modalEl.querySelector("#srStatusNote");
-      if (wantNotify && "Notification" in window && Notification.permission === "default") {
-        Notification.requestPermission().then(function (perm) {
-          p.webNotify = perm === "granted";
+      if (wantNotify) {
+        if (!("Notification" in window)) {
+          p.webNotify = false;
           savePrefs(p);
-          if (note) note.textContent = perm === "granted" ? ("บันทึกแจ้งเตือนเวลา " + t + " น. แล้ว") : "เบราว์เซอร์ไม่ได้อนุญาตแจ้งเตือน แนะนำใช้ปุ่มเพิ่มลงปฏิทิน (.ics) แทนครับ";
-        });
+          if (note) note.textContent = "อุปกรณ์นี้ไม่รองรับการแจ้งเตือนผ่านเว็บ แนะนำกดปุ่มเพิ่มลงปฏิทิน (.ics) แทนครับ";
+        } else if (Notification.permission === "denied") {
+          p.webNotify = false;
+          savePrefs(p);
+          if (note) note.textContent = "เบราว์เซอร์ปิดกั้นการแจ้งเตือนอยู่ แนะนำกดปุ่มเพิ่มลงปฏิทิน (.ics) แทนครับ";
+        } else if (Notification.permission === "default") {
+          Notification.requestPermission().then(function (perm) {
+            p.webNotify = perm === "granted";
+            savePrefs(p);
+            if (note) note.textContent = perm === "granted" ? ("บันทึกแจ้งเตือนเวลา " + t + " น. แล้ว") : "เบราว์เซอร์ไม่ได้อนุญาตแจ้งเตือน แนะนำใช้ปุ่มเพิ่มลงปฏิทิน (.ics) แทนครับ";
+          });
+        } else {
+          savePrefs(p);
+          if (note) note.textContent = "บันทึกแจ้งเตือนเวลา " + t + " น. เรียบร้อยแล้ว";
+        }
       } else {
         savePrefs(p);
         if (note) note.textContent = "บันทึกเวลาเรียน " + t + " น. เรียบร้อยแล้ว";

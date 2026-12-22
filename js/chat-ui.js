@@ -110,8 +110,12 @@
         return;
       }
 
-      if (kind === "mode" && typeof d.switchView === "function") {
-        d.switchView(target);
+      if (kind === "mode") {
+        if (typeof d.openMode === "function") {
+          d.openMode(target);
+        } else if (typeof d.switchView === "function") {
+          d.switchView(target);
+        }
         return;
       }
 

@@ -4960,18 +4960,29 @@ button {
   border-color: var(--border-strong);
 }
 
-/* Toast Notifications (V124 — Sleek Single-Slot Floating Pill, Never Stacks) */
+/* Toast Notifications (V193 — Non-blocking Floating Pill) */
 .toast-container {
   position: fixed;
-  top: calc(env(safe-area-inset-top, 0px) + 12px);
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+  left: 22px;
+  top: auto;
+  transform: none;
   z-index: 260;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  width: min(390px, calc(100vw - 24px));
+  align-items: flex-start;
+  width: min(390px, calc(100vw - 32px));
   pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .toast-container {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
+    top: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    align-items: center;
+  }
 }
 
 .toast-item {
@@ -10368,8 +10379,9 @@ body.is-immersive .left-rail {
     flex: 1 1 0;
     justify-content: center;
     text-align: center;
-    padding: 6px 10px;
-    font-size: 0.8rem;
+    min-height: 38px;
+    padding: 8px 10px;
+    font-size: 0.82rem;
   }
 }
 
@@ -15445,6 +15457,24 @@ button,
   width: 100%;
 }
 
+.home-bento-row.is-single-bento {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 641px) {
+  #viewLearn .home-bento-row.is-single-bento #toeicExamBanner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  #viewLearn .home-bento-row.is-single-bento #toeicExamBanner .toeic-banner-actions {
+    width: auto;
+    min-width: 240px;
+  }
+}
+
 #viewLearn .home-bento-card {
   display: flex;
   flex-direction: column;
@@ -16129,8 +16159,8 @@ button,
 
   #viewLearn .baklae-coach-strip .hero-message {
     font-size: 0.8rem;
-    line-height: 1.35;
-    -webkit-line-clamp: 1;
+    line-height: 1.38;
+    -webkit-line-clamp: 2;
   }
 
   #viewLearn .baklae-coach-strip .hero-icon-actions {
@@ -24032,6 +24062,11 @@ button,
   background: rgba(13, 148, 136, 0.14);
   color: #0F766E;
   flex-shrink: 0;
+}
+
+[data-theme="dark"] .dsp-step-num {
+  background: rgba(45, 212, 191, 0.18);
+  color: #5EEAD4;
 }
 
 .dsp-step-row.is-done .dsp-step-num {

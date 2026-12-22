@@ -330,8 +330,16 @@ export default {
       const genCfg = body && body.generationConfig && typeof body.generationConfig === "object"
         ? body.generationConfig
         : {};
+      let safeSystemInstruction = undefined;
+      if (body && body.systemInstruction && typeof body.systemInstruction === "object" && Array.isArray(body.systemInstruction.parts)) {
+        safeSystemInstruction = {
+          parts: body.systemInstruction.parts.slice(0, 2).map((p) => ({
+            text: String((p && p.text) || "").slice(0, 4000)
+          }))
+        };
+      }
       const payload = {
-        systemInstruction: body.systemInstruction || undefined,
+        systemInstruction: safeSystemInstruction,
         contents,
         generationConfig: {
           temperature: typeof genCfg.temperature === "number" ? Math.min(1, Math.max(0.1, genCfg.temperature)) : 0.45,

@@ -192,10 +192,12 @@
     var gloss = (article && article.glossary) || {};
     return String(text || "").split(/(\s+)/).map(function (seg) {
       if (/^\s+$/.test(seg)) return seg;
-      var clean = seg.toLowerCase().replace(/[^a-z'-]/g, "");
-      if (!clean) return esc(seg);
+      var m = seg.match(/^([^A-Za-z0-9'-]*)([A-Za-z0-9'-]+)([^A-Za-z0-9'-]*)$/);
+      if (!m) return esc(seg);
+      var lead = m[1], core = m[2], trail = m[3];
+      var clean = core.toLowerCase();
       var isGloss = Boolean(gloss[clean]);
-      return '<span class="rl-token' + (isGloss ? ' is-gloss' : '') + '" role="button" tabindex="0" data-rl-word="' + esc(clean) + '">' + esc(seg) + '</span>';
+      return esc(lead) + '<span class="rl-token' + (isGloss ? ' is-gloss' : '') + '" role="button" tabindex="0" data-rl-word="' + esc(clean) + '">' + esc(core) + '</span>' + esc(trail);
     }).join("");
   }
 
@@ -303,10 +305,19 @@
     });
 
     root.querySelectorAll("[data-rl-word]").forEach(function (tok) {
-      tok.addEventListener("click", function () {
+      var pickWord = function () {
         var w = tok.getAttribute("data-rl-word");
+        var prevY = window.scrollY || 0;
         selectedWord = lookupWord(w, article);
         renderReader(article);
+        window.scrollTo(0, prevY);
+      };
+      tok.addEventListener("click", pickWord);
+      tok.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          pickWord();
+        }
       });
     });
 
@@ -355,6 +366,9 @@
           }
           if (!already && window.BAKLAE_FX && typeof window.BAKLAE_FX.celebrate === "function") {
             window.BAKLAE_FX.celebrate({ grand: false });
+          }
+          if (window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.markStepDone === "function") {
+            window.BAKLAE_DAILY_PLAN.markStepDone("core");
           }
           if (window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.render === "function") {
             window.BAKLAE_DAILY_PLAN.render();

@@ -245,6 +245,9 @@
           var rev = loadReviewed();
           rev[id] = { done: true, updatedAt: Date.now() };
           saveReviewed(rev);
+          if (window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.markStepDone === "function") {
+            window.BAKLAE_DAILY_PLAN.markStepDone("core");
+          }
           if (window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.render === "function") {
             window.BAKLAE_DAILY_PLAN.render();
           }

@@ -305,8 +305,11 @@
           if (firstPass && typeof window.__baklaeAddBonusXp === "function") {
             window.__baklaeAddBonusXp(20, "ผ่านโจทย์ฝึกเขียน: " + promptObj.title);
           }
+          if (passed && window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.markStepDone === "function") {
+            window.BAKLAE_DAILY_PLAN.markStepDone("active");
+          }
           if (passed) {
-            if (window.innerWidth <= 640) {
+            if ((res.overall || 0) < 85 || window.innerWidth <= 640) {
               if (window.LINGO_AUDIO && typeof window.LINGO_AUDIO.playCorrect === "function") {
                 window.LINGO_AUDIO.playCorrect();
               }
@@ -331,20 +334,25 @@
     var lower = text.toLowerCase();
     var kws = promptObj.keywords || [];
     var hits = kws.filter(function (k) { return lower.indexOf(k) !== -1; }).length;
+    var offTopic = kws.length > 0 && (hits === 0 || (kws.length >= 3 && hits < 2));
     var lengthRatio = Math.min(1, words / Math.max(10, promptObj.minWords || 15));
-    var taskScore = Math.min(10, Math.max(4, Math.round(5 + (hits / Math.max(1, kws.length)) * 5)));
+    var taskScore = offTopic ? 3 : Math.min(10, Math.max(4, Math.round(5 + (hits / Math.max(1, kws.length)) * 5)));
     var gramScore = Math.min(9, Math.max(5, Math.round(5 + lengthRatio * 4)));
-    var overall = Math.min(92, Math.round((taskScore * 0.45 + gramScore * 0.55) * 10));
+    var overall = offTopic
+      ? Math.min(52, Math.round((taskScore * 0.55 + gramScore * 0.45) * 10))
+      : Math.min(92, Math.round((taskScore * 0.45 + gramScore * 0.55) * 10));
     return {
       viaAi: false,
-      scores: { grammar: gramScore, naturalness: Math.max(5, gramScore - 1), tone: 8, task: taskScore },
+      scores: { grammar: gramScore, naturalness: offTopic ? 4 : Math.max(5, gramScore - 1), tone: offTopic ? 6 : 8, task: taskScore },
       overall: overall,
       corrected: text,
       nativeRewrite: promptObj.sampleNatural,
       fixes: [],
-      praiseTh: words < promptObj.minWords
-        ? "โครงสร้างโอเคแล้ว ลองขยายเพิ่มอีกนิดให้ครบ " + promptObj.minWords + " คำนะครับ"
-        : "เขียนได้ครบความยาวและสื่อสารรู้เรื่องเลยครับ ลองเทียบกับแบบเจ้าของภาษาด้านล่างดูนะ"
+      praiseTh: offTopic
+        ? "คำตอบยังไม่ค่อยตรงกับโจทย์ ลองเช็กหัวข้อสิ่งที่ควรมีด้านบนแล้วปรับเพิ่มนะครับ"
+        : (words < promptObj.minWords
+          ? "โครงสร้างโอเคแล้ว ลองขยายเพิ่มอีกนิดให้ครบ " + promptObj.minWords + " คำนะครับ"
+          : "เขียนได้ครบความยาวและสื่อสารรู้เรื่องเลยครับ ลองเทียบกับแบบเจ้าของภาษาด้านล่างดูนะ")
     };
   }
 

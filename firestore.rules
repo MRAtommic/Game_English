@@ -182,6 +182,17 @@ service cloud.firestore {
         (!('schemaVersion' in resource.data) ||
           request.resource.data.schemaVersion == resource.data.schemaVersion);
       allow delete: if isOwner(userId);
+
+      match /chat/{lang} {
+        allow get: if isOwner(userId) && (lang == 'en' || lang == 'zh');
+        allow create, update: if isOwner(userId) &&
+          (lang == 'en' || lang == 'zh') &&
+          request.resource.data.keys().hasOnly(['messages', 'updatedAt']) &&
+          request.resource.data.messages is list &&
+          request.resource.data.messages.size() <= 40 &&
+          request.resource.data.updatedAt is number;
+        allow delete: if isOwner(userId);
+      }
     }
 
     match /leaderboard/{weekId}/entries/{userId} {

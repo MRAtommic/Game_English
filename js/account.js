@@ -283,6 +283,10 @@
   window.BAKLAE_ACCOUNT = {
     getGuestProfile: function () { return guestProfile; },
     getGoogleUser: function () { return googleUser; },
+    isSignedIn: function () {
+      if (googleUser && googleUser.sub) return true;
+      return Boolean(window.LINGO_CLOUD && typeof window.LINGO_CLOUD.getCurrentUser === "function" && window.LINGO_CLOUD.getCurrentUser());
+    },
     setGuestName: setGuestName
   };
 })();

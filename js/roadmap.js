@@ -43,16 +43,13 @@
 
   function getActiveAccountKey() {
     try {
+      if (typeof window.__baklaeGetAccountKey === "function") {
+        return window.__baklaeGetAccountKey();
+      }
       var rawG = localStorage.getItem("baklae_google_user_v1");
       if (rawG) {
         var g = JSON.parse(rawG);
-        var id = (g && (g.sub || g.email || g.id)) ? String(g.sub || g.email || g.id).trim().toLowerCase() : "";
-        if (id) return "google:" + id;
-      }
-      var rawA = localStorage.getItem("baklae_account_v1");
-      if (rawA) {
-        var a = JSON.parse(rawA);
-        if (a && a.id) return "local:" + String(a.id);
+        if (g && g.sub) return "google-" + String(g.sub);
       }
     } catch (e) {}
     return "guest";
@@ -73,12 +70,14 @@
     return [];
   }
 
-  function countJsonKeys(key, prefix) {
+  function countDoneKeys(key, prefix) {
     try {
       var obj = JSON.parse(localStorage.getItem(key) || "{}") || {};
-      var keys = Object.keys(obj);
-      if (!prefix) return keys.length;
-      return keys.filter(function (k) { return k.indexOf(prefix) === 0; }).length;
+      return Object.keys(obj).filter(function (k) {
+        if (prefix && k.indexOf(prefix) !== 0) return false;
+        var v = obj[k];
+        return v === true || (v && (v.done || v.completed || v.passed || v.correct >= 1));
+      }).length;
     } catch (e) {
       return 0;
     }
@@ -114,19 +113,19 @@
       return ["tinglish-set-1", "tinglish-set-2", "tinglish-set-3", "tinglish-set-4"].every(has);
     }
     if (task.id === "rm-rp-intro") {
-      return countJsonKeys("baklae_roleplay_done_v1", "rp-en-") >= 1;
+      return countDoneKeys("baklae_roleplay_progress_v1", "rp-en-") >= 1;
     }
     if (task.id === "rm-rp-4") {
-      return countJsonKeys("baklae_roleplay_done_v1", "rp-en-") >= 4;
+      return countDoneKeys("baklae_roleplay_progress_v1", "rp-en-") >= 4;
     }
     if (task.id === "rm-sh-4") {
-      return countJsonKeys("baklae_shadowing_done_v1", "sh-en-") >= 4;
+      return countDoneKeys("baklae_shadowing_progress_v1", "sh-en-") >= 4;
     }
     if (task.id === "rm-fables") {
-      return countJsonKeys("baklae_fables_done_v1", "fable-") >= 2;
+      return countDoneKeys("baklae_fables_progress_v1", "fable-") >= 2;
     }
     if (task.id === "rm-clips-a1") {
-      return countJsonKeys("baklae_listening_clips_v1", "clip-en-") >= 5;
+      return countDoneKeys("baklae_clips_best_v1", "clip-en-") >= 5;
     }
     return false;
   }

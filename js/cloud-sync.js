@@ -962,10 +962,10 @@
 
     function performWrite() {
       if (!currentUser || currentUser.uid !== uid || !fbDb) return Promise.resolve(false);
-      var patch = { chatHistory: {} };
-      patch.chatHistory[courseKey] = cleanMsgs;
-      patch.chatHistory[courseKey + "UpdatedAt"] = ts;
-      return fbDb.collection(COLLECTION).doc(uid).set(patch, { merge: true }).then(function () {
+      return fbDb.collection(COLLECTION).doc(uid).collection("chat").doc(courseKey).set({
+        messages: cleanMsgs,
+        updatedAt: ts
+      }).then(function () {
         return true;
       }).catch(function () {
         return false;
@@ -991,14 +991,13 @@
     }
     var courseKey = lang === "zh" ? "zh" : "en";
     var uid = currentUser.uid;
-    return fbDb.collection(COLLECTION).doc(uid).get().then(function (doc) {
+    return fbDb.collection(COLLECTION).doc(uid).collection("chat").doc(courseKey).get().then(function (doc) {
       if (!doc || !doc.exists) return null;
       var data = doc.data() || {};
-      var ch = data.chatHistory;
-      if (!ch || !Array.isArray(ch[courseKey])) return null;
+      if (!Array.isArray(data.messages)) return null;
       return {
-        messages: sanitizeChatMessagesForCloud(ch[courseKey]),
-        updatedAt: Number(ch[courseKey + "UpdatedAt"] || 0)
+        messages: sanitizeChatMessagesForCloud(data.messages),
+        updatedAt: Number(data.updatedAt || 0)
       };
     }).catch(function () {
       return null;

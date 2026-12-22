@@ -22,12 +22,11 @@
 
   function getActiveAccountKey() {
     try {
-      var g = safeJson("baklae_google_user_v1", null);
-      if (g && (g.sub || g.email || g.id)) {
-        return "google:" + String(g.sub || g.email || g.id).trim().toLowerCase();
+      if (typeof window.__baklaeGetAccountKey === "function") {
+        return window.__baklaeGetAccountKey();
       }
-      var a = safeJson("baklae_account_v1", null);
-      if (a && a.id) return "local:" + String(a.id);
+      var g = safeJson("baklae_google_user_v1", null);
+      if (g && g.sub) return "google-" + String(g.sub);
     } catch (e) {}
     return "guest";
   }
@@ -135,7 +134,7 @@
 
   function buildTasks(cefr) {
     var st = readAppState();
-    var wrongCount = Array.isArray(st.wrongWords) ? st.wrongWords.length : 0;
+    var wrongCount = Array.isArray(st.mistakeIds) ? st.mistakeIds.length : 0;
     var dayNum = new Date().getDate();
 
     var step1 = wrongCount > 0
@@ -167,8 +166,8 @@
   }
 
   function triggerAction(action) {
-    if (action === "mistakes" && document.getElementById("btnOpenMistakeReview")) {
-      document.getElementById("btnOpenMistakeReview").click();
+    if (action === "mistakes" && document.getElementById("btnStartWeakDrill")) {
+      document.getElementById("btnStartWeakDrill").click();
       return;
     }
     if (action === "quick5" && document.getElementById("btnStartDailyPlan")) {
@@ -300,9 +299,7 @@
 
     mount.querySelectorAll(".dsp-step-row").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        var stepId = btn.getAttribute("data-dsp-step");
         var act = btn.getAttribute("data-dsp-act");
-        markStepDone(stepId);
         triggerAction(act);
       });
     });

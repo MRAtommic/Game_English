@@ -4,15 +4,15 @@
   var BUNDLES = {
     writing: [
       "data/writing-prompts.js?v=192",
-      "js/writing-lab.js?v=192"
+      "js/writing-lab.js?v=193"
     ],
     reading: [
       "data/reading-articles.js?v=192",
-      "js/reading-lab.js?v=192"
+      "js/reading-lab.js?v=193"
     ],
     grammarHub: [
       "data/grammar-cheatsheet.js?v=192",
-      "js/grammar-hub.js?v=192"
+      "js/grammar-hub.js?v=193"
     ],
     fables: [
       "data/fables.js?v=111",

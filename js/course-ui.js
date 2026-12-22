@@ -82,7 +82,7 @@
       en: "เรียนภาษาอังกฤษผ่านเรื่องราวสมจริง ช่วยเหลือชาวต่างชาติ สัมภาษณ์งาน และอีกมากมาย"
     },
     statsCategoryTitle: {
-      zh: "ความคืบหน้าแยกตามหมวดหมู่จีน (10 หมวด • 240 คำ)",
+      zh: "ความคืบหน้าแยกตามหมวดหมู่จีน (15 หมวด • 360 คำ)",
       en: "ความคืบหน้าแยกตามหมวดหมู่ (32 หมวด)"
     },
     pronPageTitle: {
@@ -151,6 +151,14 @@
           '<button class="prompt-chip" data-prompt="ขอประโยคสั่งกาแฟแบบสุภาพ" type="button">สั่งกาแฟแบบสุภาพ</button>' +
           '<button class="prompt-chip" data-prompt="สุ่มคำศัพท์" type="button">สุ่มคำศัพท์ 1 คำ</button>';
     }
+    if ($("grammarHubTabs")) {
+      var gStagesBtn = $("grammarHubTabs").querySelector('[data-gh-tab="stages"]');
+      var gSheetBtn = $("grammarHubTabs").querySelector('[data-gh-tab="cheatsheet"]');
+      var gTingBtn = $("grammarHubTabs").querySelector('[data-gh-tab="tinglish"]');
+      if (gStagesBtn) gStagesBtn.textContent = isZh ? "ด่านฝึก 9 ด่าน" : "ด่านฝึก 26 ด่าน";
+      if (gSheetBtn) gSheetBtn.hidden = isZh;
+      if (gTingBtn) gTingBtn.textContent = isZh ? "แก้กับดักแปลจีน 5 ชุด" : "แก้ Tinglish 8 ชุด";
+    }
     if ($("roleplayScenarioBtns")) {
       $("roleplayScenarioBtns").innerHTML = isZh
         ? '<button class="prompt-chip" data-roleplay="zh-cafe" type="button">สั่งชานมจีน</button>' +
@@ -158,9 +166,15 @@
           '<button class="prompt-chip" data-roleplay="zh-airport" type="button">ถามทางสนามบินจีน</button>' +
           '<button class="prompt-chip" data-roleplay="zh-market" type="button">ต่อราคาตลาด</button>'
         : '<button class="prompt-chip" data-roleplay="cafe" type="button">สั่งกาแฟ</button>' +
+          '<button class="prompt-chip" data-roleplay="restaurant" type="button">สั่งอาหาร</button>' +
           '<button class="prompt-chip" data-roleplay="hotel" type="button">เช็กอินโรงแรม</button>' +
           '<button class="prompt-chip" data-roleplay="airport" type="button">ถามทางสนามบิน</button>' +
-          '<button class="prompt-chip" data-roleplay="interview" type="button">สัมภาษณ์งาน</button>';
+          '<button class="prompt-chip" data-roleplay="shopping" type="button">ช้อปปิ้ง</button>' +
+          '<button class="prompt-chip" data-roleplay="taxi" type="button">เรียกรถ / บอกทาง</button>' +
+          '<button class="prompt-chip" data-roleplay="friends" type="button">คุยเล่นเพื่อนใหม่</button>' +
+          '<button class="prompt-chip" data-roleplay="doctor" type="button">ร้านยา / หาหมอ</button>' +
+          '<button class="prompt-chip" data-roleplay="interview" type="button">สัมภาษณ์งาน</button>' +
+          '<button class="prompt-chip" data-roleplay="work" type="button">คุยงาน / ประชุม</button>';
     }
   }
 

@@ -83,6 +83,7 @@
   function getScopedStorageKey(accountKey) {
     return STORAGE_KEY + "::" + (accountKey || getActiveAccountKey());
   }
+  window.__baklaeGetAccountKey = getActiveAccountKey;
 
   // =========================================================================
   // MID-SESSION AUTO-SAVE & RESUME (จำจุดที่เล่นค้างไว้เมื่อออกกลางคัน)
@@ -734,7 +735,6 @@
         en: { placementLevel: "", cefrEstimate: "", placementRewarded: false, testedOutLessons: [], placementSkillScores: null },
         zh: { placementLevel: "", cefrEstimate: "", placementRewarded: false, testedOutLessons: [], placementSkillScores: null }
       },
-      streakShields: 0,
       lastDate: todayKey(),
       lastStreakDate: todayKey(),
       updatedAt: 0
@@ -1663,6 +1663,17 @@
     var pct = Math.min(100, Math.round((state.dailyXp / DAILY_GOAL_XP) * 100));
     $("dailyGoalCount").textContent = state.dailyXp + " / " + DAILY_GOAL_XP + " XP";
     $("dailyGoalFill").style.width = pct + "%";
+    if (state.dailyXp >= DAILY_GOAL_XP && $("heroSpeechText")) {
+      var curHeroMsg = $("heroSpeechText").textContent || "";
+      if (curHeroMsg.indexOf("เหลืออีกแค่") !== -1) {
+        $("heroSpeechText").textContent = withCharName(tDialect({
+          th: "เก็บเป้าหมายวันนี้ครบแล้ว เก่งมากครับ! พักสายตาหรือฝึกเสริมต่อได้เลย",
+          isan: "เก็บเป้าวันนี้ครบแล้ว เก่งคักเด้อ! พักสายตาหรือฝึกต่อกะได้",
+          north: "เก็บเป้าวันนี้ครบแล้ว เก่งขนาดเจ้า! พักสายตาก่อนหรือฝึกต่อก็ได้เน้อ",
+          south: "เก็บเป้าวันนี้ครบแล้ว เก่งแรงนะ! พักสายตาหรือฝึกต่อได้เลย"
+        }));
+      }
+    }
     var shCount = Math.max(0, Math.min(2, Number(state.streakShields || 0)));
     if ($("streakShieldCount")) $("streakShieldCount").textContent = shCount + "/2";
     if ($("btnBuyStreakShield")) {
@@ -2548,9 +2559,25 @@
     if ($("toeicExamBanner")) $("toeicExamBanner").hidden = isZh;
     if ($("dailyPlanCard")) $("dailyPlanCard").hidden = !isZh;
     if ($("hskExamBanner")) $("hskExamBanner").hidden = !isZh;
+    var bentoRow = document.querySelector(".home-bento-row");
+    if (bentoRow) bentoRow.classList.toggle("is-single-bento", !isZh);
     if ($("hskExamQuickRow")) $("hskExamQuickRow").hidden = !isZh;
     if ($("btnOpenHanziLabHome")) $("btnOpenHanziLabHome").hidden = !isZh;
     document.querySelectorAll(".is-en-only").forEach(function (el) { el.hidden = isZh; });
+    if (isZh) {
+      if (window.BAKLAE_GRAMMAR_HUB && typeof window.BAKLAE_GRAMMAR_HUB.openTab === "function") {
+        window.BAKLAE_GRAMMAR_HUB.openTab("stages");
+      } else {
+        var gSheet = $("grammarCheatsheetMount");
+        var gStages = $("grammarStagesGrid");
+        var gTingHead = document.querySelector("#viewGrammar .tinglish-section-head");
+        var gTingGrid = $("tinglishSetsGrid");
+        if (gSheet) gSheet.hidden = true;
+        if (gStages) gStages.hidden = false;
+        if (gTingHead) gTingHead.hidden = true;
+        if (gTingGrid) gTingGrid.hidden = true;
+      }
+    }
     if (window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.render === "function") {
       window.BAKLAE_DAILY_PLAN.render();
     }
@@ -4044,7 +4071,7 @@
   }
 
   function renderWardrobeShop() {
-    if ($("shopXpBalance")) $("shopXpBalance").textContent = state.xp + " แต้ม";
+    if ($("shopXpBalance")) $("shopXpBalance").textContent = state.xp + " XP";
     if ($("shopTotalXp")) $("shopTotalXp").textContent = state.totalXp + " XP";
     if ($("shopPreviewAvatar")) {
       $("shopPreviewAvatar").innerHTML = ASSISTANT.getAvatarSvg("cheer", state.equippedOutfit);
@@ -4196,7 +4223,7 @@
       state.xp -= item.price;
       state.streakShields = (state.streakShields || 0) + 1;
       AUDIO.playComplete({ silentFx: true });
-      var shieldMsg = "เก็บยันต์กันไฟดับไว้เรียบร้อย! ตอนนี้พกอยู่ " + state.streakShields + "/2 ชิ้นครับ";
+      var shieldMsg = "เก็บโล่กันไฟดับไว้เรียบร้อย! ตอนนี้พกอยู่ " + state.streakShields + "/2 ชิ้นครับ";
       saveState();
       updateHud();
       renderWardrobeShop();
@@ -6735,6 +6762,13 @@
     if (passed && currentLesson.maxCombo >= 3 && earnedXp > 0) {
       earnedXp += 1; // โบนัสคอมโบ
     }
+    if (passed && window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.markStepDone === "function") {
+      if (isMistakeReview || isSrsReview || isDailyPlan || isQuickWin) {
+        window.BAKLAE_DAILY_PLAN.markStepDone("review");
+      } else {
+        window.BAKLAE_DAILY_PLAN.markStepDone("core");
+      }
+    }
 
     var wasFirstLessonToday = (state.dailyMetrics.lessonsToday || 0) === 0;
     var boostWasActive = isXpBoostActive();
@@ -7152,6 +7186,43 @@
       startGrammarStage: startGrammarStage,
       openUnitDetail: openUnitDetail,
       switchView: switchView,
+      openMode: function (modeName) {
+        var map = {
+          clips: "btnOpenListeningClips",
+          roleplay: "btnOpenRoleplayHome",
+          shadowing: "btnOpenShadowingHome",
+          fables: "btnOpenFablesHome",
+          nativeswipe: "btnOpenNativeSwipeHome",
+          toeic: "btnOpenToeicExam",
+          toeicbootcamp: "btnOpenToeicBootcamp",
+          hsk: "btnOpenHskExam",
+          hskbootcamp: "btnOpenHskBootcamp",
+          hanzilab: "btnOpenHanziLabHome",
+          writing: "btnOpenWritingLabHome",
+          writingLab: "btnOpenWritingLabHome",
+          reading: "btnOpenReadingLabHome",
+          readingLab: "btnOpenReadingLabHome",
+          myscripts: "btnOpenMyScriptsHome",
+          pronunciation: "btnHomeToPronunciation"
+        };
+        if (modeName === "grammarHub") {
+          switchView("grammar");
+          if (window.BAKLAE_LAZY && typeof window.BAKLAE_LAZY.ensure === "function") {
+            window.BAKLAE_LAZY.ensure("grammarHub").then(function () {
+              if (window.BAKLAE_GRAMMAR_HUB && typeof window.BAKLAE_GRAMMAR_HUB.openTab === "function") {
+                window.BAKLAE_GRAMMAR_HUB.openTab("cheatsheet");
+              }
+            });
+          }
+          return;
+        }
+        var btnId = map[modeName];
+        if (btnId && $(btnId)) {
+          $(btnId).click();
+          return;
+        }
+        switchView(modeName);
+      },
       startDailyPlan: startDailyPlan,
       startWeakSpotDrill: startWeakSpotDrill,
       openPlacementModal: openPlacementModal,
@@ -8430,6 +8501,9 @@
           var credited = addEarnedXp(xpAmt);
           saveState(true);
           updateHud();
+          if (window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.markStepDone === "function") {
+            window.BAKLAE_DAILY_PLAN.markStepDone("active");
+          }
           if (credited > 0) {
             showToast(toastTitle, (label || toastTitle) + " (+" + credited + " XP)", "trophy");
           }
@@ -8741,6 +8815,11 @@
     function openDisplayAndVoiceSettings() {
       syncDisplayPrefsUI(loadDisplayPrefs());
       renderThaiVoiceSelector();
+      if (window.BAKLAE_LAZY && typeof window.BAKLAE_LAZY.loadFont === "function") {
+        ["ibm", "prompt", "noto", "sarabun"].forEach(function (f) {
+          window.BAKLAE_LAZY.loadFont(f);
+        });
+      }
       if ($("voiceSettingsModal")) $("voiceSettingsModal").hidden = false;
     }
 
@@ -10067,8 +10146,8 @@
       : (state.placementLevel ? state.placementLevel.toUpperCase() : "ยังไม่วัด");
     var cards = [
       { label: isChineseCourse() ? "ระดับความสามารถ (HSK)" : "ระดับความสามารถ (CEFR)", val: levelBadgeVal, sub: state.cefrEstimate || "กด 'วัดระดับ 1 นาที' เพื่อประเมินระดับ" },
-      { label: "XP สะสมทั้งหมด", val: state.totalXp + " XP", sub: "วันนี้ +" + state.dailyXp + " XP · แต้มชุด " + state.xp },
-      { label: "เรียนต่อเนื่อง", val: state.streak + " วัน", sub: "ยันต์กันไฟ: " + Number(state.streakShields || 0) + " ชิ้น" },
+      { label: "XP สะสมทั้งหมด", val: state.totalXp + " XP", sub: "วันนี้ +" + state.dailyXp + " XP · แต้มแลกชุด " + state.xp + " XP" },
+      { label: "เรียนต่อเนื่อง", val: state.streak + " วัน", sub: "โล่กันไฟดับ: " + Number(state.streakShields || 0) + "/2 ชิ้น" },
       { label: "คำศัพท์ที่จำได้", val: masteredCount + " / " + uniqueTotal, sub: "คำไม่ซ้ำ • คิดเป็น " + masteredPct + "% ของคลัง" },
       { label: "ด่านที่ผ่านแล้ว", val: lessonDone + " ด่าน", sub: (testedOutCnt ? "สอบข้ามบทง่าย " + testedOutCnt + " ด่าน • " : "") + "สถานการณ์ " + storyDone + " ตอน" },
       { label: "สถิติโหมด 60 วิ", val: getCourseSpeedBest() + " คะแนน", sub: "คำที่ถึงเวลาทบทวน: " + getDueSrsWords().length + " คำ" }
@@ -10089,21 +10168,33 @@
     if (modesGrid) {
       var isZhNow = isChineseCourse();
       var langKey = isZhNow ? "zh" : "en";
-      var rpAll = (DATA.ROLEPLAY_SCENARIOS || []).filter(function (s) { return s.lang === langKey; });
       var rpProg = readJsonStorageSafe("baklae_roleplay_progress_v1");
-      var rpDone = rpAll.filter(function (s) { return rpProg[s.id] && rpProg[s.id].done; }).length;
+      var rpAll = (DATA.ROLEPLAY_SCENARIOS || []).filter(function (s) { return s.lang === langKey; });
+      var rpTotal = rpAll.length || (isZhNow ? 12 : 16);
+      var rpDone = rpAll.length
+        ? rpAll.filter(function (s) { return rpProg[s.id] && rpProg[s.id].done; }).length
+        : Object.keys(rpProg).filter(function (k) { return k.indexOf("rp-" + langKey + "-") === 0 && rpProg[k] && rpProg[k].done; }).length;
 
-      var shAll = (DATA.SHADOWING_PACKS || []).filter(function (p) { return p.lang === langKey; });
       var shProg = readJsonStorageSafe("baklae_shadowing_progress_v1");
-      var shDone = shAll.filter(function (p) { return shProg[p.id] && shProg[p.id].done; }).length;
+      var shAll = (DATA.SHADOWING_PACKS || []).filter(function (p) { return p.lang === langKey; });
+      var shTotal = shAll.length || (isZhNow ? 12 : 16);
+      var shDone = shAll.length
+        ? shAll.filter(function (p) { return shProg[p.id] && shProg[p.id].done; }).length
+        : Object.keys(shProg).filter(function (k) { return k.indexOf("sh-" + langKey + "-") === 0 && shProg[k] && shProg[k].done; }).length;
 
-      var fbAll = (DATA.FABLES || []).filter(function (f) { return f.lang === langKey; });
       var fbProg = readJsonStorageSafe("baklae_fables_progress_v1");
-      var fbDone = fbAll.filter(function (f) { return fbProg[f.id] && fbProg[f.id].completed; }).length;
+      var fbAll = (DATA.FABLES || []).filter(function (f) { return f.lang === langKey; });
+      var fbTotal = fbAll.length || 6;
+      var fbDone = fbAll.length
+        ? fbAll.filter(function (f) { return fbProg[f.id] && fbProg[f.id].completed; }).length
+        : Object.keys(fbProg).filter(function (k) { return (isZhNow ? k.indexOf("zh") !== -1 : k.indexOf("zh") === -1) && fbProg[k] && fbProg[k].completed; }).length;
 
-      var clipsAll = (DATA.LISTENING_CLIPS && DATA.LISTENING_CLIPS[langKey]) || [];
       var clipsProg = readJsonStorageSafe("baklae_clips_best_v1");
-      var clipsDone = clipsAll.filter(function (c) { return Boolean(clipsProg[c.id]); }).length;
+      var clipsAll = (DATA.LISTENING_CLIPS && DATA.LISTENING_CLIPS[langKey]) || [];
+      var clipsTotal = clipsAll.length || (isZhNow ? 24 : 40);
+      var clipsDone = clipsAll.length
+        ? clipsAll.filter(function (c) { return Boolean(clipsProg[c.id]); }).length
+        : Object.keys(clipsProg).filter(function (k) { return k.indexOf("clip-" + langKey + "-") === 0 && Boolean(clipsProg[k]); }).length;
 
       var nsBest = 0;
       try { nsBest = Number(localStorage.getItem("baklae_native_swipe_best_v1") || 0) || 0; } catch (e) { }
@@ -10118,11 +10209,14 @@
         var hskBootTot = (DATA.HSK_BOOTCAMP && DATA.HSK_BOOTCAMP.stages ? DATA.HSK_BOOTCAMP.stages.length : 8);
         var hzAll = DATA.HANZI_STROKES || [];
         var hzProg = readJsonStorageSafe("baklae_hanzi_mastery_v1");
-        var hzDone = hzAll.filter(function (h) { return Boolean(hzProg[h.char]); }).length;
+        var hzTotal = hzAll.length || 80;
+        var hzDone = hzAll.length
+          ? hzAll.filter(function (h) { return Boolean(hzProg[h.char]); }).length
+          : Object.keys(hzProg).filter(function (k) { return Boolean(hzProg[k]); }).length;
 
         tiles.push({ name: "สอบ HSK 1–3", badge: "สอบผ่าน " + hskPassed + "/3", val: hskTop ? hskTop + " คะแนน" : "ยังไม่สอบ", sub: "จำลองสอบจริงสากล", pct: Math.round((hskPassed / 3) * 100), action: "hsk" });
         tiles.push({ name: "ปูพื้น HSK", badge: hskBootDone + "/" + hskBootTot + " ด่าน", val: Math.round((hskBootDone / Math.max(1, hskBootTot)) * 100) + "%", sub: "เทคนิค + แบบฝึก 8 ด่าน", pct: Math.round((hskBootDone / Math.max(1, hskBootTot)) * 100), action: "hskboot" });
-        tiles.push({ name: "คัดอักษรจีน", badge: hzDone + "/" + hzAll.length + " ตัว", val: Math.round((hzDone / Math.max(1, hzAll.length)) * 100) + "%", sub: "ลำดับขีด HSK 1–3", pct: Math.round((hzDone / Math.max(1, hzAll.length)) * 100), action: "hanzi" });
+        tiles.push({ name: "คัดอักษรจีน", badge: hzDone + "/" + hzTotal + " ตัว", val: Math.round((hzDone / Math.max(1, hzTotal)) * 100) + "%", sub: "ลำดับขีด HSK 1–3", pct: Math.round((hzDone / Math.max(1, hzTotal)) * 100), action: "hanzi" });
       } else {
         var toeicBests = readJsonStorageSafe("baklae_toeic_best_v1");
         var toeicTop = Object.keys(toeicBests).reduce(function (m, k) { return Math.max(m, Number((toeicBests[k] && toeicBests[k].scaledTotal) || 0)); }, 0);
@@ -10150,10 +10244,10 @@
         tiles.push({ name: "แผนที่ 12 Tenses", badge: ghDone + "/" + ghTot + " เรื่อง", val: Math.round((ghDone / Math.max(1, ghTot)) * 100) + "%", sub: "สรุปย่อ + จุดตายคนไทย", pct: Math.round((ghDone / Math.max(1, ghTot)) * 100), action: "grammarHub" });
       }
 
-      tiles.push({ name: "คุยโต้ตอบจริง", badge: rpDone + "/" + rpAll.length + " ฉาก", val: Math.round((rpDone / Math.max(1, rpAll.length)) * 100) + "%", sub: "จำลองคุยสถานการณ์จริง", pct: Math.round((rpDone / Math.max(1, rpAll.length)) * 100), action: "roleplay" });
-      tiles.push({ name: "ฝึกพูดตาม A-B", badge: shDone + "/" + shAll.length + " ชุด", val: Math.round((shDone / Math.max(1, shAll.length)) * 100) + "%", sub: "เสียง Neural + อัดเทียบ", pct: Math.round((shDone / Math.max(1, shAll.length)) * 100), action: "shadowing" });
-      tiles.push({ name: "นิทานภาพ", badge: fbDone + "/" + fbAll.length + " เรื่อง", val: Math.round((fbDone / Math.max(1, fbAll.length)) * 100) + "%", sub: "ซับสดตามเสียงจริง", pct: Math.round((fbDone / Math.max(1, fbAll.length)) * 100), action: "fables" });
-      tiles.push({ name: "ฟังคลิปเสียง", badge: clipsDone + "/" + clipsAll.length + " คลิป", val: Math.round((clipsDone / Math.max(1, clipsAll.length)) * 100) + "%", sub: "ฝึกจับใจความบทสนทนา", pct: Math.round((clipsDone / Math.max(1, clipsAll.length)) * 100), action: "clips" });
+      tiles.push({ name: "คุยโต้ตอบจริง", badge: rpDone + "/" + rpTotal + " ฉาก", val: Math.round((rpDone / Math.max(1, rpTotal)) * 100) + "%", sub: "จำลองคุยสถานการณ์จริง", pct: Math.round((rpDone / Math.max(1, rpTotal)) * 100), action: "roleplay" });
+      tiles.push({ name: "ฝึกพูดตาม A-B", badge: shDone + "/" + shTotal + " ชุด", val: Math.round((shDone / Math.max(1, shTotal)) * 100) + "%", sub: "เสียง Neural + อัดเทียบ", pct: Math.round((shDone / Math.max(1, shTotal)) * 100), action: "shadowing" });
+      tiles.push({ name: "นิทานภาพ", badge: fbDone + "/" + fbTotal + " เรื่อง", val: Math.round((fbDone / Math.max(1, fbTotal)) * 100) + "%", sub: "ซับสดตามเสียงจริง", pct: Math.round((fbDone / Math.max(1, fbTotal)) * 100), action: "fables" });
+      tiles.push({ name: "ฟังคลิปเสียง", badge: clipsDone + "/" + clipsTotal + " คลิป", val: Math.round((clipsDone / Math.max(1, clipsTotal)) * 100) + "%", sub: "ฝึกจับใจความบทสนทนา", pct: Math.round((clipsDone / Math.max(1, clipsTotal)) * 100), action: "clips" });
       tiles.push({ name: "ตำรา vs พูดจริง", badge: "100 ใบ/คอร์ส", val: nsBest ? "สถิติ " + nsBest + " แต้ม" : "ยังไม่เริ่ม", sub: "ปัดการ์ดทายประโยคจริง", pct: Math.min(100, Math.round((nsBest / 200) * 100)), action: "nativeswipe" });
 
       modesGrid.innerHTML = tiles.map(function (t) {
@@ -10184,9 +10278,11 @@
           else if (act === "reading" && $("btnOpenReadingLabHome")) $("btnOpenReadingLabHome").click();
           else if (act === "grammarHub") {
             switchView("grammar");
-            if (window.BAKLAE_GRAMMAR_HUB && typeof window.BAKLAE_GRAMMAR_HUB.openTab === "function") {
-              setTimeout(function () { window.BAKLAE_GRAMMAR_HUB.openTab("cheatsheet"); }, 40);
-            }
+            withLazy("grammarHub", function () {
+              if (window.BAKLAE_GRAMMAR_HUB && typeof window.BAKLAE_GRAMMAR_HUB.openTab === "function") {
+                window.BAKLAE_GRAMMAR_HUB.openTab("cheatsheet");
+              }
+            });
           }
         });
       });

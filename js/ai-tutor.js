@@ -99,10 +99,11 @@
   ];
   var ALLOWED_MODES = [
     "pronunciation", "grammar", "clips", "roleplay", "shadowing", "survival",
-    "story", "vocab", "toeicbootcamp", "toeic", "hskbootcamp", "hsk", "hanzilab"
+    "story", "vocab", "toeicbootcamp", "toeic", "hskbootcamp", "hsk", "hanzilab",
+    "writing", "reading", "fables", "nativeswipe", "myscripts", "grammarHub"
   ];
   var ALLOWED_ACTIONS = ["daily", "weak", "roadmap", "placement"];
-  var ALLOWED_RP = ["cafe", "hotel", "airport", "interview"];
+  var ALLOWED_RP = ["cafe", "restaurant", "hotel", "airport", "shopping", "taxi", "friends", "doctor", "interview", "work"];
 
   function resolveActionCode(code, isZh) {
     var s = String(code || "").trim();
@@ -198,7 +199,7 @@
           "รหัสบทเรียนจริงในแอป (ใส่เฉพาะตอนชวนฝึก):",
           "grammar:grammar-S0 (ด่าน 0 ปูพื้น A-Z/อ่านคำ), grammar:grammar-WO1 (ด่าน 1 เรียงประโยค S+V+O), grammar:grammar-S3 (is/am/are), grammar:grammar-S10 (in/on/at), grammar:grammar-WO7 (Present Simple), grammar:grammar-S5 (ปฏิเสธ don't/doesn't), grammar:grammar-WO8 (กำลังทำ V-ing), grammar:grammar-S4 (อดีต V2), grammar:grammar-S11 (ตั้งคำถาม), grammar:grammar-WO9 (will/going to), grammar:grammar-E1 (ขอร้องสุภาพ)",
           "unit:cat-daily (ประจำวัน), unit:cat-travel (ท่องเที่ยว), unit:cat-work (ทำงาน), unit:cat-food (อาหาร)",
-          "mode:pronunciation (ฝึกออกเสียง Phonics), mode:clips (ฝึกฟังฝรั่งพูดจริง), mode:roleplay (จำลองบทสนทนา/สัมภาษณ์งาน), mode:shadowing (ฝึกพูดตาม), mode:story (ฝึกอ่านนิทาน), mode:survival (ประโยคเอาตัวรอด), mode:toeicbootcamp (ปูพื้น TOEIC), mode:toeic (ห้องสอบ TOEIC), action:daily (ฝึกด่วน 5 นาที), action:roadmap (แผนเรียน 4 ขั้น)"
+          "mode:pronunciation (ฝึกออกเสียง Phonics), mode:clips (ฝึกฟังฝรั่งพูดจริง), mode:roleplay (จำลองบทสนทนา/สัมภาษณ์งาน), mode:shadowing (ฝึกพูดตาม), mode:writing (ฝึกเขียนตรวจ AI), mode:reading (อ่านบทความ A2-B2), mode:fables (นิทานภาพ), mode:nativeswipe (ตำรา vs พูดจริง), mode:myscripts (ซ้อมบทพูดส่วนตัว), mode:grammarHub (แผนที่ 12 Tenses), mode:story (ฝึกอ่านนิทาน), mode:survival (ประโยคเอาตัวรอด), mode:toeicbootcamp (ปูพื้น TOEIC), mode:toeic (ห้องสอบ TOEIC), action:daily (ฝึกด่วน 5 นาที), action:roadmap (แผนเรียน 4 ขั้น)"
         ].join("\n");
 
     var actionPolicy = [
@@ -1488,26 +1489,34 @@
           }
         }
       });
-      var taskScore = Math.min(10, Math.max(4, Math.round(5 + (hits / Math.max(1, kws.length)) * 5)));
+      var offTopic = kws.length > 0 && (hits === 0 || (kws.length >= 3 && hits < 2));
+      var taskScore = offTopic ? 3 : Math.min(10, Math.max(4, Math.round(5 + (hits / Math.max(1, kws.length)) * 5)));
       var gramScore = Math.max(4, Math.min(9, 8 - fixes.length));
-      var natScore = Math.max(4, Math.min(9, Math.round((gramScore + taskScore) / 2) - (words < (promptObj.minWords || 15) ? 1 : 0)));
-      var overall = Math.min(92, Math.round((gramScore + natScore + 8 + taskScore) * 2.5));
+      var natScore = offTopic ? 4 : Math.max(4, Math.min(9, Math.round((gramScore + taskScore) / 2) - (words < (promptObj.minWords || 15) ? 1 : 0)));
+      var overall = offTopic
+        ? Math.min(52, Math.round((gramScore + natScore + 6 + taskScore) * 2.1))
+        : Math.min(92, Math.round((gramScore + natScore + 8 + taskScore) * 2.5));
       return {
         viaAi: false,
-        scores: { grammar: gramScore, naturalness: natScore, tone: 8, task: taskScore },
+        scores: { grammar: gramScore, naturalness: natScore, tone: offTopic ? 6 : 8, task: taskScore },
         overall: overall,
         corrected: correctedText,
         nativeRewrite: promptObj.sampleNatural || correctedText,
         fixes: fixes.slice(0, 4),
-        praiseTh: words < (promptObj.minWords || 15)
-          ? "เริ่มต้นดีแล้ว ลองเขียนขยายเพิ่มให้ครบอย่างน้อย " + (promptObj.minWords || 15) + " คำนะครับ"
-          : (fixes.length
-            ? "จับจุดสำคัญได้เกือบหมดแล้ว ลองดูจุดที่แก้ด้านล่างเพื่อใช้ได้เป๊ะขึ้นนะครับ"
-            : "สื่อสารได้ชัดเจนดีครับ ลองเทียบสำนวนกับฉบับเจ้าของภาษาด้านล่างได้เลย")
+        praiseTh: offTopic
+          ? "คำตอบยังไม่ค่อยตรงกับโจทย์ ลองเช็กหัวข้อสิ่งที่ควรมีด้านบนแล้วปรับเพิ่มนะครับ"
+          : (words < (promptObj.minWords || 15)
+            ? "เริ่มต้นดีแล้ว ลองเขียนขยายเพิ่มให้ครบอย่างน้อย " + (promptObj.minWords || 15) + " คำนะครับ"
+            : (fixes.length
+              ? "จับจุดสำคัญได้เกือบหมดแล้ว ลองดูจุดที่แก้ด้านล่างเพื่อใช้ได้เป๊ะขึ้นนะครับ"
+              : "สื่อสารได้ชัดเจนดีครับ ลองเทียบสำนวนกับฉบับเจ้าของภาษาด้านล่างได้เลย"))
       };
     }
 
-    var isSignedIn = Boolean(window.BAKLAE_ACCOUNT && typeof window.BAKLAE_ACCOUNT.isSignedIn === "function" && window.BAKLAE_ACCOUNT.isSignedIn());
+    var isSignedIn = Boolean(
+      (window.BAKLAE_ACCOUNT && typeof window.BAKLAE_ACCOUNT.isSignedIn === "function" && window.BAKLAE_ACCOUNT.isSignedIn()) ||
+      (window.LINGO_CLOUD && typeof window.LINGO_CLOUD.getCurrentUser === "function" && window.LINGO_CLOUD.getCurrentUser())
+    );
     if (!isLiveAiReady() || !isSignedIn) {
       return Promise.resolve(buildOfflineWritingFeedback());
     }
