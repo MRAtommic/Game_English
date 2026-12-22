@@ -7269,7 +7269,7 @@
         '<div class="challenge-target-score"><strong>' + ch.score + '</strong><span>ข้อ</span></div>' +
         '<div class="modal-actions" style="margin-top:14px;">' +
           '<button type="button" class="btn btn-primary btn-block" id="btnAcceptSpeedChallenge">รับคำท้าเลย! (เริ่มจับเวลา 60 วิ)</button>' +
-          '<button type="button" class="btn btn-ghost btn-sm btn-block" id="btnDeclineSpeedChallenge">ไว้ทีหลัง</button>' +
+          '<button type="button" class="btn btn-outline btn-sm btn-block" id="btnDeclineSpeedChallenge">ไว้ทีหลัง</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(m);
