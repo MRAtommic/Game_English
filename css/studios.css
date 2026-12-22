@@ -1252,3 +1252,59 @@
     padding-bottom: 6px;
   }
 }
+
+/* v202: Viral 60s Speed Challenge Invite & Result */
+.challenge-modal-card {
+  max-width: 400px;
+  text-align: center;
+}
+
+.challenge-target-score {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px auto 6px;
+  padding: 12px 26px;
+  border-radius: 16px;
+  background: rgba(13, 148, 136, 0.12);
+  color: #0F766E;
+}
+
+[data-theme="dark"] .challenge-target-score {
+  background: rgba(45, 212, 191, 0.16);
+  color: #5EEAD4;
+}
+
+.challenge-target-score strong {
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.challenge-result-pill {
+  display: inline-block;
+  margin: 8px 0 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.challenge-result-pill.is-win {
+  background: rgba(16, 185, 129, 0.16);
+  color: #047857;
+}
+
+.challenge-result-pill.is-try {
+  background: rgba(245, 158, 11, 0.16);
+  color: #B45309;
+}
+
+[data-theme="dark"] .challenge-result-pill.is-win {
+  color: #6EE7B7;
+}
+
+[data-theme="dark"] .challenge-result-pill.is-try {
+  color: #FCD34D;
+}

@@ -2846,6 +2846,9 @@
       dismissActiveToast();
     }
     if (viewName === "learn") renderGuidedNextCard();
+    if (prevView !== viewName && typeof window.baklaeTrack === "function") {
+      window.baklaeTrack("view_open", { view_name: viewName, target_lang: state.targetLang || "en" });
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -6768,6 +6771,13 @@
     if (passed && currentLesson.maxCombo >= 3 && earnedXp > 0) {
       earnedXp += 1; // โบนัสคอมโบ
     }
+    if (passed && typeof window.baklaeTrack === "function") {
+      window.baklaeTrack("lesson_complete", {
+        lesson_id: String((currentLesson && currentLesson.meta && currentLesson.meta.id) || "lesson"),
+        accuracy: accuracy,
+        target_lang: state.targetLang || "en"
+      });
+    }
     if (passed && window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.markStepDone === "function") {
       if (isMistakeReview || isSrsReview || isDailyPlan || isQuickWin) {
         window.BAKLAE_DAILY_PLAN.markStepDone("review");
@@ -7140,11 +7150,30 @@
       }, state);
     }
 
+    if (typeof window.baklaeTrack === "function") {
+      window.baklaeTrack("speed_complete", { score: score, is_record: isRecord, target_lang: state.targetLang || "en" });
+    }
+
+    var challengeResultHtml = "";
+    if (activeSpeedChallenge && activeSpeedChallenge.score > 0) {
+      var beat = score > activeSpeedChallenge.score;
+      var tied = score === activeSpeedChallenge.score;
+      challengeResultHtml =
+        '<div class="challenge-result-pill ' + (beat ? "is-win" : "is-try") + '">' +
+        (beat
+          ? "คุณชนะ " + escapeHtml(activeSpeedChallenge.by) + " แล้ว! (" + score + " vs " + activeSpeedChallenge.score + " ข้อ)"
+          : (tied
+            ? "เสมอกับ " + escapeHtml(activeSpeedChallenge.by) + " พอดีเป๊ะ! (" + score + " ข้อ)"
+            : "ตาม " + escapeHtml(activeSpeedChallenge.by) + " อยู่ " + (activeSpeedChallenge.score - score) + " ข้อ ลองแก้มือเลย!")) +
+        "</div>";
+    }
+
     var isIsan = state.assistantLang === "isan";
     var stage = $("speedStage");
     stage.innerHTML =
       '<div class="word-showcase">' +
       '<div class="word-showcase-en">หมดเวลา!</div>' +
+      challengeResultHtml +
       '<div class="word-showcase-phonetic">ทำได้ ' + score + " ข้อ • ได้โบนัส +" + bonusXp + " XP" + (isRecord ? " (สถิติใหม่!)" : "") + "</div>" +
       "<p>" + tDialect({
         th: "ไวมากเลยครับ อยากลองทำลายสถิติอีกรอบไหม?",
@@ -7161,16 +7190,102 @@
     retryBtn.textContent = "เล่นอีกรอบ (60 วิ)";
     retryBtn.addEventListener("click", startSpeedChallenge);
 
+    var shareChalBtn = document.createElement("button");
+    shareChalBtn.type = "button";
+    shareChalBtn.className = "btn btn-secondary";
+    shareChalBtn.textContent = "ส่งคำท้าให้เพื่อน";
+    shareChalBtn.addEventListener("click", function () {
+      shareSpeedChallengeLink(score);
+    });
+
     var backBtn = document.createElement("button");
     backBtn.type = "button";
     backBtn.className = "btn btn-outline";
     backBtn.textContent = "กลับหน้าด่าน";
     backBtn.addEventListener("click", function () {
+      activeSpeedChallenge = null;
       switchView("learn");
     });
 
     $("speedEndActions").appendChild(retryBtn);
+    $("speedEndActions").appendChild(shareChalBtn);
     $("speedEndActions").appendChild(backBtn);
+  }
+
+  var activeSpeedChallenge = null;
+
+  function shareSpeedChallengeLink(score) {
+    var byName = ($("guestProfileLabel") && $("guestProfileLabel").textContent) || state.characterName || "เพื่อนของคุณ";
+    byName = String(byName).trim().slice(0, 20);
+    var lang = isChineseCourse() ? "zh" : "en";
+    var baseUrl = window.location.origin + window.location.pathname;
+    var url = baseUrl + "?challenge=speed&score=" + encodeURIComponent(String(score)) + "&by=" + encodeURIComponent(byName) + "&lang=" + lang;
+    var inviteText = byName + " ทำได้ " + score + " ข้อในโหมดท้าทายคำศัพท์ 60 วิ! กล้ารับคำท้ามาทำลายสถิติไหม?\n" + url;
+    if (typeof window.baklaeTrack === "function") {
+      window.baklaeTrack("challenge_share", { score: score, target_lang: lang });
+    }
+    if (navigator.share) {
+      navigator.share({ title: "ท้าดวลคำศัพท์ 60 วิ กับบักแหล่", text: inviteText, url: url }).catch(function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(inviteText).then(function () {
+        showToast("คัดลอกลิงก์คำท้าแล้ว!", "ส่งลง LINE หรือแชทให้เพื่อนกดเข้ามาดวลได้เลย", "trophy");
+      }).catch(function () {
+        showToast("ลิงก์คำท้าพร้อมแล้ว", url, "info");
+      });
+    } else {
+      showToast("ลิงก์คำท้าพร้อมแล้ว", url, "info");
+    }
+  }
+
+  function parseIncomingChallengeUrl() {
+    try {
+      var params = new URLSearchParams(window.location.search || "");
+      if (params.get("challenge") !== "speed") return null;
+      var sc = parseInt(params.get("score") || "0", 10);
+      if (isNaN(sc) || sc < 1 || sc > 200) return null;
+      var by = String(params.get("by") || "เพื่อนของคุณ").trim().slice(0, 24) || "เพื่อนของคุณ";
+      var lang = params.get("lang") === "zh" ? "zh" : "en";
+      return { score: sc, by: by, lang: lang };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function showIncomingChallengeModal(ch) {
+    if (!ch) return;
+    activeSpeedChallenge = ch;
+    var existing = $("challengeInviteModal");
+    if (existing) existing.remove();
+    var m = document.createElement("div");
+    m.id = "challengeInviteModal";
+    m.className = "modal-backdrop";
+    m.innerHTML =
+      '<div class="modal-card challenge-modal-card" role="dialog" aria-modal="true" aria-labelledby="chalModalTitle">' +
+        '<span class="badge-pill">คำท้าดวลคำศัพท์ 60 วิ</span>' +
+        '<h2 id="chalModalTitle">' + escapeHtml(ch.by) + ' ท้าคุณมาดวล!</h2>' +
+        '<p class="muted">สถิติที่ต้องทำลายให้ได้ใน 60 วินาที (' + (ch.lang === "zh" ? "ภาษาจีนกลาง" : "ภาษาอังกฤษ") + '):</p>' +
+        '<div class="challenge-target-score"><strong>' + ch.score + '</strong><span>ข้อ</span></div>' +
+        '<div class="modal-actions" style="margin-top:14px;">' +
+          '<button type="button" class="btn btn-primary btn-block" id="btnAcceptSpeedChallenge">รับคำท้าเลย! (เริ่มจับเวลา 60 วิ)</button>' +
+          '<button type="button" class="btn btn-ghost btn-sm btn-block" id="btnDeclineSpeedChallenge">ไว้ทีหลัง</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(m);
+    var closeM = function () { m.remove(); };
+    m.addEventListener("click", function (ev) { if (ev.target === m) closeM(); });
+    m.querySelector("#btnDeclineSpeedChallenge").addEventListener("click", closeM);
+    m.querySelector("#btnAcceptSpeedChallenge").addEventListener("click", function () {
+      closeM();
+      if (typeof window.baklaeTrack === "function") {
+        window.baklaeTrack("challenge_accept", { target_score: ch.score, target_lang: ch.lang });
+      }
+      if ((ch.lang === "zh") !== isChineseCourse()) {
+        setTargetLanguage(ch.lang);
+      }
+      startSpeedChallenge();
+    });
   }
 
   // Chat Drawer + Gemini AI Tutor (delegated to js/chat-ui.js)
@@ -10390,10 +10505,15 @@
       }
     }
 
+    var incomingChallenge = parseIncomingChallengeUrl();
+    if (incomingChallenge) {
+      setTimeout(function () { showIncomingChallengeModal(incomingChallenge); }, 250);
+    }
+
     var onb = $("onboardingModal");
     var hasOnboarded = false;
     try { hasOnboarded = localStorage.getItem("baklae_onboarded_v1") === "1"; } catch (e) { }
-    if (onb && !hasOnboarded && state.xp === 0 && state.completedLessons.length === 0) {
+    if (!incomingChallenge && onb && !hasOnboarded && state.xp === 0 && state.completedLessons.length === 0) {
       onb.hidden = false;
       var markDone = function () {
         onb.hidden = true;
