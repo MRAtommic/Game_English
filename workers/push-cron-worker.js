@@ -1,6 +1,6 @@
 /**
  * Cloudflare Worker Cron: Baklae Daily Study Push Reminders (FCM HTTP v1)
- * Runs every 15 minutes (`*/15 * * * *`).
+ * Runs every 15 minutes (cron schedule in push-wrangler.jsonc).
  *
  * Required Wrangler Secrets:
  *   wrangler secret put FIREBASE_SERVICE_ACCOUNT_JSON -c push-wrangler.jsonc
