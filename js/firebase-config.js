@@ -15,4 +15,4 @@ window.BAKLAE_FIREBASE_CONFIG = {
 window.BAKLAE_GEMINI_PROXY_URL = "https://baklae-gemini-tutor-proxy.mxmm2547.workers.dev";
 
 // Public Web Push VAPID Key from Firebase Console -> Project Settings -> Cloud Messaging -> Web Push certificates
-window.BAKLAE_FCM_VAPID_KEY = "";
+window.BAKLAE_FCM_VAPID_KEY = "BGwIJEzktSpHGB4bfygU63clMS1oP4YTXnxfm2bJupKh6LvvtqN-yh9P-Yghri7i7EphH4lY2ym0Z5Gh5uyhugU";

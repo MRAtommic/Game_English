@@ -1,4 +1,4 @@
-const CACHE_NAME = "baklae-english-v199";
+const CACHE_NAME = "baklae-english-v200";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -10,7 +10,7 @@ const PRECACHE_ASSETS = [
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
   "./assets/icons/apple-touch-icon.png",
-  "./js/firebase-config.js?v=199",
+  "./js/firebase-config.js?v=200",
   "./js/cloud-sync.js?v=199",
   "./js/lazy-loader.js?v=198",
   "./js/study-reminder.js?v=199",
