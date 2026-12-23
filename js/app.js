@@ -5703,10 +5703,10 @@
     }
     if ($("unitGamesSub")) {
       var scopeNote = unitGameWordScope === "learned"
-        ? "ดึงจากคำที่เรียนแล้ว + บทที่ 1"
+        ? "ดึงจากคำที่เรียนแล้วและบทที่ 1"
         : "สุ่มจากทุกคำในระดับนี้";
       $("unitGamesSub").textContent =
-        "หมวด " + cat.title + " • ระดับ" + activeLvl.name + " (" + scopeNote + " • ไม่เสียหัวใจ)";
+        "ระดับ" + activeLvl.name + " · " + scopeNote + " (ไม่เสียหัวใจ)";
     }
     grid.innerHTML = "";
     MINIGAMES.GAMES.forEach(function (g) {
@@ -5724,7 +5724,7 @@
       card.setAttribute("data-game-id", g.id);
       card.innerHTML =
         '<div class="unit-game-card-top">' +
-        '<span class="unit-game-icon" style="color:' + g.accent + ";background:" + g.accentBg + ';" aria-hidden="true">' + g.icon + "</span>" +
+        '<span class="unit-game-icon" aria-hidden="true">' + g.icon + "</span>" +
         '<span class="unit-game-xp">' + escapeHtml(g.xpLabel) + "</span>" +
         "</div>" +
         '<strong class="unit-game-name">' + escapeHtml(g.title) + "</strong>" +
