@@ -24561,3 +24561,116 @@ button,
     padding: 0;
   }
 }
+
+/* ==========================================================================
+   v219 Polish: Unit Topbar, Mobile 5-Min Bento Card, QWERTY Hangman Keyboard
+   ========================================================================== */
+.mg-hm-keyboard {
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.mg-hm-key-row {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  max-width: 440px;
+}
+
+.mg-hm-key-row .mg-key-btn {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 26px;
+  max-width: 39px;
+  height: 42px;
+  padding: 0;
+}
+
+.mg-hm-phon-reveal {
+  align-self: flex-start;
+  margin-top: 3px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--green-text);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mg-hm-phon-reveal.is-revealed {
+  border-color: transparent;
+  background: transparent;
+  padding-left: 0;
+  cursor: default;
+}
+
+@media (max-width: 900px) {
+  /* Horizontal 1-row 5-min quick drill card matching TOEIC / HSK banner width */
+  #viewLearn #dailyPlanCard.home-bento-card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  #viewLearn #dailyPlanCard.home-bento-card .daily-plan-main {
+    min-width: 0;
+    flex: 1;
+  }
+
+  #viewLearn #dailyPlanCard.home-bento-card .daily-plan-sub {
+    display: block;
+    font-size: 0.76rem;
+    margin-top: 2px;
+  }
+
+  #viewLearn #dailyPlanCard.home-bento-card .daily-plan-btn {
+    width: auto;
+    flex-shrink: 0;
+    min-width: 92px;
+    min-height: 36px;
+    padding: 6px 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .unit-detail-topbar {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  #btnBackToUnits {
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 0.8rem;
+  }
+
+  .unit-detail-progress {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    font-size: 0.78rem;
+  }
+
+  .mg-hm-key-row {
+    gap: 4px;
+  }
+
+  .mg-hm-key-row .mg-key-btn {
+    min-width: 24px;
+    height: 40px;
+    font-size: 0.88rem;
+  }
+}

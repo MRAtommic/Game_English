@@ -710,7 +710,11 @@
     var hmSource = "";
 
     var stage = $("miniGameStage");
-    var alphabet = "QWERTYUIOPASDFGHJKLZXCVBNM".split("");
+    var qwertyRows = [
+      ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+      ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+      ["Z", "X", "C", "V", "B", "N", "M"]
+    ];
 
     function renderHangmanRound() {
       if (idx >= words.length) {
@@ -759,9 +763,15 @@
         return '<span class="mg-hm-slot" data-pos="' + i + '">&nbsp;</span>';
       }).join("");
 
-      var keysHtml = alphabet.map(function (ltr) {
-        return '<button type="button" class="mg-key-btn" data-key="' + ltr + '">' + ltr + "</button>";
+      var keysHtml = qwertyRows.map(function (row) {
+        return '<div class="mg-hm-key-row">' + row.map(function (ltr) {
+          return '<button type="button" class="mg-key-btn" data-key="' + ltr + '">' + ltr + "</button>";
+        }).join("") + "</div>";
       }).join("");
+
+      var phonBtnHtml = (!ctx.hidePhonetics && w.phoneticTh)
+        ? '<button type="button" class="mg-hm-phon-reveal" id="btnHmPhonToggle" data-phon="' + escapeHtml(w.phoneticTh) + '">ดูคำอ่านใบ้</button>'
+        : "";
 
       stage.innerHTML =
         '<div class="mg-hm-card">' +
@@ -770,7 +780,7 @@
         '<div class="mg-hm-meaning">' +
         '<span class="mg-hm-label">' + (isZhWord ? "ความหมาย (ทายพินอิน A–Z)" : "ความหมายภาษาไทย") + "</span>" +
         '<strong>' + escapeHtml(w.meaningTh) + (isZhWord ? " (" + escapeHtml(w.word) + ")" : "") + "</strong>" +
-        (!ctx.hidePhonetics && w.phoneticTh ? '<span class="mg-hm-phon">คำอ่าน: ' + escapeHtml(w.phoneticTh) + "</span>" : "") +
+        phonBtnHtml +
         "</div>" +
         '<button type="button" class="btn btn-outline btn-sm mg-hm-hint-btn" id="btnHmHint">ใบ้ 1 ตัว</button>' +
         "</div>" +
@@ -778,6 +788,15 @@
         '<div class="mg-hm-feedback" id="mgHmFeedback" hidden></div>' +
         '<div class="mg-hm-keyboard" id="mgHmKeyboard">' + keysHtml + "</div>" +
         "</div>";
+
+      var phonToggle = $("btnHmPhonToggle");
+      if (phonToggle) {
+        phonToggle.addEventListener("click", function () {
+          phonToggle.textContent = "คำอ่าน: " + phonToggle.getAttribute("data-phon");
+          phonToggle.classList.add("is-revealed");
+          phonToggle.disabled = true;
+        });
+      }
 
       var kb = $("mgHmKeyboard");
       kb.querySelectorAll(".mg-key-btn").forEach(function (btn) {

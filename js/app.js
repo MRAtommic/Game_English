@@ -3525,7 +3525,7 @@
     $("unitDetailSub").textContent =
       cat.subtitle + " • " + activeLvl.badge + ": " + activeLvl.name + " (" + chapters.length + " บท / " + levelTotalStages + " ด่าน)";
     $("unitDetailProgress").textContent =
-      "ผ่านรวม " + totalDone + " / " + totalStages + " ด่าน (ระดับนี้ " + levelDoneChapters + "/" + chapters.length + " บท)";
+      "ผ่าน " + totalDone + "/" + totalStages + " ด่าน · " + levelDoneChapters + "/" + chapters.length + " บท";
     renderUnitGamesArcade(cat, activeLvl);
 
     var tabsBar = $("unitLevelTabs");

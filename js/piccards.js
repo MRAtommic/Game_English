@@ -447,6 +447,10 @@
       bg: "#FFEDD5",
       draw: '<path d="M27 42 V27 A3 3 0 0 1 33 27 V38 M33 38 V21 A3 3 0 0 1 39 21 V38 M39 38 V23 A3 3 0 0 1 45 23 V38 M45 38 V27 A3 3 0 0 1 51 27 V46 C51 56 44 62 36 62 C29 62 24 56 24 48 V41" fill="#FB923C" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
     },
+    thanks: {
+      bg: "#E6F4F1",
+      draw: '<path d="M40 20 L31 46 H40 Z" fill="#0F766E"/><path d="M40 20 L49 46 H40 Z" fill="#14B8A6"/><rect x="33" y="46" width="14" height="10" rx="4" fill="#F59E0B"/><path d="M23 30 Q18 24 24 20 M57 30 Q62 24 56 20 M40 12 V16" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round" fill="none"/>'
+    },
     ear: {
       bg: "#FCE7F3",
       draw: '<path d="M33 26 C33 17 50 16 52 28 C54 38 45 43 44 51 C43 57 35 61 31 56" fill="none" stroke="#DB2777" stroke-width="4.5" stroke-linecap="round"/><path d="M37 29 C43 27 46 34 40 39" fill="none" stroke="#DB2777" stroke-width="3" stroke-linecap="round"/>'
@@ -582,6 +586,7 @@
     ["chat", /\b(chat|message|talk|speak|ask|answer|question|dialogue|conversation)\b|说话|聊天|问|回答|แชท|ข้อความ|พูดคุย|ถาม|ตอบ|สนทนา/i],
     ["megaphone", /\b(announce|announcement|news|broadcast|advert|advertisement|shout)\b|ประกาศ|ข่าวสาร|โฆษณา|ตะโกน/i],
     ["ear", /\b(ear|hear|listen)\b|听|ใบหู|ได้ยิน|ฟัง/i],
+    ["thanks", /\b(thank|thanks|thank you|grateful|appreciate)\b|谢谢|感谢|ขอบคุณ/i],
     ["hand", /\b(hand|wave|clap|goodbye|bye|hello|hi|shake)\b|再见|拜拜|你好|ฝ่ามือ|โบกมือ|ปรบมือ|ลาก่อน|สวัสดี/i],
     ["shield", /\b(police|safety|guard|protect|rescue|emergency|warning)\b|警察|安全|ตำรวจ|ปลอดภัย|ป้องกัน|ฉุกเฉิน/i],
     ["globe", /\b(world|global|earth|country|international|language)\b|中国|泰国|โลก|ประเทศ|นานาชาติ|ภาษา/i],
