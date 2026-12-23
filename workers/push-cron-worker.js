@@ -73,7 +73,7 @@ function isWithinWindow(reminderTime, curHh, curMm) {
   if (isNaN(rh) || isNaN(rm)) return false;
   const target = rh * 60 + rm;
   const cur = curHh * 60 + curMm;
-  const diff = cur - target;
+  const diff = (cur - target + 1440) % 1440;
   return diff >= 0 && diff < 15;
 }
 

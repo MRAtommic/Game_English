@@ -1,4 +1,5 @@
 
 workers/.wrangler/
 .wrangler/
+.vscode/
 
