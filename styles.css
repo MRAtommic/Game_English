@@ -23138,7 +23138,7 @@ button,
 
 @media (max-width: 640px) {
   #viewGrammar .grammar-stages-grid:not(.is-grouped) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
 
@@ -23150,6 +23150,17 @@ button,
   .grammar-track-header {
     padding: 2px 2px 8px;
     align-items: flex-start;
+    gap: 8px;
+  }
+
+  .grammar-track-header h2 {
+    font-size: 0.93rem;
+    text-wrap: balance;
+  }
+
+  .grammar-track-progress {
+    align-self: flex-start;
+    padding-top: 3px;
   }
 
   .hsk-card-actions {
