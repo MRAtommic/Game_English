@@ -21,6 +21,9 @@
   function normWord(w) {
     return String(w || "").toLowerCase().replace(/[^a-z0-9']/g, "");
   }
+  function normWordLoose(w) {
+    return String(w || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
   function getSets() {
     return Array.isArray(window.BAKLAE_DICTATION_SETS) ? window.BAKLAE_DICTATION_SETS : [];
   }
@@ -29,11 +32,17 @@
     var tWords = targetText.trim().split(/\s+/).filter(Boolean);
     var uWords = userText.trim().split(/\s+/).filter(Boolean);
     var exact = 0;
+    var aposNotes = [];
     var html = tWords.map(function (tw, i) {
       var uw = uWords[i] || "";
       if (normWord(tw) === normWord(uw)) {
         exact += 1;
         return '<span class="dt-diff-ok">' + esc(tw) + '</span>';
+      }
+      if (uw && normWordLoose(tw) && normWordLoose(tw) === normWordLoose(uw)) {
+        exact += 1;
+        aposNotes.push(tw);
+        return '<span class="dt-diff-ok" title="นับถูก (สังเกตเครื่องหมาย \')">' + esc(tw) + '</span>';
       }
       if (!uw) {
         return '<span class="dt-diff-miss" title="ตกหล่น">' + esc(tw) + '</span>';
@@ -41,7 +50,7 @@
       return '<span class="dt-diff-pair"><span class="dt-diff-bad">' + esc(uw) + '</span> &rarr; <span class="dt-diff-ok">' + esc(tw) + '</span></span>';
     }).join(" ");
     var pct = tWords.length ? Math.round((exact / tWords.length) * 100) : 0;
-    return { html: html, pct: pct, exact: exact, total: tWords.length };
+    return { html: html, pct: pct, exact: exact, total: tWords.length, aposNotes: aposNotes };
   }
 
   function buildHintText(text, level) {
@@ -178,6 +187,9 @@
         '<div class="wl-result-card ' + (res.pct >= 80 ? 'is-pass' : 'is-retry') + '" style="margin-top:14px;">' +
           '<div class="dt-diff-line">' + res.html + '</div>' +
           '<p class="muted" style="margin:6px 0 0;">แม่นยำ ' + res.pct + '% (' + res.exact + '/' + res.total + ' คำ)</p>' +
+          (res.aposNotes && res.aposNotes.length
+            ? '<p class="muted" style="margin:4px 0 0;font-size:0.82rem;">สังเกตเครื่องหมาย \': <strong>' + esc(res.aposNotes.join(", ")) + '</strong></p>'
+            : '') +
         '</div>';
       document.getElementById("btnDtCheck").textContent = (curIdx + 1 >= activeSet.items.length) ? "ดูสรุปผล" : "ข้อถัดไป";
     });

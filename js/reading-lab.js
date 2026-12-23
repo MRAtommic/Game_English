@@ -45,21 +45,74 @@
     return Array.isArray(window.BAKLAE_READING_ARTICLES) ? window.BAKLAE_READING_ARTICLES : [];
   }
 
+  var globalVocabIndex = null;
+
+  function buildGlobalVocabIndex() {
+    if (globalVocabIndex) return globalVocabIndex;
+    var map = {};
+    var cats = (window.LINGO_DATA && window.LINGO_DATA.categories) || [];
+    function addEntry(w) {
+      if (!w) return;
+      var term = String(w.word || w.en || "").trim();
+      var th = String(w.meaningTh || w.th || "").trim();
+      if (!term || !th) return;
+      var k = term.toLowerCase();
+      if (!map[k]) {
+        map[k] = {
+          word: term,
+          ph: String(w.phoneticTh || w.phonetic || "").trim(),
+          th: th,
+          pos: String(w.pos || "").trim()
+        };
+      }
+    }
+    for (var i = 0; i < cats.length; i++) {
+      var cat = cats[i];
+      if (!cat) continue;
+      if (Array.isArray(cat.words)) {
+        for (var j = 0; j < cat.words.length; j++) addEntry(cat.words[j]);
+      }
+      if (cat.levels && typeof cat.levels === "object") {
+        var lvlKeys = Object.keys(cat.levels);
+        for (var li = 0; li < lvlKeys.length; li++) {
+          var arr = cat.levels[lvlKeys[li]];
+          if (!Array.isArray(arr)) continue;
+          for (var wi = 0; wi < arr.length; wi++) {
+            var it = arr[wi];
+            if (it && Array.isArray(it.words)) {
+              for (var k = 0; k < it.words.length; k++) addEntry(it.words[k]);
+            } else {
+              addEntry(it);
+            }
+          }
+        }
+      }
+    }
+    if (Object.keys(map).length > 0) globalVocabIndex = map;
+    return map;
+  }
+
   function lookupWord(wordRaw, article) {
     var clean = String(wordRaw || "").toLowerCase().replace(/[^a-z'-]/g, "");
     if (!clean) return null;
     if (article && article.glossary && article.glossary[clean]) {
       return { word: clean, ph: article.glossary[clean].ph, th: article.glossary[clean].th, pos: article.glossary[clean].pos };
     }
-    // Fallback to global vocab dictionary if loaded
-    var cats = (window.LINGO_DATA && window.LINGO_DATA.categories) || [];
-    for (var i = 0; i < cats.length; i++) {
-      var ws = cats[i].words || [];
-      for (var j = 0; j < ws.length; j++) {
-        var w = ws[j];
-        if (w && String(w.en || "").toLowerCase() === clean) {
-          return { word: w.en, ph: w.phonetic || "", th: w.th || "", pos: "" };
-        }
+    var dict = buildGlobalVocabIndex();
+    if (dict[clean]) {
+      var exact = dict[clean];
+      return { word: clean, ph: exact.ph, th: exact.th, pos: exact.pos };
+    }
+    var stems = [];
+    if (clean.endsWith("ies") && clean.length > 4) stems.push(clean.slice(0, -3) + "y");
+    if (clean.endsWith("es") && clean.length > 4) stems.push(clean.slice(0, -2));
+    if (clean.endsWith("s") && clean.length > 3 && !clean.endsWith("ss")) stems.push(clean.slice(0, -1));
+    if (clean.endsWith("ed") && clean.length > 4) { stems.push(clean.slice(0, -2)); stems.push(clean.slice(0, -1)); }
+    if (clean.endsWith("ing") && clean.length > 5) { stems.push(clean.slice(0, -3)); stems.push(clean.slice(0, -3) + "e"); }
+    for (var s = 0; s < stems.length; s++) {
+      if (dict[stems[s]]) {
+        var hit = dict[stems[s]];
+        return { word: clean, ph: hit.ph, th: hit.th + " (รูปตั้งต้น: " + hit.word + ")", pos: hit.pos };
       }
     }
     return { word: clean, ph: "", th: "แตะฟังเสียงหรือถามครู AI เพื่อดูคำแปลเชิงบริบท", pos: "" };
@@ -272,7 +325,7 @@
           if (origIdx === q.ans) cls += " is-correct";
           else if (origIdx === picked) cls += " is-wrong";
         }
-        return '<button type="button" class="' + cls + '" data-rl-q="' + qIdx + '" data-rl-o="' + origIdx + '">' + esc(o) + '</button>';
+        return '<button type="button" class="' + cls + '" data-rl-q="' + qIdx + '" data-rl-o="' + origIdx + '"' + (picked !== -1 ? ' disabled' : '') + '>' + esc(o) + '</button>';
       }).join("");
       return (
         '<div class="gh-drill-q">' +
@@ -282,6 +335,11 @@
         '</div>'
       );
     }).join("");
+
+    var totalQs = article.questions.length;
+    var passNeed = Math.max(1, Math.ceil(totalQs * 0.66));
+    var allAnswered = answeredCount === totalQs;
+    var quizPassed = allAnswered && correctCount >= passNeed;
 
     root.innerHTML =
       '<div class="wl-wrap">' +
@@ -300,10 +358,13 @@
         '</article>' +
         '<div class="rl-quiz-card">' +
           '<div class="gh-drill-head">' +
-            '<strong>คำถามจับใจความ (' + article.questions.length + ' ข้อ)</strong>' +
-            (answeredCount === article.questions.length ? '<span class="gh-drill-score">ได้ ' + correctCount + '/' + article.questions.length + '</span>' : '') +
+            '<strong>คำถามจับใจความ (' + totalQs + ' ข้อ)</strong>' +
+            (allAnswered ? '<span class="gh-drill-score">ได้ ' + correctCount + '/' + totalQs + (quizPassed ? ' • ผ่านแล้ว' : ' • ต้องถูก ≥ ' + passNeed + ' ข้อ') + '</span>' : '') +
           '</div>' +
           qsHtml +
+          (allAnswered && !quizPassed
+            ? '<div style="margin-top:12px;"><button type="button" class="btn btn-primary btn-sm" id="btnRlRetryQuiz">ลองทำควิซใหม่</button></div>'
+            : '') +
         '</div>' +
       '</div>';
 
@@ -369,28 +430,46 @@
       });
     }
 
+    var retryBtn = document.getElementById("btnRlRetryQuiz");
+    if (retryBtn) {
+      retryBtn.addEventListener("click", function () {
+        quizAnswers = {};
+        renderReader(article);
+      });
+    }
+
     root.querySelectorAll("[data-rl-q]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var qIdx = parseInt(btn.getAttribute("data-rl-q"), 10);
         var oIdx = parseInt(btn.getAttribute("data-rl-o"), 10);
+        if (typeof quizAnswers[qIdx] === "number") return;
         quizAnswers[qIdx] = oIdx;
 
-        if (Object.keys(quizAnswers).length >= article.questions.length) {
-          var p = safeJson(PROGRESS_KEY, {});
-          var already = Boolean(p[article.id] && p[article.id].done);
-          p[article.id] = { done: true, updatedAt: Date.now() };
-          saveJson(PROGRESS_KEY, p);
-          if (!already && typeof window.__baklaeAddBonusXp === "function") {
-            window.__baklaeAddBonusXp(20, "อ่านจบ: " + article.titleTh);
+        var total = article.questions.length;
+        var keys = Object.keys(quizAnswers);
+        if (keys.length >= total) {
+          var correct = 0;
+          for (var qi = 0; qi < total; qi++) {
+            if (quizAnswers[qi] === article.questions[qi].ans) correct += 1;
           }
-          if (!already && window.BAKLAE_FX && typeof window.BAKLAE_FX.celebrate === "function") {
-            window.BAKLAE_FX.celebrate({ grand: false });
-          }
-          if (window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.markStepDone === "function") {
-            window.BAKLAE_DAILY_PLAN.markStepDone("core");
-          }
-          if (window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.render === "function") {
-            window.BAKLAE_DAILY_PLAN.render();
+          var need = Math.max(1, Math.ceil(total * 0.66));
+          if (correct >= need) {
+            var p = safeJson(PROGRESS_KEY, {});
+            var already = Boolean(p[article.id] && p[article.id].done);
+            p[article.id] = { done: true, updatedAt: Date.now() };
+            saveJson(PROGRESS_KEY, p);
+            if (!already && typeof window.__baklaeAddBonusXp === "function") {
+              window.__baklaeAddBonusXp(20, "อ่านจบ: " + article.titleTh);
+            }
+            if (!already && window.BAKLAE_FX && typeof window.BAKLAE_FX.celebrate === "function") {
+              window.BAKLAE_FX.celebrate({ grand: false });
+            }
+            if (window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.markStepDone === "function") {
+              window.BAKLAE_DAILY_PLAN.markStepDone("core");
+            }
+            if (window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.render === "function") {
+              window.BAKLAE_DAILY_PLAN.render();
+            }
           }
         }
         renderReader(article);

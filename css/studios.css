@@ -815,6 +815,11 @@
   cursor: pointer;
 }
 
+.gh-drill-opt:disabled {
+  cursor: default;
+  opacity: 0.92;
+}
+
 .gh-drill-opt.is-correct {
   background: rgba(16, 185, 129, 0.15);
   border-color: #10B981;
@@ -828,7 +833,12 @@
   color: #B91C1C;
 }
 
-[data-theme="dark"] .gh-drill-opt.is-correct {
+[data-theme="dark"] .gh-drill-opt:disabled {
+  cursor: default;
+  opacity: 0.92;
+}
+
+.gh-drill-opt.is-correct {
   color: #6EE7B7;
 }
 

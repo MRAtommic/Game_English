@@ -125,7 +125,7 @@
                 if (opt.full === cur.full) cls += " is-correct";
                 else if (idx === qPicked) cls += " is-wrong";
               }
-              return '<button type="button" class="' + cls + '" data-cs-opt="' + idx + '">' + esc(opt.full) + '</button>';
+              return '<button type="button" class="' + cls + '" data-cs-opt="' + idx + '"' + (qPicked !== -1 ? ' disabled' : '') + '>' + esc(opt.full) + '</button>';
             }).join("") +
           '</div>' +
           (qPicked !== -1

@@ -1,4 +1,4 @@
-"""Synchronize ?v=<N> asset cache versions across index.html and sw.js."""
+"""Synchronize ?v=<N> asset cache versions across index.html, sw.js, js/audio.js, and js/lazy-loader.js."""
 
 import argparse
 import os
@@ -7,14 +7,16 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INDEX_PATH = os.path.join(ROOT, "index.html")
 SW_PATH = os.path.join(ROOT, "sw.js")
+LAZY_PATH = os.path.join(ROOT, "js", "lazy-loader.js")
 
 
 def sync_versions(target_ver: int) -> None:
+    asset_re = r'((?:styles\.css|css/[a-zA-Z0-9_.-]+\.css|(?:js|data)/[a-zA-Z0-9_.-]+\.js))\?v=\d+'
+
     with open(INDEX_PATH, "r", encoding="utf-8") as fh:
         html = fh.read()
 
-    # Collect local CSS/JS asset refs referenced in index.html
-    html_new = re.sub(r'(\b(?:styles\.css|(?:js|data)/[a-zA-Z0-9_.-]+\.js))\?v=\d+', rf'\1?v={target_ver}', html)
+    html_new = re.sub(asset_re, rf'\1?v={target_ver}', html)
     with open(INDEX_PATH, "w", encoding="utf-8") as fh:
         fh.write(html_new)
 
@@ -22,9 +24,16 @@ def sync_versions(target_ver: int) -> None:
         sw = fh.read()
 
     sw_new = re.sub(r'CACHE_NAME\s*=\s*"baklae-english-v\d+"', f'CACHE_NAME = "baklae-english-v{target_ver}"', sw)
-    sw_new = re.sub(r'(\./(?:styles\.css|(?:js|data)/[a-zA-Z0-9_.-]+\.js))\?v=\d+', rf'\1?v={target_ver}', sw_new)
+    sw_new = re.sub(r'(\./(?:styles\.css|css/[a-zA-Z0-9_.-]+\.css|(?:js|data)/[a-zA-Z0-9_.-]+\.js))\?v=\d+', rf'\1?v={target_ver}', sw_new)
     with open(SW_PATH, "w", encoding="utf-8") as fh:
         fh.write(sw_new)
+
+    if os.path.exists(LAZY_PATH):
+        with open(LAZY_PATH, "r", encoding="utf-8") as fh:
+            lazy_js = fh.read()
+        lazy_new = re.sub(r'((?:js|data)/[a-zA-Z0-9_.-]+\.js)\?v=\d+', rf'\1?v={target_ver}', lazy_js)
+        with open(LAZY_PATH, "w", encoding="utf-8") as fh:
+            fh.write(lazy_new)
 
     audio_path = os.path.join(ROOT, "js", "audio.js")
     if os.path.exists(audio_path):
@@ -34,7 +43,7 @@ def sync_versions(target_ver: int) -> None:
         with open(audio_path, "w", encoding="utf-8") as fh:
             fh.write(audio_new)
 
-    print(f"Synced version v{target_ver} across index.html, sw.js, and js/audio.js")
+    print(f"Synced version v{target_ver} across index.html, sw.js, js/lazy-loader.js, and js/audio.js")
 
 
 if __name__ == "__main__":

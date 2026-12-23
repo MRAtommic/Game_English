@@ -3184,20 +3184,37 @@ button {
   }
 
   .exercise-stage {
-    padding: 18px 14px;
-    min-height: 230px;
+    padding: 14px 12px;
+    min-height: 210px;
   }
 
   .exercise-title {
-    font-size: 1.14rem;
+    font-size: 1.06rem;
+    margin-bottom: 8px;
   }
 
   .word-showcase {
-    padding: 14px 12px;
+    padding: 10px 10px;
+    gap: 6px;
+  }
+
+  .word-showcase.intro-has-pic {
+    margin-bottom: 10px;
   }
 
   .word-showcase-en {
-    font-size: 1.75rem;
+    font-size: 1.62rem;
+  }
+
+  .vocab-example {
+    padding: 10px 12px;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    margin-bottom: 16px;
+  }
+
+  #viewLesson .exercise-stage {
+    margin-bottom: 88px;
   }
 
   .options-grid {
