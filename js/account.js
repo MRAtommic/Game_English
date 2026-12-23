@@ -28,7 +28,7 @@
     var id = generateGuestId();
     var profile = {
       guestId: id,
-      displayName: "ผู้เรียน #" + id.slice(2, 6),
+      displayName: "ผู้เรียนทั่วไป",
       createdAt: nowIso()
     };
     saveGuestProfile(profile);
@@ -233,6 +233,42 @@
         renderGuestBadge();
         renderAuthModalState();
         dispatchAuthChanged();
+      });
+    }
+
+    var btnDeleteCloudAccount = document.getElementById("btnDeleteCloudAccount");
+    if (btnDeleteCloudAccount) {
+      btnDeleteCloudAccount.addEventListener("click", function () {
+        if (!window.LINGO_CLOUD || typeof window.LINGO_CLOUD.deleteAccountData !== "function") return;
+        var doDelete = function () {
+          btnDeleteCloudAccount.disabled = true;
+          btnDeleteCloudAccount.textContent = "กำลังลบข้อมูล...";
+          window.LINGO_CLOUD.deleteAccountData().then(function (ok) {
+            btnDeleteCloudAccount.disabled = false;
+            btnDeleteCloudAccount.textContent = "ลบข้อมูลคลาวด์ทั้งหมด";
+            if (ok) {
+              googleUser = null;
+              saveGoogleUser(null);
+              renderGuestBadge();
+              renderAuthModalState();
+              dispatchAuthChanged();
+              if (typeof window.showToast === "function") {
+                window.showToast("ลบข้อมูลคลาวด์เรียบร้อย", "ข้อมูลความคืบหน้าและโทเค็นแจ้งเตือนถูกลบออกจากระบบแล้วครับ", "info");
+              } else if (typeof window.alert === "function") {
+                window.alert("ลบข้อมูลคลาวด์เรียบร้อยแล้วครับ");
+              }
+            }
+          });
+        };
+        if (typeof window.__baklaeConfirm === "function") {
+          window.__baklaeConfirm(
+            "ยืนยันลบข้อมูลคลาวด์?",
+            "ความคืบหน้า XP ประวัติแชท อันดับสัปดาห์นี้ และการแจ้งเตือนบนคลาวด์จะถูกลบถาวร (ไม่สามารถกู้คืนได้)",
+            doDelete
+          );
+        } else if (window.confirm("ต้องการลบข้อมูลคลาวด์ทั้งหมดถาวรใช่ไหมครับ?")) {
+          doDelete();
+        }
       });
     }
 

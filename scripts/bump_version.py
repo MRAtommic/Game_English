@@ -43,7 +43,15 @@ def sync_versions(target_ver: int) -> None:
         with open(audio_path, "w", encoding="utf-8") as fh:
             fh.write(audio_new)
 
-    print(f"Synced version v{target_ver} across index.html, sw.js, js/lazy-loader.js, and js/audio.js")
+    feedback_path = os.path.join(ROOT, "js", "feedback.js")
+    if os.path.exists(feedback_path):
+        with open(feedback_path, "r", encoding="utf-8") as fh:
+            fb_js = fh.read()
+        fb_new = re.sub(r'var APP_VERSION = "v\d+";', f'var APP_VERSION = "v{target_ver}";', fb_js)
+        with open(feedback_path, "w", encoding="utf-8") as fh:
+            fh.write(fb_new)
+
+    print(f"Synced version v{target_ver} across index.html, sw.js, js/lazy-loader.js, js/audio.js, and js/feedback.js")
 
 
 if __name__ == "__main__":

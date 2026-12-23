@@ -681,7 +681,7 @@
       dailyXp: 0,
       weeklyXp: 0,
       lastWeekKey: (CLOUD && typeof CLOUD.getIsoWeekKey === "function") ? CLOUD.getIsoWeekKey() : "",
-      streak: 1,
+      streak: 0,
       streakShields: 1,
       hearts: MAX_HEARTS,
       lastHeartRegenAt: 0,
@@ -736,7 +736,7 @@
         zh: { placementLevel: "", cefrEstimate: "", placementRewarded: false, testedOutLessons: [], placementSkillScores: null }
       },
       lastDate: todayKey(),
-      lastStreakDate: todayKey(),
+      lastStreakDate: "",
       updatedAt: 0
     };
   }
@@ -1462,7 +1462,14 @@
     var todayDt = parseDateKey(tk);
     if (prevStreakDt && todayDt) {
       var dayDiff = Math.round((todayDt.getTime() - prevStreakDt.getTime()) / 86400000);
-      if (dayDiff > 1) {
+      if (dayDiff === 2 && Number(state.streakShields || 0) > 0 && Number(state.streak || 0) > 0) {
+        state.streakShields -= 1;
+        var yest = new Date(todayDt.getTime() - 86400000);
+        state.lastStreakDate = yest.getFullYear() + "-" + (yest.getMonth() + 1) + "-" + yest.getDate();
+        if (hasInitialized && typeof showToast === "function") {
+          showToast("โล่กันไฟดับทำงานให้แล้ว!", "รักษาไฟต่อเนื่อง " + state.streak + " วันไว้เรียบร้อย (เหลือโล่ " + state.streakShields + "/2)", "trophy");
+        }
+      } else if (dayDiff > 1) {
         state.streak = 0;
       }
     }
@@ -1482,15 +1489,14 @@
     }
     ensureTodayRollover();
     var tk = todayKey();
-    if (state.lastStreakDate !== tk) {
-      var prevDt = parseDateKey(state.lastStreakDate);
+    if (state.lastStreakDate !== tk || Number(state.streak || 0) === 0) {
+      var prevDt = state.lastStreakDate ? parseDateKey(state.lastStreakDate) : null;
       var todayDt = parseDateKey(tk);
       var diff = (prevDt && todayDt) ? Math.round((todayDt.getTime() - prevDt.getTime()) / 86400000) : 0;
       if (diff === 1) {
         state.streak = (typeof state.streak === "number" ? state.streak : 0) + 1;
-      } else {
-        state.streak = Math.max(1, Number(state.streak || 0) || 1);
-        if (diff > 1) state.streak = 1;
+      } else if (diff > 1 || Number(state.streak || 0) === 0) {
+        state.streak = 1;
       }
       state.lastStreakDate = tk;
     }
@@ -1715,15 +1721,20 @@
     var pct = Math.min(100, Math.round((state.dailyXp / DAILY_GOAL_XP) * 100));
     $("dailyGoalCount").textContent = state.dailyXp + " / " + DAILY_GOAL_XP + " XP";
     $("dailyGoalFill").style.width = pct + "%";
-    if (state.dailyXp >= DAILY_GOAL_XP && $("heroSpeechText")) {
+    if ($("heroSpeechText") && ENGAGEMENT && typeof ENGAGEMENT.getContextGreeting === "function" && Number(state.dailyXp || 0) > 0) {
       var curHeroMsg = $("heroSpeechText").textContent || "";
-      if (curHeroMsg.indexOf("เหลืออีกแค่") !== -1) {
-        $("heroSpeechText").textContent = withCharName(tDialect({
-          th: "เก็บเป้าหมายวันนี้ครบแล้ว เก่งมากครับ! พักสายตาหรือฝึกเสริมต่อได้เลย",
-          isan: "เก็บเป้าวันนี้ครบแล้ว เก่งคักเด้อ! พักสายตาหรือฝึกต่อกะได้",
-          north: "เก็บเป้าวันนี้ครบแล้ว เก่งขนาดเจ้า! พักสายตาก่อนหรือฝึกต่อก็ได้เน้อ",
-          south: "เก็บเป้าวันนี้ครบแล้ว เก่งแรงนะ! พักสายตาหรือฝึกต่อได้เลย"
-        }));
+      if (curHeroMsg.indexOf("เหลืออีกแค่") !== -1 || curHeroMsg.indexOf("ยินดีต้อนรับ") !== -1) {
+        var updGreet = ENGAGEMENT.getContextGreeting({
+          lang: state.assistantLang || "th",
+          daysAbsent: 0,
+          dailyXp: Number(state.dailyXp || 0),
+          totalXp: Number(state.totalXp || 0),
+          dailyGoal: DAILY_GOAL_XP,
+          targetLang: state.targetLang || "en",
+          charName: getCharName()
+        });
+        if (updGreet && updGreet.text) $("heroSpeechText").textContent = updGreet.text;
+        if (updGreet && updGreet.mood) setHeroMood(updGreet.mood);
       }
     }
     var shCount = Math.max(0, Math.min(2, Number(state.streakShields || 0)));
@@ -2129,9 +2140,7 @@
     }
 
     var goalGap = Math.max(0, DAILY_GOAL_XP - Number(state.dailyXp || 0));
-    var goalTag = goalGap > 0
-      ? "อีก " + goalGap + " XP ครบเป้าวันนี้ • แนะนำ:"
-      : "เป้าวันนี้ครบแล้ว ✓ • ก้าวถัดไปที่แนะนำ:";
+    var goalTag = goalGap > 0 ? "แนะนำถัดไป" : "เป้าวันนี้ครบแล้ว";
 
     // 1. Urgent Memory Rescue (mistakes / due SRS)
     if (mistakes.length >= 3 || dueWords.length >= 4) {
@@ -2180,9 +2189,9 @@
 
     if (nextVocab) {
       recs.push({
-        kicker: goalTag + " เส้นทางหลัก",
-        title: "หมวด" + nextVocab.cat.title + " • " + nextVocab.lvlName + " (บทที่ " + nextVocab.meta.chapterNum + " " + nextVocab.meta.label + ")",
-        sub: "ฝึกต่อเนื่องในระดับ" + nextVocab.lvlName + " เก็บ +10 XP และปลดล็อกบทถัดไป",
+        kicker: goalTag,
+        title: nextVocab.cat.title.replace(/^หมวดที่ \d+:\s*/, "") + " — บทที่ " + nextVocab.meta.chapterNum + " (" + nextVocab.lvlName + ")",
+        sub: nextVocab.meta.label + " • เก็บ +10 XP และปลดล็อกด่านถัดไป",
         btnLabel: "ลุยด่านนี้",
         run: function () { startLesson(nextVocab.cat, nextVocab.meta); }
       });
@@ -2508,6 +2517,7 @@
         lang: lang,
         daysAbsent: absDays,
         dailyXp: Number(state.dailyXp || 0),
+        totalXp: Number(state.totalXp || 0),
         dailyGoal: DAILY_GOAL_XP,
         targetLang: state.targetLang || "en",
         charName: getCharName()
@@ -2780,8 +2790,11 @@
   };
 
   window.__baklaeSwitchView = switchView;
-  window.__baklaeAddBonusXp = function (xpAmt, label) {
+  window.__baklaeAddBonusXp = function (xpAmt, label, opts) {
     var credited = addEarnedXp(xpAmt);
+    if (!(opts && opts.skipLessonCount) && String(label || "").indexOf("แผนเรียน 10 นาที") === -1) {
+      state.dailyMetrics.lessonsToday = Number(state.dailyMetrics.lessonsToday || 0) + 1;
+    }
     saveState(true);
     updateHud();
     if (credited > 0) {
@@ -3155,7 +3168,7 @@
     {
       id: "track-1",
       title: "เส้นทาง 1: พื้นฐาน & ชีวิตประจำวัน (เริ่มตรงนี้)",
-      catIds: ["cat-daily", "cat-food", "cat-restaurant", "cat-family", "cat-shopping", "cat-travel"]
+      catIds: ["cat-daily", "cat-numbers", "cat-food", "cat-restaurant", "cat-family", "cat-shopping", "cat-travel"]
     },
     {
       id: "track-2",
@@ -3165,7 +3178,7 @@
     {
       id: "track-3",
       title: "เส้นทาง 3: การทำงาน ออฟฟิศ & การสื่อสาร",
-      catIds: ["cat-work", "cat-chat", "cat-verbs", "cat-adjectives", "cat-phrasal", "cat-appearance"]
+      catIds: ["cat-work", "cat-grammar", "cat-chat", "cat-verbs", "cat-adjectives", "cat-phrasal", "cat-appearance"]
     },
     {
       id: "track-4",
@@ -3361,7 +3374,7 @@
 
       var meta = document.createElement("span");
       meta.className = "unit-clean-meta";
-      meta.textContent = "หมวด " + cat.order + (doneCount > 0 ? " • " + pct + "%" : "");
+      meta.textContent = totalCh + " บท • " + totalStages + " ด่าน" + (doneCount > 0 ? " • " + pct + "%" : "");
 
       titleWrap.appendChild(title);
       titleWrap.appendChild(meta);
@@ -5068,10 +5081,15 @@
     var isPractice = Boolean(meta && (meta.isMistakeReview || meta.isSrsReview || meta.isPicMatchGame || meta.isDailyPlan || meta.isStreakRepair || meta.isQuickWin));
     if (state.hearts <= 0 && !isPractice) {
       var dlg = ASSISTANT.dialogue[state.assistantLang];
-      $("heroSpeechText").textContent = withCharName(dlg.noHearts);
+      var waitText = formatHeartCountdown();
+      if ($("heroSpeechText")) $("heroSpeechText").textContent = withCharName(dlg.noHearts);
       setHeroMood("oops");
-      $("btnRefillHearts").hidden = false;
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if ($("btnRefillHearts")) $("btnRefillHearts").hidden = false;
+      showAppConfirm(
+        "หัวใจหมดแล้ว (0/" + MAX_HEARTS + ")",
+        "รอเติมหัวใจอัตโนมัติ +1 ดวงใน " + (waitText || "3 นาที") + " หรือกดตกลงเพื่อทวนคำศัพท์สั้นๆ 6 คำแล้วเติมหัวใจเต็มฟรีทันทีครับ",
+        function () { startWeakSpotDrill(); }
+      );
       return;
     }
 
@@ -8350,6 +8368,9 @@
     }
     function handleShareScoreCard(format, customTitle) {
       if (!ENGAGEMENT || typeof ENGAGEMENT.exportScoreCardPng !== "function") return;
+      var unifiedCefrShare = (!isChineseCourse() && window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.computeCefrStatus === "function")
+        ? window.BAKLAE_DAILY_PLAN.computeCefrStatus()
+        : null;
       var scoreInfo = ENGAGEMENT.computeBaklaeScore({
         masteredCount: getUniqueMasteredCount(),
         totalWords: getUniqueWordCount(),
@@ -8360,7 +8381,8 @@
         }).length,
         totalStories: (DATA.stories || []).length || 1,
         placementLevel: state.placementLevel,
-        isZh: isChineseCourse()
+        isZh: isChineseCourse(),
+        unifiedCefr: unifiedCefrShare
       });
       var profileName = ($("guestProfileLabel") && $("guestProfileLabel").textContent) || "ผู้เรียนบักแหล่";
       ENGAGEMENT.exportScoreCardPng({
@@ -8433,8 +8455,12 @@
         playComplete: function () { AUDIO.playComplete(); },
         onRewardXp: function (xpAmt, exam, results) {
           var credited = addEarnedXp(xpAmt);
+          state.dailyMetrics.lessonsToday = Number(state.dailyMetrics.lessonsToday || 0) + 1;
           saveState(true);
           updateHud();
+          if (window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.markStepDone === "function") {
+            window.BAKLAE_DAILY_PLAN.markStepDone("core");
+          }
           if (results && results.passed && credited > 0) {
             showToast("สอบผ่าน " + exam.badge + "!", "ได้ " + results.totalScore + "/" + results.maxScore + " คะแนน (+" + credited + " XP)", "trophy");
           }
@@ -8471,8 +8497,12 @@
         playComplete: function () { AUDIO.playComplete(); },
         onRewardXp: function (xpAmt, label) {
           var credited = addEarnedXp(xpAmt);
+          state.dailyMetrics.lessonsToday = Number(state.dailyMetrics.lessonsToday || 0) + 1;
           saveState(true);
           updateHud();
+          if (window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.markStepDone === "function") {
+            window.BAKLAE_DAILY_PLAN.markStepDone("core");
+          }
           if (credited > 0) {
             showToast("ผ่านด่านปูพื้นฐาน HSK!", (label || "HSK Bootcamp") + " (+" + credited + " XP)", "trophy");
           }
@@ -8501,8 +8531,12 @@
         playComplete: function () { AUDIO.playComplete(); },
         onRewardXp: function (xpAmt, label) {
           var credited = addEarnedXp(xpAmt);
+          state.dailyMetrics.lessonsToday = Number(state.dailyMetrics.lessonsToday || 0) + 1;
           saveState(true);
           updateHud();
+          if (window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.markStepDone === "function") {
+            window.BAKLAE_DAILY_PLAN.markStepDone("core");
+          }
           if (credited > 0) {
             showToast("ส่งข้อสอบ TOEIC แล้ว!", (label || "TOEIC") + " (+" + credited + " XP)", "trophy");
           }
@@ -8532,8 +8566,12 @@
         playComplete: function () { AUDIO.playComplete(); },
         onRewardXp: function (xpAmt, label) {
           var credited = addEarnedXp(xpAmt);
+          state.dailyMetrics.lessonsToday = Number(state.dailyMetrics.lessonsToday || 0) + 1;
           saveState(true);
           updateHud();
+          if (window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.markStepDone === "function") {
+            window.BAKLAE_DAILY_PLAN.markStepDone("core");
+          }
           if (credited > 0) {
             showToast("ผ่านด่านปูพื้นฐาน TOEIC!", (label || "TOEIC Bootcamp") + " (+" + credited + " XP)", "trophy");
           }
@@ -8562,8 +8600,12 @@
         playComplete: function () { AUDIO.playComplete(); },
         onRewardXp: function (xpAmt, label) {
           var credited = addEarnedXp(xpAmt);
+          state.dailyMetrics.lessonsToday = Number(state.dailyMetrics.lessonsToday || 0) + 1;
           saveState(true);
           updateHud();
+          if (window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.markStepDone === "function") {
+            window.BAKLAE_DAILY_PLAN.markStepDone("active");
+          }
           if (credited > 0) {
             showToast("ผ่านด่านฟังคลิปเสียง!", (label || "คลิปเสียง") + " (+" + credited + " XP)", "trophy");
           }
@@ -8615,8 +8657,12 @@
           getTargetLang: function () { return isChineseCourse() ? "zh" : "en"; },
           awardXp: function (xpAmt, label) {
             var credited = addEarnedXp(xpAmt);
+            state.dailyMetrics.lessonsToday = Number(state.dailyMetrics.lessonsToday || 0) + 1;
             saveState(true);
             updateHud();
+            if (window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.markStepDone === "function") {
+              window.BAKLAE_DAILY_PLAN.markStepDone("active");
+            }
             if (credited > 0) {
               showToast("อ่านนิทานจบแล้ว!", (label || "นิทานภาพ") + " (+" + credited + " XP)", "trophy");
             }
@@ -8716,7 +8762,7 @@
         }
       });
     }
-    ["btnOpenFeedbackFromAuth", "btnOpenFeedbackFromSettings", "btnOpenFeedbackFromStats"].forEach(function (fbId) {
+    ["btnOpenFeedbackFromAuth", "btnOpenFeedbackFromSettings", "btnOpenFeedbackFromStats", "btnFooterFeedback"].forEach(function (fbId) {
       if ($(fbId)) {
         $(fbId).addEventListener("click", function () {
           if ($("authModal")) $("authModal").hidden = true;
@@ -8729,6 +8775,33 @@
         });
       }
     });
+    if ($("btnFooterPrivacy")) {
+      $("btnFooterPrivacy").addEventListener("click", function () {
+        showAppConfirm(
+          "ความเป็นส่วนตัวและการใช้ข้อมูล",
+          "1) เว็บไซต์ใช้บัญชี Google เพื่อซิงก์ความคืบหน้าและประวัติแชทข้ามเครื่องของคุณเท่านั้น\n2) ไม่เก็บไฟล์เสียงจากไมโครโฟนไว้บนเซิร์ฟเวอร์\n3) การแจ้งเตือน Push จะส่งเฉพาะเวลาเรียนที่คุณตั้งไว้ และปิดได้ตลอด\n4) หากล็อกอินแล้ว สามารถลบข้อมูลคลาวด์ทั้งหมดได้ทันทีจากหน้าต่างบัญชีผู้เล่น",
+          null,
+          true
+        );
+      });
+    }
+    if ($("mobileSkillsStrip")) {
+      $("mobileSkillsStrip").querySelectorAll("[data-mss-target]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var targetId = btn.getAttribute("data-mss-target");
+          var targetEl = targetId ? $(targetId) : null;
+          if (targetEl) targetEl.click();
+        });
+      });
+    }
+    if ($("btnMssMore")) {
+      $("btnMssMore").addEventListener("click", function () {
+        var hub = document.querySelector("#viewLearn .quick-hub-card");
+        if (hub && typeof hub.scrollIntoView === "function") {
+          hub.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
     if ($("btnOpenFablesHome")) {
       $("btnOpenFablesHome").addEventListener("click", openFablesHub);
     }
@@ -8743,6 +8816,7 @@
         getTargetLang: function () { return isChineseCourse() ? "zh" : "en"; },
         awardXp: function (xpAmt, label) {
           var credited = addEarnedXp(xpAmt);
+          state.dailyMetrics.lessonsToday = Number(state.dailyMetrics.lessonsToday || 0) + 1;
           saveState(true);
           updateHud();
           if (window.BAKLAE_DAILY_PLAN && typeof window.BAKLAE_DAILY_PLAN.markStepDone === "function") {
@@ -10442,7 +10516,7 @@
 
       var clipsProg = readJsonStorageSafe("baklae_clips_best_v1");
       var clipsAll = (DATA.LISTENING_CLIPS && DATA.LISTENING_CLIPS[langKey]) || [];
-      var clipsTotal = clipsAll.length || (isZhNow ? 24 : 40);
+      var clipsTotal = clipsAll.length || (isZhNow ? 14 : 26);
       var clipsDone = clipsAll.length
         ? clipsAll.filter(function (c) { return Boolean(clipsProg[c.id]); }).length
         : Object.keys(clipsProg).filter(function (k) { return k.indexOf("clip-" + langKey + "-") === 0 && Boolean(clipsProg[k]); }).length;
@@ -10584,7 +10658,7 @@
       row.className = "stats-bar-row";
       var bestTag = idx === 0 && item.mastered > 0 ? ' <span class="mastered-tag">ถนัดที่สุด</span>' : "";
       row.innerHTML =
-        '<div class="stats-bar-head"><strong>หมวดที่ ' + item.cat.order + ": " + item.cat.title + bestTag + '</strong><span>' + item.mastered + " / " + item.total + " คำ (" + item.pct + "%)</span></div>" +
+        '<div class="stats-bar-head"><strong>' + item.cat.title.replace(/^หมวดที่ \d+:\s*/, "") + bestTag + '</strong><span>' + item.mastered + " / " + item.total + " คำ (" + item.pct + "%)</span></div>" +
         '<div class="progress-track"><div class="progress-fill" style="width:' + item.pct + '%; background:' + item.cat.color + '"></div></div>';
       catBox.appendChild(row);
     });
@@ -10615,6 +10689,7 @@
     };
     cancelBtn.onclick = cleanup;
   }
+  window.__baklaeConfirm = showAppConfirm;
 
   function initWebviewAndOnboarding() {
     var ua = navigator.userAgent || "";

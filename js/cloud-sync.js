@@ -851,20 +851,27 @@
       return Promise.resolve(false);
     }
     var weekKey = getIsoWeekKey();
-    var wkXp = (stateObj && stateObj.lastWeekKey === weekKey) ? Number(stateObj.weeklyXp || 0) : 0;
+    var targetWkXp = (stateObj && stateObj.lastWeekKey === weekKey) ? Number(stateObj.weeklyXp || 0) : 0;
     var displayName = String((currentUser.name || (stateObj && stateObj.characterName) || "ผู้เรียนบักแหล่")).slice(0, 80);
-    var entry = {
-      displayName: displayName || "ผู้เรียนบักแหล่",
-      charName: String((stateObj && stateObj.characterName) || "บักแหล่").slice(0, 60),
-      weeklyXp: Math.max(0, Math.min(10000000, Math.round(wkXp))),
-      streak: Math.max(0, Math.min(100000, Number((stateObj && stateObj.streak) || 1))),
-      activeBadge: String((stateObj && stateObj.activeBadge) || "starter").slice(0, 60),
-      updatedAt: Date.now()
-    };
-    return fbDb.collection("leaderboard").doc(weekKey).collection("entries").doc(currentUser.uid)
-      .set(entry, { merge: true })
-      .then(function () { return true; })
-      .catch(function () { return false; });
+    var docRef = fbDb.collection("leaderboard").doc(weekKey).collection("entries").doc(currentUser.uid);
+    return docRef.get().then(function (snap) {
+      var prevWk = (snap && snap.exists && snap.data()) ? Number(snap.data().weeklyXp || 0) : 0;
+      var safeWkXp = Math.max(0, Math.min(10000000, Math.round(targetWkXp)));
+      if (snap && snap.exists && safeWkXp > prevWk + 1500) {
+        safeWkXp = prevWk + 1500;
+      } else if ((!snap || !snap.exists) && safeWkXp > 3000) {
+        safeWkXp = 3000;
+      }
+      var entry = {
+        displayName: displayName || "ผู้เรียนบักแหล่",
+        charName: String((stateObj && stateObj.characterName) || "บักแหล่").slice(0, 60),
+        weeklyXp: safeWkXp,
+        streak: Math.max(0, Math.min(100000, Number((stateObj && stateObj.streak) || 0))),
+        activeBadge: String((stateObj && stateObj.activeBadge) || "starter").slice(0, 60),
+        updatedAt: Date.now()
+      };
+      return docRef.set(entry, { merge: true }).then(function () { return true; });
+    }).catch(function () { return false; });
   }
 
   function fetchWeeklyLeaderboard(maxRows) {
@@ -1095,6 +1102,26 @@
     });
   }
 
+  function deleteAccountData() {
+    if (!hasValidConfig() || !currentUser || !currentUser.uid || !initFirebase() || !fbDb) {
+      return Promise.resolve(false);
+    }
+    var uid = currentUser.uid;
+    var weekKey = getIsoWeekKey();
+    var tasks = [
+      fbDb.collection(COLLECTION).doc(uid).collection("chat").doc("en").delete().catch(function () {}),
+      fbDb.collection(COLLECTION).doc(uid).collection("chat").doc("zh").delete().catch(function () {}),
+      fbDb.collection("leaderboard").doc(weekKey).collection("entries").doc(uid).delete().catch(function () {}),
+      fbDb.collection("push_tokens").doc(uid).delete().catch(function () {}),
+      fbDb.collection(COLLECTION).doc(uid).delete()
+    ];
+    return Promise.all(tasks).then(function () {
+      return signOut().then(function () { return true; });
+    }).catch(function () {
+      return false;
+    });
+  }
+
   window.LINGO_CLOUD = {
     isConfigured: hasValidConfig,
     isReady: function () { return Boolean(fbAuth && fbDb); },
@@ -1105,6 +1132,7 @@
     loadChatHistoryCloud: loadChatHistoryCloud,
     submitFeedback: submitFeedback,
     registerPushReminder: registerPushReminder,
+    deleteAccountData: deleteAccountData,
     getStatus: function () { return { status: syncStatus, lastSyncedAt: lastSyncedAt, label: getStatusLabel() }; },
     onStatusChange: function (fn) {
       if (typeof fn === "function") {

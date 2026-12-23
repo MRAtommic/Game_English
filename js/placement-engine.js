@@ -114,8 +114,8 @@
         var skipList = computeTestOutIds(levelId, isZh, opts.getGrammarStages(), data.categories, opts.getUnitLessonsMeta);
         var skipToggleHtml = skipList.length > 0
           ? '<label class="placement-skip-toggle">' +
-              '<input type="checkbox" id="chkPlacementSkipBasic" />' +
-              '<span><strong>ข้ามบทพื้นฐานที่ง่ายเกินไปอัตโนมัติ (' + skipList.length + ' ด่าน)</strong><br><small>ติ๊กเลือกถ้าต้องการปลดล็อกข้ามด่านระดับเริ่มต้นและไวยากรณ์พื้นฐาน เพื่อเริ่มที่ระดับ ' + levelTh + ' ทันที</small></span>' +
+              '<input type="checkbox" id="chkPlacementSkipBasic" checked />' +
+              '<span><strong>ข้ามบทพื้นฐานที่ง่ายเกินไปอัตโนมัติ (' + skipList.length + ' ด่าน)</strong><br><small>ปลดล็อกข้ามด่านระดับเริ่มต้นและไวยากรณ์พื้นฐาน เพื่อเริ่มที่ระดับ ' + levelTh + ' ทันที (เอาติ๊กออกได้ถ้าอยากทวนตั้งแต่ศูนย์)</small></span>' +
             '</label>'
           : "";
 

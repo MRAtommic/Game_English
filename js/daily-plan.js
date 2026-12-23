@@ -50,10 +50,12 @@
     var lessons = Array.isArray(st.completedLessons) ? st.completedLessons : [];
     var grammarDone = lessons.filter(function (id) { return String(id).indexOf("grammar-") === 0; }).length;
     var vocabLessons = lessons.length - grammarDone;
-    var masteredWords = st.wordStats ? Object.keys(st.wordStats).filter(function (w) {
-      var ws = st.wordStats[w];
-      return ws && (ws.correct || 0) >= 2;
+    var masteredArr = Array.isArray(st.masteredIds) ? st.masteredIds : [];
+    var srsMasteredCount = st.srsMap ? Object.keys(st.srsMap).filter(function (w) {
+      var ws = st.srsMap[w];
+      return ws && (ws.reps || 0) >= 2;
     }).length : 0;
+    var masteredWords = Math.max(masteredArr.length, srsMasteredCount);
 
     var clipsObj = safeJson("baklae_clips_best_v1", {}) || {};
     var clipsDone = Object.keys(clipsObj).filter(function (k) { return Boolean(clipsObj[k]); }).length;
@@ -81,6 +83,19 @@
       speakingPct * 0.20 +
       readWritePct * 0.15
     );
+
+    var cefrEst = String(st.cefrEstimate || "").toUpperCase();
+    var placementFloor = 0;
+    if (cefrEst.indexOf("B2") !== -1) placementFloor = 84;
+    else if (cefrEst.indexOf("B1") !== -1) placementFloor = 62;
+    else if (cefrEst.indexOf("A2") !== -1) placementFloor = 38;
+    else if (cefrEst.indexOf("A1") !== -1) placementFloor = 18;
+    else if (st.placementLevel === "advanced") placementFloor = 78;
+    else if (st.placementLevel === "intermediate") placementFloor = 45;
+
+    if (placementFloor > total) {
+      total = placementFloor;
+    }
 
     var cefr = "A0";
     var label = "เริ่มต้นจากศูนย์";

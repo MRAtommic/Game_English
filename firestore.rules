@@ -203,12 +203,12 @@ service cloud.firestore {
       allow create: if isOwner(userId) &&
         weekId.matches('^20[0-9]{2}-W[0-9]{2}$') &&
         isValidLeaderboardEntry(request.resource.data) &&
-        request.resource.data.weeklyXp <= 2000;
+        request.resource.data.weeklyXp <= 3000;
 
       allow update: if isOwner(userId) &&
         weekId.matches('^20[0-9]{2}-W[0-9]{2}$') &&
         isValidLeaderboardEntry(request.resource.data) &&
-        request.resource.data.weeklyXp <= resource.data.weeklyXp + 500;
+        request.resource.data.weeklyXp <= resource.data.weeklyXp + 1500;
 
       allow delete: if isOwner(userId);
     }

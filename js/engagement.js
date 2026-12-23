@@ -22,6 +22,7 @@
     var hour = typeof opts.hour === "number" ? opts.hour : new Date().getHours();
     var daysAbsent = Number((opts && opts.daysAbsent) || 0);
     var dailyXp = Number((opts && opts.dailyXp) || 0);
+    var totalXp = Number((opts && opts.totalXp) || 0);
     var dailyGoal = Number((opts && opts.dailyGoal) || 20);
     var goalGap = Math.max(0, dailyGoal - dailyXp);
     var charName = (opts && opts.charName) || "บักแหล่";
@@ -30,6 +31,19 @@
     var pick = function (map) {
       return withName(map[lang] || map.th, charName);
     };
+
+    // Priority 0: Brand-new user welcome (never scare a first-time visitor with late-night streak panic)
+    if (totalXp === 0 && dailyXp === 0 && !daysAbsent) {
+      return {
+        mood: "happy",
+        text: pick({
+          th: "ยินดีต้อนรับครับ! มาเริ่มฝึก" + courseLabel + "วันละ 5 นาทีกับบักแหล่กันเลย กดปุ่มเริ่มด้านบนได้ทันที",
+          isan: "ยินดีต้อนฮับเด้อ! มาลองฝึก" + courseLabel + "มื้อละ 5 นาทีนำบักแหล่กันเลย กดเริ่มข้างเทิงได้โลด",
+          north: "ยินดีต้อนฮับเน้อ! มาเริ่มฝึก" + courseLabel + "วันละ 5 นาทีกั๋บบักแหล่เลย กดปุ่มด้านบนได้เน้อ",
+          south: "ยินดีต้อนรับครับ! มาลองฝึก" + courseLabel + "วันละ 5 นาทีกับบักแหล่เลย กดปุ่มเริ่มด้านบนได้ทันที"
+        })
+      };
+    }
 
     // Priority 1: Returned after 3+ days away
     if (daysAbsent >= 3) {
@@ -147,7 +161,7 @@
     },
     {
       id: "expr-en-3",
-      phrase: "I am on my way.",
+      phrase: "I'm on my way.",
       phoneticTh: "แอม ออน มาย เว",
       meaningTh: "กำลังไปอยู่แล้ว / อยู่ระหว่างทาง",
       contextTh: "ใช้บอกเพื่อนเวลานัดกันแล้วกำลังเดินทางไปหา",
@@ -186,7 +200,7 @@
     },
     {
       id: "expr-en-6",
-      phrase: "It is up to you.",
+      phrase: "It's up to you.",
       phoneticTh: "อิทส อัพ ทู ยู",
       meaningTh: "แล้วแต่คุณเลย",
       contextTh: "ใช้เวลาให้เพื่อนเป็นคนตัดสินใจ เช่น เลือกร้านอาหาร",
@@ -316,7 +330,7 @@
     },
     {
       id: "expr-en-16",
-      phrase: "It is on me!",
+      phrase: "It's on me!",
       phoneticTh: "อิทส ออน มี!",
       meaningTh: "มื้อนี้ฉันเลี้ยงเอง!",
       contextTh: "ใช้บอกเพื่อนอย่างใจป้ำตอนจ่ายค่าอาหารหรือกาแฟ",
@@ -329,7 +343,7 @@
     },
     {
       id: "expr-en-17",
-      phrase: "Let us call it a day.",
+      phrase: "Let's call it a day.",
       phoneticTh: "เล็ทส คอล อิท อะ เดย์",
       meaningTh: "วันนี้พอแค่นี้ก่อนเนอะ",
       contextTh: "ใช้ชวนเพื่อนร่วมงานปิดคอมพ์กลับบ้านหลังทำงานหนักมาทั้งวัน",
@@ -355,7 +369,7 @@
     },
     {
       id: "expr-en-19",
-      phrase: "I will keep you posted.",
+      phrase: "I'll keep you posted.",
       phoneticTh: "ไอล์ คีพ ยู โพส-ทิด",
       meaningTh: "เดี๋ยวฉันคอยอัปเดตข่าวให้นะ",
       contextTh: "ใช้ปิดท้ายบทสนทนาเวลารอผลหรือความคืบหน้าเรื่องงาน",
@@ -368,7 +382,7 @@
     },
     {
       id: "expr-en-20",
-      phrase: "Sorry, I did not catch that.",
+      phrase: "Sorry, I didn't catch that.",
       phoneticTh: "ซอ-รี่ ไอ ดิด-ดึนท์ แคทช์ แดท",
       meaningTh: "ขอโทษนะ เมื่อกี้ฉันฟังไม่ค่อยทัน",
       contextTh: "ใช้ขอให้ฝรั่งพูดซ้ำแบบสุภาพและเป็นธรรมชาติสุดๆ",
@@ -394,7 +408,7 @@
     },
     {
       id: "expr-en-22",
-      phrase: "Let us catch up soon!",
+      phrase: "Let's catch up soon!",
       phoneticTh: "เล็ทส แคทช์ อัพ ซูน!",
       meaningTh: "ไว้รีบมานัดเจอกันอัปเดตชีวิตนะ!",
       contextTh: "ใช้บอกลาเพื่อนสนิทหรือคนที่ไม่ได้เจอกันนาน",
@@ -834,7 +848,7 @@
     {
       id: "tpl-en-need",
       title: "บอกความต้องการทันที",
-      prefix: "I am looking for ",
+      prefix: "I'm looking for ",
       suffix: ".",
       prefixPh: "แอม ลุค-กิ้ง ฟอร์ ",
       suffixPh: "",

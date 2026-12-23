@@ -45,18 +45,18 @@
   var ZH_LEARNING_TRACKS = [
     {
       id: "zh-track-1",
-      title: "เส้นทางจีน 1: ทักทาย เที่ยว อาหาร & ตัวเลข (เริ่มตรงนี้)",
-      catIds: ["zh-daily", "zh-travel", "zh-food", "zh-numbers"]
+      title: "เส้นทางจีน 1: ทักทาย ตัวเลข อาหาร & เที่ยว (HSK 1)",
+      catIds: ["zh-daily", "zh-numbers", "zh-food", "zh-travel", "zh-family"]
     },
     {
       id: "zh-track-2",
-      title: "เส้นทางจีน 2: ช้อปปิ้ง งาน สุขภาพ & กริยาใช้บ่อย",
-      catIds: ["zh-shopping", "zh-work", "zh-health", "zh-verbs"]
+      title: "เส้นทางจีน 2: ชอปปิง บ้าน สุขภาพ การเรียน & กริยา (HSK 2)",
+      catIds: ["zh-shopping", "zh-home", "zh-health", "zh-study", "zh-verbs"]
     },
     {
       id: "zh-track-3",
-      title: "เส้นทางจีน 3: ครอบครัว อากาศ ฤดูกาล & สีสัน",
-      catIds: ["zh-family", "zh-weather"]
+      title: "เส้นทางจีน 3: ทำงาน อากาศ แฟชั่น งานอดิเรก & เมือง (HSK 3)",
+      catIds: ["zh-work", "zh-weather", "zh-clothes", "zh-hobby", "zh-society"]
     }
   ];
 

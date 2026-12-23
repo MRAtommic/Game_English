@@ -49,8 +49,8 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=213" />
-  <link rel="stylesheet" href="css/studios.css?v=213" />
+  <link rel="stylesheet" href="styles.css?v=214" />
+  <link rel="stylesheet" href="css/studios.css?v=214" />
   <!-- Google Analytics 4 (Firebase Analytics: G-TDYBV7P7ND) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-TDYBV7P7ND"></script>
   <script>
@@ -408,6 +408,22 @@
               </div>
             </div>
 
+            <!-- v214: Mobile 4-Skills Quick Strip (surfaces Reading/Writing/Dictation/Connected Speech/Speaking above 32 categories) -->
+            <div class="mobile-skills-strip is-en-only" id="mobileSkillsStrip" aria-label="ทางลัดฝึกครบ 4 ทักษะ">
+              <div class="mss-head">
+                <span>ฝึกครบ 4 ทักษะ</span>
+                <button type="button" class="mss-more-btn" id="btnMssMore">ดูทั้งหมด</button>
+              </div>
+              <div class="mss-scroll">
+                <button type="button" class="mss-chip" data-mss-target="btnOpenReadingLabHome">อ่านบทความ</button>
+                <button type="button" class="mss-chip" data-mss-target="btnOpenWritingLabHome">เขียนตรวจ AI</button>
+                <button type="button" class="mss-chip" data-mss-target="btnOpenDictationHome">ฟังแล้วพิมพ์</button>
+                <button type="button" class="mss-chip" data-mss-target="btnOpenConnectedSpeechHome">ฝรั่งพูดรัว</button>
+                <button type="button" class="mss-chip" data-mss-target="btnOpenSpeakingTimerHome">ซ้อมพูด 1 นาที</button>
+                <button type="button" class="mss-chip" data-mss-target="btnOpenRecallSprintHome">คิดไทย-ตอบไว</button>
+              </div>
+            </div>
+
             <!-- 4. คลังบทเรียนทั้งหมด (สะอาดตา ค้นหาแบบพับเก็บได้) -->
             <div class="units-section-head">
               <div class="units-head-title-wrap">
@@ -453,7 +469,7 @@
                     <path
                       d="M12.5 2C12.5 2 7 7.2 7 13a5.5 5.5 0 0 0 11 0c0-2.6-1.3-5-2.6-6.7-.2 1.6-1.1 2.7-2.2 3.1.4-2.1-.1-4.8-.7-7.4z" />
                   </svg>
-                  <span id="statStreak">1</span>
+                  <span id="statStreak">0</span>
                   <small>วัน</small>
                 </div>
                 <div class="hud-pill hud-xp" title="คะแนนสะสม (XP)">
@@ -846,6 +862,13 @@
             </div>
           </aside>
         </div>
+        <footer class="app-mini-footer" aria-label="ข้อมูลเว็บไซต์">
+          <span>ครูสอนภาษาบักแหล่ v214</span>
+          <span class="amf-sep" aria-hidden="true">·</span>
+          <button type="button" class="amf-link" id="btnFooterPrivacy">ความเป็นส่วนตัว</button>
+          <span class="amf-sep" aria-hidden="true">·</span>
+          <button type="button" class="amf-link" id="btnFooterFeedback">แจ้งปัญหา / เสนอแนะ</button>
+        </footer>
       </section>
 
       <!-- VIEW 1.5: Unit Detail Path -->
@@ -1784,7 +1807,10 @@
           <strong id="authGoogleName"></strong>
           <p class="muted" id="authGoogleEmail"></p>
         </div>
-        <button class="btn btn-outline btn-sm" id="btnGoogleSignOut" type="button">ออกจากระบบ Google</button>
+        <div class="auth-signed-in-actions">
+          <button class="btn btn-outline btn-sm" id="btnGoogleSignOut" type="button">ออกจากระบบ Google</button>
+          <button class="btn btn-ghost btn-xs auth-delete-btn" id="btnDeleteCloudAccount" type="button">ลบข้อมูลคลาวด์ทั้งหมด</button>
+        </div>
       </div>
 
       <div id="authSignedOutBox" class="auth-signed-out-box">
@@ -1799,6 +1825,10 @@
           <button class="btn btn-primary btn-sm" type="submit">บันทึกชื่อ</button>
         </form>
       </div>
+
+      <p class="auth-privacy-note muted">
+        ใช้บัญชี Google เพื่อซิงก์ความคืบหน้าและประวัติแชทข้ามเครื่องเท่านั้น ไม่บันทึกเสียงจากไมโครโฟนขึ้นเซิร์ฟเวอร์
+      </p>
 
       <div class="modal-actions" style="margin-top:14px; display:flex; flex-direction:column; gap:8px;">
         <button class="btn btn-secondary btn-block" id="btnOpenDisplayFromAuth" type="button">ตั้งค่าฟอนต์ &amp;
@@ -2006,61 +2036,61 @@
 
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script defer src="data/vocab.js"></script>
-  <script defer src="data/vocab-extra.js"></script>
-  <script defer src="data/vocab-more.js"></script>
-  <script defer src="data/chapters-cat1-2.js"></script>
-  <script defer src="data/chapters-cat3-4.js"></script>
-  <script defer src="data/chapters-cat5-6.js"></script>
-  <script defer src="data/chapters-cat7-8.js"></script>
-  <script defer src="data/chapters-cat9-10.js"></script>
-  <script defer src="data/chapters-cat11-12.js"></script>
-  <script defer src="data/chapters-cat13-14.js"></script>
-  <script defer src="data/chapters-cat15.js"></script>
-  <script defer src="data/chapters-cat16.js"></script>
-  <script defer src="data/vocab-pack-a.js"></script>
-  <script defer src="data/vocab-pack-b.js"></script>
-  <script defer src="data/vocab-pack-c.js"></script>
-  <script defer src="data/vocab-pack-d.js"></script>
-  <script defer src="data/vocab-pack-adv.js"></script>
-  <script defer src="data/grammar-stages.js?v=213"></script>
-  <script defer src="data/grammar-stages-p2.js?v=213"></script>
-  <script defer src="data/grammar-stages-p3.js?v=213"></script>
-  <script defer src="data/grammar-stages-p4.js?v=213"></script>
-  <script defer src="data/grammar-stages-p5.js?v=213"></script>
-  <script defer src="data/tinglish.js?v=213"></script>
-  <script defer src="data/pronunciation.js?v=213"></script>
-  <script defer src="data/phonics-basics.js?v=213"></script>
-  <script defer src="data/stories.js?v=213"></script>
-  <script defer src="data/stories-extra.js?v=213"></script>
-  <script defer src="data/survival.js?v=213"></script>
-  <script defer src="data/chinese-vocab.js?v=213"></script>
-  <script defer src="data/chinese-modules.js?v=213"></script>
-  <script defer src="data/assistant.js?v=213"></script>
-  <script defer src="data/placement.js?v=213"></script>
-  <script defer src="data/dialect-tips.js?v=213"></script>
+  <script defer src="data/vocab.js?v=214"></script>
+  <script defer src="data/vocab-extra.js?v=214"></script>
+  <script defer src="data/vocab-more.js?v=214"></script>
+  <script defer src="data/chapters-cat1-2.js?v=214"></script>
+  <script defer src="data/chapters-cat3-4.js?v=214"></script>
+  <script defer src="data/chapters-cat5-6.js?v=214"></script>
+  <script defer src="data/chapters-cat7-8.js?v=214"></script>
+  <script defer src="data/chapters-cat9-10.js?v=214"></script>
+  <script defer src="data/chapters-cat11-12.js?v=214"></script>
+  <script defer src="data/chapters-cat13-14.js?v=214"></script>
+  <script defer src="data/chapters-cat15.js?v=214"></script>
+  <script defer src="data/chapters-cat16.js?v=214"></script>
+  <script defer src="data/vocab-pack-a.js?v=214"></script>
+  <script defer src="data/vocab-pack-b.js?v=214"></script>
+  <script defer src="data/vocab-pack-c.js?v=214"></script>
+  <script defer src="data/vocab-pack-d.js?v=214"></script>
+  <script defer src="data/vocab-pack-adv.js?v=214"></script>
+  <script defer src="data/grammar-stages.js?v=214"></script>
+  <script defer src="data/grammar-stages-p2.js?v=214"></script>
+  <script defer src="data/grammar-stages-p3.js?v=214"></script>
+  <script defer src="data/grammar-stages-p4.js?v=214"></script>
+  <script defer src="data/grammar-stages-p5.js?v=214"></script>
+  <script defer src="data/tinglish.js?v=214"></script>
+  <script defer src="data/pronunciation.js?v=214"></script>
+  <script defer src="data/phonics-basics.js?v=214"></script>
+  <script defer src="data/stories.js?v=214"></script>
+  <script defer src="data/stories-extra.js?v=214"></script>
+  <script defer src="data/survival.js?v=214"></script>
+  <script defer src="data/chinese-vocab.js?v=214"></script>
+  <script defer src="data/chinese-modules.js?v=214"></script>
+  <script defer src="data/assistant.js?v=214"></script>
+  <script defer src="data/placement.js?v=214"></script>
+  <script defer src="data/dialect-tips.js?v=214"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script defer src="js/firebase-config.js?v=213"></script>
-  <script defer src="js/cloud-sync.js?v=213"></script>
-  <script defer src="js/lazy-loader.js?v=213"></script>
-  <script defer src="js/study-reminder.js?v=213"></script>
-  <script defer src="js/baklae-fx.js?v=213"></script>
-  <script defer src="js/audio.js?v=213"></script>
-  <script defer src="js/ai-tutor.js?v=213"></script>
-  <script defer src="js/account.js?v=213"></script>
-  <script defer src="js/piccards.js?v=213"></script>
-  <script defer src="js/minigames.js?v=213"></script>
-  <script defer src="js/pronunciation.js?v=213"></script>
-  <script defer src="js/course-ui.js?v=213"></script>
-  <script defer src="js/placement-engine.js?v=213"></script>
-  <script defer src="js/engagement.js?v=213"></script>
-  <script defer src="js/my-scripts.js?v=213"></script>
-  <script defer src="js/daily-plan.js?v=213"></script>
-  <script defer src="js/roadmap.js?v=213"></script>
-  <script defer src="js/chat-ui.js?v=213"></script>
-  <script defer src="js/app.js?v=213"></script>
+  <script defer src="js/firebase-config.js?v=214"></script>
+  <script defer src="js/cloud-sync.js?v=214"></script>
+  <script defer src="js/lazy-loader.js?v=214"></script>
+  <script defer src="js/study-reminder.js?v=214"></script>
+  <script defer src="js/baklae-fx.js?v=214"></script>
+  <script defer src="js/audio.js?v=214"></script>
+  <script defer src="js/ai-tutor.js?v=214"></script>
+  <script defer src="js/account.js?v=214"></script>
+  <script defer src="js/piccards.js?v=214"></script>
+  <script defer src="js/minigames.js?v=214"></script>
+  <script defer src="js/pronunciation.js?v=214"></script>
+  <script defer src="js/course-ui.js?v=214"></script>
+  <script defer src="js/placement-engine.js?v=214"></script>
+  <script defer src="js/engagement.js?v=214"></script>
+  <script defer src="js/my-scripts.js?v=214"></script>
+  <script defer src="js/daily-plan.js?v=214"></script>
+  <script defer src="js/roadmap.js?v=214"></script>
+  <script defer src="js/chat-ui.js?v=214"></script>
+  <script defer src="js/app.js?v=214"></script>
 </body>
 
 </html>
