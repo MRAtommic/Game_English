@@ -9249,7 +9249,7 @@ body.is-immersive .left-rail {
 
 @media (max-width: 680px) {
   .track-group-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -15733,6 +15733,9 @@ button,
   transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
   box-shadow: none;
   margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 #viewLearn .unit-summary-card.is-clean-card:hover {
@@ -16407,10 +16410,18 @@ button,
 }
 
 @media (max-width: 640px) {
+  #viewLearn .track-group {
+    padding: 10px 10px;
+  }
+
+  #viewLearn .track-group-summary {
+    padding: 6px 4px;
+  }
+
   #viewLearn .track-group-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
-    padding: 4px 10px 12px;
+    padding: 10px 0 2px;
   }
 
   #viewLearn .baklae-coach-strip .coach-btn-label {
@@ -16418,7 +16429,7 @@ button,
   }
 
   #viewLearn .baklae-coach-strip .coach-icon-btn {
-    width: 32px;
+    width: 36px;
     padding: 0;
   }
 }
