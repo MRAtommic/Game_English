@@ -3,75 +3,75 @@
 
   var BUNDLES = {
     feedback: [
-      "js/feedback.js?v=217"
+      "js/feedback.js?v=218"
     ],
     writing: [
-      "data/writing-prompts.js?v=217",
-      "js/writing-lab.js?v=217"
+      "data/writing-prompts.js?v=218",
+      "js/writing-lab.js?v=218"
     ],
     reading: [
-      "data/reading-articles.js?v=217",
-      "data/reading-articles-extra.js?v=217",
-      "js/reading-lab.js?v=217"
+      "data/reading-articles.js?v=218",
+      "data/reading-articles-extra.js?v=218",
+      "js/reading-lab.js?v=218"
     ],
     dictation: [
-      "data/dictation-sets.js?v=217",
-      "js/dictation-lab.js?v=217"
+      "data/dictation-sets.js?v=218",
+      "js/dictation-lab.js?v=218"
     ],
     connectedSpeech: [
-      "data/connected-speech.js?v=217",
-      "js/connected-speech.js?v=217"
+      "data/connected-speech.js?v=218",
+      "js/connected-speech.js?v=218"
     ],
     recallSprint: [
-      "data/recall-sprint.js?v=217",
-      "js/recall-sprint.js?v=217"
+      "data/recall-sprint.js?v=218",
+      "js/recall-sprint.js?v=218"
     ],
     speakingTimer: [
-      "data/speaking-prompts.js?v=217",
-      "js/speaking-timer.js?v=217"
+      "data/speaking-prompts.js?v=218",
+      "js/speaking-timer.js?v=218"
     ],
     grammarHub: [
-      "data/grammar-cheatsheet.js?v=217",
-      "js/grammar-hub.js?v=217"
+      "data/grammar-cheatsheet.js?v=218",
+      "js/grammar-hub.js?v=218"
     ],
     fables: [
-      "data/fables.js?v=217",
-      "data/fables-timings.js?v=217",
-      "js/fables.js?v=217"
+      "data/fables.js?v=218",
+      "data/fables-timings.js?v=218",
+      "js/fables.js?v=218"
     ],
     roleplay: [
-      "data/roleplay.js?v=217",
-      "data/roleplay-beginner.js?v=217",
-      "js/roleplay.js?v=217"
+      "data/roleplay.js?v=218",
+      "data/roleplay-beginner.js?v=218",
+      "js/roleplay.js?v=218"
     ],
     shadowing: [
-      "data/shadowing.js?v=217",
-      "data/shadowing-beginner.js?v=217",
-      "data/shadowing-timings.js?v=217",
-      "js/shadowing.js?v=217"
+      "data/shadowing.js?v=218",
+      "data/shadowing-beginner.js?v=218",
+      "data/shadowing-timings.js?v=218",
+      "js/shadowing.js?v=218"
     ],
     clips: [
-      "data/listening-clips.js?v=217",
-      "data/listening-clips-beginner.js?v=217",
-      "js/listening-clips.js?v=217"
+      "data/listening-clips.js?v=218",
+      "data/listening-clips-beginner.js?v=218",
+      "js/listening-clips.js?v=218"
     ],
     nativeswipe: [
-      "data/native-swipe.js?v=217",
-      "js/native-swipe.js?v=217"
+      "data/native-swipe.js?v=218",
+      "js/native-swipe.js?v=218"
     ],
     toeic: [
-      "data/toeic-exams.js?v=217",
-      "data/toeic-bootcamp.js?v=217",
-      "js/toeic-exam.js?v=217",
-      "js/toeic-bootcamp.js?v=217"
+      "data/toeic-exams.js?v=218",
+      "data/toeic-bootcamp.js?v=218",
+      "js/toeic-exam.js?v=218",
+      "js/toeic-bootcamp.js?v=218"
     ],
     hsk: [
-      "data/hsk-exams.js?v=217",
-      "data/hsk-bootcamp.js?v=217",
-      "data/hanzi-strokes.js?v=217",
-      "js/hsk-exam.js?v=217",
-      "js/hsk-bootcamp.js?v=217",
-      "js/hanzi-lab.js?v=217"
+      "data/hsk-exams.js?v=218",
+      "data/hsk-bootcamp.js?v=218",
+      "data/hanzi-strokes.js?v=218",
+      "js/hsk-exam.js?v=218",
+      "js/hsk-bootcamp.js?v=218",
+      "js/hanzi-lab.js?v=218"
     ]
   };
 

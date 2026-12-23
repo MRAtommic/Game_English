@@ -3516,7 +3516,11 @@
       if (chDone === ch.lessons.length) levelDoneChapters += 1;
     });
 
-    $("unitDetailBanner").style.backgroundColor = cat.color;
+    var unitBanner = $("unitDetailBanner");
+    if (unitBanner) {
+      unitBanner.style.backgroundColor = "";
+      unitBanner.style.setProperty("--unit-color", cat.color);
+    }
     $("unitDetailTitle").textContent = cat.title;
     $("unitDetailSub").textContent =
       cat.subtitle + " • " + activeLvl.badge + ": " + activeLvl.name + " (" + chapters.length + " บท / " + levelTotalStages + " ด่าน)";
@@ -3542,19 +3546,10 @@
         tabBtn.className = "level-tab-btn" + (lvl.id === activeLvl.id ? " is-active" : "");
         tabBtn.setAttribute("role", "tab");
         tabBtn.setAttribute("aria-selected", String(lvl.id === activeLvl.id));
-        if (lvl.id === activeLvl.id) {
-          tabBtn.style.borderColor = cat.color;
-          tabBtn.style.color = cat.colorDark;
-        }
         tabBtn.innerHTML =
-          lvl.badge +
-          ": " +
-          lvl.name +
-          ' <span class="level-tab-count">' +
-          lvlDoneCh +
-          "/" +
-          lvlChapters.length +
-          " บท</span>";
+          '<span class="level-tab-badge">' + lvl.badge + "</span>" +
+          '<span class="level-tab-name">' + lvl.name + "</span>" +
+          '<span class="level-tab-count">' + lvlDoneCh + "/" + lvlChapters.length + " บท</span>";
         tabBtn.addEventListener("click", function () {
           currentLevelId = lvl.id;
           currentChapterNum = findDefaultChapterNum(cat, lvl.id);
@@ -3596,8 +3591,7 @@
       chInfo.className = "chapter-card-info";
 
       var chBadge = document.createElement("span");
-      chBadge.className = "chapter-num-pill";
-      chBadge.style.backgroundColor = chUnlocked ? cat.color : "#AEB6AA";
+      chBadge.className = "chapter-num-pill" + (chUnlocked ? " is-unlocked" : "");
       chBadge.textContent = "บทที่ " + ch.chapterNum;
 
       var chTitleWrap = document.createElement("div");
@@ -3681,10 +3675,8 @@
             btn.classList.add("is-next-up");
             nextUpAssigned = true;
           }
-          btn.style.backgroundColor = cat.color;
-          btn.style.borderColor = cat.colorDark;
           btn.disabled = !unlocked;
-          btn.textContent = savedCp ? "ต่อ" : (done ? "ผ่าน" : meta.num);
+          btn.textContent = savedCp ? "ต่อ" : (done ? "✓" : meta.num);
           btn.setAttribute("aria-label", ch.title + " - " + meta.label);
           btn.addEventListener("click", function () {
             startLesson(cat, meta);
