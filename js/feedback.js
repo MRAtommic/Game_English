@@ -3,7 +3,7 @@
 
   var COOLDOWN_KEY = "baklae_feedback_last_ts_v1";
   var COOLDOWN_MS = 60000;
-  var APP_VERSION = "v219";
+  var APP_VERSION = "v220";
   var modalEl = null;
   var selectedCategory = "content";
 

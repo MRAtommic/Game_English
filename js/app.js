@@ -3516,11 +3516,7 @@
       if (chDone === ch.lessons.length) levelDoneChapters += 1;
     });
 
-    var unitBanner = $("unitDetailBanner");
-    if (unitBanner) {
-      unitBanner.style.backgroundColor = "";
-      unitBanner.style.setProperty("--unit-color", cat.color);
-    }
+    $("unitDetailBanner").style.backgroundColor = cat.color;
     $("unitDetailTitle").textContent = cat.title;
     $("unitDetailSub").textContent =
       cat.subtitle + " • " + activeLvl.badge + ": " + activeLvl.name + " (" + chapters.length + " บท / " + levelTotalStages + " ด่าน)";
@@ -3546,6 +3542,10 @@
         tabBtn.className = "level-tab-btn" + (lvl.id === activeLvl.id ? " is-active" : "");
         tabBtn.setAttribute("role", "tab");
         tabBtn.setAttribute("aria-selected", String(lvl.id === activeLvl.id));
+        if (lvl.id === activeLvl.id) {
+          tabBtn.style.borderColor = cat.color;
+          tabBtn.style.color = cat.colorDark;
+        }
         tabBtn.innerHTML =
           '<span class="level-tab-badge">' + lvl.badge + "</span>" +
           '<span class="level-tab-name">' + lvl.name + "</span>" +
@@ -3591,7 +3591,8 @@
       chInfo.className = "chapter-card-info";
 
       var chBadge = document.createElement("span");
-      chBadge.className = "chapter-num-pill" + (chUnlocked ? " is-unlocked" : "");
+      chBadge.className = "chapter-num-pill";
+      chBadge.style.backgroundColor = chUnlocked ? cat.color : "#AEB6AA";
       chBadge.textContent = "บทที่ " + ch.chapterNum;
 
       var chTitleWrap = document.createElement("div");
@@ -3675,8 +3676,10 @@
             btn.classList.add("is-next-up");
             nextUpAssigned = true;
           }
+          btn.style.backgroundColor = cat.color;
+          btn.style.borderColor = cat.colorDark;
           btn.disabled = !unlocked;
-          btn.textContent = savedCp ? "ต่อ" : (done ? "✓" : meta.num);
+          btn.textContent = savedCp ? "ต่อ" : (done ? "ผ่าน" : meta.num);
           btn.setAttribute("aria-label", ch.title + " - " + meta.label);
           btn.addEventListener("click", function () {
             startLesson(cat, meta);
@@ -5716,7 +5719,7 @@
       card.setAttribute("data-game-id", g.id);
       card.innerHTML =
         '<div class="unit-game-card-top">' +
-        '<span class="unit-game-icon" aria-hidden="true">' + g.icon + "</span>" +
+        '<span class="unit-game-icon" style="color:' + g.accent + ";background:" + g.accentBg + ';" aria-hidden="true">' + g.icon + "</span>" +
         '<span class="unit-game-xp">' + escapeHtml(g.xpLabel) + "</span>" +
         "</div>" +
         '<strong class="unit-game-name">' + escapeHtml(g.title) + "</strong>" +
