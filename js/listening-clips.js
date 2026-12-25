@@ -129,7 +129,13 @@
     var bests = loadBests();
     var isZh = activeLang === "zh";
 
+    var doneCount = clips.filter(function (c) { return Boolean(bests[c.id]); }).length;
+
     var html =
+      '<div class="fable-hub-topbar">' +
+        '<button class="btn btn-outline btn-sm" id="btnClipsBackHome" type="button">กลับหน้าหลัก</button>' +
+        '<span class="fable-hub-counter">ฟังจบ ' + doneCount + ' / ' + clips.length + ' คลิป</span>' +
+      '</div>' +
       '<div class="hsk-hub-head">' +
         '<div>' +
           '<span class="clip-official-pill">' + (isZh ? 'ด่านฟังคลิปเสียงภาษาจีน' : 'ด่านฟังคลิปเสียงภาษาอังกฤษ') + '</span>' +
@@ -138,7 +144,6 @@
             ? 'ฟังคลิปบทสนทนาและประกาศจริง (ชานม รถไฟความเร็วสูง โทรจองโต๊ะ ข่าวอากาศ) แล้วตอบคำถามจับใจความ'
             : 'ฟังคลิปบทสนทนา ประกาศสนามบิน ข้อความเสียง และพอดแคสต์สั้นๆ แล้วตอบคำถามจับใจความ') + '</p>' +
         '</div>' +
-        '<button class="btn btn-outline btn-sm" id="btnClipsBackHome" type="button">กลับหน้าหลัก</button>' +
       '</div>' +
       '<div class="hsk-levels-grid">';
 

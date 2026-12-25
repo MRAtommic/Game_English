@@ -234,7 +234,7 @@
     return (
       '<defs><clipPath id="' + clipId + '"><circle cx="50" cy="50" r="46"/></clipPath></defs>' +
       '<g clip-path="url(#' + clipId + ')">' + inner + "</g>" +
-      '<circle cx="50" cy="50" r="47" fill="none" stroke="#2E8B57" stroke-width="3"/>'
+      '<circle cx="50" cy="50" r="47" fill="none" stroke="#0F766E" stroke-width="2.6"/>'
     );
   }
 
@@ -926,7 +926,7 @@
       "</g>" +
       renderMoodFxSvg(mood || "happy") +
       "</g>" +
-      '<circle cx="50" cy="50" r="47" fill="none" stroke="' + (mood === "fire" ? "#F59E0B" : mood === "shock" || mood === "cry" ? "#EF4444" : mood === "smug" || mood === "tease" ? "#6366F1" : "#58CC02") + '" stroke-width="3"/>' +
+      '<circle cx="50" cy="50" r="47" fill="none" stroke="' + (mood === "fire" ? "#D97706" : mood === "shock" || mood === "cry" ? "#DC2626" : mood === "smug" || mood === "tease" ? "#4F46E5" : "#0F766E") + '" stroke-width="2.6"/>' +
       "</svg>"
     );
   }

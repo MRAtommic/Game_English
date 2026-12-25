@@ -729,21 +729,19 @@
           '<p class="muted">' + heroSub + "</p>" +
         "</div>" +
         '<div class="fable-legend-strip">' +
-          '<span class="fable-legend-item"><i class="fable-dot is-pos-verb"></i> สีเขียว = คำกริยา</span>' +
-          '<span class="fable-legend-item"><i class="fable-dot is-pos-adj"></i> สีส้ม = คำคุณศัพท์</span>' +
-          '<span class="fable-legend-item"><i class="fable-dot is-pos-noun"></i> สีม่วง = คำนาม / สำนวน</span>' +
+          '<span class="fable-legend-item"><i class="fable-dot is-pos-verb"></i> กริยา</span>' +
+          '<span class="fable-legend-item"><i class="fable-dot is-pos-adj"></i> คุณศัพท์</span>' +
+          '<span class="fable-legend-item"><i class="fable-dot is-pos-noun"></i> นาม/สำนวน</span>' +
         "</div>" +
         '<div class="fable-cards-grid">' +
           filtered.map(function (f) {
             var p = prog[f.id];
             var isDone = Boolean(p && p.completed);
-            var langBadge = f.lang === "zh" ? "จีนกลาง • พินอิน" : "ภาษาอังกฤษ";
             var vocabCount = (f.vocab || []).length;
             return (
               '<article class="fable-card" style="--fable-accent:' + escapeHtml(f.accent || "#0F766E") + '">' +
                 '<div class="fable-card-cover">' +
                   '<img src="' + escapeHtml(f.cover) + '" alt="' + escapeHtml(f.titleTh) + '" loading="lazy" decoding="async" />' +
-                  '<span class="fable-card-lang">' + langBadge + "</span>" +
                   '<span class="fable-card-dur">' + escapeHtml(f.duration || "~2 นาที") + "</span>" +
                   (isDone ? '<span class="fable-card-done"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> จบแล้ว</span>' : "") +
                 "</div>" +

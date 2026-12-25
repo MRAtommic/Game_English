@@ -197,8 +197,7 @@
         '<div class="studio-wrap">' +
           '<div class="studio-topbar">' +
             '<button class="btn btn-outline btn-xs studio-back-btn" id="btnNsBackHome" type="button">' +
-              '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>' +
-              '<span>หน้าหลัก</span>' +
+              '<span>กลับหน้าหลัก</span>' +
             "</button>" +
             '<strong class="studio-topbar-title">สรุปผลปัดการ์ดเจ้าของภาษา</strong>' +
             '<span class="studio-counter">' + score + " / " + total + "</span>" +
@@ -241,12 +240,12 @@
           "</div>" +
           '<div class="ns-action-row">' +
             '<button type="button" class="ns-judge-btn is-left" id="btnNsLeft">' +
-              '<strong>แปลตรงตัว / แข็งไป</strong>' +
-              '<small>ปัดซ้าย</small>' +
+              '<strong>แปลตรงตัว</strong>' +
+              '<small>&larr; ปัดซ้าย</small>' +
             "</button>" +
             '<button type="button" class="ns-judge-btn is-right" id="btnNsRight">' +
-              '<strong>เจ้าของภาษาพูดจริง!</strong>' +
-              '<small>ปัดขวา</small>' +
+              '<strong>' + (isZh ? "คนจีนพูดจริง!" : "ฝรั่งพูดจริง!") + '</strong>' +
+              '<small>ปัดขวา &rarr;</small>' +
             "</button>" +
           "</div>" +
         "</div>";
@@ -297,8 +296,7 @@
       '<div class="studio-wrap">' +
         '<div class="studio-topbar">' +
           '<button class="btn btn-outline btn-xs studio-back-btn" id="btnNsBackHome" type="button">' +
-            '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>' +
-            '<span>หน้าหลัก</span>' +
+            '<span>กลับหน้าหลัก</span>' +
           "</button>" +
           '<strong class="studio-topbar-title">' + (isZh ? "ตำรา vs คนจีนพูดจริง" : "ตำรา vs ฝรั่งพูดจริง") + "</strong>" +
           '<span class="studio-counter">' + (idx + 1) + "/" + total + (streak >= 2 ? " • x" + streak : "") + "</span>" +

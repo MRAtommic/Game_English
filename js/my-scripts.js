@@ -1510,7 +1510,7 @@
 
     root.innerHTML =
       '<div class="studio-topbar">' +
-        '<button type="button" class="btn btn-outline btn-xs" id="btnMsBackHome">&lsaquo; หน้าหลัก</button>' +
+        '<button type="button" class="btn btn-outline btn-xs" id="btnMsBackHome">กลับหน้าหลัก</button>' +
         '<strong class="studio-topbar-title">ซ้อมบทพูดส่วนตัว</strong>' +
         '<button type="button" class="btn btn-primary btn-xs" id="btnMsNewTop">+ เพิ่มบท</button>' +
       '</div>' +

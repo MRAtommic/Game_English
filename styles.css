@@ -1857,19 +1857,33 @@ button {
 }
 
 .shop-xp-pill {
-  background: var(--bg-blue-soft);
-  color: var(--indigo-text);
+  background: var(--bg-green-soft);
+  color: var(--green-text);
+  border: 1px solid rgba(15, 118, 110, 0.22);
   padding: 4px 12px;
   border-radius: 999px;
   font-size: 0.84rem;
 }
 
 .shop-total-pill {
-  background: var(--bg-amber-soft);
-  color: #8A5300;
+  background: var(--bg-soft);
+  color: var(--text-main);
+  border: 1px solid var(--border-light);
   padding: 4px 12px;
   border-radius: 999px;
   font-size: 0.84rem;
+}
+
+[data-theme="dark"] .shop-xp-pill {
+  background: rgba(45, 212, 191, 0.14);
+  color: #5EEAD4;
+  border-color: rgba(45, 212, 191, 0.3);
+}
+
+[data-theme="dark"] .shop-total-pill {
+  background: rgba(148, 163, 184, 0.12);
+  color: #CBD5E1;
+  border-color: rgba(148, 163, 184, 0.2);
 }
 
 .shop-message {
@@ -1934,19 +1948,29 @@ button {
 }
 
 .hair-pill-btn {
-  padding: 5px 12px;
+  min-height: 34px;
+  padding: 6px 13px;
   border-radius: 999px;
-  border: 1.5px solid var(--border-strong);
-  background: var(--bg-soft);
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface);
   color: var(--text-main);
   font-size: 0.8rem;
   font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .hair-pill-btn.is-active {
-  background: var(--bg-amber-soft);
-  border-color: var(--gold);
-  color: #8A5300;
+  background: var(--bg-green-soft);
+  border-color: var(--green);
+  color: var(--green-text);
+}
+
+[data-theme="dark"] .hair-pill-btn.is-active {
+  background: rgba(45, 212, 191, 0.16);
+  border-color: #2DD4BF;
+  color: #5EEAD4;
 }
 
 .shop-filters {
@@ -3140,12 +3164,29 @@ button {
 
   .vocab-controls {
     width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
   }
 
-  .search-input,
-  .select-input {
+  .vocab-controls .search-input {
+    grid-column: 1 / -1;
     min-width: 0;
     width: 100%;
+  }
+
+  .vocab-controls .select-input {
+    min-width: 0;
+    width: 100%;
+    font-size: 0.82rem;
+    padding: 9px 10px;
+  }
+
+  .vocab-controls > button {
+    width: 100%;
+    min-height: 38px;
+    justify-content: center;
+    font-size: 0.82rem;
   }
 
   .shop-hero-card {
@@ -10082,16 +10123,17 @@ body.is-immersive .left-rail {
 
 /* Phonics Highlighting, Cloze Sentence, Bookmarks, Recap & Audio Loop */
 .ph-vowel {
-  color: #0284C7;
-  font-weight: 900;
+  color: var(--green-text);
+  font-weight: 800;
   text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-decoration-color: rgba(2, 132, 199, 0.45);
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: rgba(15, 118, 110, 0.35);
   text-underline-offset: 4px;
 }
 
 [data-theme="dark"] .ph-vowel {
-  color: #38BDF8;
+  color: #5EEAD4;
+  text-decoration-color: rgba(94, 234, 212, 0.4);
 }
 
 .ph-silent {
@@ -11204,17 +11246,21 @@ body.is-immersive .left-rail {
 .speak-tpl-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .speak-tpl-chip {
-  padding: 4px 10px;
+  min-height: 36px;
+  padding: 6px 13px;
   border-radius: 999px;
   border: 1.5px solid var(--border-strong);
   background: var(--bg-surface);
   color: var(--text-main);
-  font-size: 0.76rem;
+  font-size: 0.82rem;
   font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .speak-tpl-chip.is-active {
@@ -11226,6 +11272,33 @@ body.is-immersive .left-rail {
 .speak-tpl-actions {
   display: flex;
   gap: 8px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-light);
+}
+
+.speak-tpl-actions > button {
+  min-height: 38px;
+  border-radius: 12px;
+  font-weight: 700;
+  padding: 6px 14px;
+}
+
+.speak-tpl-actions > button:first-child {
+  flex: 1 1 auto;
+  background: var(--bg-green-soft);
+  color: var(--green-text);
+  border-color: rgba(15, 118, 110, 0.28);
+}
+
+.speak-tpl-actions > button:nth-child(2) {
+  min-width: 92px;
+}
+
+[data-theme="dark"] .speak-tpl-actions > button:first-child {
+  background: rgba(45, 212, 191, 0.14);
+  color: #5EEAD4;
+  border-color: rgba(45, 212, 191, 0.3);
 }
 
 /* ==========================================================================
@@ -15760,6 +15833,13 @@ button,
   min-width: 0;
 }
 
+#viewLearn .unit-clean-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
 #viewLearn .unit-clean-head .unit-cat-icon {
   width: 34px;
   height: 34px;
@@ -15781,9 +15861,12 @@ button,
   font-weight: 800;
   color: var(--text-main);
   margin: 0;
-  white-space: nowrap;
+  line-height: 1.32;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 #viewLearn .unit-clean-meta {
@@ -16509,13 +16592,15 @@ button,
 
 .fable-legend-strip {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-  padding: 10px 14px;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 12px;
   border-radius: 14px;
   background: var(--bg-surface);
   border: 1px solid var(--border-light);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--text-main);
 }
@@ -16524,13 +16609,15 @@ button,
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
 .fable-dot {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   display: inline-block;
+  flex-shrink: 0;
 }
 
 .fable-dot.is-pos-verb {
@@ -16542,7 +16629,7 @@ button,
 }
 
 .fable-dot.is-pos-noun {
-  background: #4F46E5;
+  background: #64748B;
 }
 
 .fable-cards-grid {
@@ -19030,13 +19117,15 @@ button,
 }
 
 .ns-judge-btn {
-  padding: 12px 10px;
+  min-height: 54px;
+  padding: 10px 12px;
   border-radius: 14px;
   border: 1.5px solid var(--border-light);
   background: var(--bg-surface);
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 2px;
   color: var(--text-main);
 }
@@ -19519,21 +19608,25 @@ button,
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .ns-size-pill {
+  min-height: 36px;
   border: 1.5px solid var(--border-light);
   background: var(--bg-surface);
   color: var(--text-muted);
   font-family: inherit;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 800;
-  padding: 5px 11px;
+  padding: 6px 12px;
   border-radius: 999px;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -24151,22 +24244,17 @@ button,
   }
 
   .mss-scroll {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .mss-scroll::-webkit-scrollbar {
-    display: none;
+    overflow: visible;
+    padding-bottom: 2px;
   }
 
   .mss-chip {
-    flex: 0 0 auto;
-    min-height: 38px;
-    padding: 8px 13px;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
     border-radius: 12px;
     border: 1px solid var(--border-light);
     background: var(--bg-surface);
@@ -24175,6 +24263,10 @@ button,
     font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
     white-space: nowrap;
   }
 
@@ -24355,5 +24447,337 @@ button,
     min-width: 24px;
     height: 40px;
     font-size: 0.88rem;
+  }
+}
+
+/* ==========================================================================
+   V222: Mobile UX/UI Declutter & 5-Tab Studio Architecture (Round 1 + Round 2)
+   ========================================================================== */
+.topbar-chat-btn {
+  display: none;
+}
+
+.view-subtabs,
+.profile-view-switch {
+  display: flex;
+  width: 100%;
+  margin: 0 0 14px;
+}
+
+.view-subtabs .seg-btn,
+.profile-view-switch .seg-btn {
+  flex: 1 1 0;
+  text-align: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.profile-view-switch {
+  margin-bottom: 16px;
+}
+
+#viewSurvival .admin-filter-btn.is-active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
+}
+
+.practice-teaser-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-card);
+}
+
+.practice-teaser-copy strong {
+  display: block;
+  font-size: 0.96rem;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+.practice-teaser-copy p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.practice-hub-wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.practice-hub-head h1 {
+  margin: 0 0 4px;
+  font-size: 1.45rem;
+}
+
+.practice-hub-head p {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.practice-bento-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.practice-hub-card {
+  margin: 0;
+}
+
+/* Collapsible Daily 10-Min Plan */
+.dsp-collapse {
+  display: block;
+}
+
+.dsp-collapse > summary.dsp-summary-head {
+  list-style: none;
+  cursor: pointer;
+  align-items: center;
+}
+
+.dsp-collapse > summary.dsp-summary-head::-webkit-details-marker {
+  display: none;
+}
+
+.dsp-summary-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dsp-chevron {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  transition: transform 0.16s ease;
+}
+
+.dsp-collapse[open] .dsp-chevron {
+  transform: rotate(180deg);
+}
+
+.dsp-collapse[open] .dsp-steps {
+  margin-top: 12px;
+}
+
+/* Flashcard Collapsible Baklae Tip */
+.flashcard-tip-details {
+  width: 100%;
+  margin-top: 8px;
+  border-radius: 12px;
+  background: var(--bg-amber-soft);
+  border: 1px solid rgba(217, 119, 6, 0.22);
+  padding: 8px 12px;
+}
+
+[data-theme="dark"] .flashcard-tip-details {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(251, 191, 36, 0.25);
+}
+
+.flashcard-tip-details > summary {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #92400E;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flashcard-tip-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.flashcard-tip-details > summary::after {
+  content: "\25BE";
+  font-size: 0.85rem;
+}
+
+.flashcard-tip-details[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+[data-theme="dark"] .flashcard-tip-details > summary {
+  color: #FCD34D;
+}
+
+.flashcard-tip-details .flashcard-tip {
+  margin-top: 8px;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+
+/* Auth Modal Quick Row & Collapsible Backup */
+.auth-quick-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.auth-backup-details {
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: var(--bg-soft);
+}
+
+.auth-backup-details > summary {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.auth-backup-details .data-backup-actions {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Mobile 1-Row Topbar (~52px) + Decluttered Home */
+@media (max-width: 840px) {
+  .left-rail {
+    flex-wrap: nowrap !important;
+    padding: 7px 10px !important;
+    gap: 6px !important;
+    min-height: 52px;
+  }
+
+  .left-rail-top {
+    flex: 0 0 auto !important;
+    gap: 0 !important;
+  }
+
+  .left-rail .brand-text {
+    display: none !important;
+  }
+
+  .left-rail .target-lang-switch {
+    order: 2 !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+    margin: 0 auto 0 2px !important;
+    padding: 3px !important;
+    border-radius: 999px !important;
+    gap: 2px !important;
+  }
+
+  .left-rail .target-lang-switch .seg-btn {
+    padding: 5px 10px !important;
+    font-size: 0.76rem !important;
+    min-height: 30px !important;
+    white-space: nowrap !important;
+  }
+
+  .left-rail #langMenuWrap,
+  .left-rail #btnSoundToggle {
+    display: none !important;
+  }
+
+  .left-rail .topbar-chat-btn {
+    display: inline-flex !important;
+    order: 3 !important;
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .left-rail .topbar-chat-btn span {
+    display: none !important;
+  }
+
+  .left-rail #btnThemeToggle {
+    order: 4 !important;
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    flex-shrink: 0;
+  }
+
+  .left-rail #btnGuestRename {
+    order: 5 !important;
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    flex-shrink: 0;
+  }
+
+  /* Home Mobile Declutter */
+  #viewLearn .baklae-coach-strip,
+  #viewLearn .practice-teaser-card,
+  #viewLearn .hud-retention-row {
+    display: none !important;
+  }
+
+  #viewLearn .hud-goal-card {
+    padding: 10px 12px !important;
+    gap: 8px !important;
+  }
+
+  #viewLearn .hud-goal-divider {
+    margin: 2px 0 !important;
+  }
+
+  #viewLearn .dsp-collapse:not([open]) .dsp-sub {
+    display: none;
+  }
+
+  #viewLearn .dsp-collapse:not([open]) {
+    padding: 11px 14px;
+  }
+
+  .practice-bento-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  #viewPracticeHub .practice-hub-head p,
+  #viewGrammar #grammarPageSub {
+    display: none;
+  }
+
+  #viewGrammar .grammar-page-head {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  #viewGrammar .grammar-page-head h1 {
+    font-size: 1.25rem;
+    margin: 0;
+  }
+
+  /* Compact Flashcard fit in 1 screen */
+  #viewStudy .flashcard {
+    padding: 14px 14px 12px;
+    gap: 8px;
+  }
+
+  #viewStudy .flashcard-word {
+    font-size: 1.7rem;
+  }
+
+  #viewStudy .flashcard-meaning-box,
+  #viewStudy .flashcard-example {
+    padding: 10px 12px;
   }
 }

@@ -49,7 +49,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=220" />
+  <link rel="stylesheet" href="styles.css?v=222" />
   <link rel="stylesheet" href="css/studios.css?v=220" />
   <!-- Google Analytics 4 (Firebase Analytics: G-TDYBV7P7ND) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-TDYBV7P7ND"></script>
@@ -99,7 +99,14 @@
               <rect x="3" y="13" width="7" height="7" rx="1.5" />
               <rect x="14" y="13" width="7" height="7" rx="1.5" />
             </svg>
-            <span class="nav-label-desktop">ฝึกคำศัพท์</span><span class="nav-label-mobile">ฝึกศัพท์</span>
+            <span class="nav-label-desktop">เรียนหลัก</span><span class="nav-label-mobile">เรียน</span>
+          </button>
+          <button class="nav-tab" data-view="practice" id="tabPractice" type="button">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            <span class="nav-label-desktop">ฝึกทักษะ</span><span class="nav-label-mobile">ฝึกทักษะ</span>
           </button>
           <button class="nav-tab" data-view="vocab" id="tabVocab" type="button">
             <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -117,41 +124,13 @@
             </svg>
             <span class="nav-label-desktop">แต่งประโยค</span><span class="nav-label-mobile">แต่งประโยค</span>
           </button>
-          <button class="nav-tab" data-view="story" id="tabStory" type="button">
-            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-            </svg>
-            <span class="nav-label-desktop">สถานการณ์</span><span class="nav-label-mobile">สถานการณ์</span>
-          </button>
-          <button class="nav-tab" data-view="survival" id="tabSurvival" type="button">
-            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10" />
-              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-            </svg>
-            <span class="nav-label-desktop">เอาตัวรอด</span><span class="nav-label-mobile">เอาตัวรอด</span>
-          </button>
-          <button class="nav-tab" data-view="shop" id="tabShop" type="button">
-            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path
-                d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" />
-            </svg>
-            <span class="nav-label-desktop" id="navShopLabel">แต่งตัวบักแหล่</span><span
-              class="nav-label-mobile">แต่งตัว</span>
-          </button>
           <button class="nav-tab" data-view="stats" id="tabStats" type="button">
             <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="18" y1="20" x2="18" y2="10" />
-              <line x1="12" y1="20" x2="12" y2="4" />
-              <line x1="6" y1="20" x2="6" y2="14" />
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
             </svg>
-            <span class="nav-label-desktop">สถิติ</span><span class="nav-label-mobile">สถิติ</span>
+            <span class="nav-label-desktop">โปรไฟล์</span><span class="nav-label-mobile">โปรไฟล์</span>
           </button>
         </nav>
       </div>
@@ -214,6 +193,14 @@
           </div>
         </div>
 
+        <button class="sound-pill-btn topbar-chat-btn" id="btnTopbarChat" type="button" title="ถามครู AI บักแหล่"
+          aria-label="ถามครู AI บักแหล่">
+          <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          <span>ถาม AI</span>
+        </button>
         <button class="sound-pill-btn" id="btnSoundToggle" type="button" title="เปิดหรือปิดเสียงเอฟเฟกต์"
           aria-label="เปิดหรือปิดเสียงเอฟเฟกต์">
           <svg class="ui-icon-sm" id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -345,54 +332,6 @@
             <!-- v181: แผนเรียนวันนี้ 10 นาที + CEFR Meter -->
             <div id="dailySmartPlanMount"></div>
 
-            <!-- 3. แถบทางลัด 2 ช่อง (ฝึกด่วน 5 นาที + เตรียมสอบ TOEIC/HSK แบบสั้นกระชับ) -->
-            <div class="home-bento-row">
-              <div class="daily-plan-card home-bento-card" id="dailyPlanCard">
-                <div class="daily-plan-main">
-                  <span class="daily-plan-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                    </svg>
-                  </span>
-                  <div class="daily-plan-copy">
-                    <div class="daily-plan-title-row">
-                      <h3 class="daily-plan-title">ฝึกด่วน 5 นาที</h3>
-                      <span class="daily-plan-status" id="dailyPlanStatus">+15 XP</span>
-                    </div>
-                    <p class="daily-plan-sub" id="dailyPlanSub">ทวนคำ + ศัพท์ใหม่ 4 คำ</p>
-                  </div>
-                </div>
-                <button class="btn btn-primary btn-sm daily-plan-btn" id="btnStartDailyPlan" type="button">
-                  เริ่มเลย
-                </button>
-              </div>
-
-              <!-- ศูนย์สอบ TOEIC อังกฤษ -->
-              <div class="toeic-home-banner home-bento-card" id="toeicExamBanner">
-                <div class="hsk-home-banner-copy">
-                  <span class="toeic-official-pill">TOEIC • Part 1–7</span>
-                  <strong>สอบ TOEIC</strong>
-                </div>
-                <div class="toeic-banner-actions">
-                  <button class="btn btn-primary btn-xs" id="btnOpenToeicBootcamp" type="button">ปูพื้น</button>
-                  <button class="btn btn-outline btn-xs" id="btnOpenToeicExam" type="button">ห้องสอบ</button>
-                </div>
-              </div>
-
-              <!-- ศูนย์สอบภาษาจีน HSK 1-3 -->
-              <div class="hsk-home-banner home-bento-card" id="hskExamBanner" hidden>
-                <div class="hsk-home-banner-copy">
-                  <span class="hsk-official-pill">HSK 1–3 • สากล</span>
-                  <strong>สอบ HSK</strong>
-                </div>
-                <div class="toeic-banner-actions">
-                  <button class="btn btn-primary btn-xs" id="btnOpenHskBootcamp" type="button">ปูพื้น</button>
-                  <button class="btn btn-outline btn-xs" id="btnOpenHskExam" type="button">ห้องสอบ</button>
-                </div>
-              </div>
-            </div>
-
             <!-- PWA Install Banner (shows only when installable on mobile/desktop) -->
             <div class="pwa-install-banner" id="pwaInstallBanner" hidden>
               <div class="pwa-install-info">
@@ -405,22 +344,6 @@
               <div class="pwa-install-actions">
                 <button class="btn btn-primary btn-xs" id="btnInstallPwa" type="button">ติดตั้ง</button>
                 <button class="btn btn-outline btn-xs" id="btnDismissPwa" type="button" aria-label="ปิด">ปิด</button>
-              </div>
-            </div>
-
-            <!-- v214: Mobile 4-Skills Quick Strip (surfaces Reading/Writing/Dictation/Connected Speech/Speaking above 32 categories) -->
-            <div class="mobile-skills-strip is-en-only" id="mobileSkillsStrip" aria-label="ทางลัดฝึกครบ 4 ทักษะ">
-              <div class="mss-head">
-                <span>ฝึกครบ 4 ทักษะ</span>
-                <button type="button" class="mss-more-btn" id="btnMssMore">ดูทั้งหมด</button>
-              </div>
-              <div class="mss-scroll">
-                <button type="button" class="mss-chip" data-mss-target="btnOpenReadingLabHome">อ่านบทความ</button>
-                <button type="button" class="mss-chip" data-mss-target="btnOpenWritingLabHome">เขียนตรวจ AI</button>
-                <button type="button" class="mss-chip" data-mss-target="btnOpenDictationHome">ฟังแล้วพิมพ์</button>
-                <button type="button" class="mss-chip" data-mss-target="btnOpenConnectedSpeechHome">ฝรั่งพูดรัว</button>
-                <button type="button" class="mss-chip" data-mss-target="btnOpenSpeakingTimerHome">ซ้อมพูด 1 นาที</button>
-                <button type="button" class="mss-chip" data-mss-target="btnOpenRecallSprintHome">คิดไทย-ตอบไว</button>
               </div>
             </div>
 
@@ -494,13 +417,6 @@
                 <strong id="dailyGoalTitle">เป้าหมายวันนี้</strong>
                 <div class="daily-goal-right">
                   <span class="daily-goal-count" id="dailyGoalCount">0 / 20 XP</span>
-                  <button class="hud-stats-jump-btn" id="btnHudOpenStats" type="button" title="ดูสถิติและคะแนน">
-                    <span>สถิติ</span>
-                    <svg class="ui-icon-xs" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
-                      stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <polyline points="9 18 15 12 9 6" />
-                    </svg>
-                  </button>
                 </div>
               </div>
               <div class="progress-track">
@@ -527,348 +443,409 @@
               </div>
             </div>
 
-            <!-- กล่องที่ 2: ฝึกเสริมเฉพาะทาง (v199 — จัดเป็น 3 กลุ่มพับเปิดได้ ลดความรก) -->
-            <div class="quick-hub-card">
-              <div class="quick-hub-head">
-                <strong>ฝึกเสริมเฉพาะทาง</strong>
+            <!-- ทางลัดเปิดศูนย์ฝึกทักษะ (Desktop Sidebar Card) -->
+            <div class="practice-teaser-card">
+              <div class="practice-teaser-copy">
+                <strong>ฝึกครบ 4 ทักษะ &amp; เตรียมสอบ</strong>
+                <p class="muted">พูดตาม คุยโต้ตอบ อ่านบทความ เขียนตรวจ AI สอบ TOEIC/HSK และซ้อมบทพูดส่วนตัว</p>
               </div>
-
-              <!-- กลุ่ม 1: ฟัง & พูด (เปิดเป็นค่าเริ่มต้น) -->
-              <details class="quick-hub-group" open>
-                <summary class="quick-hub-group-head">
-                  <span>ฟัง &amp; พูด</span>
-                  <span class="qhg-chevron" aria-hidden="true">&#9662;</span>
-                </summary>
-                <div class="quick-hub-compact-list">
-                  <button class="quick-hub-item is-my-scripts-feature" id="btnOpenMyScriptsHome" type="button">
-                    <span class="qhi-icon" aria-hidden="true">
-                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-                        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                        <line x1="12" y1="19" x2="12" y2="23" />
-                        <line x1="8" y1="23" x2="16" y2="23" />
-                      </svg>
-                    </span>
-                    <span class="qhi-text">
-                      <strong>ซ้อมบทพูด &amp; พรีเซนต์ส่วนตัว</strong>
-                      <small>เพิ่มบทเอง • อัดเสียงตรวจคำ</small>
-                    </span>
-                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                  </button>
-
-                  <button class="quick-hub-item is-highlight" id="btnOpenRoleplayHome" type="button">
-                    <span class="qhi-icon" aria-hidden="true">
-                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path
-                          d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-                      </svg>
-                    </span>
-                    <span class="qhi-text">
-                      <strong>คุยโต้ตอบจริง</strong>
-                      <small id="roleplaySidebarSub">16 ฉาก • กดไมค์</small>
-                    </span>
-                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                  </button>
-
-                  <button class="quick-hub-item is-clip" id="btnOpenShadowingHome" type="button">
-                    <span class="qhi-icon" aria-hidden="true">
-                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="17 1 21 5 17 9" />
-                        <path d="M3 11V9a4 4 0 0 1 4-4h14" />
-                        <polyline points="7 23 3 19 7 15" />
-                        <path d="M21 13v2a4 4 0 0 1-4 4H3" />
-                      </svg>
-                    </span>
-                    <span class="qhi-text">
-                      <strong>ฝึกพูดตาม</strong>
-                      <small id="shadowingSidebarSub">16 ชุด • วนซ้ำ A-B</small>
-                    </span>
-                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                  </button>
-
-                  <button class="quick-hub-item is-clip" id="btnOpenListeningClips" type="button">
-                    <span class="qhi-icon" aria-hidden="true">
-                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
-                        <path
-                          d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
-                      </svg>
-                    </span>
-                    <span class="qhi-text">
-                      <strong>ฟังคลิปเสียง</strong>
-                      <small id="clipsSidebarSub">26 คลิปตอบคำถาม</small>
-                    </span>
-                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                  </button>
-
-                  <button class="quick-hub-item is-en-only" id="btnOpenDictationHome" type="button">
-                    <span class="qhi-icon" aria-hidden="true">
-                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="2" y="4" width="20" height="16" rx="2" />
-                        <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10" />
-                      </svg>
-                    </span>
-                    <span class="qhi-text">
-                      <strong>ฟังแล้วพิมพ์ตาม</strong>
-                      <small>48 ข้อ • จับเสียงท้าย -s/-ed</small>
-                    </span>
-                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                  </button>
-
-                  <button class="quick-hub-item is-en-only" id="btnOpenConnectedSpeechHome" type="button">
-                    <span class="qhi-icon" aria-hidden="true">
-                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-                      </svg>
-                    </span>
-                    <span class="qhi-text">
-                      <strong>ถอดรหัสฝรั่งพูดรัว</strong>
-                      <small>32 รูปแบบ • gonna/wanna</small>
-                    </span>
-                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                  </button>
-
-                  <button class="quick-hub-item is-en-only" id="btnOpenSpeakingTimerHome" type="button">
-                    <span class="qhi-icon" aria-hidden="true">
-                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="9" />
-                        <polyline points="12 7 12 12 15 14" />
-                      </svg>
-                    </span>
-                    <span class="qhi-text">
-                      <strong>ซ้อมพูด 1 นาที</strong>
-                      <small>20 โจทย์ • สัมภาษณ์ &amp; WPM</small>
-                    </span>
-                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                  </button>
-
-                  <button class="quick-hub-item" id="btnHomeToPronunciation" type="button">
-                    <span class="qhi-icon" aria-hidden="true">
-                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-                        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                        <line x1="12" y1="19" x2="12" y2="23" />
-                      </svg>
-                    </span>
-                    <span class="qhi-text">
-                      <strong>ฝึกออกเสียง</strong>
-                      <small id="pronSidebarSub">Phonics A–Z • R/L, V/W, TH</small>
-                    </span>
-                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                  </button>
-                </div>
-              </details>
-
-              <!-- กลุ่ม 2: อ่าน & เขียน -->
-              <details class="quick-hub-group">
-                <summary class="quick-hub-group-head">
-                  <span>อ่าน &amp; เขียน</span>
-                  <span class="qhg-chevron" aria-hidden="true">&#9662;</span>
-                </summary>
-                <div class="quick-hub-compact-list">
-                  <button class="quick-hub-item is-highlight is-en-only" id="btnOpenWritingLabHome" type="button">
-                    <span class="qhi-icon" aria-hidden="true">
-                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 20h9" />
-                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                      </svg>
-                    </span>
-                    <span class="qhi-text">
-                      <strong>ฝึกเขียน &amp; ตรวจ AI</strong>
-                      <small>18 โจทย์แชท-อีเมล • ตรวจไวยากรณ์</small>
-                    </span>
-                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                  </button>
-
-                  <button class="quick-hub-item is-clip is-en-only" id="btnOpenReadingLabHome" type="button">
-                    <span class="qhi-icon" aria-hidden="true">
-                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                      </svg>
-                    </span>
-                    <span class="qhi-text">
-                      <strong>อ่านบทความ (A1–B2)</strong>
-                      <small>32 เรื่องจริง • แตะแปลคำศัพท์</small>
-                    </span>
-                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                  </button>
-
-                  <button class="quick-hub-item is-clip" id="btnOpenFablesHome" type="button">
-                    <span class="qhi-icon" aria-hidden="true">
-                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-                      </svg>
-                    </span>
-                    <span class="qhi-text">
-                      <strong>นิทานภาพ</strong>
-                      <small>6 เรื่อง • ซับสด</small>
-                    </span>
-                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                  </button>
-
-                  <button class="quick-hub-item is-clip is-zh-feature" id="btnOpenHanziLabHome" type="button" hidden>
-                    <span class="qhi-icon" aria-hidden="true">
-                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 19l7-7 3 3-7 7-3-3z" />
-                        <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
-                        <path d="M2 2l7.586 7.586" />
-                      </svg>
-                    </span>
-                    <span class="qhi-text">
-                      <strong>คัดอักษรจีน</strong>
-                      <small>ลำดับขีด 80 ตัว HSK 1–3</small>
-                    </span>
-                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                  </button>
-                </div>
-              </details>
-
-              <!-- กลุ่ม 3: ทบทวนไว & เกม -->
-              <details class="quick-hub-group">
-                <summary class="quick-hub-group-head">
-                  <span>ทบทวนไว &amp; เกม</span>
-                  <span class="qhg-chevron" aria-hidden="true">&#9662;</span>
-                </summary>
-                <div class="quick-hub-compact-list">
-                  <button class="quick-hub-item is-highlight is-en-only" id="btnOpenRecallSprintHome" type="button">
-                    <span class="qhi-icon" aria-hidden="true">
-                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                      </svg>
-                    </span>
-                    <span class="qhi-text">
-                      <strong>คิดไทย-ตอบอังกฤษไว</strong>
-                      <small>50 ประโยค • แตะเรียง/พูดไว</small>
-                    </span>
-                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                  </button>
-
-                  <button class="quick-hub-item is-highlight" id="btnOpenNativeSwipeHome" type="button">
-                    <span class="qhi-icon" aria-hidden="true">
-                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="4" width="18" height="16" rx="3" />
-                        <polyline points="9 12 11 14 15 10" />
-                      </svg>
-                    </span>
-                    <span class="qhi-text">
-                      <strong>ตำรา vs พูดจริง</strong>
-                      <small>100 ใบ • ปัดทายไว</small>
-                    </span>
-                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                  </button>
-
-                  <button class="quick-hub-item is-highlight" id="btnOpenDailyExpr" type="button">
-                    <span class="qhi-icon" aria-hidden="true">
-                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                      </svg>
-                    </span>
-                    <span class="qhi-text">
-                      <strong>วลีเด็ด 30 วิ</strong>
-                      <small id="dailyExprPreview">ประโยคเจ้าของภาษา</small>
-                    </span>
-                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                  </button>
-
-                  <button class="quick-hub-item" id="btnStartWeakDrill" type="button">
-                    <span class="qhi-icon" aria-hidden="true">
-                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="23 4 23 10 17 10" />
-                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
-                      </svg>
-                    </span>
-                    <span class="qhi-text">
-                      <strong>ทบทวนคำผิด</strong>
-                      <small id="weakDrillLabel">ทวนคำใกล้ลืม</small>
-                    </span>
-                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                  </button>
-
-                  <button class="quick-hub-item" id="btnStartSpeedMode" type="button">
-                    <span class="qhi-icon" aria-hidden="true">
-                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10" />
-                        <polyline points="12 6 12 12 16 14" />
-                      </svg>
-                    </span>
-                    <span class="qhi-text">
-                      <strong>ท้าทาย 60 วิ</strong>
-                      <small id="speedBestLabel">สถิติสูงสุด 0</small>
-                    </span>
-                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                  </button>
-
-                  <button class="quick-hub-item is-mobile-only" id="btnMobileHomeToSurvival" type="button">
-                    <span class="qhi-icon" aria-hidden="true">
-                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10" />
-                        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-                      </svg>
-                    </span>
-                    <span class="qhi-text">
-                      <strong>เอาตัวรอด</strong>
-                      <small>ประโยคฉุกเฉิน</small>
-                    </span>
-                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                  </button>
-
-                  <button class="quick-hub-item is-mobile-only is-hidden-redundant" id="btnMobileHomeToStats"
-                    type="button" hidden>
-                    <span class="qhi-icon" aria-hidden="true">
-                      <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="20" x2="18" y2="10" />
-                        <line x1="12" y1="20" x2="12" y2="4" />
-                        <line x1="6" y1="20" x2="6" y2="14" />
-                      </svg>
-                    </span>
-                    <span class="qhi-text">
-                      <strong>สถิติ &amp; คะแนน</strong>
-                      <small>ดูความก้าวหน้าทั้งหมด</small>
-                    </span>
-                    <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                  </button>
-                </div>
-              </details>
-            </div>
-
-            <!-- กล่องที่ 3: ภารกิจรายวัน -->
-            <div class="quests-card" id="questsCard">
-              <div class="quests-header">
-                <strong>ภารกิจวันนี้</strong>
-                <span class="muted">โบนัส XP</span>
-              </div>
-              <div class="quests-list" id="questsList"></div>
+              <button type="button" class="btn btn-primary btn-sm btn-block" id="btnJumpPracticeHub">เปิดศูนย์ฝึกทักษะ &rsaquo;</button>
             </div>
           </aside>
         </div>
         <footer class="app-mini-footer" aria-label="ข้อมูลเว็บไซต์">
-          <span>ครูสอนภาษาบักแหล่ v220</span>
+          <span>ครูสอนภาษาบักแหล่</span>
           <span class="amf-sep" aria-hidden="true">·</span>
           <button type="button" class="amf-link" id="btnFooterPrivacy">ความเป็นส่วนตัว</button>
           <span class="amf-sep" aria-hidden="true">·</span>
           <button type="button" class="amf-link" id="btnFooterFeedback">แจ้งปัญหา / เสนอแนะ</button>
         </footer>
+      </section>
+
+      <!-- VIEW 1.2: Unified Practice Hub (v222 — All 4 Skills, Scenarios, Survival, Exams & Drills in 1 Clean Tab) -->
+      <section class="view" id="viewPracticeHub">
+        <div class="practice-hub-wrap">
+          <div class="practice-hub-head">
+            <div>
+              <h1>ศูนย์ฝึกทักษะ</h1>
+              <p class="muted">ฝึกฟัง พูด อ่าน เขียน สถานการณ์จริง และเตรียมสอบครบในที่เดียว</p>
+            </div>
+          </div>
+
+          <div class="home-bento-row practice-bento-row">
+            <div class="daily-plan-card home-bento-card" id="dailyPlanCard">
+              <div class="daily-plan-main">
+                <span class="daily-plan-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                  </svg>
+                </span>
+                <div class="daily-plan-copy">
+                  <div class="daily-plan-title-row">
+                    <h3 class="daily-plan-title">ฝึกด่วน 5 นาที</h3>
+                    <span class="daily-plan-status" id="dailyPlanStatus">+15 XP</span>
+                  </div>
+                  <p class="daily-plan-sub" id="dailyPlanSub">ทวนคำ + ศัพท์ใหม่ 4 คำ</p>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm daily-plan-btn" id="btnStartDailyPlan" type="button">
+                เริ่มเลย
+              </button>
+            </div>
+
+            <div class="toeic-home-banner home-bento-card" id="toeicExamBanner">
+              <div class="hsk-home-banner-copy">
+                <span class="toeic-official-pill">TOEIC • Part 1–7</span>
+                <strong>สอบ TOEIC</strong>
+              </div>
+              <div class="toeic-banner-actions">
+                <button class="btn btn-primary btn-xs" id="btnOpenToeicBootcamp" type="button">ปูพื้น</button>
+                <button class="btn btn-outline btn-xs" id="btnOpenToeicExam" type="button">ห้องสอบ</button>
+              </div>
+            </div>
+
+            <div class="hsk-home-banner home-bento-card" id="hskExamBanner" hidden>
+              <div class="hsk-home-banner-copy">
+                <span class="hsk-official-pill">HSK 1–3 • สากล</span>
+                <strong>สอบ HSK</strong>
+              </div>
+              <div class="toeic-banner-actions">
+                <button class="btn btn-primary btn-xs" id="btnOpenHskBootcamp" type="button">ปูพื้น</button>
+                <button class="btn btn-outline btn-xs" id="btnOpenHskExam" type="button">ห้องสอบ</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-hub-card practice-hub-card">
+            <!-- กลุ่ม 1: ฟัง & พูด -->
+            <details class="quick-hub-group" open>
+              <summary class="quick-hub-group-head">
+                <span>ฟัง &amp; พูด</span>
+                <span class="qhg-chevron" aria-hidden="true">&#9662;</span>
+              </summary>
+              <div class="quick-hub-compact-list">
+                <button class="quick-hub-item is-my-scripts-feature" id="btnOpenMyScriptsHome" type="button">
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                      <line x1="12" y1="19" x2="12" y2="23" />
+                      <line x1="8" y1="23" x2="16" y2="23" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>ซ้อมบทพูด &amp; พรีเซนต์ส่วนตัว</strong>
+                    <small>เพิ่มบทเอง • อัดเสียงตรวจคำ</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+
+                <button class="quick-hub-item is-highlight" id="btnOpenRoleplayHome" type="button">
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path
+                        d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>คุยโต้ตอบจริง</strong>
+                    <small id="roleplaySidebarSub">16 ฉาก • กดไมค์</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+
+                <button class="quick-hub-item is-clip" id="btnOpenShadowingHome" type="button">
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="17 1 21 5 17 9" />
+                      <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                      <polyline points="7 23 3 19 7 15" />
+                      <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>ฝึกพูดตาม</strong>
+                    <small id="shadowingSidebarSub">16 ชุด • วนซ้ำ A-B</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+
+                <button class="quick-hub-item is-clip" id="btnOpenListeningClips" type="button">
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+                      <path
+                        d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>ฟังคลิปเสียง</strong>
+                    <small id="clipsSidebarSub">26 คลิปตอบคำถาม</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+
+                <button class="quick-hub-item is-en-only" id="btnOpenDictationHome" type="button">
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2" y="4" width="20" height="16" rx="2" />
+                      <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>ฟังแล้วพิมพ์ตาม</strong>
+                    <small>48 ข้อ • จับเสียงท้าย -s/-ed</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+
+                <button class="quick-hub-item is-en-only" id="btnOpenConnectedSpeechHome" type="button">
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>ถอดรหัสฝรั่งพูดรัว</strong>
+                    <small>32 รูปแบบ • gonna/wanna</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+
+                <button class="quick-hub-item is-en-only" id="btnOpenSpeakingTimerHome" type="button">
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="9" />
+                      <polyline points="12 7 12 12 15 14" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>ซ้อมพูด 1 นาที</strong>
+                    <small>20 โจทย์ • สัมภาษณ์ &amp; WPM</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+
+                <button class="quick-hub-item" id="btnHomeToPronunciation" type="button">
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                      <line x1="12" y1="19" x2="12" y2="23" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>ฝึกออกเสียง</strong>
+                    <small id="pronSidebarSub">Phonics A–Z • R/L, V/W, TH</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+              </div>
+            </details>
+
+            <!-- กลุ่ม 2: สถานการณ์ & เอาตัวรอด -->
+            <details class="quick-hub-group" open>
+              <summary class="quick-hub-group-head">
+                <span>สถานการณ์ &amp; เอาตัวรอด</span>
+                <span class="qhg-chevron" aria-hidden="true">&#9662;</span>
+              </summary>
+              <div class="quick-hub-compact-list">
+                <button class="quick-hub-item is-highlight" id="btnPracticeToStory" type="button">
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>จำลองสถานการณ์จริง</strong>
+                    <small>เรื่องราวเลือกตอบ • ร้านค้า-สนามบิน</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+
+                <button class="quick-hub-item" id="btnPracticeToSurvival" type="button">
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10" />
+                      <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>ประโยคเอาตัวรอด</strong>
+                    <small>120 ประโยคฉุกเฉิน + สูตรสลับคำ</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+
+                <button class="quick-hub-item is-clip" id="btnOpenFablesHome" type="button">
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>นิทานภาพ</strong>
+                    <small>6 เรื่อง • ซับสดแยกตัวละคร</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+              </div>
+            </details>
+
+            <!-- กลุ่ม 3: อ่าน & เขียน -->
+            <details class="quick-hub-group" open>
+              <summary class="quick-hub-group-head">
+                <span>อ่าน &amp; เขียน</span>
+                <span class="qhg-chevron" aria-hidden="true">&#9662;</span>
+              </summary>
+              <div class="quick-hub-compact-list">
+                <button class="quick-hub-item is-clip is-en-only" id="btnOpenReadingLabHome" type="button">
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>อ่านบทความ (A1–B2)</strong>
+                    <small>32 เรื่องจริง • แตะแปลคำศัพท์</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+
+                <button class="quick-hub-item is-highlight is-en-only" id="btnOpenWritingLabHome" type="button">
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>ฝึกเขียน &amp; ตรวจ AI</strong>
+                    <small>18 โจทย์แชท-อีเมล • ตรวจไวยากรณ์</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+
+                <button class="quick-hub-item is-clip is-zh-feature" id="btnOpenHanziLabHome" type="button" hidden>
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 19l7-7 3 3-7 7-3-3z" />
+                      <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+                      <path d="M2 2l7.586 7.586" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>คัดอักษรจีน</strong>
+                    <small>ลำดับขีด 80 ตัว HSK 1–3</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+              </div>
+            </details>
+
+            <!-- กลุ่ม 4: ทบทวนไว & เกม -->
+            <details class="quick-hub-group" open>
+              <summary class="quick-hub-group-head">
+                <span>ทบทวนไว &amp; เกม</span>
+                <span class="qhg-chevron" aria-hidden="true">&#9662;</span>
+              </summary>
+              <div class="quick-hub-compact-list">
+                <button class="quick-hub-item is-highlight is-en-only" id="btnOpenRecallSprintHome" type="button">
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>คิดไทย-ตอบอังกฤษไว</strong>
+                    <small>50 ประโยค • แตะเรียง/พูดไว</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+
+                <button class="quick-hub-item is-highlight" id="btnOpenNativeSwipeHome" type="button">
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="16" rx="3" />
+                      <polyline points="9 12 11 14 15 10" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>ตำรา vs พูดจริง</strong>
+                    <small>100 ใบ • ปัดทายไว</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+
+                <button class="quick-hub-item is-highlight" id="btnOpenDailyExpr" type="button">
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>วลีเด็ด 30 วิ</strong>
+                    <small id="dailyExprPreview">ประโยคเจ้าของภาษา</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+
+                <button class="quick-hub-item" id="btnStartWeakDrill" type="button">
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="23 4 23 10 17 10" />
+                      <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>ทบทวนคำผิด</strong>
+                    <small id="weakDrillLabel">ทวนคำใกล้ลืม</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+
+                <button class="quick-hub-item" id="btnStartSpeedMode" type="button">
+                  <span class="qhi-icon" aria-hidden="true">
+                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10" />
+                      <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                  </span>
+                  <span class="qhi-text">
+                    <strong>ท้าทาย 60 วิ</strong>
+                    <small id="speedBestLabel">สถิติสูงสุด 0</small>
+                  </span>
+                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+                </button>
+              </div>
+            </details>
+          </div>
+        </div>
       </section>
 
       <!-- VIEW 1.5: Unit Detail Path -->
@@ -889,7 +866,11 @@
               ท่องศัพท์ระดับนี้
             </button>
           </div>
-          <div class="unit-games-arcade" id="unitGamesArcade">
+          <div class="segmented-control view-subtabs" id="unitSubTabs" role="tablist" aria-label="เลือกโหมดในหมวดนี้">
+            <button type="button" class="seg-btn is-active" data-unit-subtab="lessons" role="tab" aria-selected="true">ด่านเรียน</button>
+            <button type="button" class="seg-btn" data-unit-subtab="games" role="tab" aria-selected="false">มินิเกม (6)</button>
+          </div>
+          <div class="unit-games-arcade" id="unitGamesArcade" hidden>
             <div class="unit-games-head">
               <div>
                 <h3 class="unit-games-title">มินิเกมสนุกๆ ประจำหมวดนี้</h3>
@@ -974,16 +955,15 @@
       <section class="view" id="viewGrammar">
         <div class="grammar-page-head">
           <div>
-            <h1 id="grammarPageTitle">ด่านปูพื้นฐานแต่งประโยค (26 ด่าน)</h1>
-            <p class="muted" id="grammarPageSub">เรียนทีละเรื่องสั้นๆ แล้วเล่นเกมเรียงประโยค + เติมคำทันที เล่นจบรับ XP
-              เหมือนด่านปกติเลย!</p>
+            <h1 id="grammarPageTitle">แต่งประโยค</h1>
+            <p class="muted" id="grammarPageSub">เรียนสั้นๆ แล้วเล่นเกมเรียงประโยค + เติมคำทันที</p>
           </div>
-          <span class="units-section-pill" id="grammarProgressPill">ผ่านแล้ว 0 / 26 ด่าน</span>
+          <span class="units-section-pill" id="grammarProgressPill">0 / 26 ด่าน</span>
         </div>
         <div class="gh-tabs-bar" id="grammarHubTabs" role="tablist">
-          <button type="button" class="gh-tab-btn is-active" data-gh-tab="stages">ด่านฝึก 26 ด่าน</button>
-          <button type="button" class="gh-tab-btn is-en-only" data-gh-tab="cheatsheet">แผนที่ 12 Tenses &amp; สรุปย่อ</button>
-          <button type="button" class="gh-tab-btn" data-gh-tab="tinglish">แก้ Tinglish 8 ชุด</button>
+          <button type="button" class="gh-tab-btn is-active" data-gh-tab="stages">ด่านฝึก</button>
+          <button type="button" class="gh-tab-btn is-en-only" data-gh-tab="cheatsheet">12 Tenses</button>
+          <button type="button" class="gh-tab-btn" data-gh-tab="tinglish">แก้ Tinglish</button>
         </div>
         <div id="grammarCheatsheetMount" hidden></div>
         <div class="grammar-stages-grid" id="grammarStagesGrid"></div>
@@ -1001,17 +981,13 @@
 
       <section class="view" id="viewStory">
         <div class="story-hub">
+          <div class="fable-hub-topbar">
+            <button class="btn btn-outline btn-sm" id="btnStoryBackPractice" type="button">กลับฝึกทักษะ</button>
+          </div>
           <div class="story-hub-header">
             <div>
               <h1 class="story-hub-title" id="storyHubTitle">จำลองสถานการณ์จริง</h1>
-              <p class="story-hub-sub" id="storyHubSub">เรียนภาษาอังกฤษผ่านเรื่องราวสมจริง ช่วยเหลือชาวต่างชาติ
-                สัมภาษณ์งาน และอีกมากมาย</p>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <button class="btn btn-primary btn-sm" id="btnOpenFablesFromStory" type="button">ด่านนิทานภาพ (เสียงเล่า +
-                ไฮไลต์ศัพท์)</button>
-              <button class="btn btn-outline btn-sm mobile-shortcut-btn" id="btnMobileToSurvival"
-                type="button">เปิดประโยคเอาตัวรอด</button>
+              <p class="story-hub-sub" id="storyHubSub">ฝึกคุยภาษาอังกฤษผ่านสถานการณ์จริง ร้านค้า คาเฟ่ สนามบิน และที่ทำงาน</p>
             </div>
           </div>
           <div class="campaign-strip" id="storyCampaignStrip"></div>
@@ -1139,6 +1115,11 @@
 
       <!-- VIEW 2.5: Bak Lae Wardrobe Shop -->
       <section class="view" id="viewShop">
+        <div class="segmented-control profile-view-switch" role="tablist" aria-label="สลับหน้าโปรไฟล์">
+          <button type="button" class="seg-btn" data-profile-switch="stats">สถิติ &amp; ภารกิจ</button>
+          <button type="button" class="seg-btn is-active" data-profile-switch="shop">แต่งตัวบักแหล่</button>
+        </div>
+
         <div class="shop-hero-card">
           <div class="shop-preview-avatar" id="shopPreviewAvatar"></div>
           <div class="shop-hero-info">
@@ -1147,12 +1128,17 @@
               <span class="shop-total-pill">สะสมทั้งหมด: <strong id="shopTotalXp">0 XP</strong></span>
             </div>
             <h1 id="shopHeroTitle">ตู้เสื้อผ้าแต่งตัวบักแหล่</h1>
-            <p class="shop-message" id="shopMessage">เก็บคะแนน XP จากการผ่านด่านให้แม่นยำ แล้วมาแลกชุดหล่อๆ
-              ให้บักแหล่กันครับ</p>
+            <p class="shop-message" id="shopMessage">เก็บคะแนน XP จากการผ่านด่าน แล้วมาแลกชุดให้บักแหล่กันครับ</p>
           </div>
         </div>
 
-        <div class="shop-custom-card">
+        <div class="segmented-control view-subtabs" id="shopSubTabs" role="tablist" aria-label="หมวดตู้เสื้อผ้า">
+          <button type="button" class="seg-btn is-active" data-shop-subtab="wardrobe" role="tab" aria-selected="true">ร้านแลกชุด</button>
+          <button type="button" class="seg-btn" data-shop-subtab="customize" role="tab" aria-selected="false">ปรับหน้าตา</button>
+          <button type="button" class="seg-btn" data-shop-subtab="badges" role="tab" aria-selected="false">ฉายา</button>
+        </div>
+
+        <div class="shop-custom-card" id="shopCustomCard" hidden>
           <div class="shop-custom-group">
             <span class="shop-custom-label">ชื่อตัวละคร:</span>
             <div class="char-name-row">
@@ -1179,110 +1165,109 @@
           </div>
         </div>
 
-        <div class="shop-filters" id="shopFilters" role="group" aria-label="หมวดหมู่เครื่องแต่งกาย">
-          <button class="shop-filter-btn is-active" data-slot="all" type="button">ทั้งหมด</button>
-          <button class="shop-filter-btn" data-slot="shirt" type="button">เสื้อ / ชุด</button>
-          <button class="shop-filter-btn" data-slot="head" type="button">หมวก / ศีรษะ</button>
-          <button class="shop-filter-btn" data-slot="accessory" type="button">ของแต่งเพิ่ม</button>
-          <button class="shop-filter-btn" data-slot="bg" type="button">ฉากหลัง</button>
-          <button class="shop-filter-btn" data-slot="consumable" type="button">ไอเทมช่วย</button>
+        <div id="shopWardrobePanel">
+          <div class="shop-filters" id="shopFilters" role="group" aria-label="หมวดหมู่เครื่องแต่งกาย">
+            <button class="shop-filter-btn is-active" data-slot="all" type="button">ทั้งหมด</button>
+            <button class="shop-filter-btn" data-slot="shirt" type="button">เสื้อ / ชุด</button>
+            <button class="shop-filter-btn" data-slot="head" type="button">หมวก / ศีรษะ</button>
+            <button class="shop-filter-btn" data-slot="accessory" type="button">ของแต่งเพิ่ม</button>
+            <button class="shop-filter-btn" data-slot="bg" type="button">ฉากหลัง</button>
+            <button class="shop-filter-btn" data-slot="consumable" type="button">ไอเทมช่วย</button>
+          </div>
+
+          <div class="wardrobe-grid" id="wardrobeGrid"></div>
         </div>
 
-        <div class="wardrobe-grid" id="wardrobeGrid"></div>
-
         <!-- ฉายา & เหรียญความสำเร็จ -->
-        <div class="badges-section">
+        <div class="badges-section" id="shopBadgesSection" hidden>
           <h2>ฉายาและเหรียญความสำเร็จ</h2>
           <p class="muted">ปลดล็อกฉายาจากการฝึก แล้วกดเลือกใส่โชว์ใต้ชื่อบักแหล่ได้</p>
           <div class="badges-grid" id="badgesGrid"></div>
-        </div>
-
-        <!-- สำรอง / รีเซ็ตข้อมูล -->
-        <div class="data-backup-bar">
-          <span class="muted">จัดการข้อมูลความคืบหน้าในเครื่อง:</span>
-          <div class="data-backup-actions">
-            <button class="btn btn-secondary btn-sm mobile-shortcut-btn" id="btnMobileToStats"
-              type="button">ดูสถิติการเรียน</button>
-            <button class="btn btn-outline btn-sm" id="btnExportProgress" type="button">สำรองข้อมูล (.json)</button>
-            <label class="btn btn-outline btn-sm admin-import-label" for="importProgressFile">
-              นำเข้าข้อมูล (.json)
-              <input type="file" id="importProgressFile" accept=".json,application/json" hidden />
-            </label>
-            <button class="btn btn-ghost btn-sm" id="btnResetProgress" type="button">เริ่มใหม่ทั้งหมด</button>
-          </div>
         </div>
       </section>
 
       <!-- VIEW 2.6: Learning Stats -->
       <section class="view" id="viewStats">
+        <div class="segmented-control profile-view-switch" role="tablist" aria-label="สลับหน้าโปรไฟล์">
+          <button type="button" class="seg-btn is-active" data-profile-switch="stats">สถิติ &amp; ภารกิจ</button>
+          <button type="button" class="seg-btn" data-profile-switch="shop">แต่งตัวบักแหล่</button>
+        </div>
+
         <div class="stats-page-header">
-          <div class="stats-header-top">
-            <button class="btn btn-outline btn-xs stats-back-btn" id="btnStatsBackHome" type="button">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
-              <span>กลับหน้าหลัก</span>
-            </button>
-          </div>
           <div>
             <h1>สถิติการเรียนของคุณ</h1>
-            <p class="muted">สรุปความคืบหน้า คำศัพท์ที่จำได้ และความถนัดในแต่ละหมวดหมู่</p>
           </div>
         </div>
-        <div class="baklae-score-card" id="baklaeScoreCard">
-          <div class="baklae-score-main">
-            <div class="baklae-score-ring">
-              <strong id="baklaeScoreNum">0</strong>
-              <small>/ 100</small>
-            </div>
-            <div class="baklae-score-copy">
-              <div class="baklae-score-head">
-                <span class="baklae-score-kicker">คะแนนความเก่งบักแหล่</span>
-                <span class="baklae-score-cefr" id="baklaeScoreCefr">A0</span>
+
+        <div class="segmented-control view-subtabs" id="statsSubTabs" role="tablist" aria-label="แท็บสถิติ">
+          <button type="button" class="seg-btn is-active" data-stats-subtab="overview" role="tab" aria-selected="true">ภาพรวม</button>
+          <button type="button" class="seg-btn" data-stats-subtab="progress" role="tab" aria-selected="false">ความคืบหน้า</button>
+          <button type="button" class="seg-btn" data-stats-subtab="leaderboard" role="tab" aria-selected="false">อันดับ</button>
+        </div>
+
+        <div id="statsOverviewPanel">
+          <div class="baklae-score-card" id="baklaeScoreCard">
+            <div class="baklae-score-main">
+              <div class="baklae-score-ring">
+                <strong id="baklaeScoreNum">0</strong>
+                <small>/ 100</small>
               </div>
-              <strong class="baklae-score-label" id="baklaeScoreLabel">มือใหม่พร้อมลุย</strong>
-              <p class="muted" id="baklaeScoreCanDo"></p>
+              <div class="baklae-score-copy">
+                <div class="baklae-score-head">
+                  <span class="baklae-score-kicker">คะแนนความเก่งบักแหล่</span>
+                  <span class="baklae-score-cefr" id="baklaeScoreCefr">A0</span>
+                </div>
+                <strong class="baklae-score-label" id="baklaeScoreLabel">มือใหม่พร้อมลุย</strong>
+                <p class="muted" id="baklaeScoreCanDo"></p>
+              </div>
+            </div>
+            <div class="score-card-share-actions">
+              <button class="btn btn-primary btn-sm" id="btnShareStoryCard" type="button">แชร์ IG Story (9:16)</button>
+              <button class="btn btn-outline btn-xs" id="btnShareScoreCard" type="button">เซฟแนวนอน (PNG)</button>
             </div>
           </div>
-          <div class="score-card-share-actions">
-            <button class="btn btn-primary btn-sm" id="btnShareStoryCard" type="button">แชร์ IG Story (9:16)</button>
-            <button class="btn btn-outline btn-xs" id="btnShareScoreCard" type="button">เซฟแนวนอน (PNG)</button>
-          </div>
-        </div>
-        <div class="stats-summary-grid" id="statsSummaryGrid"></div>
-        <div id="statsSkillRadarMount"></div>
-        <div class="stats-section-card" id="statsModesCard">
-          <div class="stats-modes-head">
-            <div>
-              <h2>ความคืบหน้าโหมดเสริม &amp; ข้อสอบ</h2>
-              <p class="muted" id="statsModesSub">ซิงก์อัตโนมัติขึ้นบัญชี Google ของคุณครบทุกโหมด —
-                แตะเพื่อเข้าฝึกต่อได้เลย</p>
+          <div class="stats-summary-grid" id="statsSummaryGrid"></div>
+          <div id="statsSkillRadarMount"></div>
+          <div class="quests-card" id="questsCard">
+            <div class="quests-header">
+              <strong>ภารกิจวันนี้</strong>
+              <span class="muted">โบนัส XP</span>
             </div>
+            <div class="quests-list" id="questsList"></div>
           </div>
-          <div class="stats-modes-grid" id="statsModesGrid"></div>
         </div>
-        <div class="stats-section-card" id="statsLeaderboardCard">
-          <div class="leaderboard-head">
-            <div>
-              <h2>ตารางอันดับประจำสัปดาห์ (Top 20)</h2>
-              <p class="muted" id="leaderboardWeekLabel">แข่งขันสะสม XP รายสัปดาห์กับผู้เรียนทุกคน</p>
+
+        <div id="statsProgressPanel" hidden>
+          <div class="stats-section-card" id="statsModesCard">
+            <div class="stats-modes-head">
+              <div>
+                <h2>ความคืบหน้าโหมดเสริม &amp; ข้อสอบ</h2>
+                <p class="muted" id="statsModesSub">ซิงก์อัตโนมัติขึ้นบัญชี Google ของคุณครบทุกโหมด</p>
+              </div>
             </div>
-            <button class="btn btn-outline btn-xs" id="btnRefreshLeaderboard" type="button">รีเฟรชอันดับ</button>
+            <div class="stats-modes-grid" id="statsModesGrid"></div>
           </div>
-          <div id="statsLeaderboardBox" class="leaderboard-list"></div>
+          <div class="stats-section-card">
+            <h2>ความคืบหน้าตามระดับ</h2>
+            <div class="stats-bars-list" id="statsLevelBreakdown"></div>
+          </div>
+          <div class="stats-section-card">
+            <h2 id="statsCategoryTitle">ความคืบหน้าแยกตามหมวดหมู่ (32 หมวด)</h2>
+            <div class="stats-bars-list" id="statsCategoryList"></div>
+          </div>
         </div>
-        <div class="stats-section-card">
-          <h2>ความคืบหน้าตามระดับ</h2>
-          <div class="stats-bars-list" id="statsLevelBreakdown"></div>
-        </div>
-        <div class="stats-section-card">
-          <h2 id="statsCategoryTitle">ความคืบหน้าแยกตามหมวดหมู่ (32 หมวด)</h2>
-          <div class="stats-bars-list" id="statsCategoryList"></div>
-        </div>
-        <div class="stats-feedback-bar">
-          <span class="muted">เจอคำตอบผิด จุดที่งง หรืออยากเสนอฟีเจอร์ใหม่?</span>
-          <button type="button" class="btn btn-outline btn-xs" id="btnOpenFeedbackFromStats">แจ้งปัญหา / เสนอแนะ</button>
+
+        <div id="statsLeaderboardPanel" hidden>
+          <div class="stats-section-card" id="statsLeaderboardCard">
+            <div class="leaderboard-head">
+              <div>
+                <h2>ตารางอันดับประจำสัปดาห์ (Top 20)</h2>
+                <p class="muted" id="leaderboardWeekLabel">แข่งขันสะสม XP รายสัปดาห์กับผู้เรียนทุกคน</p>
+              </div>
+              <button class="btn btn-outline btn-xs" id="btnRefreshLeaderboard" type="button">รีเฟรชอันดับ</button>
+            </div>
+            <div id="statsLeaderboardBox" class="leaderboard-list"></div>
+          </div>
         </div>
       </section>
 
@@ -1383,7 +1368,7 @@
                 </div>
               </div>
               <div class="flashcard-word" id="studyWord">Hello</div>
-              <div class="phonics-legend" id="studyPhonicsLegend">สีฟ้า = สระ (A E I O U) • สีจาง = ตัวใบ้ไม่ออกเสียง
+              <div class="phonics-legend" id="studyPhonicsLegend">สีเขียว = สระ (A E I O U) • สีจาง = ตัวใบ้ไม่ออกเสียง
               </div>
               <div class="flashcard-phonetic" id="studyPhonetic">คำอ่าน: เฮล-โล่</div>
               <div class="flashcard-audio-row">
@@ -1402,13 +1387,15 @@
                 <div class="example-en" id="studyExampleEn">"Hello, how are you?"</div>
                 <div class="example-th" id="studyExampleTh">สวัสดี คุณสบายดีไหม?</div>
               </div>
-              <div class="flashcard-tip">
-                <div class="tip-avatar" id="studyTipAvatar"></div>
-                <div>
-                  <strong>คำแนะนำจากบักแหล่</strong>
-                  <p id="studyTipText"></p>
+              <details class="flashcard-tip-details">
+                <summary>ดูคำแนะนำจากบักแหล่</summary>
+                <div class="flashcard-tip">
+                  <div class="tip-avatar" id="studyTipAvatar"></div>
+                  <div>
+                    <p id="studyTipText"></p>
+                  </div>
                 </div>
-              </div>
+              </details>
             </div>
 
             <div class="study-nav">
@@ -1443,25 +1430,32 @@
 
       <!-- VIEW 5.5: Survival Phrasebook -->
       <section class="view" id="viewSurvival">
+        <div class="fable-hub-topbar">
+          <button class="btn btn-outline btn-sm" id="btnSurvivalBackPractice" type="button">กลับฝึกทักษะ</button>
+        </div>
         <div class="survival-header">
           <div>
             <h1>ประโยคเอาตัวรอดฉุกเฉิน</h1>
-            <p class="muted">เปิดใช้งานจริงนอกบ้านได้ทันที กดฟังเสียงหรือขยายตัวหนังสือใหญ่ให้ชาวต่างชาติอ่าน</p>
+            <p class="muted">แตะฟังเสียง หรือกดขยายตัวใหญ่ให้ชาวต่างชาติอ่านได้ทันที</p>
           </div>
-          <button class="btn btn-primary btn-sm" id="btnOpenPronFromSurvival" type="button">ห้องฝึกออกเสียง &amp;
-            พูดตาม</button>
         </div>
-        <div class="speak-templates-section" id="speakTemplatesSection">
+        <div class="segmented-control view-subtabs" id="survivalModeTabs" role="tablist" aria-label="โหมดเอาตัวรอด">
+          <button type="button" class="seg-btn is-active" data-survival-mode="phrases" role="tab" aria-selected="true">ประโยคฉุกเฉิน</button>
+          <button type="button" class="seg-btn" data-survival-mode="templates" role="tab" aria-selected="false">สูตรลัดสลับคำ</button>
+        </div>
+        <div class="speak-templates-section" id="speakTemplatesSection" hidden>
           <div class="speak-templates-head">
             <div>
-              <h2>สูตรลัดสลับคำพูดจริง (แตะเปลี่ยนคำได้ทันที)</h2>
+              <h2>สูตรลัดสลับคำพูดจริง</h2>
               <p class="muted">เลือกคำในช่องว่างแล้วกดฟังเสียง ฝึกพูดเป็นก้อนประโยคใช้ได้จริงทันที</p>
             </div>
           </div>
           <div class="speak-templates-grid" id="speakTemplatesGrid"></div>
         </div>
-        <div class="survival-tabs" id="survivalTabs"></div>
-        <div class="survival-grid" id="survivalGrid"></div>
+        <div id="survivalPhrasesPanel">
+          <div class="survival-tabs" id="survivalTabs"></div>
+          <div class="survival-grid" id="survivalGrid"></div>
+        </div>
       </section>
 
       <!-- VIEW 5.5: Pronunciation Lab & Shadowing Studio -->
@@ -1833,7 +1827,22 @@
       <div class="modal-actions" style="margin-top:14px; display:flex; flex-direction:column; gap:8px;">
         <button class="btn btn-secondary btn-block" id="btnOpenDisplayFromAuth" type="button">ตั้งค่าฟอนต์ &amp;
           ขนาดตัวอักษร / เสียงพูด</button>
+        <div class="auth-quick-row">
+          <button class="btn btn-outline btn-sm" id="btnAuthOpenReminder" type="button">ตั้งเตือนทุกวัน</button>
+          <button class="btn btn-outline btn-sm" id="btnAuthToggleSound" type="button">เสียงระบบ</button>
+        </div>
         <button class="btn btn-outline btn-block" id="btnOpenFeedbackFromAuth" type="button">แจ้งปัญหา / เสนอแนะ</button>
+        <details class="auth-backup-details">
+          <summary>จัดการข้อมูลในเครื่อง (สำรอง / รีเซ็ต)</summary>
+          <div class="data-backup-actions">
+            <button class="btn btn-outline btn-sm" id="btnExportProgress" type="button">สำรองข้อมูล (.json)</button>
+            <label class="btn btn-outline btn-sm admin-import-label" for="importProgressFile">
+              นำเข้าข้อมูล (.json)
+              <input type="file" id="importProgressFile" accept=".json,application/json" hidden />
+            </label>
+            <button class="btn btn-ghost btn-sm" id="btnResetProgress" type="button">เริ่มใหม่ทั้งหมด</button>
+          </div>
+        </details>
         <button class="btn btn-outline btn-block" id="btnCloseAuthModal" type="button">ข้าม /
           เล่นต่อโดยไม่ต้องล็อกอิน</button>
       </div>
@@ -2066,7 +2075,7 @@
   <script defer src="data/survival.js?v=220"></script>
   <script defer src="data/chinese-vocab.js?v=220"></script>
   <script defer src="data/chinese-modules.js?v=220"></script>
-  <script defer src="data/assistant.js?v=220"></script>
+  <script defer src="data/assistant.js?v=221"></script>
   <script defer src="data/placement.js?v=220"></script>
   <script defer src="data/dialect-tips.js?v=220"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -2074,7 +2083,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script defer src="js/firebase-config.js?v=220"></script>
   <script defer src="js/cloud-sync.js?v=220"></script>
-  <script defer src="js/lazy-loader.js?v=220"></script>
+  <script defer src="js/lazy-loader.js?v=221"></script>
   <script defer src="js/study-reminder.js?v=220"></script>
   <script defer src="js/baklae-fx.js?v=220"></script>
   <script defer src="js/audio.js?v=220"></script>
@@ -2083,14 +2092,14 @@
   <script defer src="js/piccards.js?v=220"></script>
   <script defer src="js/minigames.js?v=220"></script>
   <script defer src="js/pronunciation.js?v=220"></script>
-  <script defer src="js/course-ui.js?v=220"></script>
+  <script defer src="js/course-ui.js?v=222"></script>
   <script defer src="js/placement-engine.js?v=220"></script>
   <script defer src="js/engagement.js?v=220"></script>
-  <script defer src="js/my-scripts.js?v=220"></script>
-  <script defer src="js/daily-plan.js?v=220"></script>
+  <script defer src="js/my-scripts.js?v=221"></script>
+  <script defer src="js/daily-plan.js?v=222"></script>
   <script defer src="js/roadmap.js?v=220"></script>
   <script defer src="js/chat-ui.js?v=220"></script>
-  <script defer src="js/app.js?v=220"></script>
+  <script defer src="js/app.js?v=222"></script>
 </body>
 
 </html>

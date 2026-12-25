@@ -2679,7 +2679,7 @@
     currentUnitIndex = 0;
     currentChapterNum = 1;
     currentLevelId = state.placementLevel || "beginner";
-    activeSurvivalCatId = "all";
+    activeSurvivalCatId = "";
     if (chatUi && typeof chatUi.onCourseChanged === "function") {
       chatUi.onCourseChanged(nextLang);
     }
@@ -2755,6 +2755,7 @@
 
   var VIEW_IDS = {
     learn: "viewLearn",
+    practice: "viewPracticeHub",
     unit: "viewUnit",
     minigame: "viewMiniGame",
     vocab: "viewVocab",
@@ -2898,10 +2899,18 @@
 
     document.querySelectorAll(".nav-tab").forEach(function (tab) {
       var targetView = tab.getAttribute("data-view");
-      var isStoryView = viewName === "story" || viewName === "storyscene" || viewName === "storyquiz" || viewName === "storycomplete" || viewName === "fables";
+      var isPracticeSubView = viewName === "practice" || viewName === "story" || viewName === "storyscene" ||
+        viewName === "storyquiz" || viewName === "storycomplete" || viewName === "survival" ||
+        viewName === "pronunciation" || viewName === "hsk" || viewName === "hskbootcamp" ||
+        viewName === "toeic" || viewName === "toeicbootcamp" || viewName === "clips" ||
+        viewName === "fables" || viewName === "roleplay" || viewName === "shadowing" ||
+        viewName === "nativeswipe" || viewName === "hanzilab" || viewName === "myscripts" ||
+        viewName === "writingLab" || viewName === "readingLab" || viewName === "dictation" ||
+        viewName === "connectedSpeech" || viewName === "recallSprint" || viewName === "speakingTimer";
       var isActive = targetView === viewName ||
         (targetView === "learn" && viewName === "unit") ||
-        (targetView === "story" && isStoryView);
+        (targetView === "practice" && isPracticeSubView) ||
+        (targetView === "stats" && viewName === "shop");
       tab.classList.toggle("is-active", isActive);
     });
 
@@ -3483,6 +3492,18 @@
     switchView("unit");
   }
 
+  function setUnitSubTab(tabName) {
+    var isGames = tabName === "games";
+    document.querySelectorAll("#unitSubTabs [data-unit-subtab]").forEach(function (b) {
+      var active = b.getAttribute("data-unit-subtab") === tabName;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-selected", String(active));
+    });
+    if ($("unitGamesArcade")) $("unitGamesArcade").hidden = !isGames;
+    if ($("unitLevelTabs")) $("unitLevelTabs").hidden = isGames;
+    if ($("unitDetailPath")) $("unitDetailPath").hidden = isGames;
+  }
+
   function renderUnitDetail(unitIdx, levelId) {
     var cat = (DATA.categories || [])[unitIdx];
     if (!cat) return;
@@ -3523,6 +3544,7 @@
     $("unitDetailProgress").textContent =
       "ผ่าน " + totalDone + "/" + totalStages + " ด่าน · " + levelDoneChapters + "/" + chapters.length + " บท";
     renderUnitGamesArcade(cat, activeLvl);
+    setUnitSubTab("lessons");
 
     var tabsBar = $("unitLevelTabs");
     if (tabsBar) {
@@ -3789,7 +3811,7 @@
   function initVocabFilter() {
     var sel = $("vocabUnitFilter");
     if (!sel) return;
-    sel.innerHTML = '<option value="all">ทุกหมวดหมู่ (' + (DATA.categories || []).length + ' หมวด • ' + getUniqueWordCount() + " คำ)</option>";
+    sel.innerHTML = '<option value="all">ทุกหมวดหมู่ (' + (DATA.categories || []).length + " หมวด)</option>";
     (DATA.categories || []).forEach(function (cat) {
       var opt = document.createElement("option");
       opt.value = cat.id;
@@ -5448,7 +5470,7 @@
       '<div class="phonics-legend">' +
       (w.pinyin
         ? "สีพินอิน: เสียง 1 (สามัญเข้ม) • 2 (จัตวา) • 3 (เอกต่ำ) • 4 (โทตก)"
-        : "สีฟ้า = สระ (A E I O U) • สีจาง = ตัวใบ้ไม่ออกเสียง") +
+        : "สีเขียว = สระ (A E I O U) • สีจาง = ตัวใบ้ไม่ออกเสียง") +
       "</div>" +
       '<div class="word-showcase-phonetic">' +
       (state.hidePhonetics ? "ซ่อนคำอ่านไทยอยู่" : "คำอ่าน: " + w.phoneticTh) +
@@ -7465,7 +7487,7 @@
     return null;
   }
 
-  var activeSurvivalCatId = "all";
+  var activeSurvivalCatId = "";
 
   function openSurvivalBigModal(p) {
     if (!p) return;
@@ -7492,17 +7514,11 @@
       });
     }
 
-    tabsEl.innerHTML = "";
-    var allBtn = document.createElement("button");
-    allBtn.type = "button";
-    allBtn.className = "admin-filter-btn" + (activeSurvivalCatId === "all" ? " is-active" : "");
-    allBtn.textContent = "ทั้งหมด";
-    allBtn.addEventListener("click", function () {
-      activeSurvivalCatId = "all";
-      renderSurvivalView();
-    });
-    tabsEl.appendChild(allBtn);
+    if (!activeSurvivalCatId && cats.length) {
+      activeSurvivalCatId = cats[0].id;
+    }
 
+    tabsEl.innerHTML = "";
     cats.forEach(function (c) {
       var btn = document.createElement("button");
       btn.type = "button";
@@ -7514,6 +7530,16 @@
       });
       tabsEl.appendChild(btn);
     });
+
+    var allBtn = document.createElement("button");
+    allBtn.type = "button";
+    allBtn.className = "admin-filter-btn" + (activeSurvivalCatId === "all" ? " is-active" : "");
+    allBtn.textContent = "ทั้งหมด";
+    allBtn.addEventListener("click", function () {
+      activeSurvivalCatId = "all";
+      renderSurvivalView();
+    });
+    tabsEl.appendChild(allBtn);
 
     gridEl.innerHTML = "";
     cats.forEach(function (c) {
@@ -8160,9 +8186,125 @@
       });
     });
 
-    $("tabShop").addEventListener("click", function () {
-      renderWardrobeShop();
-      switchView("shop");
+    if ($("tabShop")) {
+      $("tabShop").addEventListener("click", function () {
+        renderWardrobeShop();
+        switchView("shop");
+      });
+    }
+
+    if ($("tabPractice")) {
+      $("tabPractice").addEventListener("click", function () {
+        switchView("practice");
+      });
+    }
+    if ($("btnJumpPracticeHub")) {
+      $("btnJumpPracticeHub").addEventListener("click", function () {
+        switchView("practice");
+      });
+    }
+    if ($("btnPracticeToStory")) {
+      $("btnPracticeToStory").addEventListener("click", function () {
+        renderStoryHub();
+        switchView("story");
+      });
+    }
+    if ($("btnPracticeToSurvival")) {
+      $("btnPracticeToSurvival").addEventListener("click", function () {
+        renderSurvivalView();
+        switchView("survival");
+      });
+    }
+    if ($("btnStoryBackPractice")) {
+      $("btnStoryBackPractice").addEventListener("click", function () {
+        switchView("practice");
+      });
+    }
+    if ($("btnSurvivalBackPractice")) {
+      $("btnSurvivalBackPractice").addEventListener("click", function () {
+        switchView("practice");
+      });
+    }
+    if ($("btnTopbarChat")) {
+      $("btnTopbarChat").addEventListener("click", function () {
+        if ($("btnOpenChatFab")) $("btnOpenChatFab").click();
+      });
+    }
+    if ($("btnAuthOpenReminder")) {
+      $("btnAuthOpenReminder").addEventListener("click", function () {
+        if ($("authModal")) $("authModal").hidden = true;
+        if ($("btnOpenStudyReminder")) $("btnOpenStudyReminder").click();
+      });
+    }
+    if ($("btnAuthToggleSound")) {
+      $("btnAuthToggleSound").addEventListener("click", function () {
+        if ($("btnSoundToggle")) $("btnSoundToggle").click();
+      });
+    }
+
+    // Profile Switcher (Stats <-> Wardrobe Shop)
+    document.querySelectorAll("[data-profile-switch]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var target = btn.getAttribute("data-profile-switch");
+        if (target === "shop") {
+          renderWardrobeShop();
+          switchView("shop");
+        } else {
+          openStatsView();
+        }
+      });
+    });
+
+    // Unit Detail Sub-Tabs (Lessons | Mini-Games)
+    document.querySelectorAll("#unitSubTabs [data-unit-subtab]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        setUnitSubTab(b.getAttribute("data-unit-subtab") || "lessons");
+      });
+    });
+
+    // Survival Mode Sub-Tabs (Phrases | Templates)
+    document.querySelectorAll("#survivalModeTabs [data-survival-mode]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var m = b.getAttribute("data-survival-mode") || "phrases";
+        var isTpl = m === "templates";
+        document.querySelectorAll("#survivalModeTabs [data-survival-mode]").forEach(function (x) {
+          var act = x === b;
+          x.classList.toggle("is-active", act);
+          x.setAttribute("aria-selected", String(act));
+        });
+        if ($("speakTemplatesSection")) $("speakTemplatesSection").hidden = !isTpl;
+        if ($("survivalPhrasesPanel")) $("survivalPhrasesPanel").hidden = isTpl;
+      });
+    });
+
+    // Shop Sub-Tabs (Wardrobe | Customize | Badges)
+    document.querySelectorAll("#shopSubTabs [data-shop-subtab]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var m = b.getAttribute("data-shop-subtab") || "wardrobe";
+        document.querySelectorAll("#shopSubTabs [data-shop-subtab]").forEach(function (x) {
+          var act = x === b;
+          x.classList.toggle("is-active", act);
+          x.setAttribute("aria-selected", String(act));
+        });
+        if ($("shopWardrobePanel")) $("shopWardrobePanel").hidden = m !== "wardrobe";
+        if ($("shopCustomCard")) $("shopCustomCard").hidden = m !== "customize";
+        if ($("shopBadgesSection")) $("shopBadgesSection").hidden = m !== "badges";
+      });
+    });
+
+    // Stats Sub-Tabs (Overview | Progress | Leaderboard)
+    document.querySelectorAll("#statsSubTabs [data-stats-subtab]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var m = b.getAttribute("data-stats-subtab") || "overview";
+        document.querySelectorAll("#statsSubTabs [data-stats-subtab]").forEach(function (x) {
+          var act = x === b;
+          x.classList.toggle("is-active", act);
+          x.setAttribute("aria-selected", String(act));
+        });
+        if ($("statsOverviewPanel")) $("statsOverviewPanel").hidden = m !== "overview";
+        if ($("statsProgressPanel")) $("statsProgressPanel").hidden = m !== "progress";
+        if ($("statsLeaderboardPanel")) $("statsLeaderboardPanel").hidden = m !== "leaderboard";
+      });
     });
 
     function openStatsView() {
@@ -8197,11 +8339,13 @@
       });
     }
 
-    // Story Mode Tab
-    $("tabStory").addEventListener("click", function () {
-      renderStoryHub();
-      switchView("story");
-    });
+    // Story Mode Tab (guarded)
+    if ($("tabStory")) {
+      $("tabStory").addEventListener("click", function () {
+        renderStoryHub();
+        switchView("story");
+      });
+    }
 
     if ($("tabSurvival")) {
       $("tabSurvival").addEventListener("click", function () {
@@ -10311,11 +10455,11 @@
 
     if ($("grammarPageTitle")) {
       $("grammarPageTitle").textContent = isChineseCourse()
-        ? "ด่านปูพื้นฐานจีน & พินอิน (" + GRAMMAR_STAGES.length + " ด่าน)"
-        : "ด่านปูพื้นฐานแต่งประโยค (" + GRAMMAR_STAGES.length + " ด่าน)";
+        ? "ปูพื้นฐานจีน & พินอิน"
+        : "แต่งประโยค";
     }
     if ($("grammarProgressPill")) {
-      $("grammarProgressPill").textContent = "ผ่านแล้ว " + doneCount + " / " + GRAMMAR_STAGES.length + " ด่าน";
+      $("grammarProgressPill").textContent = doneCount + " / " + GRAMMAR_STAGES.length + " ด่าน";
     }
     renderTinglishSets();
   }

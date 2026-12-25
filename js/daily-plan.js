@@ -302,9 +302,10 @@
       );
     }).join("");
 
+    var isCompactMobile = typeof window !== "undefined" && window.innerWidth <= 900;
     mount.innerHTML =
-      '<div class="dsp-card">' +
-        '<div class="dsp-head">' +
+      '<details class="dsp-card dsp-collapse"' + (isCompactMobile ? '' : ' open') + '>' +
+        '<summary class="dsp-head dsp-summary-head">' +
           '<div class="dsp-head-left">' +
             '<span class="dsp-cefr-badge">CEFR ' + esc(cefr.cefr) + '</span>' +
             '<div>' +
@@ -312,13 +313,16 @@
               '<p class="dsp-sub">' + esc(cefr.tip) + '</p>' +
             '</div>' +
           '</div>' +
-          '<span class="dsp-count-pill">' + doneCount + '/3 ขั้น</span>' +
-        '</div>' +
+          '<span class="dsp-summary-right">' +
+            '<span class="dsp-count-pill">' + doneCount + '/3 ขั้น</span>' +
+            '<span class="dsp-chevron" aria-hidden="true">&#9662;</span>' +
+          '</span>' +
+        '</summary>' +
         '<div class="dsp-steps">' + rowsHtml + '</div>' +
         (allDone && !ds.claimed
           ? '<div class="dsp-footer"><button type="button" class="btn btn-primary btn-sm" id="btnClaimDspBonus">รับโบนัส +25 XP</button></div>'
           : (ds.claimed ? '<div class="dsp-footer"><span class="dsp-claimed-note">เก็บแผนเรียนวันนี้ครบแล้ว (+25 XP)</span></div>' : '')) +
-      '</div>';
+      '</details>';
 
     mount.querySelectorAll(".dsp-step-row").forEach(function (btn) {
       btn.addEventListener("click", function () {

@@ -37,7 +37,7 @@
     fables: [
       "data/fables.js?v=220",
       "data/fables-timings.js?v=220",
-      "js/fables.js?v=220"
+      "js/fables.js?v=221"
     ],
     roleplay: [
       "data/roleplay.js?v=220",
@@ -53,11 +53,11 @@
     clips: [
       "data/listening-clips.js?v=220",
       "data/listening-clips-beginner.js?v=220",
-      "js/listening-clips.js?v=220"
+      "js/listening-clips.js?v=221"
     ],
     nativeswipe: [
       "data/native-swipe.js?v=220",
-      "js/native-swipe.js?v=220"
+      "js/native-swipe.js?v=221"
     ],
     toeic: [
       "data/toeic-exams.js?v=220",

@@ -1,8 +1,8 @@
-const CACHE_NAME = "baklae-english-v220";
+const CACHE_NAME = "baklae-english-v222";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=220",
+  "./styles.css?v=222",
   "./css/studios.css?v=220",
   "./assets/og-banner.png",
   "./manifest.json",
@@ -12,7 +12,7 @@ const PRECACHE_ASSETS = [
   "./assets/icons/apple-touch-icon.png",
   "./js/firebase-config.js?v=220",
   "./js/cloud-sync.js?v=220",
-  "./js/lazy-loader.js?v=220",
+  "./js/lazy-loader.js?v=221",
   "./js/study-reminder.js?v=220",
   "./js/baklae-fx.js?v=220",
   "./js/audio.js?v=220",
@@ -20,13 +20,13 @@ const PRECACHE_ASSETS = [
   "./js/account.js?v=220",
   "./js/piccards.js?v=220",
   "./js/minigames.js?v=220",
-  "./js/course-ui.js?v=220",
+  "./js/course-ui.js?v=222",
   "./js/placement-engine.js?v=220",
   "./js/engagement.js?v=220",
-  "./js/my-scripts.js?v=220",
-  "./js/daily-plan.js?v=220",
+  "./js/my-scripts.js?v=221",
+  "./js/daily-plan.js?v=222",
   "./js/chat-ui.js?v=220",
-  "./js/app.js?v=220",
+  "./js/app.js?v=222",
   "./js/roadmap.js?v=220",
   "./js/pronunciation.js?v=220",
   "./assets/grammar/zh-tones.svg",
@@ -64,7 +64,7 @@ const PRECACHE_ASSETS = [
   "./data/survival.js?v=220",
   "./data/chinese-vocab.js?v=220",
   "./data/chinese-modules.js?v=220",
-  "./data/assistant.js?v=220",
+  "./data/assistant.js?v=221",
   "./data/placement.js?v=220",
   "./data/dialect-tips.js?v=220"
 ];
