@@ -24534,6 +24534,27 @@ button,
   margin: 0;
 }
 
+@media (min-width: 901px) {
+  #viewPracticeHub .quick-hub-compact-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+.wardrobe-price {
+  color: var(--green-dark) !important;
+}
+
+[data-theme="dark"] .wardrobe-price {
+  color: var(--green) !important;
+}
+
+#btnAuthToggleSound.is-muted {
+  opacity: 0.72;
+  color: var(--text-muted);
+}
+
 /* Collapsible Daily 10-Min Plan */
 .dsp-collapse {
   display: block;
@@ -24677,9 +24698,9 @@ button,
   }
 
   .left-rail .target-lang-switch .seg-btn {
-    padding: 5px 10px !important;
+    padding: 6px 10px !important;
     font-size: 0.76rem !important;
-    min-height: 30px !important;
+    min-height: 34px !important;
     white-space: nowrap !important;
   }
 
@@ -24779,5 +24800,186 @@ button,
   #viewStudy .flashcard-meaning-box,
   #viewStudy .flashcard-example {
     padding: 10px 12px;
+  }
+
+  /* V224: Survival 1-Row Horizontal Scroll Pill Strip */
+  #viewSurvival .survival-header p {
+    display: none;
+  }
+
+  #viewSurvival .survival-header h1 {
+    font-size: 1.25rem;
+    margin-bottom: 4px;
+  }
+
+  #viewSurvival .survival-tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px !important;
+    padding: 2px 2px 10px !important;
+    margin-bottom: 6px !important;
+    scroll-snap-type: x proximity;
+  }
+
+  #viewSurvival .survival-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  #viewSurvival .survival-tabs .admin-filter-btn {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    scroll-snap-align: start;
+  }
+
+  /* V224: Home Mobile Single-CTA Focus (Move 10-Min Plan below Unit Tracks) */
+  #viewLearn .learn-main-col {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #viewLearn #dailySmartPlanMount {
+    order: 20;
+    margin-top: 8px;
+  }
+
+  #viewLearn .hud-goal-card {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+}
+
+/* ==========================================================================
+   V224: PRO POLISH (Unit Banner Depth, Practice Spotlight, Phonetics Color)
+   ========================================================================== */
+#unitDetailBanner {
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.16));
+  box-shadow: 0 10px 24px rgba(15, 118, 110, 0.16);
+}
+
+#unitDetailBanner .btn-unit-study,
+#unitDetailBanner .btn-outline,
+#unitDetailBanner button {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  color: #ffffff !important;
+  backdrop-filter: blur(4px);
+}
+
+.survival-ph,
+.flashcard-phonetic {
+  color: var(--green-dark) !important;
+}
+
+[data-theme="dark"] .survival-ph,
+[data-theme="dark"] .flashcard-phonetic {
+  color: var(--green) !important;
+}
+
+/* Practice Hub Featured Spotlight Cards */
+.practice-spotlight-section {
+  width: 100%;
+}
+
+.practice-spotlight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.practice-spot-card {
+  appearance: none;
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  font-family: inherit;
+  color: var(--text-main);
+}
+
+.practice-spot-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(15, 118, 110, 0.35);
+}
+
+.practice-spot-card.is-my-scripts-feature {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(135deg, rgba(15, 118, 110, 0.09), rgba(20, 184, 166, 0.03));
+  border-color: rgba(15, 118, 110, 0.28);
+}
+
+[data-theme="dark"] .practice-spot-card.is-my-scripts-feature {
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.16), rgba(15, 118, 110, 0.06));
+  border-color: rgba(45, 212, 191, 0.32);
+}
+
+.practice-spot-card .spot-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.practice-spot-card .spot-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.practice-spot-card .spot-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--green-dark);
+  background: rgba(15, 118, 110, 0.12);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 2px;
+}
+
+[data-theme="dark"] .practice-spot-card .spot-badge {
+  color: #5EEAD4;
+  background: rgba(45, 212, 191, 0.16);
+}
+
+.practice-spot-card .spot-copy strong {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+.practice-spot-card .spot-copy small {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+@media (min-width: 901px) {
+  .practice-spotlight-grid {
+    grid-template-columns: 1.35fr 1fr 1fr;
+  }
+
+  .practice-spot-card.is-my-scripts-feature {
+    grid-column: auto;
   }
 }

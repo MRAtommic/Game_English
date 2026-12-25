@@ -1758,6 +1758,11 @@
 
     var btnSound = $("btnSoundToggle");
     btnSound.classList.toggle("is-muted", !state.soundEnabled);
+    var btnAuthSound = $("btnAuthToggleSound");
+    if (btnAuthSound) {
+      btnAuthSound.textContent = state.soundEnabled ? "เสียงระบบ: เปิด" : "เสียงระบบ: ปิด";
+      btnAuthSound.classList.toggle("is-muted", !state.soundEnabled);
+    }
     AUDIO.setSoundEnabled(state.soundEnabled);
     AUDIO.setBaklaeVoiceEnabled(state.baklaeVoiceEnabled);
     AUDIO.setPreferredThaiVoice(state.preferredThaiVoiceURI);
@@ -2543,7 +2548,9 @@
 
     if (announceInChat) {
       var msg = withCharName(dlg.switchedToast);
-      appendChatMessage("bot", msg);
+      if (chatUi && typeof chatUi.appendMessage === "function") {
+        chatUi.appendMessage("bot", msg);
+      }
       AUDIO.speakThai(msg, 60);
     }
   }
@@ -2803,8 +2810,12 @@
     }
   };
 
+  var lastHubView = "learn";
   function switchView(viewName, options) {
     var prevView = currentView;
+    if (viewName === "learn" || viewName === "practice") {
+      lastHubView = viewName;
+    }
     if (prevView !== viewName) {
       // V123: Always silence TTS & active microphone recognition on view changes so audio never bleeds across tabs
       if (AUDIO && typeof AUDIO.stopSpeaking === "function") AUDIO.stopSpeaking();
@@ -7541,6 +7552,13 @@
     });
     tabsEl.appendChild(allBtn);
 
+    var activeTabEl = tabsEl.querySelector(".admin-filter-btn.is-active");
+    if (activeTabEl && typeof activeTabEl.scrollIntoView === "function") {
+      try {
+        activeTabEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      } catch (e) {}
+    }
+
     gridEl.innerHTML = "";
     cats.forEach(function (c) {
       if (activeSurvivalCatId !== "all" && activeSurvivalCatId !== c.id) return;
@@ -8238,7 +8256,9 @@
     }
     if ($("btnAuthToggleSound")) {
       $("btnAuthToggleSound").addEventListener("click", function () {
-        if ($("btnSoundToggle")) $("btnSoundToggle").click();
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        updateHud();
       });
     }
 
@@ -8792,7 +8812,7 @@
         if (!engine || !$("fablesRoot")) return;
         engine.init({
           showView: function (v) { switchView(v); },
-          goHome: function () { switchView("learn"); },
+          goHome: function () { switchView(lastHubView || "practice"); },
           getTargetLang: function () { return isChineseCourse() ? "zh" : "en"; },
           awardXp: function (xpAmt, label) {
             var credited = addEarnedXp(xpAmt);
@@ -8951,7 +8971,7 @@
     function makeStudioHooks(toastTitle) {
       return {
         showView: function (v) { switchView(v); },
-        goHome: function () { switchView("learn"); },
+        goHome: function () { switchView(lastHubView || "practice"); },
         getTargetLang: function () { return isChineseCourse() ? "zh" : "en"; },
         awardXp: function (xpAmt, label) {
           var credited = addEarnedXp(xpAmt);

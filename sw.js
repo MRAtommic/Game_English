@@ -1,8 +1,8 @@
-const CACHE_NAME = "baklae-english-v222";
+const CACHE_NAME = "baklae-english-v224";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=222",
+  "./styles.css?v=224",
   "./css/studios.css?v=220",
   "./assets/og-banner.png",
   "./manifest.json",
@@ -25,8 +25,8 @@ const PRECACHE_ASSETS = [
   "./js/engagement.js?v=220",
   "./js/my-scripts.js?v=221",
   "./js/daily-plan.js?v=222",
-  "./js/chat-ui.js?v=220",
-  "./js/app.js?v=222",
+  "./js/chat-ui.js?v=223",
+  "./js/app.js?v=224",
   "./js/roadmap.js?v=220",
   "./js/pronunciation.js?v=220",
   "./assets/grammar/zh-tones.svg",
@@ -37,7 +37,7 @@ const PRECACHE_ASSETS = [
   "./data/phonics-basics.js?v=220",
   "./data/grammar-stages-p5.js?v=220",
   "./data/stories-extra.js?v=220",
-  "./data/vocab.js?v=220",
+  "./data/vocab.js?v=224",
   "./data/vocab-extra.js?v=220",
   "./data/vocab-more.js?v=220",
   "./data/chapters-cat1-2.js?v=220",

@@ -752,6 +752,7 @@
       close: closeChatDrawer,
       syncUi: syncAiUiState,
       onCourseChanged: onCourseChanged,
+      appendMessage: appendChatMessage,
       isRoleplayActive: function () { return Boolean(activeRoleplay && activeRoleplay.active); }
     };
   }

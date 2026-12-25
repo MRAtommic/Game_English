@@ -49,7 +49,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=222" />
+  <link rel="stylesheet" href="styles.css?v=224" />
   <link rel="stylesheet" href="css/studios.css?v=220" />
   <!-- Google Analytics 4 (Firebase Analytics: G-TDYBV7P7ND) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-TDYBV7P7ND"></script>
@@ -517,46 +517,66 @@
             </div>
           </div>
 
+          <!-- โหมดพระเอก (Featured Spotlight Cards — v224) -->
+          <div class="practice-spotlight-section" aria-label="โหมดฝึกแนะนำ">
+            <div class="practice-spotlight-grid">
+              <button class="practice-spot-card is-my-scripts-feature" id="btnOpenMyScriptsHome" type="button">
+                <span class="qhi-icon spot-icon" aria-hidden="true">
+                  <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                    <line x1="12" y1="19" x2="12" y2="23" />
+                    <line x1="8" y1="23" x2="16" y2="23" />
+                  </svg>
+                </span>
+                <span class="spot-copy">
+                  <span class="spot-badge">ยอดนิยม • พรีเซนต์</span>
+                  <strong>ซ้อมบทพูด &amp; พรีเซนต์ส่วนตัว</strong>
+                  <small>เพิ่มบทเอง • อัดเสียงตรวจคำตรงเป๊ะ</small>
+                </span>
+                <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
+              </button>
+
+              <button class="practice-spot-card is-highlight" id="btnOpenRoleplayHome" type="button">
+                <span class="qhi-icon spot-icon" aria-hidden="true">
+                  <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                      d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                  </svg>
+                </span>
+                <span class="spot-copy">
+                  <strong>คุยโต้ตอบจริง</strong>
+                  <small id="roleplaySidebarSub">16 ฉาก • กดไมค์</small>
+                </span>
+              </button>
+
+              <button class="practice-spot-card is-clip" id="btnOpenListeningClips" type="button">
+                <span class="qhi-icon spot-icon" aria-hidden="true">
+                  <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+                    <path
+                      d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+                  </svg>
+                </span>
+                <span class="spot-copy">
+                  <strong>ฟังคลิปเสียง</strong>
+                  <small id="clipsSidebarSub">26 คลิปตอบคำถาม</small>
+                </span>
+              </button>
+            </div>
+          </div>
+
           <div class="quick-hub-card practice-hub-card">
             <!-- กลุ่ม 1: ฟัง & พูด -->
             <details class="quick-hub-group" open>
               <summary class="quick-hub-group-head">
-                <span>ฟัง &amp; พูด</span>
+                <span>ฝึกพูด &amp; ฟังเพิ่มเติม</span>
                 <span class="qhg-chevron" aria-hidden="true">&#9662;</span>
               </summary>
               <div class="quick-hub-compact-list">
-                <button class="quick-hub-item is-my-scripts-feature" id="btnOpenMyScriptsHome" type="button">
-                  <span class="qhi-icon" aria-hidden="true">
-                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-                      <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                      <line x1="12" y1="19" x2="12" y2="23" />
-                      <line x1="8" y1="23" x2="16" y2="23" />
-                    </svg>
-                  </span>
-                  <span class="qhi-text">
-                    <strong>ซ้อมบทพูด &amp; พรีเซนต์ส่วนตัว</strong>
-                    <small>เพิ่มบทเอง • อัดเสียงตรวจคำ</small>
-                  </span>
-                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                </button>
-
-                <button class="quick-hub-item is-highlight" id="btnOpenRoleplayHome" type="button">
-                  <span class="qhi-icon" aria-hidden="true">
-                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <path
-                        d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-                    </svg>
-                  </span>
-                  <span class="qhi-text">
-                    <strong>คุยโต้ตอบจริง</strong>
-                    <small id="roleplaySidebarSub">16 ฉาก • กดไมค์</small>
-                  </span>
-                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                </button>
-
                 <button class="quick-hub-item is-clip" id="btnOpenShadowingHome" type="button">
                   <span class="qhi-icon" aria-hidden="true">
                     <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -570,22 +590,6 @@
                   <span class="qhi-text">
                     <strong>ฝึกพูดตาม</strong>
                     <small id="shadowingSidebarSub">16 ชุด • วนซ้ำ A-B</small>
-                  </span>
-                  <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
-                </button>
-
-                <button class="quick-hub-item is-clip" id="btnOpenListeningClips" type="button">
-                  <span class="qhi-icon" aria-hidden="true">
-                    <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
-                      <path
-                        d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
-                    </svg>
-                  </span>
-                  <span class="qhi-text">
-                    <strong>ฟังคลิปเสียง</strong>
-                    <small id="clipsSidebarSub">26 คลิปตอบคำถาม</small>
                   </span>
                   <span class="qhi-arrow" aria-hidden="true">&#8250;</span>
                 </button>
@@ -1150,6 +1154,15 @@
           <div class="shop-custom-group">
             <span class="shop-custom-label">เพศตัวละคร:</span>
             <div class="hair-style-row" id="genderToggleRow"></div>
+          </div>
+          <div class="shop-custom-group">
+            <span class="shop-custom-label">สำเนียงพูดบักแหล่:</span>
+            <div class="hair-style-row" id="shopDialectRow" role="group" aria-label="เลือกสำเนียงพูดบักแหล่">
+              <button class="hair-pill-btn is-active" data-set-lang="th" type="button">ไทยกลาง</button>
+              <button class="hair-pill-btn" data-set-lang="isan" type="button">อีสาน</button>
+              <button class="hair-pill-btn" data-set-lang="north" type="button">เหนือ</button>
+              <button class="hair-pill-btn" data-set-lang="south" type="button">ใต้</button>
+            </div>
           </div>
           <div class="shop-custom-group">
             <span class="shop-custom-label">สีผิว (เลือกฟรี):</span>
@@ -1829,7 +1842,7 @@
           ขนาดตัวอักษร / เสียงพูด</button>
         <div class="auth-quick-row">
           <button class="btn btn-outline btn-sm" id="btnAuthOpenReminder" type="button">ตั้งเตือนทุกวัน</button>
-          <button class="btn btn-outline btn-sm" id="btnAuthToggleSound" type="button">เสียงระบบ</button>
+          <button class="btn btn-outline btn-sm" id="btnAuthToggleSound" type="button">เสียงระบบ: เปิด</button>
         </div>
         <button class="btn btn-outline btn-block" id="btnOpenFeedbackFromAuth" type="button">แจ้งปัญหา / เสนอแนะ</button>
         <details class="auth-backup-details">
@@ -2045,7 +2058,7 @@
 
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script defer src="data/vocab.js?v=220"></script>
+  <script defer src="data/vocab.js?v=224"></script>
   <script defer src="data/vocab-extra.js?v=220"></script>
   <script defer src="data/vocab-more.js?v=220"></script>
   <script defer src="data/chapters-cat1-2.js?v=220"></script>
@@ -2098,8 +2111,8 @@
   <script defer src="js/my-scripts.js?v=221"></script>
   <script defer src="js/daily-plan.js?v=222"></script>
   <script defer src="js/roadmap.js?v=220"></script>
-  <script defer src="js/chat-ui.js?v=220"></script>
-  <script defer src="js/app.js?v=222"></script>
+  <script defer src="js/chat-ui.js?v=223"></script>
+  <script defer src="js/app.js?v=224"></script>
 </body>
 
 </html>
